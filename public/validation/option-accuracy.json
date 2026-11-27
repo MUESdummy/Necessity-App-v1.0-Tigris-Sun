@@ -2,10 +2,20 @@
   "checkedOn": "2026-11-27",
   "financeModel": "ent-market-regimes-v4",
   "theoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
-  "financeCodeHash": "e3c5abb1d10b0d7e62c70d4b2a26d5e07353e34ebab7f2d0313843fe2ca526cc",
+  "financeCodeHash": "0b8e17f0436da4e3d616090ef53e1e5e8a5bc8db5601d39df8374c37bab1c900",
   "financeFiles": [
     "lib/core/forecast-diagnostics.ts",
     "lib/core/financial-evidence-review.ts",
+    "lib/core/analysis.ts",
+    "lib/core/transmission.ts",
+    "lib/core/ent-bundle.ts",
+    "lib/core/context-feeds.ts",
+    "lib/core/market-context.ts",
+    "lib/server/market-context.ts",
+    "lib/server/feeds.ts",
+    "lib/server/feed-cache.ts",
+    "lib/server/response-size.ts",
+    "lib/server/research-deadline.ts",
     "lib/core/ent-forecast.ts",
     "lib/core/forecast-evidence.ts",
     "lib/core/forecast-markets.ts",
@@ -24,10 +34,12 @@
     "lib/server/ent-trial.ts"
   ],
   "eventModel": "eight-week-mean-one-day-gap-v1",
-  "eventCodeHash": "02284ea0c37d2ec97fe12f267a30c7f1465a7fcbc7a4fce07daa3db284cc08e5",
+  "eventCodeHash": "3a11eb29b7225f18f958f22814b89f8291ccb14f6648229a923bfe0fd0cd0927",
   "eventFiles": [
     "lib/core/event-count.ts",
-    "lib/server/event-data.ts"
+    "lib/server/event-data.ts",
+    "lib/server/response-size.ts",
+    "lib/server/research-deadline.ts"
   ],
   "financialMetric": "Historical target closes inside the issued range, from non-overlapping walk-forward cases.",
   "eventMetric": "Mean absolute error in observed event counts across successive seven-day holdouts.",
@@ -42,7 +54,7 @@
       "matchedMapePercent": 4.499823416448211,
       "noChangeMapePercent": 4.648545139153518,
       "tapeHash": "784633b696a66b62869dfc290c741ed4d774c36cdf904d9d4a14746307a1b863",
-      "receiptHash": "0cf62b6ad3fb73eb5c873f5b0a6041d85056c822ef2ef748e8ebd619fec0b300"
+      "receiptHash": "c26ea769a9135a25ec56c0adf140ef94fed1eeb80262e7affa7e08de5ebdac1f"
     },
     "AAVE": {
       "metric": "range-coverage",
@@ -50,11 +62,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 14.123427985932318,
-      "matchedMapePercent": 13.848108726901456,
+      "pointMapePercent": 14.11928019069186,
+      "matchedMapePercent": 13.842536650358332,
       "noChangeMapePercent": 11.779413157212655,
       "tapeHash": "5b2e460c421a3af6472e12d38a2194d1e4ea96b942567092d9c70d59f738ff9b",
-      "receiptHash": "9a7e6d660c0d8eb0b59ce493a2d9d5350977a48fc4682dd0077160e36451f246",
+      "receiptHash": "4b4ddb5c2e7705bf56735e90e5203b9acb9ca6f73ddd671fe8b4d7052e48d034",
       "liquidity": {
         "medianDailyNotionalUSD": 1891738.203614744,
         "minimumUSD": 1000000,
@@ -69,11 +81,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 12.327255421277709,
-      "matchedMapePercent": 12.507057625783885,
+      "pointMapePercent": 12.336328436570987,
+      "matchedMapePercent": 12.51829713011171,
       "noChangeMapePercent": 12.21400092837824,
       "tapeHash": "dbd03d0e853f27129f459c9aca793323b0d90b94051f268e5ccabca2c79bd1b2",
-      "receiptHash": "8227b03cbc0ae510c3e80fc72c6e69ba54a2e60997a964fa4300d3fd312a63ff",
+      "receiptHash": "ad93d5318b42b6d04f45ee599912fe1dac5860760af8ffe180e9721364e62c67",
       "liquidity": {
         "medianDailyNotionalUSD": 4519619.667839012,
         "minimumUSD": 1000000,
@@ -165,11 +177,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 8.301164449068226,
-      "matchedMapePercent": 8.5363988741502,
+      "pointMapePercent": 8.313192951924405,
+      "matchedMapePercent": 8.550260381926762,
       "noChangeMapePercent": 8.571990967696394,
       "tapeHash": "07d3488cbea1110e8d63e84dd07894dc11e1804e01967725b23051a768724e26",
-      "receiptHash": "25c8e1e6870f6dd17eb64377f43d650928d49ff68fd41716a766b953517c4ba8",
+      "receiptHash": "a3d2b70aec44140b836e4a3cf19d3a02ce6de6f8612e70e3ec0563313cbc6722",
       "liquidity": {
         "medianDailyNotionalUSD": 2488347.9985221024,
         "minimumUSD": 1000000,
@@ -239,11 +251,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 7.055433276707382,
-      "matchedMapePercent": 7.091180906267831,
+      "pointMapePercent": 7.045438260723694,
+      "matchedMapePercent": 7.079707280216277,
       "noChangeMapePercent": 6.311238201903676,
       "tapeHash": "5651ab68538a00a5190c3b4c475bac467d66d06315f84019fd0dd17e9f4a17f5",
-      "receiptHash": "39a22ae93ea7abf210e557ce836bf7c85082f8ce8d99699c0e724e6cb670116b",
+      "receiptHash": "547f55fefa73c8b31af0e54bed6bd11be39d154885e50b6ad4e8382686879238",
       "liquidity": {
         "medianDailyNotionalUSD": 265248141.66432077,
         "minimumUSD": 1000000,
@@ -324,11 +336,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 7.497127996969609,
-      "matchedMapePercent": 8.233506238702134,
+      "pointMapePercent": 7.506601625277624,
+      "matchedMapePercent": 8.246268641357155,
       "noChangeMapePercent": 9.351803728680018,
       "tapeHash": "2d3b873cc3b104006f225447476781401ae5190db0272b291c4c7e3e184ac83a",
-      "receiptHash": "3264de0234798f23797a39531819cacb81b8b055ecd5582eef7bb91ef6557383",
+      "receiptHash": "813e15d22cc960ececb896733e3edf3a1d4034e7c1b2a8640fde88fae930dbd6",
       "liquidity": {
         "medianDailyNotionalUSD": 3727635.1583628417,
         "minimumUSD": 1000000,
@@ -385,11 +397,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 8.701464510768831,
-      "matchedMapePercent": 8.791954659437565,
+      "pointMapePercent": 8.709491252157079,
+      "matchedMapePercent": 8.80403877459495,
       "noChangeMapePercent": 7.768323447306784,
       "tapeHash": "0f47695d2f31980f6921871d6faecfde42a23a2e0eb44db53ffffeeac5bc6b45",
-      "receiptHash": "0c193b5289bb6deb67f5517dfffae8d738f26abe58d385f0bc6aed5baf96f016",
+      "receiptHash": "cd124666b4dab851f585e529dad0a71d7afed2b228277a22f04c47e11cac8fff",
       "liquidity": {
         "medianDailyNotionalUSD": 72924097.66651589,
         "minimumUSD": 1000000,
@@ -428,7 +440,7 @@
       "matchedMapePercent": 6.729291008515458,
       "noChangeMapePercent": 4.944571659277863,
       "tapeHash": "2cd0441ff81e176ebf3ff12a3114f95e2f3df34767f110164331f4ef04fd49b1",
-      "receiptHash": "7ae862f6140d18b951fe4c8395574158840837d368c555d2b66e5803d656cef9"
+      "receiptHash": "e4621c5d8fac93490b57a037ab4677e8a281695b3ef5b8a3bc3a5d073558ae81"
     },
     "GMT": {
       "metric": "unavailable",
@@ -484,7 +496,7 @@
       "matchedMapePercent": 3.3270938256972764,
       "noChangeMapePercent": 3.4350231930436204,
       "tapeHash": "d90e6f7110ee351645cde4dcda8e047bc51566e3c7982ac24af4896f2a05ffb4",
-      "receiptHash": "bc5da61b987b41c06951b4779a10cc77b77d0f8cdfe033071e997df963011392"
+      "receiptHash": "fc0588f8a6daf8ff183239bfeca539b0271a9ec722e36dd10fb8fdff448daad1"
     },
     "japan-m50": {
       "metric": "weekly-count-mae",
@@ -512,11 +524,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 8.321043812970789,
-      "matchedMapePercent": 8.149501121398604,
+      "pointMapePercent": 8.330072181989642,
+      "matchedMapePercent": 8.16109069125778,
       "noChangeMapePercent": 8.324988235999943,
       "tapeHash": "dd9962e69c3b696b567e033779e96034cc011e58c88f5f1ae9d2e5d265aeee09",
-      "receiptHash": "26205ae0d83331a5a2dbe5b2ffa0433a7afb59e52e5dab6aa5d46b6fe963db51",
+      "receiptHash": "7dbd5e6a05850f766700c7c1e2571a819e7d86e8ca4ed4898c1922a03b5aaec5",
       "liquidity": {
         "medianDailyNotionalUSD": 3704175.3330414314,
         "minimumUSD": 1000000,
@@ -542,11 +554,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 7.572239056691801,
-      "matchedMapePercent": 7.584571844955587,
+      "pointMapePercent": 7.579198688416175,
+      "matchedMapePercent": 7.593780284995567,
       "noChangeMapePercent": 7.320422419960576,
       "tapeHash": "57a62b7e514787623e4f886d19077ad76e849f2f26ddf12c01423e23d26b084a",
-      "receiptHash": "7415a8d407604ce49f80ff66c9191d9ea254fac762c0f77979e82ac2decd7e44",
+      "receiptHash": "71d11f21bc1b766be8d78018941a56c9dc7e6b7926bdba81cb6fd3ad7dbbbb1d",
       "liquidity": {
         "medianDailyNotionalUSD": 3182506.670722567,
         "minimumUSD": 1000000,
@@ -587,7 +599,7 @@
       "matchedMapePercent": 6.766239960899452,
       "noChangeMapePercent": 6.3710475215290465,
       "tapeHash": "35aa1c99bd3721a8129b8658c435a9985d951dd64f9f000279afa5b7527ad772",
-      "receiptHash": "18665d1187490aa8ed29c5301deaaf86e5fcefa058755abbf29f0bf3b06eec09"
+      "receiptHash": "1a6292306964e663349feb548359913bae0ca14f5ed4ca06e0ddefcd482d532a"
     },
     "NEAR": {
       "metric": "range-coverage",
@@ -595,11 +607,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 16.76631425287269,
-      "matchedMapePercent": 16.81245590566543,
+      "pointMapePercent": 16.747556341529744,
+      "matchedMapePercent": 16.82985285495545,
       "noChangeMapePercent": 13.516508792764398,
       "tapeHash": "27610a8b1c8e886b96b9a398124e029be715096516c562e14e543f36a2cf0129",
-      "receiptHash": "97f679d467fa5db9728b3287e8d02b2c27838a66496113781515a5b434d8a25b",
+      "receiptHash": "1bc092c1af29ec9e1b01ad29a1205374a6554e44902f0b79e7f42bf93bb8dd35",
       "liquidity": {
         "medianDailyNotionalUSD": 10524703.345714007,
         "minimumUSD": 1000000,
@@ -629,7 +641,7 @@
       "matchedMapePercent": 9.640244505054593,
       "noChangeMapePercent": 7.990894173213495,
       "tapeHash": "687b3dc8d53eacfbdcd605c4f91c54f115caf1d4b7c9e688d1b0b573865c5a90",
-      "receiptHash": "992df41be152094d10b1911b3ed9b179e5b51c64368adb80d1ddf70c2ebd62d4"
+      "receiptHash": "6d369967124b1daf0bc29570310386cf14ace67b0a39a920e8141038827ec860"
     },
     "OP": {
       "metric": "unavailable",
@@ -648,11 +660,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 11.54360791672552,
-      "matchedMapePercent": 11.869563650337406,
+      "pointMapePercent": 11.544398011438695,
+      "matchedMapePercent": 11.872569419493868,
       "noChangeMapePercent": 11.487104656234767,
       "tapeHash": "edd1c8e1af6248411b8e2ce6f3d40af951bd83099e6c77ff9166ee070bb89446",
-      "receiptHash": "f42fd304d98b4bb898b3e250d7f9689e1f491c11928fb2efdb8bbaaf825ca172",
+      "receiptHash": "50a97d27159598156868316cc7a10f16d09e0fd3326e58f1a94ad3f8ab49e9be",
       "liquidity": {
         "medianDailyNotionalUSD": 2764845.3209848283,
         "minimumUSD": 1000000,
@@ -671,7 +683,7 @@
       "matchedMapePercent": 5.343416662071516,
       "noChangeMapePercent": 4.107416702939566,
       "tapeHash": "8baea1a8e03dda199b5c245430f0ca156a77761e4afa852eb9bf596ae24eb24c",
-      "receiptHash": "f9af7ff9f182db60f1cd113e96d99ee42e4ff9afb7ec5226d6e8dc5451ca0ef3"
+      "receiptHash": "3d8961964f27ae56698927111cb060631c2c83d750338f5543a878259a7feb23"
     },
     "SAND": {
       "metric": "unavailable",
@@ -712,11 +724,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 9.958105518802745,
-      "matchedMapePercent": 9.838301212287561,
+      "pointMapePercent": 9.969385200380097,
+      "matchedMapePercent": 9.852649634519036,
       "noChangeMapePercent": 9.652272913302975,
       "tapeHash": "c3592f3a4e2cf06d8e2cd00e5b6a2d1b9137ff1a5ddfb9af8fc1945d69129493",
-      "receiptHash": "1a3011f572351f5073b0d4c14a41adc05f272d412c2e181d54b6f1b65e8f5a1f",
+      "receiptHash": "69da5ecaba0a5200a64568ce50174559490e57981c991d014921f54e747a9e2b",
       "liquidity": {
         "medianDailyNotionalUSD": 25598696.295981735,
         "minimumUSD": 1000000,
@@ -735,7 +747,7 @@
       "matchedMapePercent": 2.9103566688790172,
       "noChangeMapePercent": 2.4295609151051,
       "tapeHash": "3bb05ae113533238a1563e93d6725888a6028aeea5707bc711df3b728f07b992",
-      "receiptHash": "110d9a63a8813ec50af125678ea1711271db4ee64f731f406c5b337d9f0b6e23"
+      "receiptHash": "854605b8cf5d4c8159c5bf6b28c01d1173ba84023e594074d2dccf8564bcb1fc"
     },
     "STX": {
       "metric": "unavailable",
@@ -754,11 +766,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 10.164155255245833,
-      "matchedMapePercent": 10.189815000854333,
+      "pointMapePercent": 10.156759733451793,
+      "matchedMapePercent": 10.18118244894824,
       "noChangeMapePercent": 11.507033184716352,
       "tapeHash": "a0c46ee225b28384f5b6d4fab138f10ccd5e92719162a1c4f20b13bc3e09a552",
-      "receiptHash": "b1396dc70d319e569c89b68045a73419cdd11dbdedc160d5f95c7fb10a41951d",
+      "receiptHash": "8f0e19a26d467f35cd76326006dcf31c2652488a2bef4a296646f03860f28008",
       "liquidity": {
         "medianDailyNotionalUSD": 5061414.758882452,
         "minimumUSD": 1000000,
@@ -777,7 +789,7 @@
       "matchedMapePercent": 2.5457172234843535,
       "noChangeMapePercent": 1.9871450405275821,
       "tapeHash": "2e5905ae3adbd5494c526e89fdb15de22579b4256c5fef84a8e240f46fde7738",
-      "receiptHash": "7a2b77a2c139016c1dc57c41ff91751e64bb756a16ea674891554d1d07f47242"
+      "receiptHash": "49ddf51bc414abdd727e4f7a70485f9638fcfc22a3c84ebe9701c96e9a84ecdd"
     },
     "UMA": {
       "metric": "unavailable",
@@ -796,11 +808,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 14.620694262938475,
-      "matchedMapePercent": 14.897728550752731,
+      "pointMapePercent": 14.630338816151683,
+      "matchedMapePercent": 14.908918404490112,
       "noChangeMapePercent": 14.018850478630723,
       "tapeHash": "ddb8cc562e3d6323fdc1654e91810d0e0d21992b300afaaffbc2376d02871988",
-      "receiptHash": "e4bed8221e072da800cda4f4abf6b3840646922e0c76ae6ed7eab14166f687d2",
+      "receiptHash": "1381ccda794ef883993fc8280e758f91a24a5b7068577a0f46f33eb86507ec6a",
       "liquidity": {
         "medianDailyNotionalUSD": 3072035.7870769454,
         "minimumUSD": 1000000,
@@ -828,7 +840,7 @@
       "matchedMapePercent": 5.719995737109987,
       "noChangeMapePercent": 5.297117812322383,
       "tapeHash": "e6a3da09b837224aa13efae645dfb334cfb7892206a9ef39692a29159aa5ce22",
-      "receiptHash": "2e6f7d8599436aaef1f135bea599c5419c5bee97a0b0a4fb48c2f53d45872abe"
+      "receiptHash": "658f4539c4e4b6855551666f7d47242dc7cc6078dc3e88e9e247664a8942549c"
     },
     "XLM": {
       "metric": "range-coverage",
@@ -836,11 +848,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 15.756152142200037,
-      "matchedMapePercent": 15.627884957319942,
+      "pointMapePercent": 15.751002229332247,
+      "matchedMapePercent": 15.621181960604494,
       "noChangeMapePercent": 11.501895338567083,
       "tapeHash": "4d00da9f485b3209c14cf10fc406881dd131a66d3931d8b86a39b6f5451c5002",
-      "receiptHash": "45842fd5bebe57ea9cefcf37413e75b2f029c56b33f5269736c47c10b2c124f8",
+      "receiptHash": "41efcd074aadae8f55aa7188168d5a4a2456f3a77ad9a6051a0aacb07ddb63ae",
       "liquidity": {
         "medianDailyNotionalUSD": 3315207.1846686257,
         "minimumUSD": 1000000,
@@ -877,11 +889,11 @@
       "cases": 20,
       "through": "2026-11-27",
       "source": "Kraken",
-      "pointMapePercent": 27.366395294045383,
-      "matchedMapePercent": 27.35356311420861,
+      "pointMapePercent": 27.34535111590973,
+      "matchedMapePercent": 27.32574830256565,
       "noChangeMapePercent": 18.137543640010705,
       "tapeHash": "e7b0a8b7c2c4a1aa828185b747286745f5f0030477b27eddd001d652fcbba6a3",
-      "receiptHash": "792431b3b0ba64cca3ceae48a93686f2dd4d14cab560e2cca4d32a2543e7e3ab",
+      "receiptHash": "69eabb132c2b4abcd4e0d76e9e74d0dfdde6f5597dff5f79253be46ddf4f2ad0",
       "liquidity": {
         "medianDailyNotionalUSD": 36739297.07870782,
         "minimumUSD": 1000000,

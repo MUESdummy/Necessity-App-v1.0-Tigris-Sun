@@ -57,3 +57,20 @@ test('the GMT forecast isolates winning-bid prices and links published evidence 
     assert.notEqual(reportFor(target.id,[],false,now).estimate,null);
     assert.throws(()=>reportFor(target.id,[{date:'2026-11-26',usd:20000,source:'https://shop.getbezel.com/listings/11111'}],true,now),/before all fees/);
 });
+
+test('a long wait before the next lot cannot erase a forecast already issued at the preceding sale',()=>{
+    const dated=['2025-11-01','2025-11-03','2025-11-10','2026-08-21'];
+    const observations=dated.map((date,i)=>({...sales[i],date,usd:[100,120,140,200][i]}));
+    const prior=analyzeSales(observations.slice(0,3),Date.parse(dated[2]+'T00:00:00Z'));
+    assert.equal(prior.estimate,120);
+    const after=analyzeSales(observations,now);
+    assert.equal(after.tests,1);assert.equal(after.mae,80);assert.equal(after.flatMae,60);assert.equal(after.hits,0);
+    assert.equal(analyzeSales(observations.slice(0,3),Date.UTC(2026,3,1)).estimate,null);
+});
+
+test('alternate venue URLs for the same sale cannot count as fresh evidence on a new date',()=>{
+    const row={date:'2026-11-25',usd:21000,priceBasis:'winning-bid',source:'https://getbezel.com/listings/381971/?campaign=test'};
+    assert.throws(()=>reportFor('gmt-126710',[row],true,now),/already included/);
+    const first={date:'2026-11-05',usd:99,source:'https://www.bonhams.com/auction/12345/lot/34a/a-title/'};
+    assert.throws(()=>reportFor('jordan-fleer',[first,{...first,date:'2026-11-20',source:'https://bonhams.com/auctions/12345/lot/34a'}],true,now),/already included/);
+});

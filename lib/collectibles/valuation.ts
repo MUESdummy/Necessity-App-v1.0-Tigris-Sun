@@ -20,9 +20,10 @@ export function analyzeSales(sales:Sale[],now:number) {
     const errors:number[] = [];
     let hits=0, directionHits=0, modelAbs=0, flatAbs=0;
     for(let i=1;i<daily.length;i++) {
-        // Evaluate the same decision rule with only previously available sales,
-        // immediately before the next distinct sale date. Same-day sales are grouped.
-        const estimated=dayPrice(daily.slice(0,i),Date.parse(daily[i].date+'T00:00:00Z'));
+        // Issue after the preceding sale date closes. The next sale may occur at
+        // any later date, so its timing cannot select which predictions are scored.
+        const issueDay=Date.parse(daily[i-1].date+'T00:00:00Z');
+        const estimated=dayPrice(daily.slice(0,i),issueDay);
         if(estimated===null)continue;
         const actual=daily[i].price,miss=Math.abs(actual-estimated);
         if(miss<=.12*estimated)hits++;
@@ -46,13 +47,33 @@ export function analyzeSales(sales:Sale[],now:number) {
     };
 }
 export type Valuation = ReturnType<typeof analyzeSales>;
+const lotPatterns:[RegExp,RegExp,string][]=[
+    [/(?:^|\.)ha\.com$/, /\/a\/(\d+-\d+)\.s$/i, ''],
+    [/(?:^|\.)ebay\.com$/, /^\/itm\/(?:[^/]+\/)?(\d{8,})$/i, 'ebay-'],
+    [/(?:^|\.)getbezel\.com$/, /^\/listings\/(\d+)$/i, 'Bezel '],
+    [/(?:^|\.)phillips\.com$/, /^\/detail\/[^/]+\/((?:[a-z]{2})?\d+)$/i, 'Phillips '],
+    [/(?:^|\.)christies\.com$/, /^\/(?:en\/)?lot\/(?:[^/]*-)?(\d+)$/i, 'Christies '],
+    [/(?:^|\.)bonhams\.com$/, /^\/auctions?\/(\d+\/lot\/\d+[a-z]?)(?:\/.*)?$/i, 'Bonhams '],
+];
+
+// Auction venues can expose the same lot under different host or title aliases.
+function lotKey(url:URL) {
+    const host=url.hostname.toLowerCase().replace(/^www\./,'');
+    const path=url.pathname.replace(/\/+$/,'');
+    for (const [domain, pattern, prefix] of lotPatterns) {
+        const match=domain.test(host) && path.match(pattern);
+        if(match)return prefix+match[1].toLowerCase();
+    }
+    return host+path;
+}
+
 export function reportFor(id:unknown, rows:unknown, attested:unknown, now=Date.now()):Valuation {
     const target = catalog.find(x=>x.id===id);
     if(!target) throw new Error('Choose a listed collectible.');
     if(!Array.isArray(rows) || rows.length>20) throw new Error('Add up to 20 completed sales.');
     if(rows.length && attested!==true) throw new Error('Confirm that the sales match the selected specification.');
     const seen=new Set(target.sales.map(s=>s.source));
-    const lots=new Set(target.sales.map(s=>s.lot));
+    const lots=new Set(target.sales.flatMap(s=>[s.lot,lotKey(new URL(s.source))]));
     const extra:Sale[]=rows.map((row,i) => {
         const bad = (msg:string):never=>{throw new Error('Sale '+(i+1)+': '+msg);};
         if(!row || typeof row!=='object')return bad('invalid record.');
@@ -67,9 +88,7 @@ export function reportFor(id:unknown, rows:unknown, attested:unknown, now=Date.n
         if(!/\d/.test(u.pathname)||u.pathname.length<6||/(?:\/search|\/sch\/|\/results)/i.test(u.pathname))return bad('use an individual sold lot rather than search results.');
         u.search='';u.hash='';
         const link=u.href.replace(/\/$/,'');
-        const heritage = /(?:^|\.)ha\.com$/.test(host) && u.pathname.match(/\/a\/(\d+-\d+)\.s$/i);
-        const ebay = /(?:^|\.)ebay\.com$/.test(host) && u.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{8,})\/?$/i);
-        const lot=heritage ? heritage[1] : ebay ? 'ebay-'+ebay[1] : link;
+        const lot=lotKey(u);
         if(seen.has(link)||lots.has(lot))return bad('this lot is already included.');
         seen.add(link);lots.add(lot);
         return {date,usd,source:link,lot,origin:'user',priceBasis:target.priceBasis};

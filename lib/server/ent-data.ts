@@ -27,11 +27,11 @@ async function dataText(url: string, media: 'json'|'csv', limit?: number, signal
     return boundedText(response,limit);
 }
 export async function getJSON(url:string, limit?:number, signal?:AbortSignal):Promise<unknown>{return JSON.parse(await dataText(url,'json',limit,signal));}
-async function load<T>(key:string, ms:number, fn:()=>Promise<T>):Promise<T|null>{
+async function load<T>(key:string, ms:number, fn:()=>Promise<T>,signal?:AbortSignal):Promise<T|null>{
     return cacheRead(`ent-v1:${key}`,ms,async()=>{
         try {return await fn();}
         catch(e){console.warn('ENT source failed',key,e instanceof Error?e.message.slice(0,110):'unknown');throw e;}
-    }) as Promise<T|null>;
+    },signal);
 }
 
 type KrakenEnvelope = { error?: unknown; result?: Record<string,unknown> };
@@ -54,7 +54,7 @@ export async function activeMarkets(signal?:AbortSignal):Promise<MarketPair[]> {
         const list=Object.keys(MARKETS).map(s=>byMarket.get(s as Market)).filter((p):p is MarketPair=>!!p);
         if(!list.length)throw new Error('No supported USD products are online');
         return {list,retrievedAt:Date.now()};
-    });
+    },signal);
     return rows&&Date.now()-rows.retrievedAt<=30*60000?rows.list.filter(m=>VERIFIED_MARKETS.has(m.symbol)):[];
 }
 export async function marketHistory(market:MarketPair,anchor:number,signal?:AbortSignal) {
@@ -62,7 +62,7 @@ export async function marketHistory(market:MarketPair,anchor:number,signal?:Abor
     const fetched=await load(`verified-usd-tape-v2:${market.symbol}:${anchor}`,ttl,async()=>{
         try{return await verifiedPriceTape(market,anchor,url=>getJSON(url,undefined,signal));}
         catch(e){cause=e;throw e;}
-    });
+    },signal);
     if(!fetched || fetched.prices.at(-1)?.at!==anchor-DAY)throw new HttpError(503,cause instanceof Error?cause.message:'Current exchange price history is being refreshed or the exchange temporarily declined access. Retry shortly; no copper was used.');
     return fetched;
 }
@@ -139,7 +139,7 @@ async function getLens(lens:MarketLens, anchor:number, lookback:number, signal?:
         } else throw new Error('Unknown evidence source');
         points=pointsBetween(points,start,anchor,lens.id==='ICSA'?90:lens.id===EU_SURVEY.id?46:300);
         return {lens:{...lens,provider,sourceUrl},points,retrievedAt:Date.now(),requestUrl:url,fingerprint:await sha256(points)};
-    });
+    },signal);
 }
 
 export async function collectLenses(anchor:number,onBatch:(complete:number,available:number)=>Promise<void>, lenses: readonly MarketLens[] = marketLenses('BTC'), symbol:Market='BTC', signal?:AbortSignal) {

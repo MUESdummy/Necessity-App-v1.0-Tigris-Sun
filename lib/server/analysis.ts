@@ -58,7 +58,8 @@ export async function analyze(instrument: Instrument, days: number, scenarioCoun
   const q=quoteList.find(x=>x.instrument===instrument),spot=q?.status==='live'?q.price:null;
   const observations:Observation[]=[...context as Observation[]];
   if(q)observations.unshift({id:'reference-price',family:0,label:INSTRUMENTS[instrument].name+' / USD',source:q.source,url:q.sourceUrl,value:q.price===null?'Unavailable':String(q.price)+' USD',observedAt:q.observedAt,fetchedAt:q.fetchedAt,status:q.status==='live'?'available':q.status,role:'measurement',origin:'coinbase',limitation:'Single exchange observation; independent corroboration and production data rights still required.'});
-  if(hist)observations.push({id:'price-history',family:0,label:'Completed daily prices',source:'Coinbase Exchange',url:hist.url,value:`${hist.rows.length} daily observations`,observedAt:new Date(hist.rows.at(-1).at).toISOString(),fetchedAt:hist.fetchedAt,status:Date.now()-Date.parse(hist.fetchedAt)>7200000?'stale':'available',role:'measurement',origin:'coinbase',limitation:'Same source as the reference price. Not a second independent origin. Candle time is bucket start.'});
+  const lastPrice=hist?.rows.at(-1);
+  if(hist&&lastPrice)observations.push({id:'price-history',family:0,label:'Completed daily prices',source:'Coinbase Exchange',url:hist.url,value:`${hist.rows.length} daily observations`,observedAt:new Date(lastPrice.at).toISOString(),fetchedAt:hist.fetchedAt,status:Date.now()-Date.parse(hist.fetchedAt)>7200000?'stale':'available',role:'measurement',origin:'coinbase',limitation:'Same source as the reference price. Not a second independent origin. Candle time is bucket start.'});
   const unique=new Set<string>();
   for(const article of news.articles||[]){
     // Exact URL deduplication is not a claim of semantic or publisher independence.

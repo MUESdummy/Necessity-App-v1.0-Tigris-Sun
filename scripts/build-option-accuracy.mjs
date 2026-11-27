@@ -50,11 +50,13 @@ function codeHash(files) {
 }
 const financeFiles=[
     'lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts',
+    'lib/core/analysis.ts','lib/core/transmission.ts','lib/core/ent-bundle.ts','lib/core/context-feeds.ts','lib/core/market-context.ts',
+    'lib/server/market-context.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
     'lib/core/ent-forecast.ts','lib/core/forecast-evidence.ts','lib/core/forecast-markets.ts','lib/core/market-sources.ts',
     'lib/core/price-tape.ts','lib/core/us-equity-tape.ts','lib/core/us-sessions.ts','lib/core/liquidity.ts',
     'lib/core/forecast-outcome.ts','lib/core/predictions.ts','lib/core/token-policy.ts','lib/core/trial.ts','lib/core/gpr.ts','lib/core/eu-survey.ts','lib/server/ent-data.ts','lib/server/ent-trial.ts'
 ];
-const eventFiles=['lib/core/event-count.ts','lib/server/event-data.ts'];
+const eventFiles=['lib/core/event-count.ts','lib/server/event-data.ts','lib/server/response-size.ts','lib/server/research-deadline.ts'];
 const started=Date.now();
 const summary={
     checkedOn:day(started), financeModel:ENT_MODEL, theoryRevision:THEORY_REVISION, financeCodeHash:codeHash(financeFiles),

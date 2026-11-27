@@ -10,7 +10,7 @@ export const manuscriptSources = {
         sha256: '81a1b752601077e8e1c978e8549e32300c877cf67524a7d496ba09b04447cd88',
         url: theoryTree + encodeURIComponent('ENT— Complete Manuscript. K84.  .pdf'),
     },
-    seri: {
+    ethicalStructurism: {
         title: 'AI Ethical Structurism',
         pages: '2–3',
         sha256: 'dcaa3c04770b8fb569b2668aeafc1a67d045cfda4878c6aeffe5d5dfc75e099f',
@@ -25,7 +25,7 @@ export function reviewMarketEvidence(
     const unchanged = backtest.noChange;
     const price = backtest.ent;
     return {
-        schemaVersion: 1,
+        schemaVersion: 2,
         manuscripts: manuscriptSources,
         financialThreshold: 'training-state-75th-percentile',
         seriAssessment: 'unmeasured',
@@ -36,4 +36,10 @@ export function reviewMarketEvidence(
         contextUnavailable: context.checks.filter(s => s.status === 'unavailable').map(s => s.source),
     } as const;
 }
-export type ForecastEvidenceReview = ReturnType<typeof reviewMarketEvidence>;
+type CurrentEvidenceReview = ReturnType<typeof reviewMarketEvidence>;
+type ArchivedManuscripts = {
+    k84: typeof manuscriptSources.k84;
+    seri: typeof manuscriptSources.ethicalStructurism;
+};
+export type ForecastEvidenceReview = CurrentEvidenceReview |
+    (Omit<CurrentEvidenceReview,'schemaVersion'|'manuscripts'> & {schemaVersion:1;manuscripts:ArchivedManuscripts});

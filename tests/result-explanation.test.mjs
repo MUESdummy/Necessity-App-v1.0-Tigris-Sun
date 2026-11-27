@@ -29,6 +29,10 @@ test('market follow-up distinguishes source directions, the actual model compari
     const e=marketExplanation(f);
     assert.match(e.mechanics,/0.810 fell below.*0.870/);
     assert.match(e.validation,/12 fell inside/);
+    const threshold=answersFor(e,'How was the threshold chosen?')[0];
+    assert.match(threshold.text,/greater than one.*maxima from null or baseline/);
+    assert.match(threshold.text,/0\.870 is the 75th percentile.*can fall below one/);
+    assert.equal(threshold.source.label,'ENT Practical Application, sections 2 and 5');
     assert.match(answersFor(e,'Where did GPRD come from?')[0].text,/45 on 2026-11-20/);
     assert.match(answersFor(e,'What does the risk cascade imply?').map(a=>a.text).join(' '),/one-unit shock/);
     assert.equal(answersFor(e,'Where are your sources?')[0].source.url,f.historyUrl);
@@ -42,7 +46,14 @@ test('market follow-up distinguishes source directions, the actual model compari
     assert.match(answersFor(reviewed,'direction')[0].text,/10 of 20/);
     assert.match(answersFor(reviewed,'direction')[0].text,/7 cases, tied in 0/);
     assert.equal(answersFor(reviewed,'K84')[0].source.url,manuscriptSources.k84.url);
-    assert.match(answersFor(reviewed,'SERI')[0].text,/unmeasured/);
+    const seriAnswer=answersFor(reviewed,'SERI')[0];
+    assert.equal(seriAnswer.heading,'Structural Ethics Readiness Index (SERI)');
+    assert.match(seriAnswer.text,/unmeasured/);
+    assert.match(seriAnswer.source.url,/SERI-ENT-Structural-Ethics/);
+    assert.equal(answersFor(reviewed,'contradiction entropy')[0].source.url,manuscriptSources.ethicalStructurism.url);
+    const oldReceipt=marketExplanation({...f,state:{...f.state,resilience:.93,persistence:.05},evidenceReview:{
+        schemaVersion:1,manuscripts:{k84:manuscriptSources.k84,seri:manuscriptSources.ethicalStructurism}}});
+    assert.equal(answersFor(oldReceipt,'contradiction entropy')[0].source.url,manuscriptSources.ethicalStructurism.url);
 });
 test('the research deadline covers a stalled operation and checks time after synchronous work',async()=>{
     let aborted=false;

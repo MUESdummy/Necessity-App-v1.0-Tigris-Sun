@@ -3,11 +3,7 @@ export { boundedText, boundedBytes } from './response-size';
 import { env } from 'cloudflare:workers';
 import { db } from './db';
 import { INSTRUMENTS, type Instrument } from '../core/research';
-type Cached = {
-    payload: string | null;
-    fetched_at: number;
-    lease_until: number;
-};
+import { readSharedFeed } from './feed-cache';
 export type Quote = {
     instrument: string;
     name?: string; unit?: string;
@@ -19,24 +15,8 @@ export type Quote = {
     status: 'live' | 'stale' | 'unavailable';
     reason?: string;
 };
-export async function cacheRead(key: string, ttl: number, fetcher: () => Promise<unknown>) {
-    const now = Date.now(), database = db();
-    let cached = await database.prepare('SELECT payload,fetched_at,lease_until FROM feed_cache WHERE key=?').bind(key).first<Cached>();
-    if (cached?.payload && now - cached.fetched_at < ttl)
-        return JSON.parse(cached.payload);
-    const acquired = await database.prepare('INSERT INTO feed_cache (key,payload,fetched_at,lease_until) VALUES (?,NULL,0,?) ON CONFLICT(key) DO UPDATE SET lease_until=excluded.lease_until WHERE feed_cache.lease_until<=? RETURNING key').bind(key, now + 20000, now).first();
-    if (!acquired)
-        return cached?.payload ? JSON.parse(cached.payload) : null;
-    try {
-        const result = await fetcher();
-        await database.prepare('UPDATE feed_cache SET payload=?,fetched_at=?,lease_until=0 WHERE key=? AND lease_until=?').bind(JSON.stringify(result), Date.now(), key, now + 20000).run();
-        return result;
-    }
-    catch {
-        // Throttle failed feeds as well; never rewrite old observation timestamps.
-        await database.prepare('UPDATE feed_cache SET lease_until=? WHERE key=? AND lease_until=?').bind(Date.now() + Math.min(ttl, 30000), key, now + 20000).run();
-        return cached?.payload ? JSON.parse(cached.payload) : null;
-    }
+export function cacheRead<T>(key:string,ttl:number,fetcher:()=>Promise<T>,signal?:AbortSignal) {
+    return readSharedFeed(db(),key,ttl,fetcher,signal);
 }
 export async function fetchJSON(url: string) {
     const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6500) });
@@ -48,7 +28,7 @@ export async function fetchJSON(url: string) {
     return JSON.parse(text);
 }
 export async function marketQuotes(): Promise<Quote[]> {
-    const cryptoQuotes = await Promise.all((['BTC', 'ETH'] as const).map(async (instrument) => {
+    const cryptoQuotes = await Promise.all((['BTC', 'ETH'] as const).map(async (instrument):Promise<Quote> => {
         const item = INSTRUMENTS[instrument], sourceUrl = `https://api.exchange.coinbase.com/products/${item.product}/ticker`;
         const cached = await cacheRead(`quote:${instrument}`, 30000, async () => {
             const quote = await fetchJSON(sourceUrl);

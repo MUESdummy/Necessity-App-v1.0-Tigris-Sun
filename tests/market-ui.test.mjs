@@ -99,3 +99,30 @@ test('stale or under-threshold quotes have no consent or commitment control',()=
         assert.doesNotMatch(html,/id="copper-agreement"|Confirm and lock one copper/);
     }
 });
+
+test('each collectible picker has a separate text label linked to its select',()=>{
+    const filename=resolve(root,'app/ui/collectibles-desk.tsx');
+    const source=ts.createSourceFile(filename,readFileSync(filename,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+    const labels=new Set(),selects=new Set();
+    function visit(node){
+        if(ts.isJsxElement(node)){
+            const opening=node.openingElement;
+            const tag=opening.tagName.getText(source);
+            if(tag==='label'||tag==='select'){
+                const attribute=opening.attributes.properties.find(prop=>ts.isJsxAttribute(prop)&&prop.name.getText(source)===(tag==='label'?'htmlFor':'id'));
+                const value=attribute?.initializer;
+                if(value&&ts.isStringLiteral(value)&&value.text.startsWith('collectible-')){
+                    if(tag==='label') {
+                        assert.ok(node.children.every(child=>ts.isJsxText(child)||ts.isJsxExpression(child)),value.text+' label includes a nested control');
+                        labels.add(value.text);
+                    }else selects.add(value.text);
+                }
+            }
+        }
+        ts.forEachChild(node,visit);
+    }
+    visit(source);
+    const fields=new Set(['collectible-category','collectible-brand','collectible-item']);
+    assert.deepEqual(labels,fields);
+    assert.deepEqual(selects,fields);
+});

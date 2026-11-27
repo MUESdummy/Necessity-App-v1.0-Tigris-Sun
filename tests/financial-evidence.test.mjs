@@ -33,6 +33,7 @@ test('the evidence review records source exclusions, observed losses and exact m
     assert.deepEqual(review.numericalInputs,['rates']);
     assert.deepEqual(review.excludedInputs,['missing']);
     assert.deepEqual(review.contextUnavailable,['news']);
+    assert.equal(review.schemaVersion,2);
     assert.equal(review.seriAssessment,'unmeasured');
     assert.equal(review.financialThreshold,'training-state-75th-percentile');
     const manifest=JSON.parse(readFileSync(new URL('../public/ent-bundle/manifest.json',import.meta.url)));

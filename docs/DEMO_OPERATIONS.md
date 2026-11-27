@@ -16,3 +16,19 @@ Use the Site owner connection and a linked automation. Get the linked Site and i
 4. Check completed, aggregate settlement counts and provider acceptance/retry counts. Do not retry an already successful ticket. A transient provider or feed failure is retried on a later run. Never log emails or retry failures by sending manual messages.
 
 No recurring schedule is implied by a build: provision and verify the link on the deployed Site. Retain the same schedule across future revisions. Execution on each signup browser's next visit is not an unattended reminder. Older v1/v2 guest receipts have no new escrow or email contract.
+
+## Build and verify
+
+Install Node 22.13 or later, Python 3, Git and the pnpm version in package.json. Run these checks from the source checkout.
+
+```sh
+pnpm install --frozen-lockfile
+node --experimental-strip-types --test tests/*.test.mjs
+python3 -m unittest discover -s tests -p '*test*.py'
+node node_modules/typescript/bin/tsc --noEmit
+pnpm build
+```
+
+For development run `pnpm dev`. A deployed Worker needs the D1 binding named DB, the checked-in migrations applied in order, and a trusted identity gateway. The gateway must authenticate the visitor and replace all client-supplied identity headers. Local mock authentication is for development. Configure server secrets through the host as described in [.env.example](../.env.example). Independent deployments must supply their own bindings and access configuration.
+
+Each build packages the same portable source into a ZIP and a single-commit Git bundle under `public/source/`. The bundle can be cloned offline with `git clone --branch main necessity-source.bundle necessity`. The source includes tests, lockfile, adapters, schema, migrations and the build configuration. Customer records, deployment credentials and runtime state are excluded. Original application code is MIT licensed. Third-party assets retain their own licenses.

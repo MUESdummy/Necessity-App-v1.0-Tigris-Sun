@@ -70,8 +70,8 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
     const details:ExplanationDetail[]=strongest.map(s=>({label:s.domain,terms:[s.domain,s.id,s.family,s.provider],source:{label:s.provider,url:s.sourceUrl},
         answer:`${s.provider} recorded ${s.value} on ${day(s.latest)}. The input scored ${signed(s.score)} after its source-specific transformation and ${s.lag}-day publication lag. ${s.interpretation} Related inputs share a family when support and disruption are calculated.`}));
     for(const s of f.scenarios.slice(1))details.push({label:s.name,terms:[s.name],answer:`${s.assumption} Under those inputs the estimate was ${price(s.estimate)}, with a range of ${price(s.lower)}–${price(s.upper)}. The recorded base estimate was ${price(f.estimate)}.`});
-    details.push({label:'ENT theory and its market adaptation', terms:['ent','axiom','axioms','theory','coherence','persistence'],
-        answer:`The Practical Application paper defines coherence as support divided by disruption plus a positive offset, and describes how a persistent state responds as coherence crosses a boundary. This financial model uses measured proxies and a seven-observation memory half-life. Its boundary of ${f.state.threshold.toFixed(3)} is an ordinary training quantile. The paper's threshold procedure uses maxima under a specified null distribution, so the financial boundary has no calibrated false-alarm rate.`,
+    details.push({label:'ENT theory and its market adaptation', terms:['ent','axiom','axioms','theory','coherence','persistence','threshold','thresholds'],
+        answer:`The Practical Application paper defines coherence as support divided by disruption plus a positive offset, and describes how a persistent state responds as coherence crosses a boundary. This financial model uses measured proxies and a seven-observation memory half-life. The paper requires a threshold greater than one and calibrates it using the maxima from null or baseline runs at a chosen false-alarm rate. The financial boundary of ${f.state.threshold.toFixed(3)} is the 75th percentile of ordinary training states. It can fall below one and carries no calibrated false-alarm rate.`,
         source:{label:'ENT Practical Application, sections 2 and 5',url:`https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/${f.theoryRevision}/ENT%20Practical%20Application.%20.pdf`}});
     if(f.backtest.diagnostics){
         const d=f.backtest.diagnostics, flat=d.versusNoChange, matched=d.versusStandard;
@@ -79,13 +79,18 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
             answer:`The model correctly anticipated an increase, decrease or unchanged close in ${d.directionHits} of ${d.cases} cases. Its estimated close was nearer the outcome than the last close in ${flat.closer} cases, tied in ${flat.tied} and farther away in ${flat.farther}. Compared with the fitted model using the same inputs without the ENT terms, those counts were ${matched.closer}, ${matched.tied} and ${matched.farther}.`});
     }
     if(f.evidenceReview){
-        const {k84,seri}=f.evidenceReview.manuscripts;
+        const manuscripts=f.evidenceReview.manuscripts;
+        const {k84}=manuscripts;
+        const ethicalPaper='ethicalStructurism' in manuscripts?manuscripts.ethicalStructurism:manuscripts.seri;
         details.push({label:'How the manuscript informs this forecast',terms:['k84','manuscript','resilience'],
             answer:`K84 distinguishes a system's state relative to a threshold from the way that state persists over time. This market adaptation fits its boundary from earlier observations. In this result the ratio to that boundary was ${f.state.resilience.toFixed(3)}, and the separate persistence state was ${f.state.persistence.toFixed(3)}. Both feed the price fit. The held-out comparison measures whether those extra terms helped.`,
             source:{label:`${k84.title}, pp. ${k84.pages}`,url:k84.url}},
-        {label:'What Ethical Structurism can measure here',terms:['ethical structurism','ethics','seri','contradiction entropy'],
-            answer:'The paper describes a test of an AI system using paired prompts and token probabilities. This market calculation observes prices and indicators. It collects none of the prompt measurements needed to estimate the paper’s ethical resilience index (SERI). Its value is unmeasured for this receipt.',
-            source:{label:`${seri.title}, pp. ${seri.pages}`,url:seri.url}});
+        {label:'Testing contradiction in AI outputs',terms:['ethical structurism','ethics','contradiction entropy'],
+            answer:'The Ethical Structurism paper proposes estimating how an AI system responds to contradictions by comparing its token probabilities on paired prompts. This market calculation uses prices and indicators. Response entropy remains unmeasured for this receipt.',
+            source:{label:`${ethicalPaper.title}, Appendix A`,url:ethicalPaper.url}},
+        {label:'Structural Ethics Readiness Index (SERI)',terms:['seri','structural ethics readiness index'],
+            answer:'The companion SERI framework tests AI systems for recursion containment, susceptibility to drift, stability after a disturbance, symbolic overreach and traceability of external effects. This market run conducts no AI stress tests. SERI remains unmeasured for this receipt.',
+            source:{label:'SERI v0.1 framework, abstract and §1',url:'https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/94026dac23143f902b0b96bbf755ff81fac59de8/SERI%E2%80%94%20AI%20Ethics%20Framework%20(ENT).pdf'}});
     }
     if(f.research){
         for(const check of f.research.checks){

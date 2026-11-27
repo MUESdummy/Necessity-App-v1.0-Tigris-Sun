@@ -34,7 +34,13 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const anchor=Math.floor(begin/DAY)*DAY, minimum=MIN_ALIGNED+LOOKBACK+CHANGE_DAYS;
     async function pricesForMarket(){
         if(isUSMarket(symbol)){
-            try { return await usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal)); }
+            try {
+                const referenceAt=lastUSReference(anchor);
+                const tape=await cacheRead('us-usd-tape:v1:'+symbol+':'+referenceAt,4*3_600_000,
+                    ()=>usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal)),signal);
+                if(tape?.prices.at(-1)?.at!==referenceAt-DAY)throw new Error('Missing required session');
+                return tape;
+            }
             catch { throw new HttpError(503,'The price provider could not verify the complete USD trading-session history for '+symbol+'. Please retry. No copper was used.'); }
         }
         const active=await activeMarkets(signal);
@@ -108,7 +114,7 @@ async function cachedCheck(symbol:Market,signal:AbortSignal) {
     const cached = await cacheRead(`history-check:${ENT_MODEL}:${cutoff}:${symbol}`, ttl, async () => {
         try { return await checkHistory(symbol,signal); }
         catch (error) { cause = error; throw error; }
-    }) as Awaited<ReturnType<typeof checkHistory>> | null;
+    },signal);
     if (cached && cached.referenceAt === (isUSMarket(symbol)?lastUSReference(cutoff):cutoff) && cached.instrument === symbol) return cached;
     if (cause instanceof HttpError) throw cause;
     throw new HttpError(503,'The historical check is temporarily unavailable. Please retry shortly.');

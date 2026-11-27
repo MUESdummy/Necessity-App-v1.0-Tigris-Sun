@@ -24,12 +24,12 @@ export function CollectiblesDesk() {
     return <section className={'trial-result '+styles.desk} aria-labelledby="collectibles-title">
         <h2 id="collectibles-title">Auction sale comparison</h2>
         <p>Compare completed auction sales for the same edition, grade or reference. All prices are in U.S. dollars.</p>
-        <label>Collection<select value={category} onChange={e=>{setCategory(e.target.value as Category);setMaker('');setId('');}}>
-            <option value="">Choose a collection</option>{Object.entries(categories).map(([k,title])=><option key={k} value={k}>{title}</option>)}</select></label>
-        {category==='watches' && <label>Watch brand<select value={maker} onChange={e=>{setMaker(e.target.value);setId('');}}>
-            <option value="">Choose a brand</option>{[...new Set(catalog.flatMap(x=>x.maker?[x.maker]:[]))].map(b=><option key={b}>{b}</option>)}</select></label>}
-        {options.length>0 && <label>{category==='watches'?'Watch model':'Item'}<select value={id} onChange={e=>setId(e.target.value)}>
-            <option value="">Choose {category==='watches'?'a model':'an item'}</option>{options.map(o=><option key={o.id} value={o.id}>{o.title} · {accuracy(analyzeSales(o.sales,Date.now()))}</option>)}</select></label>}
+        <div className={styles.picker}><label htmlFor="collectible-category">Collection</label><select id="collectible-category" value={category} onChange={e=>{setCategory(e.target.value as Category);setMaker('');setId('');}}>
+            <option value="">Choose a collection</option>{Object.entries(categories).map(([k,title])=><option key={k} value={k}>{title}</option>)}</select></div>
+        {category==='watches' && <div className={styles.picker}><label htmlFor="collectible-brand">Watch brand</label><select id="collectible-brand" value={maker} onChange={e=>{setMaker(e.target.value);setId('');}}>
+            <option value="">Choose a brand</option>{[...new Set(catalog.flatMap(x=>x.maker?[x.maker]:[]))].map(b=><option key={b}>{b}</option>)}</select></div>}
+        {options.length>0 && <div className={styles.picker}><label htmlFor="collectible-item">{category==='watches'?'Watch model':'Item'}</label><select id="collectible-item" value={id} onChange={e=>setId(e.target.value)}>
+            <option value="">Choose {category==='watches'?'a model':'an item'}</option>{options.map(o=><option key={o.id} value={o.id}>{o.title} · {accuracy(analyzeSales(o.sales,Date.now()))}</option>)}</select></div>}
         {target && <EvidenceForm key={target.id} item={target}/>}
     </section>;
 }
@@ -89,7 +89,7 @@ function EvidenceForm({item}:{item:Collectible}) {
                 mechanics:'Combine sales from the same date using the median, then take the median of up to the last five qualifying dates. The projected change compares that estimate with the latest date median. The historical change compares the first and last observations.',
                 assumptions:'Each lot must match this specification: '+item.specification+ (item.priceBasis==='winning-bid'?' This reference uses winning bids before fees.':' Public auction prices include the buyer’s premium where applicable.')+' User-submitted transactions are self-attested.',
                 counterevidence:'The archive is a selected sample. Unsold lots, private deals and differences in provenance or condition can materially change the market value.',
-                validation:accuracy(report)+'. Each test estimated the next sale-date median using earlier observations, with the same three-date minimum, 365-day window, 90-day freshness check and five-date cap as the current forecast. Gaps vary and a small historical hit count cannot establish prospective accuracy.',
+                validation:accuracy(report)+'. Each historical forecast was issued at the close of a matching sale date, using up to five earlier or same-day date medians within a year and at least three qualifying dates. It was scored on the next observed sale however long the wait. Today’s forecast can fall between sales and requires a date within 90 days. Small historical samples and irregular auction intervals limit how well these scores describe a new forecast.',
                 connections:connections[item.category],
                 sources:report.sales.map(s=>({label:s.date+' · '+usd(s.usd)+' · '+(s.origin==='archive'?s.lot:'user evidence'),url:s.source})),
             }}/>
