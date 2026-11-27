@@ -1,6 +1,6 @@
 # Necessity · Tigris Sun
 
-Open a fresh research workspace and choose Markets, ETFs, World events, Social and societal predictions, or Collectibles. Each field asks for a specific instrument, region, indicator or item and shows the evidence available for that selection. Public research is free. The signed-in financial demo uses an internal ledger of private, nontransferable copper credits.
+Research workspace and choose Markets, ETFs, World events, Social and societal predictions, or Collectibles. Each field asks for a specific instrument, region, indicator or item and shows the evidence available for that selection. Public research is free. The signed-in financial demo uses an internal ledger of private, nontransferable copper credits.
 
 [Open the live demo](https://necessity-markets.c9f6jspny4.chatgpt.site) · [Download the public source](https://necessity-markets.c9f6jspny4.chatgpt.site/source/necessity-source.zip) · [Download the Git bundle](https://necessity-markets.c9f6jspny4.chatgpt.site/source/necessity-source.bundle) · [GitHub repository](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun)
 
