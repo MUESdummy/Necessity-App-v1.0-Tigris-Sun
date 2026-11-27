@@ -10,10 +10,10 @@ test('event answers use this specific source, counted target, recorded benchmark
     const r={...eventEstimate(Array(EVENT_DAYS).fill(1)),target:'faa-proposals',issuedAt:'2026-11-27',observedStart:'2026-06-11',observedEnd:'2026-11-26',
         latestEvent:'2026-11-25',targetStart:'2026-11-28',targetEnd:'2026-12-04',source:'Federal Register',sourceUrl:'https://www.federalregister.gov/'};
     const e=eventExplanation(r);
-    assert.match(e.summary,/7.00 proposed-rule documents/);
-    assert.match(e.assumptions,/interpretation/);
-    assert.match(answersFor(e,'What agency did you use?')[0].text,/FAA proposed rules/);
-    assert.match(answersFor(e,'how accurate was it?')[0].text,/16 disjoint/);
+    assert.match(e.summary,/7 notices about proposed rules/);
+    assert.match(e.assumptions,/testable adaptation/);
+    assert.match(answersFor(e,'What agency did you use?')[0].text,/US aviation rules · FAA/);
+    assert.match(answersFor(e,'how accurate was it?')[0].text,/52 of 52 separate weeks/);
     assert.match(answersFor(e,'Why?', 'how accurate was it?')[0].text,/coverage of Federal Register/);
     assert.match(answersFor(e,'What are the assumptions?')[0].text,/coverage of Federal Register/);
     assert.ok(resultQuestions.every(q=>answersFor(e,q.question).length));

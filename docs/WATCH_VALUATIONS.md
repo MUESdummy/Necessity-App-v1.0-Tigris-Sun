@@ -1,6 +1,8 @@
 # Watch valuation: user-supplied realized sales
 
-`/watches` accepts first-party auction lot records entered by a signed-in visitor. A valuation request is processed on the server and is not written to the customer ledger or emailed. It costs no copper. Cross-market data is obtained by the same fixed-source adapters as crypto, but no crypto price coefficient is applied to a watch.
+> Archived beta feature. Explore now opens Markets and Global events. The former watch valuation and collectibles issuance endpoints return HTTP 410. The evidence contract below describes the earlier tool.
+
+The former `/watches` desk accepted first-party auction lot records entered by a signed-in visitor. A valuation request is processed on the server and is not written to the customer ledger or emailed. It costs no copper. Cross-market data is obtained by the same fixed-source adapters as crypto, but no crypto price coefficient is applied to a watch.
 
 **Evidence contract.** The submitter checks exact full reference and configuration (including dial, material, production variant), condition, matching box/papers, no exceptional provenance and buyer-premium-inclusive realized USD amount (before tax/shipping). The application checks inputs, not whether the auction house agrees with the transcription. It never fetches user-supplied URLs. It accepts supported canonical Phillips, Christie's, Bonhams and Sotheby's lot links only. Five to twenty distinct lot links, two or more auction houses, at least three sale dates spanning at least 14 days, all within 180 days and with at least one within 60 days are required. Asking prices, foreign exchange conversions and synthetic data are not a substitute.
 

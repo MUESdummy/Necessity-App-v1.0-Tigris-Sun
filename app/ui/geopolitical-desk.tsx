@@ -1,74 +1,75 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
-import {gprRegions,GPR_METHOD,type GprRegion,type GprResult} from '@/lib/core/geopolitics';
-import scores from '@/lib/core/gpr-scores.json';
+import {shippingRoutes,type ShippingRoute} from '@/lib/core/shipping';
+import {trackRecord} from '@/lib/core/track-record';
+import type {ShippingReport} from '@/lib/server/shipping-context';
 import {ResultExplanation} from './result-explanation';
-import type {RegionalContext} from '@/lib/server/gpr-context';
 
-type Report=GprResult&{context:RegionalContext[];publication:string;retrievedOn:string};
-const format=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:3});
-export function GeopoliticalDesk(){
-    const [region,select]=useState<GprRegion|''>(''), [result,setResult]=useState<Report|null>(null);
-    const [busy,setBusy]=useState(false),[error,setError]=useState('');
+const connections:Record<ShippingRoute,string>={
+    suez:'Ships travelling between Europe and Asia can divert around southern Africa. A sustained fall at Suez could lengthen some journeys and raise fuel costs. Compare the Cape count before inferring a diversion.',
+    cape:'A rise in crossings around southern Africa can coincide with diversions from Suez. Other voyages also pass the Cape, so a higher count alone cannot tell us why a ship took this route.',
+    panama:'If canal traffic slows, some cargo may shift to another route or arrive later. Water levels, booking slots and cargo demand can each affect traffic.',
+    malacca:'This passage connects the Indian Ocean and the western Pacific. Unexpected changes in commercial traffic could affect delivery schedules. Freight rates also depend on spare capacity and demand.',
+};
+export function GeopoliticalDesk() {
+    const [route,select]=useState<ShippingRoute|''>('');
+    const [report,setReport]=useState<ShippingReport|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
     const active=useRef<AbortController|null>(null);
     useEffect(()=>()=>active.current?.abort(),[]);
     async function run(){
-        if(!region)return;
-        const task=new AbortController();
-        active.current?.abort();active.current=task;
-        setResult(null);setBusy(true);setError('');
-        try{
-            const res=await fetch('/api/geopolitics?region='+region,{signal:AbortSignal.any([task.signal,AbortSignal.timeout(40000)]),cache:'no-store'});
-            if(!res.ok){
-                const failure=await res.json() as {error?:string};
-                throw new Error(failure.error||'Could not verify the report.');
-            }
-            const data=await res.json() as Report;
-            if(data.region!==region||!Number.isFinite(data.estimate)||!Array.isArray(data.context))throw new Error('The response did not match this region.');
-            if(!task.signal.aborted)setResult(data);
-        }catch(e){if(!task.signal.aborted)setError(e instanceof Error?e.message:'The source is unavailable. Try again.');}
-        finally{if(!task.signal.aborted)setBusy(false);}
+        if(!route)return;
+        active.current?.abort();
+        const ctrl=new AbortController();active.current=ctrl;
+        setError('');setReport(null);setBusy(true);
+        try {
+            const response=await fetch('/api/geopolitics?route='+route,{method:'POST',headers:{'Content-Type':'application/json'},
+                body:'{}',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(53_000)]),cache:'no-store'});
+            const payload=await response.json() as ShippingReport|{error?:string};
+            if(!response.ok || !('shipping' in payload))throw new Error('error' in payload && payload.error || 'Shipping records are temporarily unavailable.');
+            if(payload.shipping?.route!==route || !Number.isFinite(payload.shipping.estimate)||!Array.isArray(payload.context))throw new Error('This forecast did not match the route.');
+            if(!ctrl.signal.aborted)setReport(payload);
+        }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:'The forecast is unavailable.');}
+        finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
-    return <section className="trial-result"><h2>Geopolitical news coverage</h2>
-        <p className="body-copy">Estimate how prominently geopolitical risk will feature in newspapers next month. Pick a place to see its historical range accuracy.</p>
-        <label className="field-label" htmlFor="gpr-region">Region or country</label>
-        <select className="market-selector" id="gpr-region" value={region} disabled={busy} onChange={e=>{select(e.target.value as GprRegion|'');setResult(null);setError('');}}>
-            <option value="">Choose a place</option>
-            {(Object.entries(gprRegions) as [GprRegion,string][]).map(([key,name])=>{
-                const s=scores[key];
-                return <option key={key} value={key}>{name} · {Math.round(100*s.hits/s.n)}% in range ({s.hits}/{s.n} months through {s.end})</option>;
-            })}
+    return <section className="trial-result"><h2>How busy will this shipping route be?</h2>
+        <p>Choose a route to estimate next week’s commercial ship crossings. Each route has years of public daily records from IMF and Oxford’s PortWatch project.</p>
+        <label className="field-label" htmlFor="shipping-route">Shipping route</label>
+        <select id="shipping-route" className="market-selector" value={route} disabled={busy} onChange={e=>{select(e.target.value as ShippingRoute|'');setReport(null);setError('');}}>
+            <option value="">Choose a route</option>
+            {(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}
         </select>
-        {region&&<p className="muted-note" aria-live="polite">In earlier tests through {scores[region].end}, the forecast range included {scores[region].hits} of {scores[region].n} monthly outcomes for {gprRegions[region]}.</p>}
-        <p className="muted-note">Country targets use the share of articles mentioning the country or its cities. The worldwide target uses the publisher’s normalized index. Free research.</p>
-        <Button className="calculate-button" type="button" disabled={!region||busy} onClick={run}>{busy?'Checking the monthly publication…':'Estimate next month’s coverage'}</Button>
+        <Button className="calculate-button" type="button" disabled={!route||busy} onClick={run}>{busy?'Checking shipping records…':'Estimate next week’s crossings'}</Button>
         {error&&<p role="alert" className="error">{error}</p>}
-        {result&&<GeopoliticalResult data={result}/>}
+        {report&&<ShippingResult report={report}/>}
     </section>;
 }
-function GeopoliticalResult({data:r}:{data:Report}){
-    const baseBetter=r.flatMae<r.mae;
-    const comparison=r.mae<r.localMae?'lower':'equal or higher';
-    const validation='Over '+r.cases+' past target months ('+r.firstTest+' through '+r.lastTest+'), mean absolute error was '+format(r.mae)+' '+r.errorUnit+'. Carrying the last value forward missed by '+format(r.flatMae)+' on average. The range covered '+r.coverage+' of '+r.cases+' outcomes.';
-    return <div aria-live="polite"><h3>{r.name} · {r.target}</h3><div className="forecast-price">{format(r.estimate)} {r.unit}</div>
-        <p>Last published value in {r.latest} was {format(r.reference)}. Historical-error range for {r.target} is {format(r.lower)} to {format(r.upper)} {r.unit}.</p>
-        <p>{validation}</p><p className="muted-note">{r.publication==='verified archive'?'The live source was unavailable. Using the verified publisher file downloaded on ':'Publisher file checked on '}{r.retrievedOn}.</p>
+export function ShippingResult({report}:{report:ShippingReport}) {
+    const r=report.shipping;
+    const record=trackRecord(r.hits,r.cases);
+    const forecast='Expect about '+Math.round(r.estimate)+' commercial crossings at '+r.name+' from '+r.targetStart+' to '+r.targetEnd+'.';
+    const why='The last four observed weeks averaged about '+Math.round(r.recent)+' crossings per week. The 13-week average was about '+Math.round(r.baseline)+'. '+(r.thresholdUsed?'The shift in recent traffic was large and persistent enough to use the four-week rate.':'The forecast uses the 13-week rate because the recent shift or its past track record was too weak.');
+    const validation='The predicted range included the recorded traffic in '+r.hits+' of '+r.cases+' earlier weeks. The forecasts missed the count by about '+Math.round(r.mae)+' crossings on average. Repeating the benchmark average missed by '+Math.round(r.baselineMae)+'.';
+    const records={label:'PortWatch · daily ship counts',url:r.sourceUrl};
+    return <div aria-live="polite"><h3>{forecast}</h3>
+        <p>Past variation suggests a range of {r.lower}–{r.upper} crossings. The last recorded week had {r.lastWeek}.</p>
+        {r.sourceMode==='dated-publication'&&<p className="muted-note">PortWatch could not be reached for this run. These counts run through {r.observedEnd}, from the publisher file checked on {r.sourceCheckedAt.slice(0,10)}.</p>}
+        <p>{record?.description}</p>
         <ResultExplanation explanation={{
-            summary:'The model found twelve earlier months with similar local coverage and worldwide reporting of threats and acts. It applied their middle change to the latest published level. '+(baseBetter?'In this test, keeping the last value was more accurate on average.':'The point estimate matched or improved on keeping the last value in this test.'),
-            mechanics:'Each month is compared with its own trailing twelve-month level using log(1 + value). Distances use median absolute deviations from the preceding candidate months. The twelve nearest matches among 120 eligible past origins are equally weighted by taking their median log change. Each historical origin uses only outcomes observable by that origin. The forecast is '+r.horizon+' months beyond the last published reading, targeting the next full calendar month. The range uses signed residual quantiles from 36 earlier resolved forecasts.',
-            assumptions:'ENT motivates asking whether a pattern persists across contexts and survives removing a link. This statistical analogy assumes similar coverage regimes can recur. Historical tests use the current revised publication. Original release dates and contemporaneous article counts can differ.',
-            counterevidence:'Using local coverage alone gives '+format(r.localEstimate)+' '+r.unit+' now. The full model had '+comparison+' error than that reduced model ('+format(r.mae)+' versus '+format(r.localMae)+' '+r.errorUnit+'). Editorial choices, unexpected events and revisions can break the pattern.',
-            connections:'Reporting about threats can precede policy responses. A disruption can affect shipping and trade and then domestic prices. The dated economic observations below describe exposure. The model has estimated neither that transmission nor the probability of conflict.',
-            validation,details:[
-                {label:'What the country reading means',terms:['press','newspaper','conflict','country','bias'],answer:r.region==='GLOBAL'?'The worldwide index tracks the prominence of geopolitical-risk articles. The reference period 1985–2019 averages 100. A value of 150 indicates news coverage above that reference average.':'The value is the percentage of the source newspapers’ articles matching both the geopolitical-risk search and the place name or a major city. It is sensitive to what the newspapers cover.',source:{label:'Publisher’s definition',url:GPR_METHOD}},
-                {label:'Threat and act inputs',terms:['threats','acts','inputs','drivers'],answer:'The last published threat index was '+format(r.threats)+' and the acts index was '+format(r.acts)+'. Removing both changes the estimate from '+format(r.estimate)+' to '+format(r.localEstimate)+' '+r.unit+'. The averaged historical error changes from '+format(r.mae)+' to '+format(r.localMae)+' '+r.errorUnit+'.'},
-                ...r.context.map(x=>({label:x.title,terms:x.title.startsWith('Trade')?['trade','imports','exports','shipping']:['inflation','prices','economic'],answer:(x.value===null?'No recent value was verified.':format(x.value)+'% in '+x.year+'.')+' '+x.meaning,source:{label:'World Bank observations',url:x.url}})),
-            ],sources:[{label:'Caldara & Iacoviello · definitions, data and revisions',url:GPR_METHOD},{label:'Monthly observations used for the run',url:r.source},{label:'ENT · seven structural constraints',url:'/ent-bundle/seven-constraints.txt'},...r.context.map(x=>({label:x.title,url:x.url}))],
+            summary:why,
+            mechanics:'We used daily commercial crossing counts from '+r.observedStart+' through '+r.observedEnd+'. The ENT-inspired rule looks for three of four recent weeks on the same side of the previous 48 weeks’ usual level. The change must exceed three quarters of past weekly deviations. We only use the adjusted rate when it has beaten the 13-week average across 26 earlier forecasts. The range comes from 52 previously resolved errors. Each test waits as many days for a published count as today’s run.',
+            assumptions:'PortWatch estimates crossings from ship-position broadcasts. Missing signals, revised records and altered sailing patterns can affect comparability. A crossing is a passage, not a unique cargo, its value, or its destination.',
+            counterevidence:'Last-minute weather, water restrictions, changes in insurance costs or unexpected route closures could move traffic outside the range. The historical error of the threshold model was about '+Math.round(r.candidateMae)+' crossings a week.',
+            connections:connections[r.route],
+            validation, sources:[records,{label:'PortWatch project and methodology',url:'https://portwatch.imf.org/pages/data-and-methodology'},
+                ...report.context.filter(c=>c.value!==null).map(c=>({label:c.title,url:c.url}))],
+            details:[{label:'Trade routes and the economy',terms:['trade','supply','shipping','risk','war','costs'],answer:connections[r.route],source:records},
+                {label:'When these observations end',terms:['delay','time','lag','latest'],answer:'The latest complete count is dated '+r.observedEnd+'. The latest data preceded the issue date by '+r.publicationLagDays+' days.'}],
         }}/>
-        <details className="research-detail"><summary>Economic context and historical matches</summary>
-            {r.context.map(x=><p key={x.title}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a> · {x.value===null?'No verified recent observation':format(x.value)+'% in '+x.year}. {x.meaning}</p>)}
-            <p>Worldwide threat index {format(r.threats)} and acts index {format(r.acts)} in {r.latest}. Matched historical months, closest first, were {r.analogs.join(', ')}.</p>
+        <details className="research-detail"><summary>Economic and newspaper context</summary>
+            <p>These checks help interpret the route. They carry no weight in the numerical ship-count estimate.</p>
+            {report.context.map(c=><p key={c.title}><a href={c.url} target="_blank" rel="noopener noreferrer">{report.economy} · {c.title}</a>. {c.value===null?'No recent value was verified.':c.value.toLocaleString('en',{maximumFractionDigits:1})+'% in '+c.year+'.'} {c.meaning}</p>)}
+            <p>{report.press?report.press.description:'The newspaper index was unavailable for this run.'} <a href="https://www.matteoiacoviello.com/gpr.htm" target="_blank" rel="noopener noreferrer">How the newspaper sample is chosen</a></p>
         </details>
     </div>;
 }

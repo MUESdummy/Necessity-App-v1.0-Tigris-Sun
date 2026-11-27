@@ -1,6 +1,8 @@
 # Country equality forecasts
 
-The Societal desk offers separate social and economic questions for 217 countries and economies in the World Bank country catalog. Availability varies by indicator. Each option checks its own country history. The forecast is public and uses no wallet or personal information.
+> Archived beta feature. The current Global events desk offers the [cost-of-living outlook](ECONOMIC_OUTLOOK.md). The former societal forecast endpoint returns HTTP 410.
+
+The earlier Societal desk offered separate social and economic questions for 217 countries and economies in the World Bank country catalog. Availability varies by indicator. Each option checks its own country history. It used public data and required no wallet or personal information.
 
 | Indicator | Quantity being forecast | Original series |
 | --- | --- | --- |

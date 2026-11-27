@@ -1,4 +1,4 @@
-import { DEMO_GRANT, DEMO_POLICY, evidenceGate } from '../core/demo-policy';
+import { DEMO_POLICY, evidenceGate } from '../core/demo-policy';
 import type { EntForecast } from '../core/ent-forecast';
 import { isMarket, type Market } from '../core/forecast-markets';
 import { outcomeScores, outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
@@ -25,7 +25,7 @@ async function account(v:Visitor) {
     return a;
 }
 async function requireAccount(v:Visitor) {
-    if(!await account(v))throw new HttpError(409,'Enroll with your signed-in email to get the two free demo copper.');
+    if(!await account(v))throw new HttpError(409,'Open your wallet with your verified email before reserving copper.');
 }
 export async function enroll(v:Visitor) {
     if(await account(v))return;
@@ -45,9 +45,12 @@ export async function enroll(v:Visitor) {
     }
 }
 async function totals(uid:string) {
-    const t=await db().prepare("SELECT count(CASE WHEN status='held' THEN 1 END) AS held,count(CASE WHEN status='consumed' THEN 1 END) AS consumed FROM demo_forecasts WHERE user_id=?").bind(uid).first<{held:number;consumed:number}>();
+    const t=await db().prepare(`SELECT count(CASE WHEN status='held' THEN 1 END) AS held,count(CASE WHEN status='consumed' THEN 1 END) AS consumed,
+        (SELECT CASE WHEN policy=? THEN 1 - EXISTS(SELECT 1 FROM demo_previews p WHERE p.user_id=a.user_id AND
+        (p.issued_at IS NOT NULL OR p.lease_until>?)) ELSE 2 END FROM demo_accounts a WHERE a.user_id=?) AS allowance
+        FROM demo_forecasts WHERE user_id=?`).bind(DEMO_POLICY,Date.now(),uid,uid).first<{held:number;consumed:number;allowance:number}>();
     const held=t?.held??0,consumed=t?.consumed??0;
-    return {available:DEMO_GRANT-held-consumed,held,consumed};
+    return {available:Math.max(0,(t?.allowance??0)-held-consumed),held,consumed};
 }
 export async function wallet(v:Visitor) {
     const a=await account(v),ready=mailReady();
@@ -61,7 +64,7 @@ export async function wallet(v:Visitor) {
         emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':ready?'queued':'not_configured'}))};
 }
 export async function quote(v:Visitor,instrument:unknown) {
-    if(!isMarket(instrument))throw new HttpError(400,'Choose a supported USD market.');
+    if(!isMarket(instrument))throw new HttpError(400,'Choose a supported market.');
     await requireAccount(v);
     if((await totals(v.userId)).available<1)throw new HttpError(409,'No copper is available to reserve.');
     await rateLimit(v.userId); // Shares the private key erased by account deletion.
@@ -88,7 +91,7 @@ export async function confirm(v:Visitor,id:unknown,delivery:unknown) {
     if(delivery==='email'&&!mailReady())
         throw new HttpError(503,'Email delivery is unavailable. Choose wallet only to continue. No copper was locked.');
     await d.batch([
-        d.prepare(issueSQL).bind(now,delivery,v.userId,id,DEMO_POLICY,now,now),
+        d.prepare(issueSQL).bind(now,delivery,v.userId,id,DEMO_POLICY,now,now,now),
         d.prepare(reminderSQL).bind(id,v.userId),
     ]);
     if(!await owned())throw new HttpError(409,'This quote expired, did not meet both 70% thresholds, was already issued for this target, or has no copper available. No additional copper was locked.');

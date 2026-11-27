@@ -4,7 +4,7 @@ import { closeLabel } from './market-interests';
 import { Button } from '@/components/ui/button';
 import type { EntForecast } from '@/lib/core/ent-forecast';
 import { type ClosingPrice, outcomeScores, outcomeVenue } from '@/lib/core/forecast-outcome';
-import { usdPrice } from '@/lib/core/predictions';
+import { listingCurrency, marketPrice } from '@/lib/core/forecast-markets';
 
 export function ForecastOutcome({ forecast }: { forecast: EntForecast }) {
     return <OutcomeCheck key={forecast.id} forecast={forecast}/>;
@@ -47,10 +47,10 @@ function OutcomeCheck({ forecast }: { forecast: EntForecast }) {
     const scores = observed ? outcomeScores(forecast, observed.close) : null;
     return <section className="backtest-summary" aria-label="Observed forecast outcome">
         <h3>Observed outcome</h3>
-        {!venue ? <p>The original daily USD price source could not be identified. This forecast remains unscored.</p> :
-         !ready ? <p>Pending the {instrument}/USD daily close on {venue} at {closeLabel(instrument,maturesAt)}.</p> :
+        {!venue ? <p>The original daily price source could not be identified. This forecast remains unscored.</p> :
+         !ready ? <p>Pending the {instrument}/{listingCurrency(instrument)} daily close on {venue} at {closeLabel(instrument,maturesAt)}.</p> :
          observed && scores ? <>
-            <p>{venue} closed at <strong>{usdPrice(observed.close)}</strong> for the original target. <a href={observed.sourceUrl} target="_blank" rel="noopener noreferrer">Exchange candle</a></p>
+            <p>{venue} closed at <strong>{marketPrice(instrument,observed.close)}</strong> for the original target. <a href={observed.sourceUrl} target="_blank" rel="noopener noreferrer">Exchange candle</a></p>
             <p>Forecast range: <strong>{scores.inRange ? 'hit' : 'miss'}</strong>. Within ±12% of the original point estimate: <strong>{scores.inTolerance ? 'yes' : 'no'}</strong>.</p>
             <p>Absolute error as a percentage of the observed close: ENT <strong>{scores.entError.toFixed(2)}%</strong>, same inputs without ENT <strong>{scores.standardError.toFixed(2)}%</strong>, and unchanged price <strong>{scores.noChangeError.toFixed(2)}%</strong>.</p>
          </> : result && result.status !== 'observed' ? <>

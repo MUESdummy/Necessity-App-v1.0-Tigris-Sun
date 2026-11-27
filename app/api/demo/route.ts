@@ -1,9 +1,12 @@
 import { DEMO_POLICY } from '@/lib/core/demo-policy';
 import { enroll, wallet, quote, confirm } from '@/lib/server/demo-wallet';
 import { body, identity, json, failure, HttpError } from '@/lib/server/http';
+import { ensureBrowserCookie } from '@/lib/server/demo-preview';
 
-export async function GET(){
-    try{return json(await wallet(await identity()));}catch(e){return failure(e);}
+export async function GET(request:Request){
+    let response:Response;
+    try{response=json(await wallet(await identity()));}catch(e){response=failure(e);}
+    return ensureBrowserCookie(request,response);
 }
 export async function POST(req:Request){
     try{

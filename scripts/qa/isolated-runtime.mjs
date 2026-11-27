@@ -37,13 +37,17 @@ const environment = {
     get MAIL_FROM() { return context.getStore()?.mail ? 'simulation@example.invalid' : undefined; },
     get RESEND_API_KEY() { return context.getStore()?.mail ? 'local-simulation' : undefined; },
 };
-globalThis.__necessitySimulation = {environment, user:()=>context.getStore()?.user ?? null};
+globalThis.__necessitySimulation = {environment, headers:()=>context.getStore()?.headers ?? new Headers()};
 const virtual = source => ({url:'data:text/javascript,'+encodeURIComponent(source),shortCircuit:true});
 registerHooks({
     resolve(name, caller, next) {
         if (name === 'cloudflare:workers') return virtual('export const env=globalThis.__necessitySimulation.environment;');
-        if (name === '@/app/chatgpt-auth') return virtual('export const getChatGPTUser=async()=>globalThis.__necessitySimulation.user();');
-        if (name.startsWith('@/')) return {url:pathToFileURL(root+name.slice(2)+'.ts').href,shortCircuit:true};
+        if (name === 'next/headers') return virtual('export const headers=async()=>globalThis.__necessitySimulation.headers();');
+        if (name.startsWith('@/')) {
+            const json=name.endsWith('.json');
+            return {url:pathToFileURL(root+name.slice(2)+(json?'':'.ts')).href,shortCircuit:true,
+                ...(json?{importAttributes:{type:'json'}}:{})};
+        }
         if (name.startsWith('.') && !extname(name) && caller.parentURL?.startsWith('file:')) {
             return {url:new URL(name+'.ts',caller.parentURL).href,shortCircuit:true};
         }
@@ -71,6 +75,18 @@ export function publicReplay(folder) {
     globalThis.fetch = async (input, options={}) => {
         const url = new URL(input instanceof Request ? input.url : input);
         const method = options.method ?? (input instanceof Request ? input.method : 'GET');
+        // The email transport ends here. Only the simulated visitor can see their own code.
+        const visitor=context.getStore()?.visitor;
+        if(url.href==='https://api.resend.com/emails' && method==='POST') {
+            assert.ok(visitor && context.getStore()?.mail);
+            const message=JSON.parse(options.body);
+            assert.equal(message.subject,'Your Necessity sign-in code');
+            assert.deepEqual(message.to,[visitor.email]);
+            assert.ok(visitor.email.endsWith('@example.invalid'));
+            const code=/Enter (\d{8}) in the same browser/.exec(message.text)?.[1];
+            assert.ok(code);visitor.inbox=code;
+            return Response.json({id:'local-delivery'});
+        }
         assert.equal(method,'GET');
         assert.equal(url.protocol,'https:');
         assert.ok(!url.username && !url.password && !url.hostname.endsWith('.chatgpt.site'));

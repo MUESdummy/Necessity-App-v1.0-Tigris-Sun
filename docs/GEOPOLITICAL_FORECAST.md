@@ -1,6 +1,16 @@
-# Geopolitical newspaper coverage
+# Shipping, trade and geopolitical context
 
-This desk estimates next full calendar month’s geopolitical news coverage for the worldwide index and 44 country editions. It answers a question an observer can score when that monthly value is published. An armed conflict, its likelihood, a price move and a policymaker’s intentions are different outcomes.
+The public desk estimates commercial crossings at the Suez Canal, Panama Canal, Cape of Good Hope and Strait of Malacca. The outcome is the recorded total over the next seven full UTC dates. The primary source is the IMF–Oxford PortWatch dataset derived from vessel broadcasts. A crossing measures a passage. It does not measure the identity of a ship, the cargo’s value or the cause of a change. [Project and data methodology](https://portwatch.imf.org/pages/data-and-methodology)
+
+Each run checks 1,820 consecutive dates for the selected route. It withholds the result if dates, route identifiers or counts are incomplete, or the latest record is over 21 days old. The ordinary forecast carries forward the last 13 weeks’ mean. An experimental alternative tests whether a recent four-week shift exceeds the 75th percentile of absolute deviations in the preceding 48 weeks, with at least three recent weeks on the same side of the earlier median. The more responsive approach can enter the forecast only when it beat the ordinary method on the last 26 resolved forecasts. Signed errors from 52 older forecasts set the range, with 104 earlier weeks used to report coverage and error. All tests preserve the current reporting gap and use only observations available by event date at their origin. Later revisions and interruptions to vessel broadcasts remain risks.
+
+Current World Bank observations for a nearby economy describe trade exposure and consumer prices. The worldwide press index describes attention to geopolitical risk among a specific set of newspapers. Neither enters the traffic equation directly. Route diversion, changes to trade costs and regional price pressure are conditional effects.
+
+When the publisher is unreachable, the worker can recalculate the same model from an archived original PortWatch response. It checks the exact URL, original byte count, SHA-256 checksum, route, dates, and every daily count. The download must be no more than seven days old and its latest observation no more than 14 days before issue. The result labels the dated publication and uses the actual observation lag at the new issue time. Run `node --use-env-proxy scripts/sync-shipping-publication.mjs` to refresh all four source responses together.
+
+## Earlier newspaper-coverage model
+
+The earlier desk estimated next full calendar month’s geopolitical news coverage for the worldwide index and 44 country editions. Its analysis is retained below for reproducibility. A newspaper index measures editorial attention. Actual ship crossings are the new public outcome.
 
 Dario Caldara and Matteo Iacoviello measure coverage using searches of newspaper archives. Their global recent-series index averages 100 for 1985–2019. Each country series is the share of articles meeting the risk criteria and mentioning the country or one of its major cities. The newspaper sample and the scope of its coverage affect the measurement. The authors document revisions and provide historical vintages. [Publisher, data and attribution](https://www.matteoiacoviello.com/gpr_country.htm) · [Original monthly release](https://www.matteoiacoviello.com/gpr_files/data_gpr_export.dta)
 

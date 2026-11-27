@@ -1,14 +1,15 @@
-import { gprRegions, type GprRegion } from '@/lib/core/geopolitics';
-import { geopoliticalPublication } from '@/lib/server/geopolitical-publication';
-import { regionalContext } from '@/lib/server/gpr-context';
+import {shippingRoutes,type ShippingRoute} from '@/lib/core/shipping';
+import {shippingReport} from '@/lib/server/shipping-context';
+import {withDemoPrediction} from '@/lib/server/demo-preview';
+import {failure,HttpError} from '@/lib/server/http';
 
-export async function GET(request:Request){
-    const region=new URL(request.url).searchParams.get('region');
-    if(!region||!Object.hasOwn(gprRegions,region))return Response.json({error:'Choose a listed edition.'},{status:400});
+export async function POST(request:Request){
+    const route=new URL(request.url).searchParams.get('route');
+    if(!route || !Object.hasOwn(shippingRoutes,route))return Response.json({error:'Choose a listed shipping route.'},{status:400});
     try{
-        const issued=new Date(), id=region as GprRegion;
-        const signal=AbortSignal.any([request.signal,AbortSignal.timeout(22000)]);
-        const [report,context]=await Promise.all([geopoliticalPublication(id,issued,signal),regionalContext(id,issued,signal)]);
-        return Response.json({...report,context},{headers:{'Cache-Control':'no-store'}});
-    }catch{return Response.json({error:'The latest complete publication could not be verified. Retry when the source is available.'},{status:503,headers:{'Cache-Control':'no-store'}});}
+        return await withDemoPrediction(request,()=>shippingReport(route as ShippingRoute,request.signal),route);
+    }catch(error){
+        if(error instanceof HttpError)return failure(error);
+        return Response.json({error:'A complete, recent shipping record could not be verified for this route. Please try again later.'},{status:503,headers:{'Cache-Control':'no-store'}});
+    }
 }

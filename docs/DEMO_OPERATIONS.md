@@ -1,10 +1,35 @@
 # Signed-in copper demo operations
 
-The public Site can serve an anonymous market workspace. Each wallet uses the hosting platform’s verified sign-in ID. Only the verified email from that identity can enroll or receive consented notices. Returning visitors recover that identity’s wallet and saved receipts. The database enforces one wallet per verified sign-in and normalized email. Shared networks are eligible. New enrollment does not read or store a visitor’s network address. Retired eligibility tags from earlier releases are left intact.
+Visitors can try one forecast in Markets or Global events. A persistent browser cookie remembers anonymous demo use. A separate session cookie controls access to that browser’s result. Clearing cookies or using a new browser creates a new anonymous identity. An anonymous demo therefore limits browsers, while a signed-in demo limits verified email accounts. A failed calculation releases the allowance. Reopening a completed selection returns the original saved forecast.
+
+### Email sign-in and returning users
+
+On a public Site visitors go to `/sign-in` and request an eight-digit code. The same browser must present the code within ten minutes. Five attempts are allowed. On shared devices, visitors can sign out in Settings to revoke the account session and clear the browser’s private receipt key. Browsers that restore session cookies may preserve them across restart. The server expires account sessions after seven days.
+
+Configure `RESEND_API_KEY` and a provider-verified `MAIL_FROM` in the hosting environment. Apply that configuration to the deployed worker. Public access to the Site must permit anonymous HTTPS visits before email verification. `GET /api/auth/email` exposes only a configuration flag. A true flag confirms both settings are present. End-to-end delivery requires a successful code request and verification in a consenting visitor’s inbox. With email delivery unconfigured, anonymous previews work and the sign-in page explains why sign-in is unavailable.
+
+Returning visitors who verify the email on an existing copper wallet recover its owner ID and earlier receipts. A visitor may explicitly choose to save the current browser’s demo to the verified account. This choice starts unchecked. If that account already has a saved demo or has used the new wallet’s copper, the account keeps its original result and balance. The signing-in visitor can download the browser’s separate forecast. A new wallet may use its welcome allowance for a free preview or a copper-backed market forecast. Earlier wallets keep their original credit terms.
 
 Each confirmation freezes the current server quote and the selected delivery policy. In-app receipt delivery works independently of email. The optional email choice requires both RESEND_API_KEY and a provider-verified MAIL_FROM in hosting secrets. Unconfigured email, an expired or ineligible quote, or an unavailable data source cannot silently spend a credit on different terms. Reminder notices are due 24 hours before maturity. Result notices follow verification on the original venue. The legacy mandatory-email policy and new email opt-ins retain delivery. Wallet-only receipts never enqueue either message. A provider accepting a message only confirms provider acceptance.
 
-The scheduled worker verifies exact target observations and settles due credits regardless of email configuration. The trusted gateway must strip caller-supplied identity headers. Deletion uses an emailed code when transactional mail and DELETE_CODE_SECRET are configured. Otherwise, the signed-in visitor confirms a short-lived, account-bound deletion challenge in the app by entering their verified email and DELETE. This fallback confirms intent within the authenticated session.
+The scheduled worker verifies exact target observations and settles due credits regardless of email configuration. The application authenticates wallet requests using its server-issued email session cookie. Deletion uses an emailed code when transactional mail and DELETE_CODE_SECRET are configured. Otherwise, the signed-in visitor confirms a short-lived, account-bound deletion challenge in the app by entering their verified email and DELETE. This fallback confirms intent within the authenticated session.
+
+## Public forecast routes
+
+Explore initializes the visitor’s cookies before issuing a forecast. Forecast requests use POST, the matching Origin and JSON content type. Public menus and retrospective checks can be opened before spending the demo. Reopening Previous predictions reads the saved receipt. Each new forecast response identifies the target and its evidence or explains why the calculation could not finish.
+
+| User action | Route and selection |
+| --- | --- |
+| Browse supported shares, ETFs or crypto | `GET /api/trial/markets` |
+| Check earlier market outcomes | `POST /api/trial/history-check` with an `instrument` |
+| Run a listed or crypto price forecast | `POST /api/trial/explore` with an `instrument` |
+| Browse commodity benchmarks or run one | `GET /api/commodities` for the catalog, `POST /api/commodities?target=…` for the selection |
+| Run a shipping, earthquake or regulatory forecast | `POST /api/geopolitics?route=…` for shipping, `POST /api/events?target=…` for earthquake or document counts |
+| Check heat, sunspots or lunar phases | `POST /api/weather?target=…` for temperature, `POST /api/sky?target=sunspots` or `moon` for solar activity or the lunar calendar |
+| Browse economies or run a cost-of-living forecast | `GET /api/economic-outlook` for the catalog, `POST /api/economic-outlook` with a listed `country` code |
+| Reopen a demo result | `GET /api/demo/preview` with the visitor’s current session |
+| Sign in or out | `POST /api/auth/email` with `request`, `verify` or `logout` as the action |
+| View a verified wallet or confirm copper use | `GET /api/demo` for the wallet, `POST /api/demo` with `enroll`, `quote` or `confirm` as the action |
 
 ## Unattended settlement
 
@@ -29,6 +54,6 @@ node node_modules/typescript/bin/tsc --noEmit
 pnpm build
 ```
 
-For development run `pnpm dev`. A deployed Worker needs the D1 binding named DB, the checked-in migrations applied in order, and a trusted identity gateway. The gateway must authenticate the visitor and replace all client-supplied identity headers. Local mock authentication is for development. Configure server secrets through the host as described in [.env.example](../.env.example). Independent deployments must supply their own bindings and access configuration.
+For development run `pnpm dev`. A deployed Worker needs HTTPS, the D1 binding named DB and the checked-in migrations applied in order. Use local test mail for isolated simulations. Configure production sender credentials through the host as described in [.env.example](../.env.example). Independent deployments must supply their own bindings and access configuration.
 
 Each build packages the same portable source into a ZIP and a single-commit Git bundle under `public/source/`. The bundle can be cloned offline with `git clone --branch main necessity-source.bundle necessity`. The source includes tests, lockfile, adapters, schema, migrations and the build configuration. Customer records, deployment credentials and runtime state are excluded. Original application code is MIT licensed. Third-party assets retain their own licenses.

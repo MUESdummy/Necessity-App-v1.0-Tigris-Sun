@@ -1,6 +1,6 @@
 import type { EntForecast } from './ent-forecast.ts';
 import { eventTargets, type EventResult } from './event-count.ts';
-import { usdPrice } from './predictions.ts';
+import { marketPrice } from './forecast-markets.ts';
 
 export type ExplanationSource = {label:string; url:string};
 export type ExplanationDetail = {label:string; terms:string[]; answer:string; source?:ExplanationSource};
@@ -59,11 +59,15 @@ const signed=(value:number)=>value.toFixed(2).replace(/^(?!-)/,'+');
 const day=(time:number)=>new Date(time).toISOString().slice(0,10);
 
 export function marketExplanation(f:EntForecast):ResultEvidence {
-    const price=usdPrice, {ent,standard,noChange}=f.backtest;
+    const price=(n:number)=>marketPrice(f.instrument,n), {ent,standard,noChange}=f.backtest;
     const condition=f.state.tau>=f.state.threshold?'above':'below';
+    const simulated=f.fit.thresholdMethod==='family-block-null-maxima';
+    const boundary=simulated?
+        'The model mixes historical dates across economic groups while keeping each group’s own 12-observation sequence intact. It uses the 95th percentile of the highest ratios in 64 such simulations, with a floor just above one. This is a comparison against chance alignment under those assumptions.':
+        `The financial boundary of ${f.state.threshold.toFixed(3)} is the 75th percentile of ordinary training states. It can fall below one and carries no calibrated false-alarm rate.`;
     const strongest=[...f.sources].sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
     const positive=strongest.find(x=>x.score>0),negative=strongest.find(x=>x.score<0);
-    const directions=[positive&&`${positive.domain} supplied the strongest supporting external reading (${signed(positive.score)})`,negative&&`${negative.domain} supplied the strongest opposing reading (${signed(negative.score)})`].filter(Boolean).join('. ');
+    const directions=[positive&&`${positive.domain} was the strongest sign of support`,negative&&`${negative.domain} was the strongest sign of strain`].filter(Boolean).join('. ');
     const comparison=`ENT mean price error was ${ent.mape.toFixed(2)}%, compared with ${standard.mape.toFixed(2)}% for the same inputs without ENT terms and ${noChange.mape.toFixed(2)}% for an unchanged price.`;
     const cascade=f.scenarios.find(s=>s.name.includes('→'));
     const sources:ExplanationSource[]=[{label:`${f.instrument} closing-price history`,url:f.historyUrl},...strongest.slice(0,2).map(s=>({label:s.domain,url:s.sourceUrl}))];
@@ -71,7 +75,7 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
         answer:`${s.provider} recorded ${s.value} on ${day(s.latest)}. The input scored ${signed(s.score)} after its source-specific transformation and ${s.lag}-day publication lag. ${s.interpretation} Related inputs share a family when support and disruption are calculated.`}));
     for(const s of f.scenarios.slice(1))details.push({label:s.name,terms:[s.name],answer:`${s.assumption} Under those inputs the estimate was ${price(s.estimate)}, with a range of ${price(s.lower)}–${price(s.upper)}. The recorded base estimate was ${price(f.estimate)}.`});
     details.push({label:'ENT theory and its market adaptation', terms:['ent','axiom','axioms','theory','coherence','persistence','threshold','thresholds'],
-        answer:`The Practical Application paper defines coherence as support divided by disruption plus a positive offset, and describes how a persistent state responds as coherence crosses a boundary. This financial model uses measured proxies and a seven-observation memory half-life. The paper requires a threshold greater than one and calibrates it using the maxima from null or baseline runs at a chosen false-alarm rate. The financial boundary of ${f.state.threshold.toFixed(3)} is the 75th percentile of ordinary training states. It can fall below one and carries no calibrated false-alarm rate.`,
+        answer:`The Practical Application paper defines coherence as support divided by disruption plus a positive offset, and describes how a persistent state responds as coherence crosses a boundary. This financial model uses measured proxies and a seven-observation memory half-life. The paper requires a threshold greater than one and calibrates it using the maxima from null or baseline runs at a chosen false-alarm rate. ${boundary}`,
         source:{label:'ENT Practical Application, sections 2 and 5',url:`https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/${f.theoryRevision}/ENT%20Practical%20Application.%20.pdf`}});
     if(f.backtest.diagnostics){
         const d=f.backtest.diagnostics, flat=d.versusNoChange, matched=d.versusStandard;
@@ -102,9 +106,9 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
     }
     const vintage=f.fit.protocol==='rolling-origin'?'At each historical forecast date, only target closes that had already occurred could enter training.':'This archived result retains its original fit and calibration dates.';
     return {
-        summary:`At the reference close of ${price(f.referencePrice)}, the fitted relationships pointed to ${price(f.estimate)}, a ${Math.abs(f.changePercent).toFixed(2)}% ${f.changePercent>0?'increase':f.changePercent<0?'decrease':'change'}. ${directions}${directions?'. ':''}These readings describe the environment. Their sign alone does not determine the price direction.`,
+        summary:`Starting from ${price(f.referencePrice)}, the model puts the next target close around ${price(f.estimate)}. Under similar market conditions, closing prices have varied enough to suggest a range from ${price(f.lower)} to ${price(f.upper)}. ${directions}${directions?'. ':''}The model weighs those readings together with price movements and the length of time those conditions have persisted.`,
         mechanics:`The model divides support (${f.state.support.toFixed(3)}) by disruption (${f.state.disruption.toFixed(3)}) plus 0.05. The ratio of ${f.state.tau.toFixed(3)} fell ${condition} the fitted threshold of ${f.state.threshold.toFixed(3)}. A ridge regression combines the signals, relative threshold and persistence to estimate a volatility-scaled log return. The matched regression estimated ${price(f.comparison.standard.estimate)}. Their difference measures the effect of adding all ENT terms together.`,
-        assumptions:`The financial adaptation uses a historical 75th-percentile threshold. Its proxies, signs and stability over this ${f.days}-${f.horizonUnit==='trading sessions'?'session':'day'} horizon are hypotheses. Provider revisions and selection of the available panel can change historical scores.`,
+        assumptions:`${boundary} The model assumes relationships will last over these ${f.days} ${f.horizonUnit??'days'}. A policy reversal, supply disruption or change in how people trade could make those relationships unreliable. Publishers may revise the measurements used in earlier tests.`,
         counterevidence:`${comparison} The ENT interval score was ${ent.intervalLoss.toFixed(3)}, versus ${standard.intervalLoss.toFixed(3)} and ${noChange.intervalLoss.toFixed(3)} for the two benchmarks. Lower is better. Outcomes after the recorded cutoff provide the prospective test.`,
         connections:cascade?`${cascade.name}. ${cascade.assumption} This scenario gave ${price(cascade.estimate)} versus ${price(f.estimate)} in the observed case. Company announcements and proposed rules are separate context records.`:'This receipt contains no fitted cross-domain transmission path. Its available scenario comparisons describe conditional responses to changed inputs.',
         validation:`Across ${ent.count} nonoverlapping historical targets, ${ent.rangeHits} fell inside the model range and ${ent.toleranceHits} finished within ±12% of its point estimate. ${vintage} ${comparison}`,
@@ -115,13 +119,15 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
 export function eventExplanation(r:EventResult):ResultEvidence {
     const target=eventTargets[r.target], source={label:r.source,url:r.sourceUrl};
     const isQuake=target.domain==='geophysics';
+    const typical=Math.round(r.baseline);
+    const unit=typical===1?(isQuake?'earthquake':'notice about proposed rules'):target.unit;
     return {
-        summary:`The last eight complete weeks averaged ${r.estimate.toFixed(2)} ${target.unit} per week. The latest complete week had ${r.lastWeek}. The estimate carries that eight-week rate into ${r.targetStart} through ${r.targetEnd}.`,
-        mechanics:`The backend checked ${r.observed} dated ${target.unit} from ${r.observedStart} through ${r.observedEnd} and grouped them by day. Each historical target starts after a one-day gap that mirrors the incomplete issue day. Its signed forecast errors give the current range of ${r.lower}–${r.upper}.`,
-        assumptions:`The frequency and coverage of ${source.label} must remain comparable. ${isQuake?'Changes in detection and aftershock clustering can change the event rate.':'Agency scheduling, holidays and editorial backlogs can bunch publications within a week.'} The ENT concepts of persistence and disruption are an interpretation of these assumptions. The calculation uses the observed event rate.`,
-        counterevidence:`Using the previous week alone produced a mean error of ${r.previousWeekMae.toFixed(2)} events. The eight-week average missed by ${r.mae.toFixed(2)}. ${r.previousWeekMae<r.mae?'The shorter baseline had lower error in this sample.':r.previousWeekMae>r.mae?'The longer baseline had lower error in this sample.':'The two benchmarks tied in this sample.'} The next published weekly count tests the estimate.`,
-        connections:target.context+' These possible channels are unscored and require exposure-specific evidence.',
-        validation:`The app evaluated ${r.cases} disjoint target weeks. Average absolute error was ${r.mae.toFixed(2)} events. The interval applies historical signed-error quantiles to the current estimate. The catalog may revise prior records.`,sources:[source],
-        details:[{label:target.title,terms:[target.title,isQuake?'magnitude':'agency',isQuake?'earthquake':'rule'],source,answer:`The selected series is ${target.title}. The latest included record is dated ${r.latestEvent}. Its target is an aggregate count of ${target.unit} over seven dates.`}],
+        summary:`${isQuake?'This area recorded':'This agency published'} about ${typical} ${unit} a week over the past year. The last four weeks averaged about ${Math.round(r.recent)}. ${r.useCandidate&&r.active?'The recent run of higher or lower counts shifted the estimate toward that four-week average.':'Using the past year’s average gave the current estimate.'}`,
+        mechanics:`We counted ${r.observed} dated records between ${r.observedStart} and ${r.observedEnd}. The ENT-inspired calculation tests for a persistent change. It compares the last four weeks with the preceding 22, scales the difference by the usual variation, and checks it against the upper quarter of the last 26 such readings. At least three of four weeks must move the same way. The adjusted estimate averages the recent four-week rate and the annual rate. We use this rule only when it has beaten the annual average over 26 earlier forecasts. At each step, only already-resolved weeks enter that comparison.`,
+        assumptions:`The coverage of ${source.label} must remain comparable over time. ${isQuake?'Aftershocks can arrive in clusters. The catalog is revised as instruments and locations improve.':'Agency schedules, holidays and backlogs can bunch proposals into a single week.'} This threshold is a testable adaptation of ENT’s persistence idea to weekly counts.`,
+        counterevidence:`On 52 earlier weeks, the chosen method missed by about ${r.mae.toFixed(1)} on average. Always using the annual average missed by ${r.baselineMae.toFixed(1)}, always using the threshold rule by ${r.candidateMae.toFixed(1)}, and repeating last week by ${r.previousWeekMae.toFixed(1)}. The next weekly count provides another test.`,
+        connections:target.context,
+        validation:`The range contained the actual count in ${r.hits} of ${r.cases} separate weeks. For each week we first estimated the count using only earlier dates, then set the range from the middle portion of 26 earlier resolved errors. Revisions to old records can affect these tests.`,sources:r.sourceUrls?.map((url,i)=>({label:r.source+' · source records, part '+(i+1),url}))??[source],
+        details:[{label:target.title,terms:[target.title,isQuake?'magnitude':'agency',isQuake?'earthquake':'rule'],source,answer:`We looked at ${target.title}. The latest record we counted is dated ${r.latestEvent}. The forecast counts ${target.unit} over the following week.`}],
     };
 }

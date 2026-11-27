@@ -13,6 +13,8 @@ const company:Record<string,{cik:string;term:string}>={
     NVDA:{cik:'0001045810',term:'semiconductors'},
 };
 const etfThemes:Record<string,string>={
+    'CSPX.L':'equity markets', 'EIMI.L':'emerging market equities', '1306.T':'Japanese equities',
+    '2800.HK':'Hong Kong equities', '2828.HK':'Chinese equities', 'XIU.TO':'Canadian equities', 'IOZ.AX':'Australian equities',
     SPY:'equity markets', QQQ:'technology sector', IWM:'small businesses',
     GLD:'gold market', XLE:'energy sector', TLT:'Treasury securities',
 };

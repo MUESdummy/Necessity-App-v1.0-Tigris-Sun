@@ -1,4 +1,4 @@
-import { isUSSession, shiftUSSession } from './us-sessions.ts';
+import { listingSession, shiftListingSession, type SessionCalendar } from './listing-sessions.ts';
 import { DAY } from './trial.ts';
 
 export const MIN_DOMAINS = 10;
@@ -37,7 +37,7 @@ export const ATTENTION: Lens = {id:'btc-attention',domain:'Public attention',fam
 export const LENSES: readonly Lens[] = [...FRED_LENSES, GEOPOLITICS, EU_SURVEY, ONCHAIN, STABLES, ATTENTION];
 export type LensData = { lens: Lens; points: Point[]; retrievedAt: number; requestUrl: string; fingerprint: string };
 export type UsedLens = Lens & { count: number; latest: number; value: number; score: number; requestUrl: string; retrievedAt: number; fingerprint: string };
-export type DailyFeatures = { at: number; close: number; scale: number; x: number[]; trend: number; stress: number; scores: number[]; support: number; disruption: number; tau: number };
+export type DailyFeatures = { at: number; block: number; close: number; scale: number; x: number[]; trend: number; stress: number; scores: number[]; support: number; disruption: number; tau: number };
 
 export function dateUTC(value: string) {
     const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value + 'T00:00:00Z') : NaN;
@@ -139,9 +139,11 @@ export function entState(trend: number, liquidity: number, stress: number, score
     const disruption=.2+mean(blocks.map(z=>Math.max(0,-z)/3)) + .25*dispersion + .25*Math.max(0,stress)/3;
     return {support,disruption,tau:support/(disruption+.05)};
 }
-export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessions: 'daily'|'us-exchange'='daily') {
+export type MarketCalendar='daily'|'us-exchange'|SessionCalendar;
+export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessions: MarketCalendar='daily') {
     if(prices.length===0)throw new Error('No completed exchange observations.');
-    if(prices.some((p,i)=>!Number.isFinite(p.close)||p.close<=0||p.at%DAY!==0||(sessions==='us-exchange' ? !isUSSession(p.at)||(i>0&&p.at!==shiftUSSession(prices[i-1].at,1)) : i>0&&p.at-prices[i-1].at!==DAY) || !Number.isFinite(p.volume) || p.volume<=0 || !Number.isFinite(p.high) || !Number.isFinite(p.low) || p.high<p.close || p.low>p.close || p.low<=0))throw new Error('Price history is not continuous.');
+    const calendar=sessions==='us-exchange'?'US':sessions;
+    if(prices.some((p,i)=>!Number.isFinite(p.close)||p.close<=0||p.at%DAY!==0||(calendar!=='daily' ? !listingSession(calendar,p.at)||(i>0&&p.at<=prices[i-1].at) : i>0&&p.at-prices[i-1].at!==DAY) || !Number.isFinite(p.volume) || p.volume<=0 || !Number.isFinite(p.high) || !Number.isFinite(p.low) || p.high<p.close || p.low>p.close || p.low<=0))throw new Error('Price history is not continuous.');
     const times=prices.map(p=>p.at+DAY), logs=prices.map(p=>Math.log(p.close));
     const columns=evidence.map(d=>({ d, ...alignLens(d,times) })).filter(c=>c.scores.length-1-c.scores.lastIndexOf(null)>=MIN_CONTIGUOUS_FEATURES);
     const seen=new Set<string>();
@@ -155,14 +157,24 @@ export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessi
     const spreads=logs.map((p,i)=>i?Math.min(1,Math.abs(p-logs[i-1])):0);
     const rows: DailyFeatures[]=[];
     const families=columns.map(c=>c.d.lens.family);
-    let lastBreak=-1;
+    let lastBreak=-1,readyAfter=0,block=0;
     for(let i=0;i<prices.length;i++){
+        if(i&&calendar!=='daily'&&(prices[i].at!==shiftListingSession(calendar,prices[i-1].at,1)||Math.abs(logs[i]-logs[i-1])>Math.log(5))){
+            const unitBreak=Math.abs(logs[i]-logs[i-1])>Math.log(5);
+            const longGap=prices[i].at>shiftListingSession(calendar,prices[i-1].at,6);
+            // Short omissions may leave a few older readings out of the 84-observation
+            // normalization, but each usable 14-observation trend and 30-return scale
+            // must use contiguous prices. A large break restarts every lookback.
+            readyAfter=Math.max(readyAfter,i+(unitBreak||longGap?LOOKBACK+CHANGE_DAYS:30));block++;
+        }
         const t=momentum[i],l=liquidity[i],g=stress[i],scores=columns.map(c=>c.scores[i]);
         if(i<30||t===null||l===null||g===null||scores.some(x=>x===null)){lastBreak=i;rows.length=0;continue;}
+        if(i<readyAfter)continue;
         const scale=Math.max(.005,Math.sqrt(mean(spreads.slice(i-29,i+1).map(x=>x*x))))*Math.sqrt(HORIZON);
         const vals=scores as number[];
-        rows.push({at:times[i],close:prices[i].close,scale,trend:t,stress:g,scores:vals,x:[t,l,g,...vals],...entState(t,l,g,vals,families)});
+        rows.push({at:times[i],block,close:prices[i].close,scale,trend:t,stress:g,scores:vals,x:[t,l,g,...vals],...entState(t,l,g,vals,families)});
     }
     const used: UsedLens[]=columns.map(c=>({ ...c.d.lens, count:c.d.points.length, latest:c.aligned.at(-1)!.at, value:c.aligned.at(-1)!.value, score:c.scores.at(-1)!, requestUrl:c.d.requestUrl,retrievedAt:c.d.retrievedAt,fingerprint:c.d.fingerprint }));
+    if(rows.at(-1)?.at!==times.at(-1))throw new Error('The latest uninterrupted history is too short after a missing or inconsistent price.');
     return {rows,used,families,excluded:evidence.filter(d=>!used.some(u=>u.id===d.lens.id)).map(d=>d.lens.id), firstAligned:times[lastBreak+1]??null};
 }

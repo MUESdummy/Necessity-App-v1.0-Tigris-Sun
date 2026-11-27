@@ -4,7 +4,7 @@ import { mailReady, deletionReady } from '@/lib/server/mail';
 export async function GET() {
     try {
         const user = await identity();
-        return json({ email: user.email, emailDeliveryConnected: mailReady(), deletionConnected: deletionReady(), maintenance: await workerStatus(), mfa: 'identity_provider_managed' });
+        return json({ email: user.email, emailDeliveryConnected: mailReady(), deletionConnected: deletionReady(), maintenance: await workerStatus(), signIn: 'email-code' });
     }
     catch (e) {
         return failure(e);

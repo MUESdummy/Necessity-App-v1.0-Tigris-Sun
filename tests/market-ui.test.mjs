@@ -44,8 +44,8 @@ const wallet={available:1,mailReady:false};
 
 test('every field opens a genuine destination before client hydration',()=>{
     const html=render(MarketInterests,{onSelect(){}});
-    for(const key of ['markets','etfs','events','societal','collectables'])assert.ok(html.includes('href="/?field='+key+'"'));
-    assert.equal((html.match(/class="interest-choice"/g)||[]).length,5);
+    for(const key of ['markets','events'])assert.ok(html.includes('href="/?field='+key+'"'));
+    assert.equal((html.match(/class="interest-choice"/g)||[]).length,2);
     assert.doesNotMatch(html,/watch|geophys/i);
 });
 test('branches are confined to their category and old field links resolve to the new path',()=>{
@@ -56,6 +56,9 @@ test('branches are confined to their category and old field links resolve to the
     assert.match(events,/Geopolitics/);
     assert.doesNotMatch(events,/Commodities|crypto/);
     assert.deepEqual(interestSelection('equities',''),{field:'markets',branch:'equities'});
+    assert.deepEqual(interestSelection('etfs',''),{field:'markets',branch:'etfs'});
+    assert.deepEqual(interestSelection('societal','social'),{field:'',branch:''});
+    for(const name of ['Weather','Sun and sky','Cost of living','Earthquakes','Geopolitics and trade'])assert.ok(events.includes(name));
     assert.deepEqual(interestSelection('events','crypto'),{field:'events',branch:''});
     assert.deepEqual(interestSelection('markets','crypto'),{field:'markets',branch:'crypto'});
     assert.deepEqual(interestSelection('toString',''),{field:'',branch:''});
@@ -73,7 +76,7 @@ test('the event methods describe the catalog and validation for the chosen field
     for(const [field,source] of [['politics','Federal Register'],['geophysics','USGS']]){
         const html=render(Method,{field:'events',branch:field});
         assert.ok(html.includes(source));
-        assert.ok(html.includes('16 earlier weeks'));
+        assert.match(html,/counts|proposals/);
         assert.doesNotMatch(html,/The four checks before a price forecast/);
     }
 });

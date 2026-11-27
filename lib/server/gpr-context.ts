@@ -2,11 +2,11 @@ import type { GprRegion } from '../core/geopolitics.ts';
 import { boundedText } from './response-size.ts';
 
 export type RegionalContext = {title:string; url:string; year:number|null; value:number|null; meaning:string};
-export async function regionalContext(region:GprRegion,now:Date,signal:AbortSignal):Promise<RegionalContext[]>{
+export async function regionalContext(region:GprRegion|'PAN',now:Date,signal:AbortSignal):Promise<RegionalContext[]>{
     const country=region==='GLOBAL'?'WLD':region;
     const indicators=[
-        {id:'NE.TRD.GNFS.ZS',title:'Trade in goods and services (% of GDP)',meaning:'Imports and exports measure exposure to disruption. A high trade share alone gives neither the direction nor the size of a future shock.'},
-        {id:'FP.CPI.TOTL.ZG',title:'Consumer inflation (annual %)',meaning:'Energy and shipping disruptions can reach consumer prices. An annual observation cannot identify the cause of a monthly news change.'},
+        {id:'NE.TRD.GNFS.ZS',title:'Imports and exports as a share of the economy',meaning:'This compares the value of trade with the size of the economy. It helps explain exposure to shipping disruptions.'},
+        {id:'FP.CPI.TOTL.ZG',title:'Annual change in consumer prices',meaning:'Higher delivery costs can eventually affect household prices. This yearly reading does not isolate the effect of shipping.'},
     ];
     return Promise.all(indicators.map(async ({id,title,meaning})=>{
         const year=now.getUTCFullYear(), url='https://api.worldbank.org/v2/country/'+country+'/indicator/'+id+'?format=json&date='+(year-5)+':'+(year-1)+'&per_page=10';

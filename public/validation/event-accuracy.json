@@ -1,0 +1,79 @@
+{
+  "model": "weekly-count-regime-v2",
+  "checked": "2026-11-27",
+  "files": [
+    "lib/core/event-count.ts",
+    "lib/server/event-data.ts",
+    "lib/server/response-size.ts",
+    "lib/server/research-deadline.ts"
+  ],
+  "sha256": "310d20e0cef49df09a7b951da1447bae441d9f165c00eae826da6dad90fde88f",
+  "options": {
+    "epa-proposals": {
+      "hits": 45,
+      "weeks": 52,
+      "averageError": 2.045488165680472,
+      "baselineError": 2.045488165680472,
+      "thresholdError": 2.067122781065088,
+      "observations": 781,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "Federal Register"
+    },
+    "faa-proposals": {
+      "hits": 44,
+      "weeks": 52,
+      "averageError": 3.004622781065088,
+      "baselineError": 2.994082840236686,
+      "thresholdError": 3.0571375739644973,
+      "observations": 1256,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "Federal Register"
+    },
+    "world-m55": {
+      "hits": 43,
+      "weeks": 52,
+      "averageError": 3.18435650887574,
+      "baselineError": 3.124260355029586,
+      "thresholdError": 3.1632766272189348,
+      "observations": 1386,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "USGS ComCat"
+    },
+    "japan-m50": {
+      "hits": 46,
+      "weeks": 52,
+      "averageError": 1.7488905325443787,
+      "baselineError": 1.8147189349112425,
+      "thresholdError": 1.7235576923076923,
+      "observations": 271,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "USGS ComCat"
+    },
+    "chile-m50": {
+      "hits": 49,
+      "weeks": 52,
+      "averageError": 0.6924926035502958,
+      "baselineError": 0.677144970414201,
+      "thresholdError": 0.6980399408284023,
+      "observations": 143,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "USGS ComCat"
+    },
+    "indonesia-m50": {
+      "hits": 42,
+      "weeks": 52,
+      "averageError": 4.453402366863904,
+      "baselineError": 4.453402366863904,
+      "thresholdError": 4.7731139053254426,
+      "observations": 754,
+      "start": "2023-11-16",
+      "end": "2026-11-26",
+      "source": "USGS ComCat"
+    }
+  }
+}

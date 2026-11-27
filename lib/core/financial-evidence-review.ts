@@ -25,9 +25,9 @@ export function reviewMarketEvidence(
     const unchanged = backtest.noChange;
     const price = backtest.ent;
     return {
-        schemaVersion: 2,
+        schemaVersion: 3,
         manuscripts: manuscriptSources,
-        financialThreshold: 'training-state-75th-percentile',
+        financialThreshold: 'family-block-null-maxima',
         seriAssessment: 'unmeasured',
         pointErrorAdvantagePp: {matched: matched.mape - price.mape, unchanged: unchanged.mape - price.mape},
         intervalLossAdvantage: {matched: matched.intervalLoss - price.intervalLoss, unchanged: unchanged.intervalLoss - price.intervalLoss},
@@ -41,5 +41,7 @@ type ArchivedManuscripts = {
     k84: typeof manuscriptSources.k84;
     seri: typeof manuscriptSources.ethicalStructurism;
 };
+type ArchivedReview=Omit<CurrentEvidenceReview,'schemaVersion'|'financialThreshold'|'manuscripts'>&{financialThreshold:'training-state-75th-percentile'};
 export type ForecastEvidenceReview = CurrentEvidenceReview |
-    (Omit<CurrentEvidenceReview,'schemaVersion'|'manuscripts'> & {schemaVersion:1;manuscripts:ArchivedManuscripts});
+    (ArchivedReview & {schemaVersion:1;manuscripts:ArchivedManuscripts}) |
+    (ArchivedReview & {schemaVersion:2;manuscripts:typeof manuscriptSources});

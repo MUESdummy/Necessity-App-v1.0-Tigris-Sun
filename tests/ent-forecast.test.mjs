@@ -5,6 +5,7 @@ import { LENSES, HORIZON, alignLens, entState, contiguousTail, exchangeCandles, 
 import { modelFromEvidence, persistenceStep } from '../lib/core/ent-forecast.ts';
 import { isForecast, isEnt } from '../lib/core/forecast-result.ts';
 import {VERIFIED_MARKETS,isMarket} from '../lib/core/forecast-markets.ts';
+import {listingMaturity,listingSession} from '../lib/core/listing-sessions.ts';
 const t=Date.UTC(2023,0,1);
 // Deterministic mathematical test data. Production fetches never use this fixture.
 const prices=Array.from({length:1060},(_,i)=>{
@@ -12,6 +13,21 @@ const prices=Array.from({length:1060},(_,i)=>{
     return {at:t+i*DAY,close,high:close*(1.04+.01*Math.sin(i/19)),low:close*.97,volume:60000*Math.exp(.5*Math.sin(i/19))};
 });
 const evidence=LENSES.map((lens,j)=>({lens,points:Array.from({length:1100},(_,i)=>({at:t+(i-35)*DAY,value:40+j+i*.002+Math.sin(i/(12+j)+j)*4+Math.sin(i/30)*2})),retrievedAt:t,requestUrl:lens.sourceUrl,fingerprint:'test-only'}));
+
+test('listed holdouts cover exactly 12 exchange sessions and never bridge missing prices or unit breaks',()=>{
+    const dates=Array.from({length:1600},(_,i)=>t+i*DAY).filter(at=>listingSession('US',at)).slice(0,1060);
+    const panel=evidence.map((d,j)=>({...d,points:Array.from({length:1800},(_,i)=>({at:t+(i-35)*DAY,value:40+j+i*.002+Math.sin(i/(12+j)+j)*4}))}));
+    const listed=prices.map((p,i)=>({...p,at:dates[i]}));
+    const damaged=listed.map((p,i)=>i===625?{...p,close:p.close*10,high:p.high*10,low:p.low*10}:p).filter((_,i)=>i!==850);
+    const result=modelFromEvidence(damaged,panel,'US');
+    assert.ok(result.backtest.cases.length>=12);
+    for(const c of result.backtest.cases){
+        assert.equal(c.resolvesAt,listingMaturity('SPY',c.at));
+        assert.ok([625,626,850].every(i=>!(c.at<dates[i]+DAY&&c.resolvesAt>=dates[i]+DAY)));
+    }
+    assert.equal(result.referenceAt,dates.at(-1)+DAY);
+    assert.throws(()=>modelFromEvidence(damaged.slice(0,-2).concat(damaged.at(-1)),panel,'US'),/latest uninterrupted history/);
+});
 
 test('closed market IDs, candle gaps and price breaks do not pass as usable data',()=>{
     assert.ok(VERIFIED_MARKETS.size>=40 && [...VERIFIED_MARKETS].every(isMarket));
@@ -48,10 +64,11 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
     assert.equal(f.state.resilience,f.state.tau/f.state.threshold);
     let k=0;for(let i=0;i<7;i++)k=persistenceStep(k,2,1);
     assert.ok(Math.abs(k-Math.tanh(1)/2)<1e-12);
-    assert.equal(f.backtest.cases.length,24);
-    assert.equal(f.fit.calibrationCount,24);
+    assert.equal(f.backtest.cases.length,36);
+    assert.equal(f.fit.calibrationCount,20);
     assert.equal(f.fit.protocol,'rolling-origin');
-    assert.equal(f.fit.thresholdMethod,'training-state-75th-percentile');
+    assert.equal(f.fit.thresholdMethod,'family-block-null-maxima');
+    assert.ok(f.state.threshold>1 && f.backtest.cases.every(c=>c.threshold>1));
     assert.equal(f.fit.evidenceVintage,'retrieval-time');
     assert.equal(f.fit.evidencePanel,'eligible-at-issuance');
     assert.equal(f.fit.trainingThrough,f.referenceAt);
@@ -72,7 +89,7 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
     assert.deepEqual(prefix.comparison.standard,past.standard);
     assert.deepEqual(prefix.comparison.noChange,past.noChange);
     const hits=f.backtest.cases.filter(c=>c.ent.lower<=c.actual&&c.actual<=c.ent.upper).length;
-    assert.equal(f.confidence.coverageScore,Math.round(100*hits/24));
+    assert.equal(f.confidence.coverageScore,Math.round(100*hits/f.backtest.cases.length));
     assert.equal(f.backtest.ent.rangeHits,hits);
     const split=f.fit.holdoutFrom+HORIZON*DAY;
     const future=prices.map(p=>p.at>=split?{...p,close:p.close*1.3,low:p.low*1.3,high:p.high*1.3}:p);
@@ -84,7 +101,7 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
     assert.deepEqual(z.backtest.cases[1].noChange,f.backtest.cases[1].noChange);
     assert.notDeepEqual(z.fit.entResiduals,f.fit.entResiduals);
     for(const [key,residuals] of [['ent','entResiduals'],['standard','standardResiduals'],['noChange','baselineResiduals']]){
-        for(const [j,c] of f.backtest.cases.entries()){
+        for(const [j,c] of f.backtest.cases.slice(-f.fit.calibrationCount).entries()){
             const spot=prices.findIndex(q=>q.at+DAY===c.at);
             const squaredReturns=prices.slice(spot-29,spot+1).map((p,k)=>Math.min(1,Math.abs(Math.log(p.close/prices[spot-30+k].close)))**2);
             const scale=Math.max(.005,Math.sqrt(squaredReturns.reduce((a,b)=>a+b,0)/30))*Math.sqrt(HORIZON);
@@ -95,7 +112,7 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
 });
 
 test('old forecast records keep their original model identity',()=>{
-    for(const model of ['ent-market-regimes-v1','ent-market-regimes-v2','ent-market-regimes-v3']){
+    for(const model of ['ent-market-regimes-v1','ent-market-regimes-v2','ent-market-regimes-v3','ent-market-regimes-v4']){
         const record={id:'issued',model,estimate:100};
         assert.ok(isForecast(record));
         assert.ok(isEnt(record));

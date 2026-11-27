@@ -1,5 +1,5 @@
 import { ATTENTION, FRED_LENSES, GEOPOLITICS, EU_SURVEY, ONCHAIN, STABLES, dateUTC, type Lens, type Point } from './forecast-evidence.ts';
-import { isUSMarket, MARKETS, type Market } from './forecast-markets.ts';
+import { isListedMarket, MARKETS, type Market } from './forecast-markets.ts';
 
 export type MarketLens = Lens & { activityAsset?: string; attentionArticle?: string };
 
@@ -17,7 +17,7 @@ const articles: Partial<Record<Market, string>> = {
 };
 
 export function marketLenses(symbol: Market): readonly MarketLens[] {
-    if (isUSMarket(symbol)) return [...FRED_LENSES, GEOPOLITICS, EU_SURVEY];
+    if (isListedMarket(symbol)) return [...FRED_LENSES, GEOPOLITICS, EU_SURVEY];
     const hasNative = nativeActivity.has(symbol);
     const network = hasNative ? symbol : 'BTC';
     const article = articles[symbol];

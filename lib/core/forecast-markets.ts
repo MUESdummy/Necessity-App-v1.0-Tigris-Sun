@@ -4,16 +4,45 @@ const ETF_MARKETS = {
     GLD: 'SPDR Gold Shares', XLE: 'Energy Select Sector SPDR Fund', TLT: 'iShares 20+ Year Treasury Bond ETF',
 } as const;
 const US_EQUITIES = { AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA' } as const;
+const INTERNATIONAL_ETFS = {
+    'CSPX.L':'iShares Core S&P 500 UCITS ETF', 'EIMI.L':'iShares Core MSCI Emerging Markets IMI UCITS ETF',
+    '2800.HK':'Tracker Fund of Hong Kong', '2828.HK':'Hang Seng China Enterprises Index ETF',
+    '1306.T':'NEXT FUNDS TOPIX ETF', 'XIU.TO':'iShares S&P/TSX 60 Index ETF',
+    'IOZ.AX':'iShares Core S&P/ASX 200 ETF',
+} as const;
+export const ETF_LISTINGS = {...ETF_MARKETS,...INTERNATIONAL_ETFS};
 export const US_MARKETS = { ...ETF_MARKETS, ...US_EQUITIES } as const;
+export const LISTED_MARKETS = {...US_MARKETS,...INTERNATIONAL_ETFS};
+export type ListedMarket = keyof typeof LISTED_MARKETS;
+const venues = {
+    US:{venue:'United States',calendar:'US',zone:'America/New_York',currency:'USD'},
+    L:{venue:'London',calendar:'XLON',zone:'Europe/London',currency:'USD'},
+    HK:{venue:'Hong Kong',calendar:'XHKG',zone:'Asia/Hong_Kong',currency:'HKD'},
+    T:{venue:'Tokyo',calendar:'XTKS',zone:'Asia/Tokyo',currency:'JPY'},
+    TO:{venue:'Toronto',calendar:'XTSE',zone:'America/Toronto',currency:'CAD'},
+    AX:{venue:'Sydney',calendar:'XASX',zone:'Australia/Sydney',currency:'AUD'},
+} as const;
+export function isListedMarket(symbol:unknown):symbol is ListedMarket {
+    return typeof symbol==='string'&&Object.hasOwn(LISTED_MARKETS,symbol);
+}
+export function listing(symbol:ListedMarket){
+    return venues[(symbol.split('.')[1]??'US') as keyof typeof venues];
+}
+export const listingCurrency=(symbol:Market)=>isListedMarket(symbol)?listing(symbol).currency:'USD';
+export function marketPrice(symbol:Market,value:number){
+    const currency=listingCurrency(symbol);
+    return new Intl.NumberFormat('en-US',{style:'currency',currency,currencyDisplay:currency==='USD'?'symbol':'code',
+        ...(value>=1?{maximumFractionDigits:2}:{maximumSignificantDigits:5})}).format(value);
+}
 export type USMarket = keyof typeof US_MARKETS;
 export function isUSMarket(symbol: unknown): symbol is USMarket {
     return typeof symbol === 'string' && Object.hasOwn(US_MARKETS, symbol);
 }
 export function marketField(symbol: Market): 'etfs'|'equities'|'crypto' {
-    return Object.hasOwn(ETF_MARKETS,symbol) ? 'etfs' : isUSMarket(symbol) ? 'equities' : 'crypto';
+    return Object.hasOwn(ETF_LISTINGS,symbol) ? 'etfs' : isUSMarket(symbol) ? 'equities' : 'crypto';
 }
 export const MARKETS = {
-    ...US_MARKETS,
+    ...LISTED_MARKETS,
     BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', XRP: 'XRP', DOGE: 'Dogecoin', ADA: 'Cardano',
     AVAX: 'Avalanche', LINK: 'Chainlink', BCH: 'Bitcoin Cash', LTC: 'Litecoin', DOT: 'Polkadot',
     UNI: 'Uniswap', XLM: 'Stellar', ATOM: 'Cosmos', ETC: 'Ethereum Classic', HBAR: 'Hedera',
@@ -28,7 +57,7 @@ export const MARKETS = {
     SKL: 'SKALE', ZEN: 'Horizen', ROSE: 'Oasis', CELO: 'Celo', CVX: 'Convex Finance',
 } as const;
 export type Market = keyof typeof MARKETS;
-export type MarketOption = { symbol: Market; name: string };
+export type MarketOption = { symbol: Market; name: string; listingVenue?:string; currency?:string; medianDailyTurnoverUsd?:number; turnoverThrough?:string; fxAsOf?:string };
 export function isMarket(value: unknown): value is Market {
     return typeof value === 'string' && Object.hasOwn(MARKETS, value);
 }

@@ -1,0 +1,52 @@
+'use client';
+import { useEffect,useState } from 'react';
+import { api } from './settings';
+import { EntResult } from './ent-result';
+import { EconomicResult } from './economic-desk';
+import { SkyOutcome } from './sky-desk';
+import { WeatherOutlook } from './weather-desk';
+import { ShippingResult } from './geopolitical-desk';
+import { EventOutcome } from './event-desk';
+import type { EntForecast } from '@/lib/core/ent-forecast';
+import type { EventResult } from '@/lib/core/event-count';
+import type { SkyResult } from '@/lib/core/sky';
+import type { WeatherResult } from '@/lib/core/weather';
+import type { EconomicReport } from '@/lib/server/economic-source';
+import type { ShippingReport } from '@/lib/server/shipping-context';
+import { CommodityOutcome, type CommodityReport } from './commodity-desk';
+
+type SavedPreview={issuedAt:number;selection:string;result:unknown};
+function SavedResult({preview:p,onMethod}:{preview:SavedPreview;onMethod:()=>void}){
+    // The server stores the response unchanged. These are the same domain
+    // renderers used when a forecast was issued.
+    switch(p.selection.split('?')[0]){
+        case '/api/trial/explore':return <EntResult forecast={(p.result as {forecast:EntForecast}).forecast} onMethod={onMethod}/>;
+        case '/api/economic-outlook':return <EconomicResult report={p.result as EconomicReport}/>;
+        case '/api/sky':return <SkyOutcome result={p.result as SkyResult}/>;
+        case '/api/weather':return <WeatherOutlook result={p.result as WeatherResult}/>;
+        case '/api/geopolitics':return <ShippingResult report={p.result as ShippingReport}/>;
+        case '/api/events':return <EventOutcome result={p.result as EventResult}/>;
+        case '/api/commodities':return <CommodityOutcome result={p.result as CommodityReport}/>;
+        default:return <p>Your research result is available in the saved record below.</p>;
+    }
+}
+export function DemoPreviewHistory({onMethod=()=>{window.location.assign('/');}}:{onMethod?:()=>void}){
+    const [preview,setPreview]=useState<SavedPreview|null>(null),[error,setError]=useState(''),[ready,setReady]=useState(false);
+    useEffect(()=>{let active=true;
+        api('/api/demo/preview').then(value=>{if(active)setPreview(value.preview);})
+            .catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setReady(true);});return()=>{active=false;};
+    },[]);
+    async function download(){
+        if(!preview)return;
+        const {downloadBlob}=await import('@/lib/client/export-pdf');
+        downloadBlob(JSON.stringify(preview,null,2),'necessity-saved-forecast.json','application/json');
+    }
+    if(error)return <p role="alert">{error}</p>;
+    if(!ready)return <p role="status">Looking for your demo forecast…</p>;
+    if(!preview)return <p>Your free forecast will appear here after you run it.</p>;
+    return <section className="trial-result"><h2>Your saved demo forecast</h2>
+        <p>Issued {new Date(preview.issuedAt).toLocaleString()}.</p>
+        <SavedResult preview={preview} onMethod={onMethod}/>
+        <button type="button" className="text-action" onClick={download}>Download the original forecast data</button>
+    </section>;
+}

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { eventTargets, type EventDomain, type EventResult, type EventTarget } from '@/lib/core/event-count';
 import { eventExplanation } from '@/lib/core/result-explanation';
-import { getOptionAccuracy } from '@/lib/core/option-accuracy';
+import snapshot from '@/public/validation/event-accuracy.json';
+import { trackRecord } from '@/lib/core/track-record';
 import { ResultExplanation } from './result-explanation';
 
 export function EventDesk({domain}:{domain:EventDomain}) {
@@ -18,7 +19,6 @@ function EventForm({domain}:{domain:EventDomain}) {
     const [busy,setBusy] = useState(false);
     const controller = useRef<AbortController|null>(null);
     useEffect(() => () => controller.current?.abort(), []);
-    const definition = result && eventTargets[result.target];
     async function run() {
         if (!target) return;
         controller.current?.abort();
@@ -28,7 +28,7 @@ function EventForm({domain}:{domain:EventDomain}) {
         setResult(null);
         setError('');
         try {
-            const response = await fetch('/api/events?target='+encodeURIComponent(target),{signal:current.signal,cache:'no-store'});
+            const response = await fetch('/api/events?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             if (!response.ok) {
                 const payload = await response.json() as {error?:string};
                 throw new Error(payload.error || 'The source is unavailable.');
@@ -43,26 +43,31 @@ function EventForm({domain}:{domain:EventDomain}) {
         }
     }
     return <section className="trial-result" aria-labelledby="event-title">
-        <h2 id="event-title">{domain === 'politics' ? 'Regulatory activity' : 'Earthquake activity'}</h2>
+        <h2 id="event-title">{domain === 'politics' ? 'Proposed US rules' : 'Earthquake activity'}</h2>
         <p className="body-copy">{domain === 'politics'
-            ? 'Estimate how many proposed-rule documents a U.S. agency will publish over the next seven full dates. Passage of legislation and election outcomes are outside this model.'
-            : 'Estimate how many earthquakes above a specified magnitude will appear in the catalog over the next seven full days. The model cannot identify an individual earthquake’s time or location.'}</p>
-        <label className="field-label" htmlFor="event-target">Event series</label>
+            ? 'How many notices about proposed rules might an agency publish next week? The public register includes first proposals and updates, such as extra time to comment. A rule can take months or years to pass.'
+            : 'How many earthquakes might this area record next week? These areas have comparable public records going back years. This count cannot identify the day or place of an individual earthquake.'}</p>
+        <label className="field-label" htmlFor="event-target">{domain==='politics'?'Choose an agency':'Choose an area'}</label>
         <select id="event-target" value={target} disabled={busy} onChange={e => {setTarget(e.target.value as EventTarget);setResult(null);setError('');}}>
-            <option value="">Choose an event series</option>
-            {targets.map(key => <option key={key} value={key}>{eventTargets[key].title} · {getOptionAccuracy(key)}</option>)}
+            <option value="">Choose an option</option>
+            {targets.map(key => <option key={key} value={key}>{eventTargets[key].title}</option>)}
         </select>
-        {target&&<p className="muted-note">{getOptionAccuracy(target)}</p>}
-        <p className="muted-note">Free research estimate · No copper required</p>
+        {target&&<p className="muted-note">In the last check, {snapshot.options[target].hits} of {snapshot.options[target].weeks} weekly counts fell in the predicted range. Checked {snapshot.checked}.</p>}
         <Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>
         <div aria-live="polite" aria-busy={busy}>
             {error && <p role="alert" className="error">{error}</p>}
-            {result && definition && <>
-                <h3>{result.estimate.toFixed(1)} {definition.unit} expected</h3>
-                <p>{result.targetStart} through {result.targetEnd}, inclusive. The estimated average can be fractional.</p>
-                <p>Historical-error range: {result.lower}–{result.upper}. The last complete seven days contained {result.lastWeek}.</p>
-                <ResultExplanation explanation={eventExplanation(result)}/>
-            </>}
+            {result && <EventOutcome result={result}/>}
         </div>
     </section>;
+}
+export function EventOutcome({result}:{result:EventResult}) {
+    const definition=eventTargets[result.target];
+    const amount=Math.round(result.estimate);
+    const unit=amount===1?(definition.domain==='politics'?'notice about proposed rules':'earthquake'):definition.unit;
+    return <>
+        <h3>Expect about {amount} {unit}.</h3>
+        <p>From {result.targetStart} to {result.targetEnd}, {result.lower===result.upper?'a count of '+result.lower:'anywhere from '+result.lower+' to '+result.upper} would fit the variation in earlier weeks. Last week had {result.lastWeek}.</p>
+        <p>{trackRecord(result.hits,result.cases)?.description}</p>
+        <ResultExplanation explanation={eventExplanation(result)}/>
+    </>;
 }

@@ -7,7 +7,11 @@ type Observation = {id:string; time:number};
 
 const agencyFor = (target:EventTarget) => target === 'epa-proposals' ? 'environmental-protection-agency' : 'federal-aviation-administration';
 const minimumMagnitude = (target:EventTarget) => target === 'world-m55' ? 5.5 : 5;
-const japan = {minlatitude:29,maxlatitude:46,minlongitude:129,maxlongitude:146};
+const regions:Partial<Record<EventTarget,{minlatitude:number;maxlatitude:number;minlongitude:number;maxlongitude:number}>> = {
+    'japan-m50':{minlatitude:29,maxlatitude:46,minlongitude:129,maxlongitude:146},
+    'chile-m50':{minlatitude:-56,maxlatitude:-17,minlongitude:-77,maxlongitude:-66},
+    'indonesia-m50':{minlatitude:-12,maxlatitude:7,minlongitude:94,maxlongitude:142},
+};
 
 export function catalogURL(target:EventTarget, start:number, end:number) {
     if (eventTargets[target].domain === 'politics') {
@@ -27,8 +31,9 @@ export function catalogURL(target:EventTarget, start:number, end:number) {
         endtime:new Date(end - 1).toISOString(), minmagnitude:minimumMagnitude(target).toFixed(1),
         limit:'2000',
     });
-    if (target === 'japan-m50') {
-        for (const [key,val] of Object.entries(japan)) {
+    const region=regions[target];
+    if (region) {
+        for (const [key,val] of Object.entries(region)) {
             params.set(key,String(val));
         }
     }
@@ -66,8 +71,9 @@ export function parseCatalog(target:EventTarget, payload:unknown):Observation[] 
                 throw new Error('Earthquake record does not match the requested magnitude or location contract.');
             }
             const [longitude,latitude]=coordinates;
-            if (Math.abs(latitude)>90 || Math.abs(longitude)>180 || (target==='japan-m50' &&
-                (latitude<japan.minlatitude || latitude>japan.maxlatitude || longitude<japan.minlongitude || longitude>japan.maxlongitude))) {
+            const region=regions[target];
+            if (Math.abs(latitude)>90 || Math.abs(longitude)>180 || (region &&
+                (latitude<region.minlatitude || latitude>region.maxlatitude || longitude<region.minlongitude || longitude>region.maxlongitude))) {
                 throw new Error('Earthquake epicenter lies outside the requested region.');
             }
             return {id:row.id,time:row.properties.time};
@@ -77,21 +83,29 @@ export function parseCatalog(target:EventTarget, payload:unknown):Observation[] 
 }
 
 export async function runEventForecast(target:EventTarget, request:typeof fetch = fetch, now = Date.now()):Promise<EventResult> {
-    return withinResearchBudget(30_000,signal=>readEvents(target,request,now,signal),
+    return withinResearchBudget(44_000,signal=>readEvents(target,request,now,signal),
         ()=>new Error('The event catalog exceeded its research deadline.'));
 }
 
 async function readEvents(target:EventTarget, request:typeof fetch, now:number, signal:AbortSignal):Promise<EventResult> {
     const end = Math.floor(now / EVENT_DAY) * EVENT_DAY;
     const start = end - EVENT_DAYS * EVENT_DAY;
-    const url = catalogURL(target, start, end);
-    const response = await request(url, {signal:AbortSignal.any([signal,AbortSignal.timeout(28_000)]),cache:'no-store',headers:{Accept:'application/json'}});
-    if (!response.ok) throw new Error('Source unavailable.');
-    const rows = parseCatalog(target, JSON.parse(await boundedText(response,4_000_000)));
+    // Each slice must be complete. A quiet day may count as zero only inside a verified response.
+    const chunks=Array.from({length:Math.ceil(EVENT_DAYS/185)},(_,i)=>{
+        const from=start+i*185*EVENT_DAY, until=Math.min(end,from+185*EVENT_DAY);
+        return {from,until,url:catalogURL(target,from,until)};
+    });
+    const batches=await Promise.all(chunks.map(async({from,until,url})=>{
+        const response=await request(url,{signal,cache:'no-store',headers:{Accept:'application/json'}});
+        if(!response.ok)throw new Error('Source unavailable.');
+        const batch=parseCatalog(target,JSON.parse(await boundedText(response,4_000_000)));
+        if(batch.some(row=>row.time<from || row.time>=until))throw new Error('Inconsistent source dates.');
+        return batch;
+    }));
     const seen = new Set<string>();
     const daily = Array<number>(EVENT_DAYS).fill(0);
     let latest = 0;
-    for (const {id, time} of rows) {
+    for (const {id, time} of batches.flat()) {
         if (!id || seen.has(id) || !Number.isFinite(time) || time < start || time >= end) throw new Error('Inconsistent source records.');
         seen.add(id);
         latest = Math.max(latest, time);
@@ -99,5 +113,6 @@ async function readEvents(target:EventTarget, request:typeof fetch, now:number, 
     }
     return {...eventEstimate(daily), target, issuedAt:new Date(now).toISOString(), observedStart:date(start),observedEnd:date(end-1),
         latestEvent:date(latest),targetStart:date(end+EVENT_DAY),targetEnd:date(end+7*EVENT_DAY),
-        source:eventTargets[target].domain === 'politics' ? 'Federal Register' : 'USGS ComCat',sourceUrl:url.href};
+        source:eventTargets[target].domain === 'politics' ? 'Federal Register' : 'USGS ComCat',
+        sourceUrl:chunks.at(-1)!.url.href,sourceUrls:chunks.map(chunk=>chunk.url.href)};
 }

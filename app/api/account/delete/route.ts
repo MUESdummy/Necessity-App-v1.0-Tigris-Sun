@@ -1,6 +1,7 @@
 import { identity, body, json, failure, HttpError } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
 import { sendMail, codeHash, deletionReady } from '@/lib/server/mail';
+import { emailOwnerKey, normalizedEmail, VIEW_COOKIE, SESSION_COOKIE, CHALLENGE_COOKIE, setSecretCookie } from '@/lib/server/email-session';
 
 async function sessionHash(userId: string, id: string, token: string) {
     const bytes = new TextEncoder().encode(JSON.stringify(['delete-wallet', userId, id, token]));
@@ -55,12 +56,17 @@ export async function POST(request: Request) {
         const args = [user.userId, c.challenge_id, hash, Date.now()];
         const result = await database.batch([
             database.prepare(`INSERT OR IGNORE INTO closed_accounts (user_id,closed_at) SELECT ?,? WHERE ${predicate}`).bind(user.userId, now, ...args),
+            database.prepare(`INSERT OR IGNORE INTO closed_accounts (user_id,closed_at) SELECT ?,? WHERE ${predicate}`).bind(await emailOwnerKey(normalizedEmail(user.email)!), now, ...args),
+            database.prepare(`DELETE FROM demo_previews WHERE user_id=? AND ${predicate}`).bind(user.userId,...args),
+            database.prepare(`DELETE FROM email_sessions WHERE user_id=? AND ${predicate}`).bind(user.userId,...args),
             database.prepare(`DELETE FROM research WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
             database.prepare(`DELETE FROM audits WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
             database.prepare(`DELETE FROM request_limits WHERE key IN (?,?) AND ${predicate}`).bind('research:'+user.userId, 'research:demo:'+user.userId, ...args),
             database.prepare(`DELETE FROM accounts WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
         ]);
         if (!result[result.length-1].meta.changes) throw new HttpError(409, 'The confirmation expired or was already used.');
-        return json({ deleted:true });
+        const response=json({deleted:true});
+        for(const name of [VIEW_COOKIE,SESSION_COOKIE,CHALLENGE_COOKIE])setSecretCookie(response,name,'',0);
+        return response;
     } catch (e) { return failure(e); }
 }

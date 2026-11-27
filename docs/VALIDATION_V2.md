@@ -1,5 +1,7 @@
 # Validation — interface and token policy revision
 
+> Archived validation record for the v2 interface and token proposal. The counts below apply to that revision.
+
 - TypeScript type checking passed.
 - 15 core tests passed: ratios/caps, exact conversion, input/horizon validation, evidence and release gates, settlement/oracle safeguards, exact 50/75/88 boundaries, decimal-safe accuracy presentation and Mecca cutoffs.
 - 9 SQLite tests passed against all migrations: isolation, idempotency, constraints, atomic rate limits, rollback, privacy defaults, deletion cascades, closed-account trial prevention and bounded/expiring email-code attempts.

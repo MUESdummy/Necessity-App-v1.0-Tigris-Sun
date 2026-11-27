@@ -1,7 +1,7 @@
 import { cacheRead, boundedText, boundedBytes } from './feeds';
 import { sha256 } from '../core/analysis';
 import { DAY } from '../core/trial';
-import { EXCHANGE, MARKETS, VERIFIED_MARKETS, isUSMarket, isMarket, type Market, type MarketOption } from '../core/forecast-markets';
+import { EXCHANGE, MARKETS, VERIFIED_MARKETS, isListedMarket, isMarket, type Market, type MarketOption } from '../core/forecast-markets';
 import { verifiedPriceTape } from '../core/price-tape';
 import { HttpError } from './http';
 import { gprPoints } from '../core/gpr';
@@ -146,7 +146,7 @@ export async function collectLenses(anchor:number,onBatch:(complete:number,avail
     const gathered:Array<LensData|null>=[];
     for(let i=0;i<lenses.length;i+=PARALLEL){
         signal?.throwIfAborted();
-        const lookback=isUSMarket(symbol)?1150:HISTORY_DAYS+40;
+        const lookback=isListedMarket(symbol)?1670:HISTORY_DAYS+40;
         const rows=await Promise.all(lenses.slice(i,i+PARALLEL).map(lens=>getLens(lens,anchor,lookback,signal)));
         gathered.push(...rows);
         await onBatch(gathered.length,gathered.filter(Boolean).length);

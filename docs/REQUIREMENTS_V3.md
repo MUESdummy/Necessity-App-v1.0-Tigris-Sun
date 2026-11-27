@@ -1,4 +1,4 @@
-> Historical design document. The September 29 demo repair changes the active flow; see `docs/DEMO_AUDIT_2026_09_29.md` and Method for current implementation status.
+> Archived September 2026 design. The following text records the behavior and proposals for that revision. The current beta is documented in [Market model](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/main/docs/ENT_MARKET_MODEL.md) and [Demo operations](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/main/docs/DEMO_OPERATIONS.md).
 
 # Necessity — public-use requirements and phase-one implementation
 

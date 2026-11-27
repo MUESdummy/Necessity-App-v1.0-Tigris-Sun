@@ -1,6 +1,6 @@
 /** Demo copper is a non-transferable research credit, not money. */
-export const DEMO_POLICY = 'demo-copper-choice-v2';
-export const DEMO_GRANT = 2;
+export const DEMO_POLICY = 'demo-copper-single-v3';
+export const DEMO_GRANT = 1;
 export const DEMO_FLOOR = 70;
 export function evidenceGate(score: {count:number;rangeHits:number;toleranceHits:number}) {
     const {count,rangeHits,toleranceHits}=score;

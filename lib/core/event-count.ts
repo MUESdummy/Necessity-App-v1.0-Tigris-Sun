@@ -1,51 +1,82 @@
 export type EventDomain = 'politics' | 'geophysics';
 
 export const eventTargets = {
-    'epa-proposals': {domain:'politics', title:'United States · EPA proposed rules', unit:'proposed-rule documents', context:'EPA publications can signal upcoming compliance work for utilities, manufacturers and transport. Counts alone do not reveal the cost or likelihood of adoption.'},
-    'faa-proposals': {domain:'politics', title:'United States · FAA proposed rules', unit:'proposed-rule documents', context:'FAA proposals may affect aircraft operators, maintenance suppliers and fleet schedules. A publication count gives no direction for their prices.'},
-    'world-m55': {domain:'geophysics', title:'Worldwide · earthquakes M5.5+', unit:'cataloged earthquakes', context:'Effects on ports, power and insurance depend on exposure, depth and shaking. This aggregate count has no information about those losses.'},
-    'japan-m50': {domain:'geophysics', title:'Japan region · earthquakes M5.0+', unit:'cataloged earthquakes', context:'The catalog region spans 29–46°N and 129–146°E, including offshore areas. Any effect on industrial supply chains depends on the event location and infrastructure exposure.'},
+    'epa-proposals': {domain:'politics', title:'US environmental rules · EPA', unit:'notices about proposed rules', context:'Utilities and manufacturers may have to plan for new requirements. A proposal can change or be withdrawn before it becomes law.'},
+    'faa-proposals': {domain:'politics', title:'US aviation rules · FAA', unit:'notices about proposed rules', context:'A proposed rule may prompt airlines to review maintenance or training plans. The number of notices alone does not establish their cost.'},
+    'world-m55': {domain:'geophysics', title:'Worldwide · magnitude 5.5 and above', unit:'earthquakes', context:'Damage depends on where shaking reaches people and infrastructure. A worldwide count cannot locate the next event.'},
+    'japan-m50': {domain:'geophysics', title:'Japan and nearby waters · magnitude 5 and above', unit:'earthquakes', context:'A coastal event can affect ports and factories, depending on depth, distance and local exposure. The count cannot determine when or where shaking will occur.'},
+    'chile-m50': {domain:'geophysics', title:'Chile and nearby waters · magnitude 5 and above', unit:'earthquakes', context:'Shaking near ports or mines could interrupt shipments. The count does not establish that any facility will be affected.'},
+    'indonesia-m50': {domain:'geophysics', title:'Indonesian region · magnitude 5 and above', unit:'earthquakes', context:'Offshore events can affect coastal infrastructure depending on depth, location and local conditions. Counts do not predict tsunamis.'},
 } as const;
 export type EventTarget = keyof typeof eventTargets;
 export const EVENT_DAY = 86_400_000;
-const TRAIN_WEEKS = 8;
-const TEST_WEEKS = 16;
-// One full day between the last training day and each historical target,
-// matching the unobserved day of issue in the live forecast.
-export const EVENT_DAYS = (TRAIN_WEEKS + TEST_WEEKS) * 7 + 1;
+const TRAIN = 52, SELECTION = 26, CALIBRATION = 26, TEST = 52;
+export const EVENT_DAYS = (TRAIN + SELECTION + CALIBRATION + TEST + 2) * 7 + 1;
 
+function quantile(values: readonly number[], fraction: number) {
+    const sorted = [...values].sort((a,b)=>a-b);
+    return sorted[Math.floor((sorted.length-1)*fraction)];
+}
+const mean = (v: readonly number[]) => v.reduce((sum,x)=>sum+x,0)/v.length;
+
+/** One final UTC observation day is unknown when a seven-day forecast is issued. */
 export function eventEstimate(counts: readonly number[]) {
-    if (counts.length !== EVENT_DAYS || counts.some(x => !Number.isSafeInteger(x) || x < 0)) {
-        throw new Error('Invalid daily count series.');
+    if (counts.length !== EVENT_DAYS || counts.some(x=>!Number.isSafeInteger(x) || x<0)) throw new Error('Invalid daily count series.');
+    const prefix=[0];
+    for (const count of counts) prefix.push(prefix[prefix.length-1]+count);
+    const sum=(start:number,end:number)=>prefix[end]-prefix[start];
+    if (prefix.at(-1)!<12 || sum(counts.length-90,counts.length)===0) throw new Error('Too few recent observations for this target.');
+    function shift(end:number) {
+        const recent=sum(end-28,end)/4, background=sum(end-26*7,end-28)/22;
+        const noise=mean(Array.from({length:22},(_,k)=>Math.abs(sum(end-(5+k)*7,end-(4+k)*7)-background)));
+        return Math.abs(recent-background)/(1+noise);
     }
-    const sum = (start: number, end: number) => counts.slice(start, end).reduce((s, v) => s + v, 0);
-    const window = TRAIN_WEEKS * 7;
-    const total = sum(0, counts.length);
-    if (total < 12 || sum(counts.length - 28, counts.length) === 0) {
-        throw new Error('Too few recent observations for this target.');
+    function forecast(end:number) {
+        const baseline=sum(end-TRAIN*7,end)/TRAIN, recent=sum(end-28,end)/4;
+        const strength=shift(end);
+        const threshold=quantile(Array.from({length:26},(_,k)=>shift(end-(k+1)*7)),.75);
+        const weeks=Array.from({length:4},(_,k)=>sum(end-(k+1)*7,end-k*7));
+        const consistent=weeks.filter(x=>Math.sign(x-baseline)===Math.sign(recent-baseline)).length>=3;
+        const active=consistent && strength>threshold;
+        return {baseline,recent,strength,threshold,active,candidate:active?(recent+baseline)/2:baseline};
     }
-    const errors: number[] = [];
-    let previousWeekError = 0;
-    for (let start = window + 1; start + 7 <= counts.length; start += 7) {
-        const available = start - 1;
-        const projected = sum(available - window, available) / TRAIN_WEEKS;
-        const actual = sum(start, start + 7);
-        errors.push(actual - projected);
-        previousWeekError += Math.abs(actual - sum(available - 7, available));
-    }
-    const estimate = sum(counts.length - window, counts.length) / TRAIN_WEEKS;
-    // Empirical residual quantiles are descriptive, not a calibrated probability.
-    const sorted = [...errors].sort((a, b) => a - b);
-    return {
-        estimate, observed:total, lastWeek:sum(counts.length - 7, counts.length),
-        lower:Math.max(0, Math.floor(estimate + sorted[Math.floor(sorted.length * 0.1)])),
-        upper:Math.max(0, Math.ceil(estimate + sorted[Math.ceil(sorted.length * 0.9) - 1])),
-        cases:errors.length, mae:errors.reduce((s,v) => s + Math.abs(v), 0) / errors.length,
-        previousWeekMae:previousWeekError / errors.length,
+    type Trial = ReturnType<typeof forecast> & {end:number;targetEnd:number;actual:number;selectedError?:number};
+    const trials:Trial[]=[];
+    const evaluation:{absolute:number;baseline:number;candidate:number;previous:number;inside:boolean}[]=[];
+    const select=(x:ReturnType<typeof forecast>,prior:Trial[])=>{
+        const scored=prior.slice(-SELECTION);
+        const useCandidate=scored.length===SELECTION &&
+            mean(scored.map(t=>Math.abs(t.actual-t.candidate))) < mean(scored.map(t=>Math.abs(t.actual-t.baseline)));
+        return {point:useCandidate?x.candidate:x.baseline,useCandidate};
     };
+    function interval(point:number,prior:Trial[]) {
+        const residuals=prior.filter(t=>t.selectedError!==undefined).slice(-CALIBRATION).map(t=>t.selectedError!);
+        if (residuals.length<CALIBRATION) return null;
+        return {lower:Math.max(0,Math.floor(point+quantile(residuals,.1))),upper:Math.max(0,Math.ceil(point+quantile(residuals,.9)))};
+    }
+    for(let end=TRAIN*7;end+8<=counts.length;end+=7) {
+        const actual=sum(end+1,end+8), feature=forecast(end);
+        const trial:Trial={...feature,end,targetEnd:end+8,actual};
+        const past=trials.filter(t=>t.targetEnd<=end);
+        if(past.length>=SELECTION){
+            const {point}=select(feature,past);
+            trial.selectedError=actual-point;
+            const range=interval(point,past);
+            if(range)evaluation.push({absolute:Math.abs(actual-point),baseline:Math.abs(actual-feature.baseline),
+                candidate:Math.abs(actual-feature.candidate),previous:Math.abs(actual-sum(end-7,end)),inside:actual>=range.lower&&actual<=range.upper});
+        }
+        trials.push(trial);
+    }
+    const evaluated=evaluation.slice(-TEST), end=counts.length, features=forecast(end);
+    const {point,useCandidate}=select(features,trials), range=interval(point,trials);
+    if(evaluated.length!==TEST || !range)throw new Error('Insufficient resolved history.');
+    return {estimate:point,observed:prefix[end],lastWeek:sum(end-7,end),...range,cases:TEST,
+        mae:mean(evaluated.map(t=>t.absolute)),previousWeekMae:mean(evaluated.map(t=>t.previous)),
+        baselineMae:mean(evaluated.map(t=>t.baseline)),candidateMae:mean(evaluated.map(t=>t.candidate)),
+        hits:evaluated.filter(t=>t.inside).length,useCandidate,...features};
 }
 
 export type EventResult = ReturnType<typeof eventEstimate> & {
     target:EventTarget; issuedAt:string; targetStart:string; targetEnd:string;
-    observedStart:string; observedEnd:string; latestEvent:string; source:string; sourceUrl:string;
+    observedStart:string; observedEnd:string; latestEvent:string; source:string; sourceUrl:string; sourceUrls?:string[];
 };

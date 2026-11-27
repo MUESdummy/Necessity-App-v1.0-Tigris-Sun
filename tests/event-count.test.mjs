@@ -10,11 +10,13 @@ test('constant counts have zero rolling errors and future boundary is strictly a
         publication_date:new Date(end-(i+1)*EVENT_DAY).toISOString().slice(0,10), document_number:String(i), type:'Proposed Rule', agencies:[{slug:'environmental-protection-agency'}],
     }));
     const output = await runEventForecast('epa-proposals',async (u) => {
-        assert.equal(u.searchParams.get('conditions[publication_date][lte]'),'2026-11-26');
-        return Response.json({count:records.length,results:records});
+        const from=u.searchParams.get('conditions[publication_date][gte]'), until=u.searchParams.get('conditions[publication_date][lte]');
+        assert.ok(until<='2026-11-26');
+        const chunk=records.filter(row=>row.publication_date>=from && row.publication_date<=until);
+        return Response.json({count:chunk.length,results:chunk});
     },now);
     assert.equal(output.estimate,7);
-    assert.deepEqual([output.lower,output.upper,output.mae,output.previousWeekMae,output.cases],[7,7,0,0,16]);
+    assert.deepEqual([output.lower,output.upper,output.mae,output.previousWeekMae,output.cases,output.hits],[7,7,0,0,52,52]);
     assert.deepEqual([output.targetStart,output.targetEnd],['2026-11-28','2026-12-04']);
 });
 
@@ -39,9 +41,10 @@ test('withholds last day before historical target, keeping future spike out of f
     const counts = Array(EVENT_DAYS).fill(1);
     counts[EVENT_DAYS - 1] = 17;
     const result = eventEstimate(counts);
-    assert.equal(result.mae,1); // final week misses by 16; the other 15 tests hit exactly
-    assert.equal(result.previousWeekMae,1);
-    assert.equal(result.estimate,9);
+    assert.equal(result.mae,16/52); // the spike is unknown when making the last forecast
+    assert.equal(result.previousWeekMae,16/52);
+    assert.equal(result.hits,51);
+    assert.equal(result.estimate,7+16/52);
 });
 
 test('accepts an untruncated USGS GeoJSON response with optional count omitted', () => {

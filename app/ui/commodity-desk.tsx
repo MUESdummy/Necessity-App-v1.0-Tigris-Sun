@@ -3,12 +3,13 @@ import {useEffect,useState,useRef} from 'react';
 import {Button} from '@/components/ui/button';
 import {commodityTargets,commodityIds,type Commodity,type CommodityEstimate} from '@/lib/core/commodity-model';
 import {ResultExplanation} from './result-explanation';
+import {trackRecord} from '@/lib/core/track-record';
 
 type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|null;updated:string;retrievedAt:string};
-type Report=CommodityEstimate&Provenance&{updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
+export type CommodityReport=CommodityEstimate&Provenance&{updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
 type Option={id:Commodity;hits:number;count:number;referenceMonth:string};
 export function CommodityDesk(){
-    const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<Report|null>(null);
+    const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
     const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
     const [catalogSource,setCatalogSource]=useState<Provenance|null>(null);
     const running=useRef<AbortController|null>(null);
@@ -26,8 +27,8 @@ export function CommodityDesk(){
         if(!id||busy)return;
         const ctrl=new AbortController();running.current=ctrl;setBusy(true);setError('');setResult(null);
         try{
-            const response=await fetch('/api/commodities?target='+id,{signal:ctrl.signal});
-            const data=await response.json() as Report&{error?:string};
+            const response=await fetch('/api/commodities?target='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctrl.signal});
+            const data=await response.json() as CommodityReport&{error?:string};
             if(!response.ok||data.id!==id)throw new Error(data.error??'The benchmark is unavailable.');
             if(!ctrl.signal.aborted)setResult(data);
         }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:'Could not complete the forecast.');}
@@ -36,23 +37,29 @@ export function CommodityDesk(){
     const picked=id?commodityTargets[id]:null;
     const selectedOption=options.find(o=>o.id===id);
     const provenance=result??catalogSource;
-    const f=(n:number)=>n.toLocaleString(undefined,{maximumFractionDigits:2});
     return <section className="trial-result">
         <h2>Commodity benchmarks</h2><p>Explore the monthly average price of a physical commodity. Each forecast targets the next full calendar month.</p>
         <label className="field-label" htmlFor="commodity-target">Commodity</label>
         <select id="commodity-target" value={id} disabled={busy} onChange={e=>{select(e.target.value as Commodity|'');setResult(null);}}>
-            <option value="">Choose a commodity</option>{commodityIds.map(k=>{const opt=options.find(v=>v.id===k);return <option value={k} key={k}>{commodityTargets[k].label} · {opt?Math.round(100*opt.hits/opt.count)+'% ('+opt.hits+'/'+opt.count+') within ±12% · through '+opt.referenceMonth:loading?'checking historical accuracy':'accuracy unavailable'}</option>;})}
+            <option value="">Choose a commodity</option>{commodityIds.map(k=><option value={k} key={k}>{commodityTargets[k].label}</option>)}
         </select>
-        {selectedOption&&<p className="muted-note">{commodityTargets[selectedOption.id].label}: {Math.round(100*selectedOption.hits/selectedOption.count)}% within ±12% ({selectedOption.hits} of {selectedOption.count} historical outcomes through {selectedOption.referenceMonth}).</p>}
+        {selectedOption&&<p className="muted-note">In {selectedOption.hits} of {selectedOption.count} earlier tests, the estimated price came within 12% of the observed price. Checked through {selectedOption.referenceMonth}.</p>}
         {provenance?.sourceMode==='archived-publication'&&<p className="muted-note">Using the archived World Bank publication retrieved {provenance.retrievedAt.slice(0,10)}. The live source check was unavailable. {provenance.archiveUrl&&<a href={provenance.archiveUrl} target="_blank" rel="noopener noreferrer">Inspect the verified extract</a>}</p>}
-        <p className="muted-note">{picked?picked.series+' · '+picked.unit+'. '+picked.basis+' ':''}The percentage counts historical outcomes inside a band 12% above or below the original estimate.</p>
-        <Button className="calculate-button" disabled={!id||busy} onClick={run}>{busy?'Checking benchmark prices…':'Forecast monthly price'}</Button>
+        <p className="muted-note">{picked?picked.series+' · '+picked.unit+'. '+picked.basis:'These commodities have long monthly price histories that can be checked against related markets.'}</p>
+        <Button className="calculate-button" disabled={!id||busy||loading} onClick={run}>{busy?'Checking benchmark prices…':'Forecast monthly price'}</Button>
         <div aria-live="polite">{error&&<p role="alert" className="error">{error} <button className="text-action" onClick={()=>reload(n=>n+1)}>Refresh histories</button></p>}
-        {result&&picked&&<><h3>{result.targetMonth} estimate · {f(result.estimate)} {picked.unit}</h3>
-            <p>Historical-error range {f(result.lower)}–{f(result.upper)} {picked.unit}. The {result.referenceMonth} average was {f(result.reference)}.</p>
-            <p>Across {result.count} earlier forecasts, mean absolute percentage error was {f(result.mape)}% for this model, {f(result.conventionalMape)}% without its cross-market coherence inputs and {f(result.baselineMape)}% using the previous price. {result.rangeHits}/{result.count} outcomes fell inside their ranges.</p>
+        {result&&picked&&<CommodityOutcome result={result}/>}</div>
+    </section>;
+}
+
+export function CommodityOutcome({result}:{result:CommodityReport}) {
+    const picked=commodityTargets[result.id];
+    const f=(n:number)=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+    return <><h3>For {result.targetMonth}, expect {picked.label.toLowerCase()} to average around {f(result.estimate)} {picked.unit}.</h3>
+            <p>Prices between {f(result.lower)} and {f(result.upper)} {picked.unit} would be consistent with the size of earlier misses. The last monthly average was {f(result.reference)}.</p>
+            <p>{trackRecord(result.rangeHits,result.count)?.description}</p>
             <ResultExplanation explanation={{
-                summary:'This estimate is for the '+picked.series+' monthly benchmark for '+result.targetMonth+' in '+picked.unit+'.',
+                summary:'The model looked back ten years for 12 months when '+picked.label.toLowerCase()+' and related markets behaved most like today. Prices after those episodes suggest an average '+(result.estimate>=result.reference?'above':'below')+' the last reported price. '+(result.mape<result.baselineMape?'In earlier tests this method beat keeping the price unchanged.':'In earlier tests, keeping the price unchanged did at least as well.'),
                 mechanics:'The model finds 12 similar historical states among 120 earlier months with known outcomes. It compares price momentum, volatility and an experimental ENT-informed ratio of support to disruption among linked markets. Their mean subsequent two-month log move determines the estimate.',
                 assumptions:'The last available benchmark is '+result.referenceMonth+'. Excluding the partly observed month leaves a full calendar month as the target. The monthly history measures prices; supply, inventories, hedge positions and spot depth are unobserved.',
                 counterevidence:'The unchanged-price comparator had '+f(result.baselineMape)+'% historical error and the structural model had '+f(result.mape)+'%. Revised data and changing contracts or policies can weaken historical comparisons.',
@@ -61,6 +68,5 @@ export function CommodityDesk(){
                 sources:[{label:'World Bank commodity markets',url:result.sourceUrl},{label:'Download the monthly benchmark workbook',url:result.downloadUrl}]
             }}/>
             <details className="research-detail"><summary>Historical forecasts and source</summary><p>Workbook {result.updated}; retrieved {result.retrievedAt}. <a href={result.downloadUrl} target="_blank" rel="noopener noreferrer">Monthly benchmark data</a></p>
-            <table><thead><tr><th>Target</th><th>Estimate</th><th>Reported average</th></tr></thead><tbody>{result.cases.map(c=><tr key={c.target}><td>{c.target}</td><td>{f(c.estimate)}</td><td>{f(c.actual)}</td></tr>)}</tbody></table></details></>}</div>
-    </section>;
+            <table><thead><tr><th>Target</th><th>Estimate</th><th>Reported average</th></tr></thead><tbody>{result.cases.map(c=><tr key={c.target}><td>{c.target}</td><td>{f(c.estimate)}</td><td>{f(c.actual)}</td></tr>)}</tbody></table></details></>;
 }

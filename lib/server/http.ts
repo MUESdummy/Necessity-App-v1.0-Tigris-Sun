@@ -1,10 +1,10 @@
-import { getChatGPTUser } from '@/app/chatgpt-auth';
+import { getEmailUser } from '@/app/email-auth';
 import { db } from './db';
 export class HttpError extends Error {
     constructor(public status: number, message: string) { super(message); }
 }
 export async function identity() {
-    const user = await getChatGPTUser();
+    const user = await getEmailUser();
     if (!user)
         throw new HttpError(401, 'Sign in with your verified email account to use the demo.');
     return user;

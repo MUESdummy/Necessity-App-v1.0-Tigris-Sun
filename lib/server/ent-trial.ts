@@ -6,12 +6,13 @@ import { ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromEvidence, type EntFor
 import { ENT_BUNDLE } from '../core/ent-bundle';
 import { reviewMarketEvidence } from '../core/financial-evidence-review';
 import { CHANGE_DAYS, LOOKBACK, MIN_DOMAINS, HORIZON } from '../core/forecast-evidence';
-import { MARKETS, isUSMarket, type Market } from '../core/forecast-markets';
+import { MARKETS, isListedMarket, listing, type Market } from '../core/forecast-markets';
 import { cacheRead } from './feeds';
 import { HttpError } from './http';
 import { activeMarkets, marketHistory, collectLenses, marketLenses, getJSON } from './ent-data';
 
-import { usPriceTape, lastUSReference, usMaturity } from '../core/us-equity-tape';
+import { usPriceTape } from '../core/us-equity-tape';
+import { listingReference, listingMaturity } from '../core/listing-sessions';
 import { cryptoLiquidity } from '../core/liquidity';
 import { researchContext } from './market-context';
 
@@ -33,15 +34,15 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const lenses = marketLenses(symbol);
     const anchor=Math.floor(begin/DAY)*DAY, minimum=MIN_ALIGNED+LOOKBACK+CHANGE_DAYS;
     async function pricesForMarket(){
-        if(isUSMarket(symbol)){
+        if(isListedMarket(symbol)){
             try {
-                const referenceAt=lastUSReference(anchor);
-                const tape=await cacheRead('us-usd-tape:v1:'+symbol+':'+referenceAt,4*3_600_000,
-                    ()=>usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal)),signal);
+                const referenceAt=listingReference(symbol,anchor);
+                const tape=await cacheRead('listed-tape-1080:v2:'+symbol+':'+referenceAt,4*3_600_000,
+                    ()=>usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),1080,undefined,true),signal);
                 if(tape?.prices.at(-1)?.at!==referenceAt-DAY)throw new Error('Missing required session');
                 return tape;
             }
-            catch { throw new HttpError(503,'The price provider could not verify the complete USD trading-session history for '+symbol+'. Please retry. No copper was used.'); }
+            catch { throw new HttpError(503,'The price provider could not verify the complete trading-session history for '+symbol+'. Please retry. No copper was used.'); }
         }
         const active=await activeMarkets(signal);
         if(!active.length)throw new HttpError(503,'The exchange did not confirm its USD market list. Please try again.');
@@ -59,15 +60,15 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const {prices,urls,provider}=history;
     if(!prices.length)throw new HttpError(503,'The exchange did not return the latest completed daily price. Try again shortly.');
     if(prices.length<minimum)throw new HttpError(503,`Only ${prices.length} consecutive daily closes were available for ${symbol}. There is too little history for this test.`);
-    if(prices.some((p,i)=>i>0&&Math.abs(Math.log(p.close/prices[i-1].close))>Math.log(5)))throw new HttpError(422,'The exchange series contains a price break that needs a manual check.');
-    const liquidity=isUSMarket(symbol)?undefined:cryptoLiquidity(prices,provider);
+    if(!isListedMarket(symbol)&&prices.some((p,i)=>i>0&&Math.abs(Math.log(p.close/prices[i-1].close))>Math.log(5)))throw new HttpError(422,'The exchange series contains a price break that needs a manual check.');
+    const liquidity=isListedMarket(symbol)?undefined:cryptoLiquidity(prices,provider);
     if(liquidity&&liquidity.medianDailyNotionalUSD<liquidity.minimumUSD)
         throw new HttpError(422,`${symbol} has about $${Math.round(liquidity.medianDailyNotionalUSD).toLocaleString('en-US')} median daily traded notional on ${provider} over 30 completed days. The demo requires $1,000,000. No copper was used.`);
     if(inputs.length+1<MIN_DOMAINS)throw new HttpError(503,`Only ${inputs.length+1} evidence domains answered. At least ${MIN_DOMAINS} are required.`);
     await notify?.('validation',lenses.length,inputs.length,lenses.length);
     const dataDone=Date.now();
     let computed;
-    try {computed=modelFromEvidence(prices,inputs,isUSMarket(symbol)?'us-exchange':'daily');}
+    try {computed=modelFromEvidence(prices,inputs,isListedMarket(symbol)?listing(symbol).calendar:'daily');}
     catch(e){throw new HttpError(503,(e instanceof Error?e.message:'Evaluation could not be completed.'));}
     const {excluded,...result}=computed;
     const sourceChecks=lenses.map(l=>{
@@ -87,8 +88,8 @@ export async function computeEntForecast(symbol: Market, notify: Notify): Promis
 async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify): Promise<EntForecast> {
     const {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt} = await evaluateMarket(symbol,signal,notify);
     const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:12,
-        ...(liquidity?{liquidity}:{}),research,horizonUnit:isUSMarket(symbol)?'trading sessions':'calendar days',source:isUSMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
-        dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isUSMarket(symbol)?usMaturity(result.referenceAt):result.referenceAt+HORIZON*DAY };
+        ...(liquidity?{liquidity}:{}),research,horizonUnit:isListedMarket(symbol)?'trading sessions':'calendar days',source:isListedMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
+        dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isListedMarket(symbol)?listingMaturity(symbol,result.referenceAt):result.referenceAt+HORIZON*DAY };
     snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research);
     return {...snapshot,evidenceHash:await sha256(snapshot)};
 }
@@ -115,7 +116,7 @@ async function cachedCheck(symbol:Market,signal:AbortSignal) {
         try { return await checkHistory(symbol,signal); }
         catch (error) { cause = error; throw error; }
     },signal);
-    if (cached && cached.referenceAt === (isUSMarket(symbol)?lastUSReference(cutoff):cutoff) && cached.instrument === symbol) return cached;
+    if (cached && cached.referenceAt === (isListedMarket(symbol)?listingReference(symbol,cutoff):cutoff) && cached.instrument === symbol) return cached;
     if (cause instanceof HttpError) throw cause;
     throw new HttpError(503,'The historical check is temporarily unavailable. Please retry shortly.');
 }

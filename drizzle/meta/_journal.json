@@ -50,6 +50,13 @@
       "when": 1795798337390,
       "tag": "0006_huge_rogue",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795815343363,
+      "tag": "0007_email_demo",
+      "breakpoints": true
     }
   ]
 }

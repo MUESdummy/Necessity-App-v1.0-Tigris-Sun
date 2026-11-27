@@ -111,3 +111,17 @@ export const demoMail = sqliteTable('demo_mail', {
 export const demoTicks = sqliteTable('demo_ticks', {
     id:integer('id').primaryKey(), ticket:text('ticket').notNull(), expiresAt:integer('expires_at').notNull(), lastRun:integer('last_run').notNull().default(0),
 });
+
+// A short-lived email challenge is bound to the browser requesting the code.
+export const emailChallenges = sqliteTable('email_challenges', {
+    addressKey:text('address_key').primaryKey(), browserKey:text('browser_key').notNull(), proof:text('proof').notNull(),
+    sentAt:integer('sent_at').notNull(), expiresAt:integer('expires_at').notNull(), attempts:integer('attempts').notNull().default(0),
+}, t=>[index('email_challenge_expiry').on(t.expiresAt)]);
+export const emailSessions = sqliteTable('email_sessions', {
+    tokenHash:text('token_hash').primaryKey(), userId:text('user_id').notNull(), email:text('email').notNull(),
+    expiresAt:integer('expires_at').notNull(),
+},t=>[index('email_session_expiry').on(t.expiresAt),index('email_session_user').on(t.userId)]);
+export const demoPreviews = sqliteTable('demo_previews', {
+    ownerKey:text('owner_key').primaryKey(), userId:text('user_id').unique(), leaseId:text('lease_id').notNull(),
+    leaseUntil:integer('lease_until').notNull(), selection:text('selection').notNull(), issuedAt:integer('issued_at'), payload:text('payload'),
+});

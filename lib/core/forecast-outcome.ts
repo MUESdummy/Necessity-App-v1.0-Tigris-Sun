@@ -4,7 +4,7 @@ import { accuracy } from './predictions.ts';
 import { PRICE_SCORE_METRIC } from './token-policy.ts';
 import { exchangeCandles, sourceNumber } from './forecast-evidence.ts';
 import { matchesUSHistory, usClosingPrice } from './us-equity-tape.ts';
-import { isUSMarket, type Market } from './forecast-markets.ts';
+import { isListedMarket, type Market } from './forecast-markets.ts';
 import type { EntForecast } from './ent-forecast.ts';
 
 export type OutcomeVenue = 'Kraken' | 'Coinbase Exchange' | 'Yahoo Finance';
@@ -21,7 +21,7 @@ function krakenPair(symbol: Market) {
 export function outcomeVenue(f: Pick<EntForecast, 'instrument'|'historyUrl'> & { historyProvider?: string }): OutcomeVenue | null {
     try {
         const url = new URL(f.historyUrl);
-        if (isUSMarket(f.instrument)) {
+        if (isListedMarket(f.instrument)) {
             return matchesUSHistory(url,f.instrument) && f.historyProvider==='Yahoo Finance' ? 'Yahoo Finance' : null;
         }
         let venue: OutcomeVenue | null = null;
@@ -42,10 +42,10 @@ export async function readClosingPrice(instrument: Market, venue: OutcomeVenue, 
         let sourceUrl: string;
         let rows: unknown;
         if (venue === 'Yahoo Finance') {
-            if (!isUSMarket(instrument)) return noCandle;
+            if (!isListedMarket(instrument)) return noCandle;
             return {status:'observed',venue,instrument,closesAt,...await usClosingPrice(instrument,closesAt,now,fetchJSON)};
         }
-        if (isUSMarket(instrument)) return noCandle;
+        if (isListedMarket(instrument)) return noCandle;
         if (venue === 'Kraken') {
             const { pair, keys } = krakenPair(instrument);
             // Canonical Kraken AssetPairs IDs for markets with legacy X/Z prefixes.
