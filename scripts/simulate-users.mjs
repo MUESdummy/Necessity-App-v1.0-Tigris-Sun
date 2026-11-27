@@ -65,7 +65,7 @@ async function validate(c,r){
         assert.ok(f.backtest.cases.length>=12 && f.backtest.cases.every(t=>t.resolvesAt<=f.referenceAt));
         assert.deepEqual([...f.evidenceReview.numericalInputs].sort(),f.sources.map(s=>s.id).sort());
     }else if(c.type==='events'){assert.ok(r.observed>0 && r.observedEnd<r.targetStart && r.cases>=52 && r.lower<=r.upper);}
-    else if(c.type==='weather'){assert.equal(r.days.length,7);assert.ok(r.days.every(d=>Number.isFinite(d.american)&&Number.isFinite(d.european)&&Number.isFinite(d.threshold)));}
+    else if(c.type==='weather'){assert.equal(r.days.length,7);assert.ok(r.days.every(d=>r.kind==='met'?Number.isFinite(d.low)&&d.high>=d.low&&d.precipitation>=0:Number.isFinite(d.american)&&Number.isFinite(d.european)&&Number.isFinite(d.threshold)));}
     else if(c.type==='moon'){assert.equal(r.phases.length,4);assert.ok(r.phases.every((p,i)=>i===0||r.phases[i-1].at<p.at));}
     else if(c.type==='solar'){assert.ok(r.lower<=r.upper && Number.isFinite(r.estimate));}
     else if(c.type==='shipping'){assert.ok(r.shipping.cases>=104 && r.shipping.lower<=r.shipping.upper && r.shipping.observedEnd<r.shipping.targetStart);assert.equal(r.shipping.route,'suez');}
@@ -144,7 +144,7 @@ async function journey(i){
             expect(await issue(v,choices.find(c=>c.name===a.selection)),a.status);
             assert.equal(await preview(v),null);counters.sourceAbstentions++;
         }
-        expect(await call(v,'weather?target=riyadh',{body:{},offline:true}),503);
+        expect(await call(v,'weather?target=custom&lat=24.72&lon=46.64',{body:{},offline:true}),503);
         assert.equal(await preview(v),null);counters.recoveredOutages++;
         if(i%3===0){
             const [a,b]=await Promise.all([issue(v,c),issue(v,c)]);

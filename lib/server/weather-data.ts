@@ -1,6 +1,8 @@
-import {addWeatherDays, compareWeather, localWeatherDate, type WeatherLocation, type WeatherResult} from '../core/weather.ts';
+import {addWeatherDays, climateYear, compareForecast, compareWeather, localWeatherDate, weatherLocations, type WeatherLocation, type WeatherResult} from '../core/weather.ts';
+import {runMetWeather} from './met-weather.ts';
 import {boundedText} from './response-size.ts';
 import {withinResearchBudget} from './research-deadline.ts';
+import publication from './weather-publication.json' with {type:'json'};
 
 type WeatherResponse={
     latitude:number; longitude:number; timezone:string;
@@ -59,25 +61,94 @@ function parseDays(raw:WeatherResponse,location:WeatherLocation,start:string,end
     });
 }
 
-export async function runWeatherForecast(location:WeatherLocation,request:typeof fetch=fetch,now=Date.now()):Promise<WeatherResult>{
+export type PublishedWeather={
+    forecastCheckedAt:string; forecastUrl:string;forecastRaw:string;forecastSha256:string;
+    climate:{url:string;checkedAt:string;rawSha256:string;thresholdSha256:string;days:number[][]};
+};
+type WeatherPublication=Record<string,PublishedWeather>;
+const compiled:WeatherPublication=publication;
+const heatFields=['temperature_2m_max_ecmwf_ifs025','temperature_2m_max_gfs_global'];
+async function hashWeather(text:string) {
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function readRaw(url:URL,request:typeof fetch,signal:AbortSignal,seconds:number){
+    const options={signal,headers:{accept:'application/json'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':seconds,'400-599':0}}};
+    const response=await request(url,options);
+    if(!response.ok)throw new Error('Weather provider HTTP '+response.status);
+    return boundedText(response,500_000);
+}
+function forecastReadings(raw:string,location:WeatherLocation,start:string,end:string){
+    const source:WeatherResponse=JSON.parse(raw);
+    return {days:parseDays(source,location,start,end,heatFields).map(x=>({date:x.date,european:x.readings[0],american:x.readings[1]})),
+        precipitation:weeklyPrecipitation(source)};
+}
+function historyReadings(raw:string,location:WeatherLocation){
+    return parseDays(JSON.parse(raw),location,'1991-01-01','2020-12-31',['temperature_2m_max']).map(x=>({date:x.date,high:x.readings[0]}));
+}
+function archiveFor(location:WeatherLocation){return weatherURL(true,location,'1991-01-01','2020-12-31');}
+function forecastWindow(location:WeatherLocation,now:number){
+    const today=localWeatherDate(now,location.timezone);
+    return {start:addWeatherDays(today,1),end:addWeatherDays(today,7)};
+}
+async function verifiedClimate(saved:PublishedWeather|undefined,url:URL) {
+    const data=saved?.climate;
+    if(!data||data.url!==url.href||!Array.isArray(data.days)||data.days.length!==366||
+        !/^[a-f0-9]{64}$/.test(data.rawSha256)||await hashWeather(JSON.stringify(data.days))!==data.thresholdSha256)return null;
+    return data;
+}
+// Refresh forecasts from their exact queries; the fixed 1991–2020 baseline can be reused
+// after verifying its location/units/model query and content checksum.
+export async function captureWeather(location:WeatherLocation,current?:PublishedWeather,now=Date.now(),request:typeof fetch=fetch):Promise<PublishedWeather> {
+    const {start,end}=forecastWindow(location,now),url=weatherURL(false,location,start,end),archiveUrl=archiveFor(location);
+    const signal=AbortSignal.timeout(55_000);
+    const readClimate=async()=>{
+        const existing=await verifiedClimate(current,archiveUrl);
+        if(existing)return existing;
+        const raw=await readRaw(archiveUrl,request,signal,86400);
+        const days=climateYear(historyReadings(raw,location));
+        return {url:archiveUrl.href,checkedAt:new Date().toISOString(),rawSha256:await hashWeather(raw),
+            thresholdSha256:await hashWeather(JSON.stringify(days)),days};
+    };
+    const [forecastRaw,climate]=await Promise.all([readRaw(url,request,signal,900),readClimate()]);
+    const parsed=forecastReadings(forecastRaw,location,start,end);
+    if(!parsed.precipitation)throw new Error('Incomplete recorded rainfall forecast.');
+    return {forecastCheckedAt:new Date(now).toISOString(),forecastUrl:url.href,forecastRaw,forecastSha256:await hashWeather(forecastRaw),climate};
+}
+async function pairedWeatherForecast(location:WeatherLocation,request:typeof fetch,now:number,archive:WeatherPublication):Promise<WeatherResult>{
     const today=localWeatherDate(now,location.timezone), start=addWeatherDays(today,1),end=addWeatherDays(today,7);
-    const forecastUrl=weatherURL(false,location,start,end),archiveUrl=weatherURL(true,location,'1991-01-01','2020-12-31');
-    return withinResearchBudget(45_000,async signal=>{
-        const read=async(url:URL,first:string,last:string,fields:string[])=>{
-            // Public upstream readings can be shared across visitors. Keep the live model refresh short.
-            const options={signal,headers:{accept:'application/json'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':url===archiveUrl?86400:900,'400-599':0}}};
-            const response=await request(url,options);
-            if(!response.ok)throw new Error('Weather records are unavailable.');
-            const source:WeatherResponse=JSON.parse(await boundedText(response,500_000));
-            const days=parseDays(source,location,first,last,fields);
-            return {days,precipitation:url===forecastUrl?weeklyPrecipitation(source):null};
+    const forecastUrl=weatherURL(false,location,start,end),archiveUrl=archiveFor(location);
+    const key=Object.entries(weatherLocations).find(([,l])=>l.latitude===location.latitude&&l.longitude===location.longitude&&l.timezone===location.timezone)?.[0];
+    const saved=key?archive[key]:undefined;
+    return withinResearchBudget(26_000,async signal=>{
+        const readForecast=async()=>{
+            try{
+                const raw=await readRaw(forecastUrl,request,AbortSignal.any([signal,AbortSignal.timeout(15_000)]),900);
+                return {...forecastReadings(raw,location,start,end),mode:'live' as const,checkedAt:new Date(now).toISOString()};
+            }catch(error){
+                if(!saved)throw error;
+                const elapsed=now-Date.parse(saved.forecastCheckedAt);
+                if(!Number.isFinite(elapsed)||elapsed<0||elapsed>18*3600000||saved.forecastUrl!==forecastUrl.href||
+                    await hashWeather(saved.forecastRaw)!==saved.forecastSha256)throw error;
+                return {...forecastReadings(saved.forecastRaw,location,start,end),mode:'verified copy' as const,checkedAt:saved.forecastCheckedAt};
+            }
         };
-        const [forecast,history]=await Promise.all([
-            read(forecastUrl,start,end,['temperature_2m_max_ecmwf_ifs025','temperature_2m_max_gfs_global']),
-            read(archiveUrl,'1991-01-01','2020-12-31',['temperature_2m_max']),
-        ]);
-        const comparison=compareWeather(history.days.map(x=>({date:x.date,high:x.readings[0]})),
-            forecast.days.map(x=>({date:x.date,european:x.readings[0],american:x.readings[1]})));
-        return {...comparison,precipitation:forecast.precipitation,location,checkedAt:new Date(now).toISOString(),archiveUrl:archiveUrl.href,forecastUrl:forecastUrl.href};
+        const readClimate=async()=>{
+            const known=await verifiedClimate(saved,archiveUrl);
+            if(known)return {table:known.days} as const;
+            return {history:historyReadings(await readRaw(archiveUrl,request,signal,86400),location)} as const;
+        };
+        const [forecast,climate]=await Promise.all([readForecast(),readClimate()]);
+        const comparison=climate.table?compareForecast(forecast.days,index=>climate.table[index]):compareWeather(climate.history,forecast.days);
+        return {...comparison,precipitation:forecast.precipitation,location,forecastMode:forecast.mode,
+            checkedAt:forecast.checkedAt,archiveUrl:archiveUrl.href,forecastUrl:forecastUrl.href};
     },()=>new Error('The weather sources exceeded the research deadline.'));
+}
+
+export async function runWeatherForecast(location:WeatherLocation,request:typeof fetch=fetch,now=Date.now(),archive:WeatherPublication=compiled) {
+    try {
+        return await pairedWeatherForecast(location,request,now,archive);
+    } catch {
+        return withinResearchBudget(12_000,signal=>runMetWeather(location,request,now,signal),
+            ()=>new Error('The alternative weather source exceeded the research deadline.'));
+    }
 }

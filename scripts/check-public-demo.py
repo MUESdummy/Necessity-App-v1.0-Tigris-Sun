@@ -25,8 +25,9 @@ class Visitor:
         self.client = urllib.request.build_opener(
             NoRedirect, urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
         )
+        self.client.addheaders = [("User-Agent", "Necessity public beta reachability check")]
         if token:
-            self.client.addheaders = [("OAI-Sites-Authorization", "Bearer " + token)]
+            self.client.addheaders.append(("OAI-Sites-Authorization", "Bearer " + token))
 
     def request(self, path, payload=None, expected=200):
         headers = {"Accept": "application/json"}
@@ -61,7 +62,10 @@ def check(origin, token, path, body, kind):
         assert all(row["resolvesAt"] <= f["referenceAt"] for row in f["backtest"]["cases"])
     elif kind == "weather":
         assert len(result["days"]) == 7 and result["days"][0]["date"] < result["days"][-1]["date"]
-        assert all(isinstance(row["threshold"], (int, float)) for row in result["days"])
+        if result.get("kind") == "met":
+            assert all(row["low"] <= row["high"] and row["precipitation"] >= 0 for row in result["days"])
+        else:
+            assert all(isinstance(row["threshold"], (int, float)) for row in result["days"])
     elif kind == "sky":
         assert len(result["phases"]) == 4
     else:

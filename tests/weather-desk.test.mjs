@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {weatherLocation,weatherLocations,addWeatherDays,localWeatherDate,compareWeather} from '../lib/core/weather.ts';
-import {runWeatherForecast} from '../lib/server/weather-data.ts';
+import {runWeatherForecast as runPublishedWeather,captureWeather} from '../lib/server/weather-data.ts';
+const runWeatherForecast=(place,request,now)=>runPublishedWeather(place,request,now,{});
 
 const first='1991-01-01', last='2020-12-31';
 const dates=Array.from({length:10958},(_,i)=>addWeatherDays(first,i));
@@ -73,4 +74,35 @@ test('weekly precipitation reports each model’s seven readings, retaining heat
     const time=Date.UTC(2026,11,29,22,30);
     assert.deepEqual((await runWeatherForecast(weatherLocations.sydney,wet,time)).precipitation,{european:14,american:0});
     assert.equal((await runWeatherForecast(weatherLocations.sydney,feeds(),time)).precipitation,null);
+});
+
+test('forecast publication matches the original dates, temperatures, rain and seasonal thresholds, and expires',async()=>{
+    const time=Date.UTC(2026,10,27,22,0);
+    const location=weatherLocations.sydney;
+    const original=feeds((r,archive)=>{
+        if(archive)return;
+        for(const m of ['ecmwf_ifs025','gfs_global']){
+            r.daily_units['precipitation_sum_'+m]='mm';
+            r.daily['precipitation_sum_'+m]=Array(7).fill(2);
+        }
+    });
+    const expected=await runWeatherForecast(location,original,time);
+    const saved=await captureWeather(location,undefined,time,original), archive={sydney:saved};
+    const outage=async()=>Response.json({}, {status:429});
+    const copied=await runPublishedWeather(location,outage,time+3600000,archive);
+    assert.deepEqual(copied.days,expected.days);
+    assert.deepEqual(copied.precipitation,expected.precipitation);
+    assert.equal(copied.checkedAt,expected.checkedAt);assert.equal(copied.forecastMode,'verified copy');
+    const queried=[];
+    const live=await runPublishedWeather(location,async(url,options)=>{queried.push(url.hostname);return original(url,options);},time,archive);
+    assert.deepEqual(queried,['api.open-meteo.com']);assert.equal(live.forecastMode,'live');
+    await assert.rejects(runPublishedWeather(location,outage,time-1,archive));
+    await assert.rejects(runPublishedWeather(location,outage,time+19*3600000,archive));
+    await assert.rejects(runPublishedWeather(location,outage,time+86400000,archive));
+    const nearMidnight=Date.UTC(2026,10,28,12,59);
+    const recorded=await captureWeather(location,undefined,nearMidnight,original);
+    await assert.rejects(runPublishedWeather(location,outage,nearMidnight+120000,{sydney:recorded}));
+    await assert.rejects(runPublishedWeather(location,outage,time,{sydney:{...saved,forecastRaw:saved.forecastRaw+' '}}));
+    await assert.rejects(runPublishedWeather(location,outage,time,{sydney:{...saved,climate:{...saved.climate,thresholdSha256:'wrong'}}}));
+    await assert.rejects(runPublishedWeather({...location,longitude:150},outage,time,archive));
 });

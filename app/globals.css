@@ -47,3 +47,16 @@
 .source-links{display:flex;gap:.45rem 1rem;flex-wrap:wrap}.source-check-list{padding-left:1.25rem}.source-check-list li{margin:.55rem 0}.source-check-list small{display:block;color:var(--muted-foreground)}.source-check-list a{text-decoration:underline}
 .branch-picker{margin:1.5rem 0}
 .branch-picker .muted-note{margin:.5rem 0 0}
+
+@media (max-width: 360px) {
+  .trial-app .main-nav [data-slot=tabs-list] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px;
+  }
+  .trial-app .main-nav [data-slot=tabs-trigger] {
+    min-width: 0;
+    padding-inline: 1px;
+    white-space: normal;
+  }
+}

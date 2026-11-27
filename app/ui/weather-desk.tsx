@@ -1,5 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {MetWeatherOutlook} from './met-weather-outlook';
+import type {MetWeatherResult} from '@/lib/core/met-weather';
 import {Button} from '@/components/ui/button';
 import {weatherLocations,weatherLocation,type WeatherResult} from '@/lib/core/weather';
 
@@ -7,7 +9,10 @@ const degrees=(value:number)=>new Intl.NumberFormat('en',{maximumFractionDigits:
 const prettyDate=(date:string)=>new Intl.DateTimeFormat('en',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 const difference=(a:number,b:number)=>Math.abs(a-b);
 
-export function WeatherOutlook({result:r}:{result:WeatherResult}) {
+type WeatherReading=WeatherResult|MetWeatherResult;
+
+export function WeatherOutlook({result:r}:{result:WeatherReading}) {
+    if ('kind' in r) return <MetWeatherOutlook result={r}/>;
     const {european,american}=r.runs;
     const spell=european>=3 && american>=3?'Both models foresee a stretch of unusually warm days.':
         european<3 && american<3?'Neither model currently shows a three-day warm spell.':
@@ -17,6 +22,7 @@ export function WeatherOutlook({result:r}:{result:WeatherResult}) {
     const spread=Math.max(...r.days.map(d=>difference(d.european,d.american)));
     return <div className="research-detail" aria-live="polite">
         <h3>{r.location.name} · {prettyDate(r.days[0].date)}–{prettyDate(r.days[6].date)}</h3>
+        {r.forecastMode==='verified copy'&&<p className="muted-note">The live weather service was unavailable. This outlook uses its forecast retrieved on {new Date(r.checkedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC for these same seven dates.</p>}
         <p><strong>{spell}</strong> Across the week, forecast afternoon highs range from {degrees(Math.min(...lows))} to {degrees(Math.max(...highs))}.</p>
         {r.precipitation?<p>Over those seven days, the European model expects {r.precipitation.european.toFixed(1)} mm of rain or melted snow and the US model expects {r.precipitation.american.toFixed(1)} mm. A weekly total does not show whether a single downpour will cause flooding.</p>:<p>Comparable rainfall totals are unavailable for this forecast.</p>}
         <h4>Why this outlook?</h4>
@@ -37,7 +43,7 @@ export function WeatherOutlook({result:r}:{result:WeatherResult}) {
 
 export function WeatherDesk() {
     const [target,setTarget]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState('');
-    const [result,setResult]=useState<WeatherResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+    const [result,setResult]=useState<WeatherReading|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
     const controller=useRef<AbortController|null>(null);
     useEffect(()=>()=>controller.current?.abort(),[]);
     const clear=()=>{setResult(null);setError('');};
@@ -49,9 +55,9 @@ export function WeatherDesk() {
             const params=new URLSearchParams({target});
             if(target==='custom'){params.set('lat',lat);params.set('lon',lon);}
             const res=await fetch('/api/weather?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
-            const data=await res.json() as WeatherResult|{error?:string};
+            const data=await res.json() as WeatherReading|{error?:string};
             if(!res.ok || !('days' in data))throw new Error('error' in data && data.error || 'The weather sources are unavailable.');
-            if(!Array.isArray(data.days)||data.days.length!==7||!data.location||!data.runs)throw new Error('The seven-day outlook is incomplete.');
+            if(!Array.isArray(data.days)||data.days.length!==7||!data.location||('kind' in data?data.kind!=='met':!data.runs))throw new Error('The seven-day outlook is incomplete.');
             if(!current.signal.aborted)setResult(data);
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e.message:'Could not fetch temperatures.');}
         finally{if(!current.signal.aborted)setBusy(false);}
@@ -69,6 +75,7 @@ export function WeatherDesk() {
             <label htmlFor="weather-lon">Longitude (−180 to 180)</label><input id="weather-lon" type="number" min="-180" max="180" step="any" value={lon} onChange={e=>{setLon(e.target.value);clear();}}/>
             <p>Use up to five decimal places. Coordinate searches use UTC days.</p>
         </fieldset>}
+        <p className="muted-note">If only one forecast is available, you’ll see its temperatures and rainfall. A local warm-spell assessment needs both models and local history.</p>
         <Button className="calculate-button" onClick={run} disabled={busy||!weatherLocation(target,lat,lon)}>{busy?'Checking both models and the climate record…':'Check the next seven days'}</Button>
         {error&&<p role="alert" className="error">{error}</p>}
         {result&&<WeatherOutlook result={result}/>}

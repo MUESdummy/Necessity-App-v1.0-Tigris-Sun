@@ -61,8 +61,85 @@
       "reason": "Too little verified price history for separate training, range checks and testing."
     },
     "AAPL": {
-      "metric": "unavailable",
-      "reason": "Public sources or model eligibility checks did not yield a validated score."
+      "metric": "range-coverage",
+      "hits": 18,
+      "cases": 23,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 657,
+      "fitThreshold": 1.5110292902625797,
+      "pointMapePercent": 4.355750388939373,
+      "matchedMapePercent": 4.35351764320705,
+      "noChangeMapePercent": 4.28493596443245,
+      "tapeHash": "bfaec2c2c6fc4fbef69081971d62074ec148f66f8a78abec05add7ef9492fc91",
+      "receiptHash": "4846a83ce4fe70d5ad66b4b447b163fa2ca48a7c8e133b5ae2d966163bc82383"
+    },
+    "AAVE": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.1318191892619307,
+      "pointMapePercent": 13.954656450429558,
+      "matchedMapePercent": 13.791865068349798,
+      "noChangeMapePercent": 11.863932008107632,
+      "tapeHash": "5b2e460c421a3af6472e12d38a2194d1e4ea96b942567092d9c70d59f738ff9b",
+      "receiptHash": "623bf5ee052120dc3819f63a338ce90c43040dd7b723d1584c3cd0eb0235988b",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1891738.203614744,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ADA": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2535988881588966,
+      "pointMapePercent": 12.578550506063468,
+      "matchedMapePercent": 12.553978867031537,
+      "noChangeMapePercent": 12.143263278067172,
+      "tapeHash": "dbd03d0e853f27129f459c9aca793323b0d90b94051f268e5ccabca2c79bd1b2",
+      "receiptHash": "55618bcbb85bb38a64dfbdf18365a38fcf42980b1de4aeaacf5d6bf781366e68",
+      "liquidity": {
+        "medianDailyNotionalUSD": 4519619.667839012,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "AVAX": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2691691399810807,
+      "pointMapePercent": 8.49541730313402,
+      "matchedMapePercent": 8.64164741135153,
+      "noChangeMapePercent": 8.468434559582585,
+      "tapeHash": "07d3488cbea1110e8d63e84dd07894dc11e1804e01967725b23051a768724e26",
+      "receiptHash": "00d2432120935d9adcb7a80034a6a7d0113fa4096cecf815d360e4693686f14d",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2488347.9985221024,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     },
     "BTC": {
       "metric": "range-coverage",
@@ -100,6 +177,28 @@
       "noChangeMapePercent": 1.8399633586033157,
       "tapeHash": "d76861b2b82947bd631ff4fa616413ca5a9d49e5996f6c240f101a4de8193ec6",
       "receiptHash": "095906a42c0fac70deee6c9dee67d54d28d0066f45b5a4f042a53ee05e912bea"
+    },
+    "DOGE": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2253034815095816,
+      "pointMapePercent": 8.625411541684864,
+      "matchedMapePercent": 8.704061701350655,
+      "noChangeMapePercent": 8.976063783260363,
+      "tapeHash": "2d3b873cc3b104006f225447476781401ae5190db0272b291c4c7e3e184ac83a",
+      "receiptHash": "073b86a8723f4a5e8f29a45971774a9100027c1a87428254d7fb67b97f78b10f",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3727635.1583628417,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     },
     "EIMI.L": {
       "metric": "range-coverage",
@@ -183,6 +282,50 @@
       "tapeHash": "faf54be3f99ece5cf406bf47dc60519be5331eebdab068452e81f1a1e3186015",
       "receiptHash": "af65ab39cb9b821cfb10fa9c5c1770290f901518a1b79caa7ae601eb03217438"
     },
+    "LINK": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.1845778911487215,
+      "pointMapePercent": 8.631572446927201,
+      "matchedMapePercent": 8.609273064451406,
+      "noChangeMapePercent": 8.072354500835251,
+      "tapeHash": "dd9962e69c3b696b567e033779e96034cc011e58c88f5f1ae9d2e5d265aeee09",
+      "receiptHash": "69aa9b3ae1fd7480fb5c04ab584cefbf85604154cc2e79010533723796b0ef4d",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3704175.3330414314,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "LTC": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2913087104845535,
+      "pointMapePercent": 8.031086061905304,
+      "matchedMapePercent": 7.945685130426634,
+      "noChangeMapePercent": 7.1158098181285325,
+      "tapeHash": "57a62b7e514787623e4f886d19077ad76e849f2f26ddf12c01423e23d26b084a",
+      "receiptHash": "a50d47cc45347faff17f1912e68df587084798e166403ecf335a76d04d60b6e4",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3182506.670722567,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
     "MSFT": {
       "metric": "range-coverage",
       "hits": 14,
@@ -197,6 +340,28 @@
       "noChangeMapePercent": 6.016917749151049,
       "tapeHash": "82c2ee59f4e2d365febc60e2de7fe8ec55a2bff35d36824a9c3f72de674ef351",
       "receiptHash": "25423fa1c247f66aa3f1fcc25f36cb96cafc3ec8829e47b3dd38c9fac23fb0c5"
+    },
+    "NEAR": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2120674633087718,
+      "pointMapePercent": 17.171653094045407,
+      "matchedMapePercent": 17.203642019945665,
+      "noChangeMapePercent": 13.471114934729444,
+      "tapeHash": "27610a8b1c8e886b96b9a398124e029be715096516c562e14e543f36a2cf0129",
+      "receiptHash": "cdaaef23a8c09685aa1ff037fd7175aaced3794c68d1e92e05e57af35e924e90",
+      "liquidity": {
+        "medianDailyNotionalUSD": 10524703.345714007,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     },
     "NVDA": {
       "metric": "range-coverage",
@@ -213,6 +378,28 @@
       "tapeHash": "bf27feab52905ae0c208afd7be64b849ed88c98945caa364dccb915f5a2f7b0d",
       "receiptHash": "262d594cfdb3d5915b63704e2e4d80391c8341868649e12ef812c5989f070e8f"
     },
+    "QNT": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.1402600529945213,
+      "pointMapePercent": 11.899709839496893,
+      "matchedMapePercent": 11.608807566843698,
+      "noChangeMapePercent": 11.250510369834721,
+      "tapeHash": "edd1c8e1af6248411b8e2ce6f3d40af951bd83099e6c77ff9166ee070bb89446",
+      "receiptHash": "fef2e7b171b9653d00dfb3c3d447ac952be485e70a62b55707ca2f20e669a9fe",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2764845.3209848283,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
     "QQQ": {
       "metric": "range-coverage",
       "hits": 14,
@@ -227,6 +414,28 @@
       "noChangeMapePercent": 3.7624204201080516,
       "tapeHash": "437ddf63ac07f3fbd66930a14db81a315cf9ba1d7d1832a3073126adf0cb74f3",
       "receiptHash": "e803eb87b9aab19b5a6ef5c6a71539f538a7ab1c3c4e8271637070a27e0fe832"
+    },
+    "SOL": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2912303817779704,
+      "pointMapePercent": 10.000856348596802,
+      "matchedMapePercent": 9.910703393421379,
+      "noChangeMapePercent": 9.523241164315912,
+      "tapeHash": "c3592f3a4e2cf06d8e2cd00e5b6a2d1b9137ff1a5ddfb9af8fc1945d69129493",
+      "receiptHash": "1aac63fce59f41bd299fb5c871892bf4cde002841365a82cc8aa159191e7f71d",
+      "liquidity": {
+        "medianDailyNotionalUSD": 25598696.295981735,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     },
     "SPY": {
       "metric": "range-coverage",
@@ -243,6 +452,28 @@
       "tapeHash": "999ae857746c90b2fa7947e4698211a8be74fbb4dc83adfb29f6a2df74423707",
       "receiptHash": "4700e8bcb347e04a574affa0f996cfa79414de0498bbc281e1229fbdc30d669b"
     },
+    "SUI": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.185251461266697,
+      "pointMapePercent": 10.310580198177519,
+      "matchedMapePercent": 10.411137786170265,
+      "noChangeMapePercent": 11.40115148472544,
+      "tapeHash": "a0c46ee225b28384f5b6d4fab138f10ccd5e92719162a1c4f20b13bc3e09a552",
+      "receiptHash": "bef87e814d7f4ff51bedb1f440d5456b4a920413bc2dcf51c42cd949626193b2",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5061414.758882452,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
     "TLT": {
       "metric": "range-coverage",
       "hits": 15,
@@ -257,6 +488,28 @@
       "noChangeMapePercent": 1.938257156370323,
       "tapeHash": "21e237349756725bc6285afc9829ca6d1d231050f78e03e4ede8c68d42a24001",
       "receiptHash": "2e30d4e65d6c995ac55a1879aa7bcd4a5a71abeb5380354f16318b93235da0fc"
+    },
+    "UNI": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.23434494193816,
+      "pointMapePercent": 14.944667617356927,
+      "matchedMapePercent": 15.054888956969354,
+      "noChangeMapePercent": 13.406453758493559,
+      "tapeHash": "ddb8cc562e3d6323fdc1654e91810d0e0d21992b300afaaffbc2376d02871988",
+      "receiptHash": "a9dc54fdbdbdc1a69a42fd1297487058f15aa4a01837fe4a76c354cfbf590133",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3072035.7870769454,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     },
     "XIU.TO": {
       "metric": "range-coverage",
@@ -287,6 +540,50 @@
       "noChangeMapePercent": 4.857971919823843,
       "tapeHash": "394e2053b1559644cefb6fabcbea636db4802cb1ef6950489879edaadad46373",
       "receiptHash": "f272b20c1736f3f7b4f7220d5d171666aeb9e07d186db0946e26cc68177374b2"
+    },
+    "XLM": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.268363796140817,
+      "pointMapePercent": 15.83930411668618,
+      "matchedMapePercent": 15.894703879110143,
+      "noChangeMapePercent": 11.007219445215902,
+      "tapeHash": "4d00da9f485b3209c14cf10fc406881dd131a66d3931d8b86a39b6f5451c5002",
+      "receiptHash": "b8f1045eeb2c31c5ad701bd0dbb41d11a25d3e54f5ba9caeda0a749c7edc6ffd",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3315207.1846686257,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ZEC": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 21,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "priceDays": 720,
+      "alignedDays": 628,
+      "fitThreshold": 1.2257261749877502,
+      "pointMapePercent": 27.508306199773653,
+      "matchedMapePercent": 27.693549318905614,
+      "noChangeMapePercent": 17.536337875229606,
+      "tapeHash": "e7b0a8b7c2c4a1aa828185b747286745f5f0030477b27eddd001d652fcbba6a3",
+      "receiptHash": "397c353fbea85c978229d5158723e068b94657a602b0458e8157a99688d5524b",
+      "liquidity": {
+        "medianDailyNotionalUSD": 36739297.07870782,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
     }
   }
 }
