@@ -4,7 +4,7 @@ Open a fresh research workspace and choose Markets, ETFs, World events, Social a
 
 [Open the live demo](https://necessity-markets.c9f6jspny4.chatgpt.site) · [Download the public source](https://necessity-markets.c9f6jspny4.chatgpt.site/source/necessity-source.zip) · [Download the Git bundle](https://necessity-markets.c9f6jspny4.chatgpt.site/source/necessity-source.bundle) · [GitHub repository](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun)
 
-The demo serves its matching source ZIP and Git bundle directly. The GitHub mirror is pending repository write access.
+The ZIP and Git bundle above contain the source for the deployed demo. The GitHub repository includes the application, forecast engine, wallet and settlement code, tests and database migrations.
 
 ## How a price forecast is made
 

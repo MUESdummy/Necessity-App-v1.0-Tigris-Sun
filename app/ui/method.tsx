@@ -114,6 +114,6 @@ function ResearchSources(){
             <a href="https://otexts.com/fpp3/tscv.html" target="_blank" rel="noopener noreferrer"><div><strong>Forecast evaluation</strong><span>Time-ordered tests</span></div></a>
             <a href="/ent-method.md" download><div><strong>Market model specification</strong><span>Financial mapping, source contracts and falsification criteria</span></div></a>
             <a href="/demo-audit.md" download><div><strong>Previous demo audit</strong><span>September repair record</span></div></a>
-        </div><div className="open-source-panel"><div><h2>Application source</h2><p>Download the current application, backend, tests and documentation. The GitHub mirror is pending.</p><Button variant="outline" asChild><a href={appRepository} target="_blank" rel="noopener noreferrer">Open the GitHub repository</a></Button> <Button variant="outline" asChild><a href="/source/necessity-source.zip" download>Download complete source</a></Button></div></div>
+        </div><div className="open-source-panel"><div><h2>Application source</h2><p>Explore the forecast engine, wallet, tests and documentation on GitHub. The ZIP contains the source for this version of the app.</p><Button variant="outline" asChild><a href={appRepository} target="_blank" rel="noopener noreferrer">Open the GitHub repository</a></Button> <Button variant="outline" asChild><a href="/source/necessity-source.zip" download>Download complete source</a></Button></div></div>
     </>;
 }
