@@ -1,0 +1,10 @@
+.desk {display:grid;gap:1rem}
+.desk :is(h2,h3,p) {margin:0}
+.desk label {display:grid;gap:.4rem;font-weight:600}
+.desk select,.desk input:not([type="checkbox"]) {max-width:100%;min-width:0;width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid #99a4a8;border-radius:.4rem;background:var(--background,#fff);color:inherit;font:inherit}
+.evidence,.result,.row {display:grid;gap:.8rem;min-width:0}
+.evidence {border:0;padding:0}
+.row {border-block-start:1px solid #aab3b8;padding-block:1rem}
+.desk label.check {display:flex;align-items:flex-start;gap:.6rem;font-weight:400}
+.check input {width:1.1rem;height:1.1rem;flex-shrink:0;margin-top:.2rem}
+.result {border-block-start:1px solid #aab3b8;padding-block-start:1rem}

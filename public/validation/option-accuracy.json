@@ -1,0 +1,905 @@
+{
+  "checkedOn": "2026-11-27",
+  "financeModel": "ent-market-regimes-v4",
+  "theoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "financeCodeHash": "e3c5abb1d10b0d7e62c70d4b2a26d5e07353e34ebab7f2d0313843fe2ca526cc",
+  "financeFiles": [
+    "lib/core/forecast-diagnostics.ts",
+    "lib/core/financial-evidence-review.ts",
+    "lib/core/ent-forecast.ts",
+    "lib/core/forecast-evidence.ts",
+    "lib/core/forecast-markets.ts",
+    "lib/core/market-sources.ts",
+    "lib/core/price-tape.ts",
+    "lib/core/us-equity-tape.ts",
+    "lib/core/us-sessions.ts",
+    "lib/core/liquidity.ts",
+    "lib/core/forecast-outcome.ts",
+    "lib/core/predictions.ts",
+    "lib/core/token-policy.ts",
+    "lib/core/trial.ts",
+    "lib/core/gpr.ts",
+    "lib/core/eu-survey.ts",
+    "lib/server/ent-data.ts",
+    "lib/server/ent-trial.ts"
+  ],
+  "eventModel": "eight-week-mean-one-day-gap-v1",
+  "eventCodeHash": "02284ea0c37d2ec97fe12f267a30c7f1465a7fcbc7a4fce07daa3db284cc08e5",
+  "eventFiles": [
+    "lib/core/event-count.ts",
+    "lib/server/event-data.ts"
+  ],
+  "financialMetric": "Historical target closes inside the issued range, from non-overlapping walk-forward cases.",
+  "eventMetric": "Mean absolute error in observed event counts across successive seven-day holdouts.",
+  "options": {
+    "AAPL": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 4.442243512739591,
+      "matchedMapePercent": 4.499823416448211,
+      "noChangeMapePercent": 4.648545139153518,
+      "tapeHash": "784633b696a66b62869dfc290c741ed4d774c36cdf904d9d4a14746307a1b863",
+      "receiptHash": "0cf62b6ad3fb73eb5c873f5b0a6041d85056c822ef2ef748e8ebd619fec0b300"
+    },
+    "AAVE": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 14.123427985932318,
+      "matchedMapePercent": 13.848108726901456,
+      "noChangeMapePercent": 11.779413157212655,
+      "tapeHash": "5b2e460c421a3af6472e12d38a2194d1e4ea96b942567092d9c70d59f738ff9b",
+      "receiptHash": "9a7e6d660c0d8eb0b59ce493a2d9d5350977a48fc4682dd0077160e36451f246",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1891738.203614744,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ADA": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 12.327255421277709,
+      "matchedMapePercent": 12.507057625783885,
+      "noChangeMapePercent": 12.21400092837824,
+      "tapeHash": "dbd03d0e853f27129f459c9aca793323b0d90b94051f268e5ccabca2c79bd1b2",
+      "receiptHash": "8227b03cbc0ae510c3e80fc72c6e69ba54a2e60997a964fa4300d3fd312a63ff",
+      "liquidity": {
+        "medianDailyNotionalUSD": 4519619.667839012,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ALGO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 739808.6199396132,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ANKR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 12348.956116517762,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "APE": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 48327.99751129943,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "API3": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 6101.789174470938,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ARB": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 905284.1097060561,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ATOM": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 351005.9681461195,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "AUDIO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2977.895595657234,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "AVAX": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 8.301164449068226,
+      "matchedMapePercent": 8.5363988741502,
+      "noChangeMapePercent": 8.571990967696394,
+      "tapeHash": "07d3488cbea1110e8d63e84dd07894dc11e1804e01967725b23051a768724e26",
+      "receiptHash": "25c8e1e6870f6dd17eb64377f43d650928d49ff68fd41716a766b953517c4ba8",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2488347.9985221024,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "AXS": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 28629.86502933797,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "BAL": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2952.078154724536,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "BAT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 268396.45221913257,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "BCH": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 833495.5964937389,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "BLUR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 50900.40993196545,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "BTC": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 7.055433276707382,
+      "matchedMapePercent": 7.091180906267831,
+      "noChangeMapePercent": 6.311238201903676,
+      "tapeHash": "5651ab68538a00a5190c3b4c475bac467d66d06315f84019fd0dd17e9f4a17f5",
+      "receiptHash": "39a22ae93ea7abf210e557ce836bf7c85082f8ce8d99699c0e724e6cb670116b",
+      "liquidity": {
+        "medianDailyNotionalUSD": 265248141.66432077,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "CHZ": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 29764.703877414184,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "COMP": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 31994.892625497203,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "COTI": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 34969.0583948681,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "CRV": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 874693.3768152918,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "CVX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 146933.87038742396,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "DASH": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 465363.98285827134,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "DOGE": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 7.497127996969609,
+      "matchedMapePercent": 8.233506238702134,
+      "noChangeMapePercent": 9.351803728680018,
+      "tapeHash": "2d3b873cc3b104006f225447476781401ae5190db0272b291c4c7e3e184ac83a",
+      "receiptHash": "3264de0234798f23797a39531819cacb81b8b055ecd5582eef7bb91ef6557383",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3727635.1583628417,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "DOT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 648684.8780672294,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ENS": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 20627.0238115591,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "epa-proposals": {
+      "metric": "weekly-count-mae",
+      "cases": 16,
+      "mae": 2.25,
+      "previousWeekMae": 2.5,
+      "through": "2026-11-26",
+      "source": "Federal Register",
+      "sourceUrl": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Bagencies%5D%5B%5D=environmental-protection-agency&conditions%5Bpublication_date%5D%5Bgte%5D=2026-06-11&conditions%5Bpublication_date%5D%5Blte%5D=2026-11-26&per_page=1000&fields%5B%5D=publication_date&fields%5B%5D=document_number&fields%5B%5D=type&fields%5B%5D=agencies"
+    },
+    "ETC": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 78599.73945822853,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ETH": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 8.701464510768831,
+      "matchedMapePercent": 8.791954659437565,
+      "noChangeMapePercent": 7.768323447306784,
+      "tapeHash": "0f47695d2f31980f6921871d6faecfde42a23a2e0eb44db53ffffeeac5bc6b45",
+      "receiptHash": "0c193b5289bb6deb67f5517dfffae8d738f26abe58d385f0bc6aed5baf96f016",
+      "liquidity": {
+        "medianDailyNotionalUSD": 72924097.66651589,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "faa-proposals": {
+      "metric": "weekly-count-mae",
+      "cases": 16,
+      "mae": 3.40625,
+      "previousWeekMae": 4.125,
+      "through": "2026-11-26",
+      "source": "Federal Register",
+      "sourceUrl": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Bagencies%5D%5B%5D=federal-aviation-administration&conditions%5Bpublication_date%5D%5Bgte%5D=2026-06-11&conditions%5Bpublication_date%5D%5Blte%5D=2026-11-26&per_page=1000&fields%5B%5D=publication_date&fields%5B%5D=document_number&fields%5B%5D=type&fields%5B%5D=agencies"
+    },
+    "FIL": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 293163.27310562995,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "GLD": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 6.80403609768887,
+      "matchedMapePercent": 6.729291008515458,
+      "noChangeMapePercent": 4.944571659277863,
+      "tapeHash": "2cd0441ff81e176ebf3ff12a3114f95e2f3df34767f110164331f4ef04fd49b1",
+      "receiptHash": "7ae862f6140d18b951fe4c8395574158840837d368c555d2b66e5803d656cef9"
+    },
+    "GMT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5463.810689736583,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "GRT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 118102.35799311058,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ICP": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 670566.2009472499,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "IMX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 59277.22489071164,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "IWM": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 3.348312563433694,
+      "matchedMapePercent": 3.3270938256972764,
+      "noChangeMapePercent": 3.4350231930436204,
+      "tapeHash": "d90e6f7110ee351645cde4dcda8e047bc51566e3c7982ac24af4896f2a05ffb4",
+      "receiptHash": "bc5da61b987b41c06951b4779a10cc77b77d0f8cdfe033071e997df963011392"
+    },
+    "japan-m50": {
+      "metric": "weekly-count-mae",
+      "cases": 16,
+      "mae": 1.453125,
+      "previousWeekMae": 1.75,
+      "through": "2026-11-26",
+      "source": "USGS ComCat",
+      "sourceUrl": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventtype=earthquake&format=geojson&starttime=2026-06-11T00%3A00%3A00.000Z&endtime=2026-11-26T23%3A59%3A59.999Z&minmagnitude=5.0&limit=2000&minlatitude=29&maxlatitude=46&minlongitude=129&maxlongitude=146"
+    },
+    "LDO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 108559.68467057576,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "LINK": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 8.321043812970789,
+      "matchedMapePercent": 8.149501121398604,
+      "noChangeMapePercent": 8.324988235999943,
+      "tapeHash": "dd9962e69c3b696b567e033779e96034cc011e58c88f5f1ae9d2e5d265aeee09",
+      "receiptHash": "26205ae0d83331a5a2dbe5b2ffa0433a7afb59e52e5dab6aa5d46b6fe963db51",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3704175.3330414314,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "LRC": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5629.853849200561,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "LTC": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 7.572239056691801,
+      "matchedMapePercent": 7.584571844955587,
+      "noChangeMapePercent": 7.320422419960576,
+      "tapeHash": "57a62b7e514787623e4f886d19077ad76e849f2f26ddf12c01423e23d26b084a",
+      "receiptHash": "7415a8d407604ce49f80ff66c9191d9ea254fac762c0f77979e82ac2decd7e44",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3182506.670722567,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "MANA": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 130705.63717691952,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "MASK": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 12900.287658855921,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "MSFT": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 6.400749569431887,
+      "matchedMapePercent": 6.766239960899452,
+      "noChangeMapePercent": 6.3710475215290465,
+      "tapeHash": "35aa1c99bd3721a8129b8658c435a9985d951dd64f9f000279afa5b7527ad772",
+      "receiptHash": "18665d1187490aa8ed29c5301deaaf86e5fcefa058755abbf29f0bf3b06eec09"
+    },
+    "NEAR": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 16.76631425287269,
+      "matchedMapePercent": 16.81245590566543,
+      "noChangeMapePercent": 13.516508792764398,
+      "tapeHash": "27610a8b1c8e886b96b9a398124e029be715096516c562e14e543f36a2cf0129",
+      "receiptHash": "97f679d467fa5db9728b3287e8d02b2c27838a66496113781515a5b434d8a25b",
+      "liquidity": {
+        "medianDailyNotionalUSD": 10524703.345714007,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "NMR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 30090.57031296545,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "NVDA": {
+      "metric": "range-coverage",
+      "hits": 12,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 9.830499164914439,
+      "matchedMapePercent": 9.640244505054593,
+      "noChangeMapePercent": 7.990894173213495,
+      "tapeHash": "687b3dc8d53eacfbdcd605c4f91c54f115caf1d4b7c9e688d1b0b573865c5a90",
+      "receiptHash": "992df41be152094d10b1911b3ed9b179e5b51c64368adb80d1ddf70c2ebd62d4"
+    },
+    "OP": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 198770.59648261202,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "QNT": {
+      "metric": "range-coverage",
+      "hits": 14,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 11.54360791672552,
+      "matchedMapePercent": 11.869563650337406,
+      "noChangeMapePercent": 11.487104656234767,
+      "tapeHash": "edd1c8e1af6248411b8e2ce6f3d40af951bd83099e6c77ff9166ee070bb89446",
+      "receiptHash": "f42fd304d98b4bb898b3e250d7f9689e1f491c11928fb2efdb8bbaaf825ca172",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2764845.3209848283,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "QQQ": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 5.48721448622979,
+      "matchedMapePercent": 5.343416662071516,
+      "noChangeMapePercent": 4.107416702939566,
+      "tapeHash": "8baea1a8e03dda199b5c245430f0ca156a77761e4afa852eb9bf596ae24eb24c",
+      "receiptHash": "f9af7ff9f182db60f1cd113e96d99ee42e4ff9afb7ec5226d6e8dc5451ca0ef3"
+    },
+    "SAND": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 73106.95634864125,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "SHIB": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 387589.02526216855,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "SNX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 23670.619911477555,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "SOL": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 9.958105518802745,
+      "matchedMapePercent": 9.838301212287561,
+      "noChangeMapePercent": 9.652272913302975,
+      "tapeHash": "c3592f3a4e2cf06d8e2cd00e5b6a2d1b9137ff1a5ddfb9af8fc1945d69129493",
+      "receiptHash": "1a3011f572351f5073b0d4c14a41adc05f272d412c2e181d54b6f1b65e8f5a1f",
+      "liquidity": {
+        "medianDailyNotionalUSD": 25598696.295981735,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "SPY": {
+      "metric": "range-coverage",
+      "hits": 12,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 2.959678929000336,
+      "matchedMapePercent": 2.9103566688790172,
+      "noChangeMapePercent": 2.4295609151051,
+      "tapeHash": "3bb05ae113533238a1563e93d6725888a6028aeea5707bc711df3b728f07b992",
+      "receiptHash": "110d9a63a8813ec50af125678ea1711271db4ee64f731f406c5b337d9f0b6e23"
+    },
+    "STX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 298727.46118597616,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "SUI": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 10.164155255245833,
+      "matchedMapePercent": 10.189815000854333,
+      "noChangeMapePercent": 11.507033184716352,
+      "tapeHash": "a0c46ee225b28384f5b6d4fab138f10ccd5e92719162a1c4f20b13bc3e09a552",
+      "receiptHash": "b1396dc70d319e569c89b68045a73419cdd11dbdedc160d5f95c7fb10a41951d",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5061414.758882452,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "TLT": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 2.5235030086300405,
+      "matchedMapePercent": 2.5457172234843535,
+      "noChangeMapePercent": 1.9871450405275821,
+      "tapeHash": "2e5905ae3adbd5494c526e89fdb15de22579b4256c5fef84a8e240f46fde7738",
+      "receiptHash": "7a2b77a2c139016c1dc57c41ff91751e64bb756a16ea674891554d1d07f47242"
+    },
+    "UMA": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 8062.608329332799,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "UNI": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 14.620694262938475,
+      "matchedMapePercent": 14.897728550752731,
+      "noChangeMapePercent": 14.018850478630723,
+      "tapeHash": "ddb8cc562e3d6323fdc1654e91810d0e0d21992b300afaaffbc2376d02871988",
+      "receiptHash": "e4bed8221e072da800cda4f4abf6b3840646922e0c76ae6ed7eab14166f687d2",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3072035.7870769454,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "world-m55": {
+      "metric": "weekly-count-mae",
+      "cases": 16,
+      "mae": 4.9609375,
+      "previousWeekMae": 6.9375,
+      "through": "2026-11-26",
+      "source": "USGS ComCat",
+      "sourceUrl": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventtype=earthquake&format=geojson&starttime=2026-06-11T00%3A00%3A00.000Z&endtime=2026-11-26T23%3A59%3A59.999Z&minmagnitude=5.5&limit=2000"
+    },
+    "XLE": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 20,
+      "through": "2026-11-26",
+      "source": "Yahoo Finance",
+      "pointMapePercent": 5.996235571286718,
+      "matchedMapePercent": 5.719995737109987,
+      "noChangeMapePercent": 5.297117812322383,
+      "tapeHash": "e6a3da09b837224aa13efae645dfb334cfb7892206a9ef39692a29159aa5ce22",
+      "receiptHash": "2e6f7d8599436aaef1f135bea599c5419c5bee97a0b0a4fb48c2f53d45872abe"
+    },
+    "XLM": {
+      "metric": "range-coverage",
+      "hits": 16,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 15.756152142200037,
+      "matchedMapePercent": 15.627884957319942,
+      "noChangeMapePercent": 11.501895338567083,
+      "tapeHash": "4d00da9f485b3209c14cf10fc406881dd131a66d3931d8b86a39b6f5451c5002",
+      "receiptHash": "45842fd5bebe57ea9cefcf37413e75b2f029c56b33f5269736c47c10b2c124f8",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3315207.1846686257,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "XTZ": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 131913.5205282417,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "YFI": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 19077.0371430495,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ZEC": {
+      "metric": "range-coverage",
+      "hits": 15,
+      "cases": 20,
+      "through": "2026-11-27",
+      "source": "Kraken",
+      "pointMapePercent": 27.366395294045383,
+      "matchedMapePercent": 27.35356311420861,
+      "noChangeMapePercent": 18.137543640010705,
+      "tapeHash": "e7b0a8b7c2c4a1aa828185b747286745f5f0030477b27eddd001d652fcbba6a3",
+      "receiptHash": "792431b3b0ba64cca3ceae48a93686f2dd4d14cab560e2cca4d32a2543e7e3ab",
+      "liquidity": {
+        "medianDailyNotionalUSD": 36739297.07870782,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    },
+    "ZRX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 33906.76276243385,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-11-27"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.panel { margin-block: 1.5rem; }
+.panel > p, .answer p { margin-block: .35rem .8rem; }
+.form { margin-top: 1.25rem; }
+.form label, .answer h4 { font-weight: 650; }
+.form > p { color: var(--muted-foreground); margin: .25rem 0 .6rem; font-size: .9rem; }
+.entry, .questions { display: flex; gap: .5rem; }
+.entry input { min-width: 0; flex: 1; padding: .45rem .65rem; border: 1px solid var(--input); background: var(--background); color: var(--foreground); border-radius: .45rem; }
+.questions { margin-top: .65rem; flex-wrap: wrap; }
+.questions button { color: var(--primary); border: 1px solid var(--border); border-radius: .45rem; padding: .3rem .55rem; font-size: .85rem; }
+.questions button:hover { background: var(--soft-blue); }
+.answer:not(:empty) { margin-block: .75rem; padding: .7rem .9rem; background: var(--surface); border-left: 2px solid var(--primary); }
+.answer h4 { margin: .3rem 0; }
+.answer a { text-decoration: underline; }

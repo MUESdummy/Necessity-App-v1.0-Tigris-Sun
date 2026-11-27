@@ -1,0 +1,115 @@
+import { withinResearchBudget } from './research-deadline';
+import { db } from './db';
+import { sha256 } from '../core/analysis';
+import { DAY } from '../core/trial';
+import { ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromEvidence, type EntForecast } from '../core/ent-forecast';
+import { ENT_BUNDLE } from '../core/ent-bundle';
+import { reviewMarketEvidence } from '../core/financial-evidence-review';
+import { CHANGE_DAYS, LOOKBACK, MIN_DOMAINS, HORIZON } from '../core/forecast-evidence';
+import { MARKETS, isUSMarket, type Market } from '../core/forecast-markets';
+import { cacheRead } from './feeds';
+import { HttpError } from './http';
+import { activeMarkets, marketHistory, collectLenses, marketLenses, getJSON } from './ent-data';
+
+import { usPriceTape, lastUSReference, usMaturity } from '../core/us-equity-tape';
+import { cryptoLiquidity } from '../core/liquidity';
+import { researchContext } from './market-context';
+
+export type Progress = { stage: 'prices'|'sources'|'validation'; symbol: Market; startedAt: number; checked: number; available: number; total: number };
+export type EntTrialRow = { token_hash:string; payload:string|null; lease_until:number; user_id:string|null; progress:string|null };
+export async function trialRun(tokenHash:string) {
+    return db().prepare('SELECT token_hash,payload,lease_until,user_id,progress FROM ent_trials WHERE token_hash=?').bind(tokenHash).first<EntTrialRow>();
+}
+export function progressOf(row:EntTrialRow|null):Progress|null {
+    return row?.progress&&row.lease_until>Date.now()&&!row.payload?JSON.parse(row.progress):null;
+}
+type Notify = (stage: Progress['stage'], checked: number, available: number, total: number) => Promise<void>;
+
+const budgetError=()=>new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
+
+async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notify) {
+    const begin=Date.now();
+    const signal=AbortSignal.any([budget,AbortSignal.timeout(40_000)]);
+    const lenses = marketLenses(symbol);
+    const anchor=Math.floor(begin/DAY)*DAY, minimum=MIN_ALIGNED+LOOKBACK+CHANGE_DAYS;
+    async function pricesForMarket(){
+        if(isUSMarket(symbol)){
+            try { return await usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal)); }
+            catch { throw new HttpError(503,'The price provider could not verify the complete USD trading-session history for '+symbol+'. Please retry. No copper was used.'); }
+        }
+        const active=await activeMarkets(signal);
+        if(!active.length)throw new HttpError(503,'The exchange did not confirm its USD market list. Please try again.');
+        const selected=active.find(m=>m.symbol===symbol);
+        if(!selected)throw new HttpError(422,`${MARKETS[symbol]} is not currently verified as an active USD market.`);
+        return marketHistory(selected,anchor,signal);
+    }
+    await notify?.('sources',0,0,lenses.length);
+    const [history, inputs,research]=await Promise.all([
+        pricesForMarket(),
+        collectLenses(anchor,async (checked,available)=>{ await notify?.('sources',checked,available,lenses.length); },lenses,symbol,signal),
+        researchContext(symbol,begin,signal),
+    ]);
+    if(signal.aborted)throw new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
+    const {prices,urls,provider}=history;
+    if(!prices.length)throw new HttpError(503,'The exchange did not return the latest completed daily price. Try again shortly.');
+    if(prices.length<minimum)throw new HttpError(503,`Only ${prices.length} consecutive daily closes were available for ${symbol}. There is too little history for this test.`);
+    if(prices.some((p,i)=>i>0&&Math.abs(Math.log(p.close/prices[i-1].close))>Math.log(5)))throw new HttpError(422,'The exchange series contains a price break that needs a manual check.');
+    const liquidity=isUSMarket(symbol)?undefined:cryptoLiquidity(prices,provider);
+    if(liquidity&&liquidity.medianDailyNotionalUSD<liquidity.minimumUSD)
+        throw new HttpError(422,`${symbol} has about $${Math.round(liquidity.medianDailyNotionalUSD).toLocaleString('en-US')} median daily traded notional on ${provider} over 30 completed days. The demo requires $1,000,000. No copper was used.`);
+    if(inputs.length+1<MIN_DOMAINS)throw new HttpError(503,`Only ${inputs.length+1} evidence domains answered. At least ${MIN_DOMAINS} are required.`);
+    await notify?.('validation',lenses.length,inputs.length,lenses.length);
+    const dataDone=Date.now();
+    let computed;
+    try {computed=modelFromEvidence(prices,inputs,isUSMarket(symbol)?'us-exchange':'daily');}
+    catch(e){throw new HttpError(503,(e instanceof Error?e.message:'Evaluation could not be completed.'));}
+    const {excluded,...result}=computed;
+    const sourceChecks=lenses.map(l=>{
+        const src=inputs.find(x=>x.lens.id===l.id);
+        return {id:l.id,domain:l.domain,used:!!src&&!excluded.includes(l.id),provider:src?.lens.provider??l.provider,...(!src?{reason:'Source unavailable'}:excluded.includes(l.id)?{reason:'Freshness or continuous history check failed'}:{})};
+    });
+    const issuedAt=Date.now();
+    if(issuedAt-begin>=45_000)throw new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
+    if(issuedAt>=anchor+DAY)throw new HttpError(503,'The daily cutoff changed during calculation. Please retry with the new day.');
+    return {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt};
+}
+
+export async function computeEntForecast(symbol: Market, notify: Notify): Promise<EntForecast> {
+    return withinResearchBudget(45_000,signal=>forecastReceipt(symbol,signal,notify),budgetError);
+}
+
+async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify): Promise<EntForecast> {
+    const {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt} = await evaluateMarket(symbol,signal,notify);
+    const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:12,
+        ...(liquidity?{liquidity}:{}),research,horizonUnit:isUSMarket(symbol)?'trading sessions':'calendar days',source:isUSMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
+        dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isUSMarket(symbol)?usMaturity(result.referenceAt):result.referenceAt+HORIZON*DAY };
+    snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research);
+    return {...snapshot,evidenceHash:await sha256(snapshot)};
+}
+
+/** Return only results for already matured historical predictions. */
+async function checkHistory(symbol: Market, signal:AbortSignal) {
+    const {result, provider} = await evaluateMarket(symbol,signal);
+    const {ent, standard, noChange} = result.backtest;
+    return {
+        instrument: symbol, historyProvider: provider, referenceAt: result.referenceAt,
+        domains: result.sources.length+1, holdoutFrom: result.fit.holdoutFrom,
+        backtest: {ent, standard, noChange},
+    };
+}
+
+export async function computeMarketCheck(symbol: Market): Promise<Awaited<ReturnType<typeof checkHistory>>> {
+    return withinResearchBudget(45_000,signal=>cachedCheck(symbol,signal),budgetError);
+}
+async function cachedCheck(symbol:Market,signal:AbortSignal) {
+    const cutoff = Math.floor(Date.now()/DAY)*DAY;
+    const ttl = 10*60*1000;
+    let cause: unknown;
+    const cached = await cacheRead(`history-check:${ENT_MODEL}:${cutoff}:${symbol}`, ttl, async () => {
+        try { return await checkHistory(symbol,signal); }
+        catch (error) { cause = error; throw error; }
+    }) as Awaited<ReturnType<typeof checkHistory>> | null;
+    if (cached && cached.referenceAt === (isUSMarket(symbol)?lastUSReference(cutoff):cutoff) && cached.instrument === symbol) return cached;
+    if (cause instanceof HttpError) throw cause;
+    throw new HttpError(503,'The historical check is temporarily unavailable. Please retry shortly.');
+}
