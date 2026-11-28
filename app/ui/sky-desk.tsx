@@ -1,4 +1,5 @@
 'use client';
+import {readForecastResponse} from './forecast-response';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { skySources, type SkyResult } from '@/lib/core/sky';
@@ -43,8 +44,8 @@ export function SkyDesk() {
         setResult(null);setError('');setBusy(true);
         try{
             const response=await fetch('/api/sky?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
-            const payload=await response.json() as SkyResult|{error?:string};
-            if(!response.ok || !('kind' in payload) || payload.kind!==target)throw Error('error' in payload && typeof payload.error==='string'?payload.error:'The observatory record could not be read.');
+            const payload=await readForecastResponse<SkyResult>(response,'The observatory record could not be read. Please try again.');
+            if(payload.kind!==target)throw new Error('The observatory returned a different event. Please try again.');
             if(!current.signal.aborted)setResult(payload);
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e.message:'The observatory is unavailable.');}
         finally{if(!current.signal.aborted)setBusy(false);}

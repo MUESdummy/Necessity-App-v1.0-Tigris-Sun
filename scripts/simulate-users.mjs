@@ -55,8 +55,26 @@ const choices=[
     topic('Sunspots','sky?target=sunspots','solar'),
     topic('Suez Canal shipping','geopolitics?route=suez','shipping'),
     topic('Gold','commodities?target=gold','commodity'),
+    topic('Silver','commodities?target=silver','commodity'),
+    topic('Brent crude oil','commodities?target=brent','commodity'),
     {name:'Brazil economic outlook',path:'economic-outlook',type:'economy',body:{country:'BRA'}},
 ];
+function validateMonthlyDynamics(d,referenceMonth){
+    assert.ok(d && d.stateMonth===referenceMonth && d.trainingFrom<d.trainingThrough && d.trainingThrough<d.stateMonth);
+    assert.equal(d.trainingMonths,120);assert.equal(d.nullRuns,64);assert.equal(d.nullBlockMonths,2);
+    assert.equal(d.halfLifeMonths,3);assert.ok(d.threshold>1 && d.support>0 && d.disruption>0);
+    const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,'Monthly state must reproduce from its receipt.');
+    const labels=d.familyScores.map(f=>f.label),scores=d.familyScores.map(f=>f.score);
+    assert.ok(labels.length>=3 && new Set(labels).size===labels.length && scores.every(Number.isFinite));
+    close(d.support,.2+scores.reduce((sum,score)=>sum+Math.max(0,score),0)/(3*scores.length));
+    close(d.tau,d.support/(d.disruption+.05));close(d.margin,d.tau-d.threshold);
+    const retain=2**(-1/d.halfLifeMonths);
+    close(d.persistence,retain*d.previousPersistence+(1-retain)*Math.tanh(d.margin));
+    assert.ok(Math.abs(d.persistence)<=1 && Math.abs(d.previousPersistence)<=1);
+    assert.ok(Number.isInteger(d.monthsAbove) && d.monthsAbove>=0 && (d.monthsAbove>0)===(d.tau>=d.threshold));
+    assert.ok(Number.isInteger(d.crossingsLast12) && d.crossingsLast12>=0 && d.crossingsLast12<=12);
+    assert.ok(labels.includes(d.neutralizedFamily.label));close(d.neutralizedFamily.change,d.neutralizedFamily.tau-d.tau);
+}
 async function validate(c,r){
     if(c.type==='market'){
         const f=r.forecast;assert.equal(f.instrument,c.name);
@@ -69,7 +87,28 @@ async function validate(c,r){
     else if(c.type==='moon'){assert.equal(r.phases.length,4);assert.ok(r.phases.every((p,i)=>i===0||r.phases[i-1].at<p.at));}
     else if(c.type==='solar'){assert.ok(r.lower<=r.upper && Number.isFinite(r.estimate));}
     else if(c.type==='shipping'){assert.ok(r.shipping.cases>=104 && r.shipping.lower<=r.shipping.upper && r.shipping.observedEnd<r.shipping.targetStart);assert.equal(r.shipping.route,'suez');}
-    else if(c.type==='commodity'){assert.ok(r.referenceMonth<r.targetMonth && r.lower>0 && r.count>=12);}
+    else if(c.type==='commodity'){
+        assert.equal(r.id,new URL(c.path,origin).searchParams.get('target'));
+        assert.ok(r.referenceMonth<r.targetMonth && r.lower>0 && r.upper>=r.lower && r.count>=12);
+        assert.equal(r.rangeHits,r.cases.filter(row=>row.actual>=row.lower && row.actual<=row.upper).length);
+        if(r.id==='gold')assert.ok(r.precision,'A new gold issue must include its evaluated narrower band.');
+        if(r.precision){
+            const p=r.precision;
+            validateMonthlyDynamics(p.entDynamics,r.referenceMonth);
+            assert.ok(p.lower>0 && p.lower<=p.estimate && p.estimate<=p.upper);
+            assert.ok(Math.abs((p.upper-p.lower)-p.width)<1e-6);
+            assert.equal(p.count,p.cases.length);
+            assert.ok(p.cases.every(row=>row.origin<row.target && row.target<=r.referenceMonth));
+            assert.equal(p.hits,p.cases.filter(row=>row.actual>=row.lower && row.actual<=row.upper).length);
+            const measuredRate=100*p.hits/p.count;
+            assert.ok(0<=p.confidenceLow && p.confidenceLow<=measuredRate && measuredRate<=p.confidenceHigh && p.confidenceHigh<=100);
+            if(r.id==='gold'){
+                assert.ok(Math.abs(p.width-r.reference*.09)<=2,'Gold band width must scale with the reference price.');
+                const unchangedHits=p.cases.filter(row=>row.actual>=Math.floor(row.reference*.955) && row.actual<=Math.ceil(row.reference*1.045)).length;
+                assert.equal(p.baselineHits,unchangedHits,'The unchanged-price comparison must use the same gold band.');
+            }
+        }
+    }
     else if(c.type==='economy'){assert.equal(r.code,'BRA');assert.ok(r.outlook && r.sources.length>=3);}
 }
 const issue=(v,c,options={})=>call(v,c.path,{body:c.body,...options});
@@ -177,6 +216,7 @@ try{
     const measured=menu.filter(m=>typeof m.medianDailyTurnoverUsd==='number');
     assert.ok(measured.every((m,i)=>!i||measured[i-1].medianDailyTurnoverUsd>=m.medianDailyTurnoverUsd));
     for(let i=0;i<choices.length;i+=3){await Promise.all(choices.slice(i,i+3).map((c,k)=>capture(c,i+k)));}
+    assert.ok(verified.some(c=>c.name==='Gold'),'Fresh Gold forecast unavailable in simulation.');
     for(const required of ['market','events','weather','moon','commodity'])assert.ok(verified.some(c=>c.type===required),'No verified '+required+' data.');
     verified.sort((a,b)=>choices.indexOf(a)-choices.indexOf(b));feeds.seal();counters.requests=0;
     console.log(JSON.stringify({captured:verified.map(c=>c.name),unavailable,...feeds.stats()}));

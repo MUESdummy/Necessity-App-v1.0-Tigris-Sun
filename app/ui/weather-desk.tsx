@@ -1,4 +1,5 @@
 'use client';
+import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {MetWeatherOutlook} from './met-weather-outlook';
 import type {MetWeatherResult} from '@/lib/core/met-weather';
@@ -55,8 +56,7 @@ export function WeatherDesk() {
             const params=new URLSearchParams({target});
             if(target==='custom'){params.set('lat',lat);params.set('lon',lon);}
             const res=await fetch('/api/weather?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
-            const data=await res.json() as WeatherReading|{error?:string};
-            if(!res.ok || !('days' in data))throw new Error('error' in data && data.error || 'The weather sources are unavailable.');
+            const data=await readForecastResponse<WeatherReading>(res,'The weather sources are unavailable. Please try again.');
             if(!Array.isArray(data.days)||data.days.length!==7||!data.location||('kind' in data?data.kind!=='met':!data.runs))throw new Error('The seven-day outlook is incomplete.');
             if(!current.signal.aborted)setResult(data);
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e.message:'Could not fetch temperatures.');}

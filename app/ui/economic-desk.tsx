@@ -1,4 +1,5 @@
 'use client';
+import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import menu from '@/lib/core/economic-menu.json';
@@ -55,11 +56,7 @@ export function EconomicDesk(){
         try{
             const response=await fetch('/api/economic-outlook',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
                 body:JSON.stringify({country:code}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(43_000)])});
-            if(!response.ok){
-                const issue=await response.json() as {error?:string};
-                throw new Error(issue.error||'The outlook could not be calculated.');
-            }
-            const result=await response.json() as EconomicReport;
+            const result=await readForecastResponse<EconomicReport>(response,'The outlook could not be calculated. Please try again.');
             if(result.code!==code||!Number.isFinite(result.outlook?.lower)||!Array.isArray(result.outlook.replay)||
                 !Array.isArray(result.sources))throw new Error('The response did not match your economy.');
             if(!controller.signal.aborted)setReport(result);

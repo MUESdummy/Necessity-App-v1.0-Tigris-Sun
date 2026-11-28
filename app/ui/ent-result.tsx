@@ -4,6 +4,7 @@ import { ForecastOutcome } from './forecast-outcome';
 import { Button } from '@/components/ui/button';
 import { MARKETS, marketPrice, listingCurrency } from '@/lib/core/forecast-markets';
 import { trackRecord } from '@/lib/core/track-record';
+import { PriceOutlook } from './price-outlook';
 import { meccaTime, usdPrice } from '@/lib/core/predictions';
 import type { EntForecast } from '@/lib/core/ent-forecast';
 import { marketExplanation } from '@/lib/core/result-explanation';
@@ -17,10 +18,11 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false}:{forecas
     return <section className="trial-result" aria-labelledby="ent-forecast-title">
         <div className="trial-result-heading"><span className="status-pill">Experimental ENT forecast</span><span>{f.instrument}/{listingCurrency(f.instrument)} · {f.historyProvider??'Coinbase Exchange'} · {horizonLabel(f.instrument)}</span></div>
         <h2 id="ent-forecast-title">{MARKETS[f.instrument]} forecast</h2>
-        <div className="forecast-range"><span>Expected closing range</span><strong>{price(f.lower)} – {price(f.upper)}</strong></div>
-        <p>The model expects a close near {price(f.estimate)}, {Math.abs(f.changePercent).toLocaleString('en',{maximumFractionDigits:1})}% {f.changePercent>=0?'above':'below'} the reference price of {price(f.referencePrice)}. Prices can finish outside this range.</p>
-        {record&&<p>{record.description}</p>}
-        <div className="forecast-meta"><div><span>Reference close</span><strong>{closeLabel(f.instrument,f.referenceAt)}</strong></div><div><span>Target close</span><strong>{closeLabel(f.instrument,f.maturesAt)}</strong></div></div>
+        <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)}
+            range={price(f.lower)+' to '+price(f.upper)}
+            reading={<>eNecessity estimates a closing price of <strong>{price(f.estimate)}</strong> for {MARKETS[f.instrument]}. The last recorded close was {price(f.referencePrice)}.</>}
+            coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>
+        <div className="forecast-meta"><div><span>Reference close</span><strong>{closeLabel(f.instrument,f.referenceAt)}</strong></div></div>
         <ResultExplanation explanation={marketExplanation(f)}/>
         <div className="backtest-summary">
             <h3>How did earlier forecasts perform?</h3>

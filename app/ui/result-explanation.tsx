@@ -1,14 +1,14 @@
 'use client';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { answersFor, resultQuestions, type ResultEvidence } from '@/lib/core/result-explanation';
 import styles from './result-explanation.module.css';
 
-export function ResultExplanation({explanation}:{explanation:ResultEvidence}) {
-    return <ExplanationPanel key={explanation.summary+explanation.mechanics} evidence={explanation}/>;
+export function ResultExplanation({explanation,children}:{explanation:ResultEvidence;children?:ReactNode}) {
+    return <ExplanationPanel key={explanation.summary+explanation.mechanics} evidence={explanation}>{children}</ExplanationPanel>;
 }
 
-function ExplanationPanel({evidence}:{evidence:ResultEvidence}) {
+function ExplanationPanel({evidence,children}:{evidence:ResultEvidence;children?:ReactNode}) {
     const id=useId();
     const [question,setQuestion]=useState('');
     const [submitted,setSubmitted]=useState('');
@@ -19,7 +19,7 @@ function ExplanationPanel({evidence}:{evidence:ResultEvidence}) {
         <h3 id={id+'-title'}>Why this result?</h3>
         <p>{evidence.summary}</p>
         <details className="research-detail"><summary>How was this calculated?</summary>
-            <p>{evidence.mechanics}</p><p>{evidence.assumptions}</p>
+            <p>{evidence.mechanics}</p>{children}<p>{evidence.assumptions}</p>
             <p><strong>Evidence against the estimate. </strong>{evidence.counterevidence}</p>
             <p><strong>Connections to other domains. </strong>{evidence.connections}</p>
             {!!evidence.sources?.length&&<ul className="source-check-list">{evidence.sources.map(s=><li key={s.label+s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul>}

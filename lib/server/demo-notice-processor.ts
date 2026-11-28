@@ -1,4 +1,5 @@
-import { isMarket, listingCurrency } from '../core/forecast-markets.ts';
+import { isListedMarket, isMarket, listingCurrency } from '../core/forecast-markets.ts';
+import { DAY } from '../core/trial.ts';
 
 type Notice={id:string,kind:'reminder'|'result',email:string,instrument:string,status:string,observed:string|null,matures_at:number,attempts:number};
 type Bindings = {
@@ -17,11 +18,14 @@ export async function processDueNotices({db:d,now:clock,send}:Bindings,limit:num
         const lease=clock()+60000;
         const owned=await d.prepare(`UPDATE demo_mail SET lease_until=?,attempts=attempts+1 WHERE id=? AND sent_at IS NULL AND lease_until<=? RETURNING id`).bind(lease,r.id,clock()).first();
         if(!owned)continue;
-        const subject=r.kind==='reminder'?r.instrument+' forecast closes soon':r.instrument+' forecast: copper '+r.status;
-        const close=new Date(r.matures_at).toISOString().slice(0,16).replace('T',' ')+' UTC';
+        const subject=r.kind==='reminder'?r.instrument+' forecast reminder':r.instrument+' forecast: copper '+r.status;
+        const cutoff=new Date(r.matures_at).toISOString().slice(0,16).replace('T',' ')+' UTC';
         const currency=isMarket(r.instrument)?listingCurrency(r.instrument):'USD';
-        const message=r.kind==='reminder'?`Your ${r.instrument}/${currency} forecast closes at ${close}. One demo copper is held. We will check the original exchange and send your result when its close is verified.`:
-            `Your ${r.instrument}/${currency} forecast closed at ${close}. The original exchange reported ${currency} ${r.observed}. `+
+        const target=isListedMarket(r.instrument)
+            ? `Your ${r.instrument} forecast uses the ${new Date(r.matures_at-DAY).toISOString().slice(0,10)} trading session close. Its verification cutoff is ${cutoff}.`
+            : `Your ${r.instrument}/${currency} forecast uses the daily close at ${cutoff}.`;
+        const message=r.kind==='reminder'?target+' One demo copper is held. We will check the original exchange and send your result when its close is verified.':
+            target+` The original exchange reported ${currency} ${r.observed}. `+
             (r.status==='refunded'?'The close fell outside the fixed ±12% band around the estimate. One demo copper was returned to your account.':'The close was within the fixed ±12% band around the estimate. One demo copper was used and was not returned.');
         try {
             await send(r.email,subject,message+'\n\nYour private receipt is in Necessity under Previous Predictions.','demo-notice-'+r.id);

@@ -1,4 +1,5 @@
 'use client';
+import {readForecastResponse} from './forecast-response';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { eventTargets, type EventDomain, type EventResult, type EventTarget } from '@/lib/core/event-count';
@@ -29,11 +30,7 @@ function EventForm({domain}:{domain:EventDomain}) {
         setError('');
         try {
             const response = await fetch('/api/events?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
-            if (!response.ok) {
-                const payload = await response.json() as {error?:string};
-                throw new Error(payload.error || 'The source is unavailable.');
-            }
-            const payload = await response.json() as EventResult;
+            const payload = await readForecastResponse<EventResult>(response,'The source is unavailable. Please try again.');
             if (payload.target !== target || !Number.isFinite(payload.estimate)) throw new Error('Invalid forecast response.');
             if (!current.signal.aborted) setResult(payload);
         } catch (e) {

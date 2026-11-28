@@ -50,23 +50,26 @@ const methodByBranch: Partial<Record<Branch, string>> = {
     geopolitics: 'The target is how many commercial vessels cross a named shipping passage. Changes can affect delivery times and costs. Vessel counts alone cannot identify the reason a carrier chose a particular route.',
     weather: 'Choose a location to see how the coming weather compares with its local history. The same temperature can be exceptional in one place and ordinary in another. The result identifies its dates, source and geographic limits.',
     sky: 'Sunspot activity can be estimated from recorded solar cycles. Astronomical dates can also be calculated from orbital motion. Each result identifies which method it uses and which observations would check it.',
-    commodities: 'Monthly prices come from the World Bank’s commodity benchmarks. The model finds earlier months with similar prices and pressures in connected markets. It checks whether those extra signals improved on simply carrying the last price forward.',
+    commodities: 'Monthly prices come from the World Bank’s commodity benchmarks. The model finds earlier months with similar prices and pressures in connected markets. It checks whether pressure across market groups looks more aligned than it would by chance, and how long that signal lasts. Similar past months help set the price estimate. Testing equally wide ranges with and without the ENT calculation shows whether it helped. For gold it can also use interest rates, the US dollar and a more recent price from a gold-backed fund. Each result identifies the inputs it actually used.',
 };
 
 export function Method({forecast,field,branch,market,onExplore}:{forecast?:Forecast|null;field?:Interest|'';branch?:Branch|'';market?:Market|'';onExplore?:()=>void}){
     const f=forecast&&isEnt(forecast)?forecast:null;
-    const financial=!!forecast||branch==='etfs'||branch==='equities'||branch==='crypto';
+    const legacy=forecast&&!isEnt(forecast)?forecast:null;
+    const financial=forecast?!!f:branch==='etfs'||branch==='equities'||branch==='crypto';
     const inputs=f?.sources??(financial?marketLenses(market||(branch==='crypto'?'BTC':'SPY')):[]);
     return <section className="method-page">
         <div className="page-title"><h1>How was this calculated?</h1></div>
-        {financial?<><p>For a market forecast, Necessity starts with its prices and trading activity. It checks {f?.sourceChecks.length??inputs.length} external measurements for pressures that could support the current trend or interrupt it. Earlier outcomes determine how much weight these patterns receive.</p>
+        {legacy?<><p>This saved forecast used {legacy.trainingDays} daily closing prices from {legacy.source}. It sampled earlier price changes in seven-day groups to build {legacy.paths.toLocaleString('en-US')} simulated paths over {legacy.days} days. The middle path supplied the estimate and the central 95% of paths supplied its range.</p>
+            <p>The receipt records {legacy.backtest.cases.length} separate historical tests. Each used only earlier prices, then compared the forecast with the actual closing price and with simply carrying the last price forward. <a href={legacy.historyUrl} target="_blank" rel="noopener noreferrer">Original price source</a></p></>
+         :financial?<><p>For a market forecast, Necessity starts with its prices and trading activity. It checks {f?.sourceChecks.length??inputs.length} external measurements for pressures that could support the current trend or interrupt it. Earlier outcomes determine how much weight these patterns receive.</p>
             <p>The app compares three forecasts for the same date: its ENT-based estimate, one using the same data without the ENT terms, and one that keeps the starting price. Your result shows which did better.</p></>
         :<p>{(branch&&methodByBranch[branch])||'Choose a market or a world event. Each result names what is being predicted, the place and time it covers, the evidence behind it, and what would count as a miss.'}</p>}
         <h2 className="section-heading">Why these choices?</h2>
         <p>Each choice needs a defined outcome, a dated source, and a way to check it afterwards. Coverage varies by exchange, region and subject. The live menus identify the locations and listings this beta can actually measure.</p>
         <h2 className="section-heading">How to read a range</h2>
         <p>A range gives several plausible outcomes. If 8 of 10 earlier results fell inside their ranges, two fell outside. Ten tests leave substantial uncertainty about the next one. Published counts let you check this directly.</p>
-        <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. It rounds the ends outwards in steps of 20 percentage points. A band wider than 25 points before rounding signals a particularly uncertain track record. Shared conditions across tests can make uncertainty larger.</p>
+        <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. Market price results give both ends as whole percentages. Some event results round outwards in steps of 20 percentage points. A wide gap between the two percentages means the tests tell us less about how often the next results will land in range. Shared conditions across tests can make uncertainty larger.</p>
         {financial&&<><details className="research-detail"><summary>The ENT calculation and historical tests</summary>
             <p>The market model divides measured support by disruption plus a small offset. It compares this ratio with a threshold fitted to earlier conditions. A persistence term tracks whether the state lasts. These are market adaptations of the ENT equations.</p>
             <div className="formula">τ = S / (D + 0.05)<br/>κ = τ / τc<br/>dK/dt = −λK + λ tanh(τ − τc)</div>

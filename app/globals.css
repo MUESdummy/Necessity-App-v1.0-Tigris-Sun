@@ -60,3 +60,18 @@
     white-space: normal;
   }
 }
+
+.commodity-forecast-action { margin-block-start: 1.25rem; }
+.price-outlook { margin-block-start: 1.75rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.price-outlook p { margin: 0; font-size: 1rem; line-height: 1.55; }
+.price-outlook .price-outlook-period { margin-block-end: .5rem; color: var(--accent-foreground); font-size: .9375rem; font-weight: 600; }
+.price-outlook h3 { margin: 0 0 .65rem; line-height: 1.32; font-size: clamp(1.25rem, 3vw, 1.65rem); overflow-wrap: anywhere; }
+.price-outlook h3 span { font-size: 1rem; font-weight: 500; }
+.price-outlook-confidence { margin-block-start: 1rem; border-top: 1px solid var(--border); padding-block-start: 1rem; }
+.price-outlook-confidence p + p { margin-block-start: .4rem; }
+.price-outlook-disclaimer { margin: 1.15rem 0 1.75rem; padding-inline-start: .8rem; border-inline-start: 2px solid currentColor; color: #755019; font-size: .875rem; line-height: 1.55; }
+.dark .price-outlook-disclaimer { color: #e6c384; }
+.price-outlook-confidence h4 { margin: 0 0 .35rem; color: var(--accent-foreground); font-size: .9375rem; font-weight: 600; }
+.price-outlook .price-outlook-comparison { margin-block-start: .8rem; }
+.commodity-dynamics { margin-block: 1rem; }
+.commodity-dynamics h4 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 600; }

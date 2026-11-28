@@ -7,30 +7,37 @@ import { SkyOutcome } from './sky-desk';
 import { WeatherOutlook } from './weather-desk';
 import { ShippingResult } from './geopolitical-desk';
 import { EventOutcome } from './event-desk';
-import type { EntForecast } from '@/lib/core/ent-forecast';
+import { isEnt, isForecast, type Forecast } from '@/lib/core/forecast-result';
+import { TrialResult } from './trial-result';
 import type { EventResult } from '@/lib/core/event-count';
 import type { SkyResult } from '@/lib/core/sky';
 import type { WeatherResult } from '@/lib/core/weather';
+import type { MetWeatherResult } from '@/lib/core/met-weather';
 import type { EconomicReport } from '@/lib/server/economic-source';
 import type { ShippingReport } from '@/lib/server/shipping-context';
 import { CommodityOutcome, type CommodityReport } from './commodity-desk';
 
 type SavedPreview={issuedAt:number;selection:string;result:unknown};
-function SavedResult({preview:p,onMethod}:{preview:SavedPreview;onMethod:()=>void}){
+function SavedResult({preview:p,onMethod}:{preview:SavedPreview;onMethod:(forecast:Forecast)=>void}){
     // The server stores the response unchanged. These are the same domain
     // renderers used when a forecast was issued.
     switch(p.selection.split('?')[0]){
-        case '/api/trial/explore':return <EntResult forecast={(p.result as {forecast:EntForecast}).forecast} onMethod={onMethod}/>;
+        case '/api/trial/explore': {
+            const forecast=(p.result as {forecast?:unknown}|null)?.forecast;
+            if(!isForecast(forecast))return <p>This earlier receipt is available in the original data below.</p>;
+            const showMethod=()=>onMethod(forecast);
+            return isEnt(forecast)?<EntResult forecast={forecast} onMethod={showMethod}/>:<TrialResult forecast={forecast} onMethod={showMethod}/>;
+        }
         case '/api/economic-outlook':return <EconomicResult report={p.result as EconomicReport}/>;
         case '/api/sky':return <SkyOutcome result={p.result as SkyResult}/>;
-        case '/api/weather':return <WeatherOutlook result={p.result as WeatherResult}/>;
+        case '/api/weather':return <WeatherOutlook result={p.result as WeatherResult|MetWeatherResult}/>;
         case '/api/geopolitics':return <ShippingResult report={p.result as ShippingReport}/>;
         case '/api/events':return <EventOutcome result={p.result as EventResult}/>;
         case '/api/commodities':return <CommodityOutcome result={p.result as CommodityReport}/>;
         default:return <p>Your research result is available in the saved record below.</p>;
     }
 }
-export function DemoPreviewHistory({onMethod=()=>{window.location.assign('/');}}:{onMethod?:()=>void}){
+export function DemoPreviewHistory({onMethod}:{onMethod:(forecast:Forecast)=>void}){
     const [preview,setPreview]=useState<SavedPreview|null>(null),[error,setError]=useState(''),[ready,setReady]=useState(false);
     useEffect(()=>{let active=true;
         api('/api/demo/preview').then(value=>{if(active)setPreview(value.preview);})

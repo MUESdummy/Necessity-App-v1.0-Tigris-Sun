@@ -11,7 +11,7 @@ export function trackRecord(hits: number, total: number) {
     const low = Math.floor(bottom / 20) * 20;
     const high = Math.ceil(top / 20) * 20;
     const width = top - bottom;
-    return {low, high, width, wide: width > 25,
+    return {low, high, percentLow: Math.floor(bottom), percentHigh: Math.ceil(top), width, wide: width > 25,
         description: `Of ${total} earlier forecasts, ${hits} included what actually happened and ${total-hits} missed. In similar conditions, roughly ${low}–${high} out of 100 might land inside the range. Those limits are rounded out to the nearest 20. ` +
             (width > 25 ? 'Even before rounding, the uncertainty spans more than 25 percentage points.' : 'If conditions change, the next forecasts could miss more often.')};
 }

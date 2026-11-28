@@ -21,8 +21,8 @@ const originCount=36,window=120,neighbors=12,horizon=2,calibration=24;
 type ForecastCase={origin:string;target:string;estimate:number;actual:number;reference:number;conventional:number;lower:number;upper:number};
 const quantile=(x:number[],p:number)=>{const a=[...x].sort((u,v)=>u-v);const k=(a.length-1)*p;return a[Math.floor(k)]+(k%1)*(a[Math.ceil(k)]-a[Math.floor(k)]);};
 
-export function forecastCommodity(rows:MonthRow[],id:Commodity,now:number){
-    if(rows.length<275)throw new Error('At least 275 consecutive observations are required for calibration and testing.');
+export function prepareCommodityHistory(rows:MonthRow[],id:Commodity,now:number,minRows:number){
+    if(rows.length<minRows)throw new Error('At least '+minRows+' consecutive observations are required for calibration and testing.');
     if(rows.some((r,i)=>!Number.isInteger(r.month)||(i>0&&r.month!==rows[i-1].month+1)||commodityIds.some(k=>!Number.isFinite(r.values[k])||r.values[k]<=0)))throw new Error('Cross-market monthly price history is incomplete.');
     const end=rows.length-1,last=rows[end];
     if(last.month!==monthKey(now)-1)throw new Error('The prior completed month has not been verified. A new full-month forecast is unavailable.');
@@ -41,8 +41,6 @@ export function forecastCommodity(rows:MonthRow[],id:Commodity,now:number){
         const state=entState(scores[id],scores[id],Math.abs(scores[id]),peers.map(k=>scores[k]),families);
         return {scores,state,base:[scores[id],momentum/Math.max(.03,vol*Math.sqrt(3)),vol/.10],tau:Math.log(state.tau)};
     });
-    const start=end-2*(originCount+calibration);
-    const errors:number[]=[],cases:ForecastCase[]=[];
     function point(i:number){
         const current=states[i]!;
         const candidates=Array.from({length:window},(_,j)=>i-horizon-j);
@@ -58,6 +56,13 @@ export function forecastCommodity(rows:MonthRow[],id:Commodity,now:number){
         }
         return {estimate:fit(true),conventional:fit(false),threshold:Math.exp(threshold)};
     }
+    return {end,last,peers,states,point};
+}
+
+export function forecastCommodity(rows:MonthRow[],id:Commodity,now:number){
+    const {end,last,peers,states,point}=prepareCommodityHistory(rows,id,now,275);
+    const start=end-2*(originCount+calibration);
+    const errors:number[]=[],cases:ForecastCase[]=[];
     const interval=(estimate:number)=>[estimate*Math.exp(Math.min(0,quantile(errors.slice(-calibration),.1))),estimate*Math.exp(Math.max(0,quantile(errors.slice(-calibration),.9)))];
     for(let i=start;i<end;i+=horizon){
         const {estimate,conventional}=point(i),actual=rows[i+horizon].values[id];

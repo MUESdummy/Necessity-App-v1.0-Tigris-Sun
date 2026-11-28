@@ -4,6 +4,10 @@ import {boundedBytes,boundedText,cacheRead} from './feeds';
 import {HttpError} from './http';
 import {resolveCommodityPanel,type Panel} from '../core/commodity-archive';
 import {withinResearchBudget} from './research-deadline';
+import {precisionForecast} from '../core/commodity-precision';
+import {publishedCommodityForecast} from '../core/commodity-receipt';
+import {goldMacroData} from './gold-macro-data';
+import {loadGoldMarketBridge} from './gold-market-bridge';
 
 const sourceUrl='https://www.worldbank.org/en/research/commodity-markets';
 const knownWorkbook='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx';
@@ -33,11 +37,25 @@ async function currentPanel(now:number,signal:AbortSignal){
 export async function commodityReport(id?:Commodity){
     return withinResearchBudget(35_000,async(signal)=>{
         const now=Date.now();
-        const data=await resolveCommodityPanel(now,()=>withinResearchBudget(24_000,liveSignal=>
-            currentPanel(now,AbortSignal.any([signal,liveSignal])),()=>new Error('Live publication check timed out.')))
-            .catch(()=>{throw new HttpError(503,'A current World Bank monthly benchmark panel is unavailable. Retry after the latest publication.');});
+        const [data, macro, market] = await Promise.all([
+            resolveCommodityPanel(now, () => withinResearchBudget(24_000, liveSignal =>
+                currentPanel(now, AbortSignal.any([signal, liveSignal])), () => new Error('Live publication check timed out.')))
+                .catch(() => {throw new HttpError(503,'A current World Bank monthly benchmark panel is unavailable. Retry after the latest publication.');}),
+            id === 'gold' ? goldMacroData(signal) : null,
+            id === 'gold' ? loadGoldMarketBridge(now, signal) : null,
+        ]);
         const {rows,...meta}=data;
-        if(id)return {...forecastCommodity(rows,id,now),...meta,sourceUrl};
+        if(id) {
+            const comparison=forecastCommodity(rows,id,now);
+            const precision=precisionForecast(rows,id,now,macro?.panel,market?.bridge);
+            return {
+                publishedForecast:publishedCommodityForecast(comparison,precision), receiptVersion:2,
+                compatibility:{topLevelPriceFields:'legacy-comparison',publishedDetails:'precision'},
+                ...comparison,...meta,sourceUrl,precision,
+                ...(macro && {macroEvidence:macro.evidence}),
+                ...(market && {bridgeEvidence:market.bridgeEvidence}),
+            };
+        }
         return {options:commodityIds.map(id=>{
             const {hits,count,referenceMonth}=forecastCommodity(rows,id,now);
             return {id,hits,count,referenceMonth};

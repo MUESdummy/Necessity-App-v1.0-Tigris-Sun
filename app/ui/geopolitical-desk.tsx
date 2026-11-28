@@ -1,4 +1,5 @@
 'use client';
+import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {shippingRoutes,type ShippingRoute} from '@/lib/core/shipping';
@@ -25,8 +26,7 @@ export function GeopoliticalDesk() {
         try {
             const response=await fetch('/api/geopolitics?route='+route,{method:'POST',headers:{'Content-Type':'application/json'},
                 body:'{}',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(53_000)]),cache:'no-store'});
-            const payload=await response.json() as ShippingReport|{error?:string};
-            if(!response.ok || !('shipping' in payload))throw new Error('error' in payload && payload.error || 'Shipping records are temporarily unavailable.');
+            const payload=await readForecastResponse<ShippingReport>(response,'Shipping records are temporarily unavailable. Please try again.');
             if(payload.shipping?.route!==route || !Number.isFinite(payload.shipping.estimate)||!Array.isArray(payload.context))throw new Error('This forecast did not match the route.');
             if(!ctrl.signal.aborted)setReport(payload);
         }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:'The forecast is unavailable.');}
