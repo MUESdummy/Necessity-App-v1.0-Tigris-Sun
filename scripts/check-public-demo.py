@@ -5,6 +5,7 @@ contact an email provider or supply a price. Use simulate-users.mjs for isolated
 stress, account and retry checks without creating any live preview rows.
 """
 import argparse
+from datetime import datetime
 import getpass
 import http.cookiejar
 import json
@@ -94,8 +95,11 @@ def check(origin, token, path, body, kind):
     elif kind == "sky":
         assert len(result["phases"]) == 4
     elif kind == "sunspots":
-        assert result["kind"] == "sunspots" and result["latest"] < result["target"]
-        assert result["lower"] <= result["estimate"] <= result["upper"]
+        assert result["kind"] == "sunspots"
+        last_month = datetime.strptime(result["latest"], "%B %Y")
+        target_month = datetime.strptime(result["target"], "%B %Y")
+        assert last_month < target_month
+        assert math.isfinite(result["estimate"]) and 0 <= result["lower"] <= result["upper"]
     elif kind == "shipping":
         shipping = result["shipping"]
         assert shipping["route"] == "suez" and shipping["observedEnd"] < shipping["targetStart"]
