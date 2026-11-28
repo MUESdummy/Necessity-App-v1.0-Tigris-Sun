@@ -9,4 +9,9 @@ An early-beta research workspace for exploring how markets and world conditions 
 [What is ENT](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT#formal-definitions-updated)
 
 
->'See Wiki in link above..'<
+>'Scroll down Wiki in link above..'
+
+
+
+
+
