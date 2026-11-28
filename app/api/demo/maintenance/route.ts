@@ -1,5 +1,6 @@
 import { body,json,failure,HttpError } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
+import { advanceCopperResearch } from '@/lib/server/demo-research';
 import { settleDue } from '@/lib/server/demo-wallet';
 import { deliverDue } from '@/lib/server/demo-notifications';
 export async function POST(request:Request) {
@@ -14,11 +15,13 @@ export async function POST(request:Request) {
                 WHERE demo_ticks.expires_at<=? AND demo_ticks.last_run<=?`).bind(ticket,now+180000,now,now-60000).run();
             return json({prepared:true});
         }
-        if(args.action!=='run'||typeof args.ticket!=='string'||!/^[0-9a-f]{64}$/.test(args.ticket))throw new HttpError(403,'Scheduler authorization required.');
-        const consumed=await d.prepare(`UPDATE demo_ticks SET ticket='',expires_at=0,last_run=? WHERE id=1 AND ticket=? AND expires_at>? RETURNING id`).bind(now,args.ticket,now).first();
+        if((args.action!=='run'&&args.action!=='research')||typeof args.ticket!=='string'||!/^[0-9a-f]{64}$/.test(args.ticket))throw new HttpError(403,'Scheduler authorization required.');
+        const consumed=await d.prepare(`UPDATE demo_ticks SET ticket='',expires_at=0,last_run=CASE WHEN ?='run' THEN ? ELSE last_run END WHERE id=1 AND ticket=? AND expires_at>? RETURNING id`).bind(args.action,now,args.ticket,now).first();
         if(!consumed)throw new HttpError(403,'Scheduler ticket expired or already used.');
+        if(args.action==='research')return json({completed:true,research:await advanceCopperResearch()});
         const settlement=await settleDue(5);
         const mail=await deliverDue(5);
-        return json({completed:true,settlement,mail});
+        const research=await advanceCopperResearch().catch(()=>({unavailable:true}));
+        return json({completed:true,settlement,mail,research});
     }catch(e){return failure(e);}
 }

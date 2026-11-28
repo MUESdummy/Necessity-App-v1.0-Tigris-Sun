@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync,readdirSync } from 'node:fs';
 import { pathToFileURL,fileURLToPath } from 'node:url';
 import { resolve,dirname } from 'node:path';
-import { DEMO_POLICY as version, evidenceGate } from '../lib/core/demo-policy.ts';
+import { DEMO_POLICY as version, COPPER_RESEARCH_POLICY as researchVersion, evidenceGate } from '../lib/core/demo-policy.ts';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const db=new DatabaseSync(':memory:'); db.exec('PRAGMA foreign_keys=ON');
 for(const f of readdirSync(root+'drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(root+'drizzle/'+f,'utf8'));
@@ -16,28 +16,38 @@ const harness={user:null,score:14,cases:20,actual:112,feedWorks:true,env:{}};
 globalThis.__walletTest=harness;
 function model(instrument){
     const day=86400000,ref=Math.floor(Date.now()/day)*day;
-    return {id:crypto.randomUUID(),instrument,issuedAt:Date.now(),referenceAt:ref,maturesAt:ref+12*day,model:'test-data',estimate:100,lower:80,upper:120,
+    return {id:crypto.randomUUID(),instrument,sources:[{family:'rates'}],evidenceHash:'public-input-fixture',issuedAt:Date.now(),referenceAt:ref,maturesAt:ref+12*day,model:'test-data',estimate:100,lower:80,upper:120,
         historyProvider:'Coinbase Exchange',historyUrl:'https://api.exchange.coinbase.com/products/'+instrument+'-USD/candles?granularity=86400',
-        backtest:{ent:{count:harness.cases,rangeHits:harness.score,toleranceHits:harness.score}},confidence:{status:'no-added-skill'},comparison:{standard:{estimate:95},noChange:{estimate:90}}};
+        backtest:{ent:{count:harness.cases,rangeHits:harness.score,toleranceHits:harness.score},cases:Array.from({length:harness.cases},(_,i)=>({actual:i<harness.score?100:150,ent:{estimate:100,lower:80,upper:120}}))},confidence:{status:'no-added-skill'},comparison:{standard:{estimate:95},noChange:{estimate:90}}};
 }
 harness.model=model;
+harness.gather=m=>({receipt:model(m),rows:[[1]]});
+harness.check=(p,i)=>{
+    if(harness.clock!=null)harness.clock+=1200;
+    const ent=p.receipt.backtest.ent;
+    return {family:i%2===0?null:'rates',center:100,threshold:1.5,rangeHits:harness.retestHits??ent.rangeHits,jointHits:harness.retestHits??ent.rangeHits,toleranceHits:ent.toleranceHits,cases:ent.count};
+};
 harness.feed=url=>{
     const u=new URL(url),t=Date.parse(u.searchParams.get('start'))/1000;
     if(!harness.feedWorks)return [];
     return [[t,Math.min(99,harness.actual),Math.max(101,harness.actual),100,harness.actual,20]];
 };
 function statement(sql,args=[]){
-    return {bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)??null,
-        all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:db.prepare(sql).run(...args)})};
+    const execute=()=>/^\s*SELECT\b/i.test(sql)
+        ?{results:db.prepare(sql).all(...args),meta:{changes:0}}
+        :{results:[],meta:db.prepare(sql).run(...args)};
+    return {execute,bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)??null,
+        all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>execute()};
 }
-harness.env.DB={prepare:statement,batch:async ss=>{db.exec('BEGIN');try{let r=[];for(const s of ss)r.push(await s.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
+harness.env.DB={prepare:statement,batch:async ss=>{db.exec('BEGIN');try{const results=ss.map(s=>s.execute());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}};
 const mock=(s)=>({url:'data:text/javascript,'+encodeURIComponent(s),shortCircuit:true});
 const hook=registerHooks({resolve(spec,ctx,next){
     if(spec==='cloudflare:workers')return mock('export const env=globalThis.__walletTest.env');
     if(spec==='@/app/email-auth')return mock('export const getEmailUser=async()=>globalThis.__walletTest.user;');
     if(spec==='@/lib/server/trial')return mock('export const session=async()=>({row:globalThis.__walletTest.legacy});');
     if(spec==='@/lib/server/ent-trial')return mock('export const trialRun=async()=>globalThis.__walletTest.legacyEnt;');
-    if(spec==='./ent-trial')return mock('export const computeEntForecast=async m=>globalThis.__walletTest.model(m);');
+    if(spec==='./ent-trial')return mock('export const computeEntForecast=async m=>globalThis.__walletTest.model(m); export const gatherCopperPanel=async m=>globalThis.__walletTest.gather(m);');
+    if(spec==='../core/copper-research')return mock(`export {MIN_COPPER_RESEARCH_MS,recordCopperCheck} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-research.ts').href)};export const runCopperCheck=(p,i)=>globalThis.__walletTest.check(p,i);`);
     if(spec==='./ent-data')return mock('export const getJSON=async url=>globalThis.__walletTest.feed(url);');
     if(spec==='./http'||spec==='@/lib/server/http')return {url:pathToFileURL(root+'lib/server/http.ts').href,shortCircuit:true};
     if(spec.startsWith('@/'))return {url:pathToFileURL(root+spec.slice(2)+'.ts').href,shortCircuit:true};
@@ -57,6 +67,7 @@ after(()=>{hook.deregister();db.close();delete globalThis.__walletTest;});
 const readWallet=()=>api.GET(new Request('https://site.test/api/demo'));
 const req=(obj,ip='8.8.8.8',extra={})=>new Request('https://site.test/api/demo',{method:'POST',headers:{Origin:'https://site.test','Content-Type':'application/json',...(ip?{'CF-Connecting-IP':ip}:{}),...extra},body:JSON.stringify(obj)});
 const accept={accepted:true,policyVersion:version,delivery:'email'};
+const commit={...accept,policyVersion:researchVersion};
 const post=async(obj,ip,extra)=>{let r=await api.POST(req(obj,ip,extra));return [r.status,await r.json()]};
 const tickQuote=async instrument=>{db.prepare('DELETE FROM request_limits').run();return post({action:'quote',instrument})};
 const enableMail=()=>Object.assign(harness.env,{MAIL_FROM:'demo@example.test',RESEND_API_KEY:'test-fixture'});
@@ -77,39 +88,62 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
     let [status,state]=await post({action:'enroll',...accept},null);assert.equal(status,200);assert.equal(state.available,2);assert.equal(state.email,'trial@example.org');
     assert.equal((await post({action:'enroll',...accept}))[1].available,2);
     harness.user={userId:'other',email:'OTHER@example.org'};
-    assert.equal((await post({action:'enroll',...accept}))[1].available,1);
+    assert.equal((await post({action:'enroll',...accept}))[1].available,2);
     harness.user={userId:'duplicate',email:'trial@example.org'};assert.equal((await post({action:'enroll',...accept},'1.1.1.1'))[0],409);
     assert.equal(db.prepare("select count(*) n from accounts where user_id='duplicate'").get().n,0);
     harness.user=alice;
     harness.score=13;let [,rejected]=await tickQuote('BTC');assert.equal(rejected.eligible,false);assert.equal(rejected.estimate,undefined);
     // Provider must also be configured even if the calculation passed.
-    harness.score=14;let [,q0]=await tickQuote('SOL');assert.equal(q0.eligible,true);assert.equal((await post({action:'confirm',id:q0.id,...accept}))[0],503);
-    assert.equal((await post({action:'confirm',id:q0.id,...accept,delivery:null}))[0],400);
-    harness.score=13;[,rejected]=await tickQuote('BTC');assert.equal((await post({action:'confirm',id:rejected.id,...accept,delivery:'wallet'}))[0],409);
-    harness.score=14;let [,q1]=await tickQuote('SOL');assert.equal(q1.eligible,true);assert.equal((await post({action:'confirm',id:q1.id,...accept,accepted:false}))[0],400);
-    [status,state]=await post({action:'confirm',id:q1.id,...accept,delivery:'wallet'});assert.equal(status,200);assert.equal(state.held,1);assert.equal(state.available,1);
-    assert.equal(state.forecasts[0].emailStatus,'wallet_only');
+    harness.score=14;let [,q0]=await tickQuote('SOL');assert.equal(q0.eligible,true);assert.equal((await post({action:'confirm',id:q0.id,...commit}))[0],503);
+    assert.equal((await post({action:'confirm',id:q0.id,...commit,delivery:null}))[0],400);
+    harness.score=13;[,rejected]=await tickQuote('BTC');assert.equal((await post({action:'confirm',id:rejected.id,...commit,delivery:'wallet'}))[0],409);
+    harness.score=14;let [,q1]=await tickQuote('SOL');assert.equal(q1.eligible,true);assert.equal((await post({action:'confirm',id:q1.id,...commit,accepted:false}))[0],400);
+    // An unexpired quote from before the additive multi-device migration still confirms.
+    db.prepare(`INSERT INTO demo_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
+        SELECT user_id,id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_pending_quotes WHERE id=?`).run(q1.id);
+    db.prepare('DELETE FROM demo_pending_quotes WHERE id=?').run(q1.id);
+    [status,state]=await post({action:'confirm',id:q1.id,...commit,delivery:'wallet'});assert.equal(status,200);assert.equal(state.held,1);assert.equal(state.available,1);
+    assert.equal(state.forecasts.length,0);assert.equal(state.jobs[0].status,'researching');assert.equal(state.jobs[0].activeResearchMs,0);
     enableMail();
-    assert.equal((await post({action:'confirm',id:q1.id,...accept}))[1].held,1);
+    assert.equal((await post({action:'confirm',id:q1.id,...commit}))[1].held,1);
     harness.user={userId:'other',email:'other@example.org'};
-    assert.equal((await post({action:'confirm',id:q1.id,...accept}))[0],409);
-    const otherState=await (await readWallet()).json();assert.equal(otherState.available,1);assert.deepEqual(otherState.forecasts,[]);
+    assert.equal((await post({action:'confirm',id:q1.id,...commit}))[0],409);
+    const otherState=await (await readWallet()).json();assert.equal(otherState.available,2);assert.deepEqual(otherState.forecasts,[]);
     harness.user=alice;
     assert.equal((await tickQuote('SOL'))[0],409);
-    let [,q2]=await tickQuote('ETH');[status,state]=await post({action:'confirm',id:q2.id,...accept});assert.equal(status,200);assert.equal(state.held,2);assert.equal(state.available,0);
+    let [,q2]=await tickQuote('ETH');[status,state]=await post({action:'confirm',id:q2.id,...commit});assert.equal(status,200);assert.equal(state.held,2);assert.equal(state.available,0);
     assert.equal((await tickQuote('LTC'))[0],409);
     assert.equal((await settleDue()).checked,0);
     const target=q1.maturesAt;
     try{
+        harness.clock=dateNow();Date.now=()=>harness.clock;
+        const advance=()=>post({action:'advance'});
+        harness.clock+=660000; // Queue time alone earns no research credit.
+        let progress=(await advance())[1];assert.equal(progress.forecasts.length,0);
+        assert.ok(progress.jobs.every(j=>j.activeResearchMs<600000));
+        for(let i=0;i<150&&progress.jobs.length;i++)progress=(await advance())[1];
+        assert.equal(progress.forecasts.length,2);assert.deepEqual(progress.jobs,[]);
+        assert.ok(progress.forecasts.every(item=>item.forecast.copperResearch.activeResearchMs>=600000));
+        assert.ok(progress.forecasts.every(item=>item.forecast.id===item.id));
+        assert.equal(progress.forecasts.find(f=>f.id===q1.id).emailStatus,'wallet_only');
+        assert.equal(db.prepare("select count(*) n from demo_research_mail").get().n,1);
+        harness.clock=null;
         Date.now=()=>target+1;harness.feedWorks=false;assert.equal((await settleDue()).deferred,2);
         assert.equal((await settleDue()).checked,0);harness.feedWorks=true;Date.now=()=>target+16*60000;
         harness.actual=112;assert.equal((await settleDue(1)).verified,1);
         harness.actual=112.00001;assert.equal((await settleDue(1)).verified,1);assert.equal((await settleDue()).checked,0);
         state=await (await readWallet()).json();assert.equal(state.held,0);assert.equal(state.consumed,1);assert.equal(state.available,1);
+        for(const receipt of state.forecasts){
+            const [,replay]=await post({action:'confirm',id:receipt.id,...commit,delivery:'wallet'});
+            assert.equal(replay.available,1);assert.equal(replay.consumed,1);assert.equal(replay.returned,1);
+        }
+        const compatibility=await import('../app/api/account/route.ts');
+        const reported=await (await compatibility.GET()).json();
+        assert.equal(reported.account.trial_copper,0);assert.equal(reported.demoBalance.available,state.available);
         assert.ok(state.forecasts.every(f=>f.settledAt>=target&&f.sourceUrl.startsWith('https://api.exchange.coinbase.com/')));
         assert.deepEqual(db.prepare('select kind,count(*) n from demo_mail group by kind order by kind').all().map(x=>[x.kind,x.n]),[['reminder',1],['result',1]]);
         assert.equal(db.prepare('select count(*) n from demo_grants').get().n,0);
-    }finally{Date.now=dateNow;}
+    }finally{harness.clock=null;Date.now=dateNow;}
 });
 
 test('wallet deletion binds a short-lived confirmation to the signed-in wallet without mail',async()=>{
@@ -135,7 +169,7 @@ test('wallet deletion binds a short-lived confirmation to the signed-in wallet w
     assert.equal((await post({action:'enroll',...accept}))[0],409);
     assert.equal(db.prepare("select count(*) n from demo_mail").get().n,0);
     harness.user=bob;
-    assert.equal((await (await readWallet()).json()).available,1);
+    assert.equal((await (await readWallet()).json()).available,2);
 });
 
 test('a carried-over guest cookie cannot open another visitor’s receipts',async()=>{
@@ -178,7 +212,7 @@ test('email codes bind the requester, save consent and account; prior balances a
     const login=await import('../app/api/auth/email/route.ts');
     const {emailUser,emailOwnerKey}=await import('../lib/server/email-session.ts');
     const {withDemoPrediction,previousPreview}=await import('../lib/server/demo-preview.ts');
-    const {enroll,wallet}=await import('../lib/server/demo-wallet.ts');
+    const {enroll,wallet,quote,confirm}=await import('../lib/server/demo-wallet.ts');
     const original=globalThis.fetch;
     const transport=new Map();
     globalThis.fetch=async(url,opts)=>{
@@ -207,15 +241,19 @@ test('email codes bind the requester, save consent and account; prior balances a
         assert.equal((await login.POST(make({action:'request',email:first},g1,'https://other.test'))).status,403);
         const made=await withDemoPrediction(simulateRequest(g1),async()=>({estimate:42}),'BTC');
         assert.equal(made.status,200);
+        const countWallet=email=>db.prepare('SELECT count(*) n FROM demo_accounts WHERE email=?').get(email).n;
         const a=await prepare(first,g1,true);
+        assert.equal(countWallet(first),0);
         assert.equal((await call(a.input,await guest())).status,400);
         assert.equal((await call({...a.input,savePreview:false},a.proof)).status,400);
+        assert.equal(countWallet(first),0);
         const valid=await call(a.input,a.proof);assert.equal(valid.status,200);
         assert.equal((await call(a.input,a.proof)).status,400);
         const session=set(valid), user=await emailUser(session);assert.equal(user.email,first);
         assert.deepEqual((await previousPreview(simulateRequest(session))).result,{estimate:42});
         assert.equal(await previousPreview(simulateRequest(g1)),null);
-        await enroll(user);assert.equal((await wallet(user)).available,0);
+        const opened=await wallet(user);assert.equal(opened.enrolled,true);assert.equal(opened.granted,2);assert.equal(opened.available,2);
+        await enroll(user);assert.equal((await wallet(user)).available,2);assert.equal(countWallet(first),1);
         assert.equal((await call({action:'logout'},session)).status,200);assert.equal(await emailUser(session),null);
         // Explicit opt-out leaves the anonymous receipt on its own session.
         const g2=await guest(),second='second@example.invalid';
@@ -223,24 +261,113 @@ test('email codes bind the requester, save consent and account; prior balances a
         const b=await prepare(second,g2),other=await call(b.input,b.proof);
         assert.equal(await previousPreview(simulateRequest(set(other))),null);
         assert.deepEqual((await previousPreview(simulateRequest(g2))).result,{estimate:13});
+        // Independent valid quotes on different devices compete against a single atomic balance.
+        const secondUser=await emailUser(set(other));assert.equal((await wallet(secondUser)).available,2);
+        const quotes=[];
+        for(const instrument of ['BTC','ETH','SOL']){
+            db.prepare('DELETE FROM request_limits').run();
+            quotes.push(await quote(secondUser,instrument));
+        }
+        assert.equal(new Set(quotes.map(q=>q.id)).size,3);
+        const submissions=await Promise.allSettled(quotes.map(q=>confirm(secondUser,q.id,'wallet')));
+        assert.equal(submissions.filter(r=>r.status==='fulfilled').length,2);
+        assert.equal(submissions.find(r=>r.status==='rejected').reason.status,409);
+        const locked=await wallet(secondUser);assert.equal(locked.available,0);assert.equal(locked.held,2);
+        const replays=await Promise.allSettled(Array.from({length:4},()=>confirm(secondUser,locked.jobs[0].id,'wallet')));
+        assert.ok(replays.every(r=>r.status==='fulfilled'));assert.equal((await wallet(secondUser)).held,2);
+        const afterPaid=await withDemoPrediction(simulateRequest(set(other)),async()=>({estimate:7}),'BTC');
+        assert.equal(afterPaid.status,200);assert.equal((await afterPaid.json()).estimate,7);
+        assert.equal((await wallet(secondUser)).held,2);
+        const deletion=await import('../app/api/account/delete/route.ts');
+        harness.user=secondUser;
+        const del=await deletion.POST(req({action:'request',understood:true}));assert.equal(del.status,200);
+        const {challenge}=await del.json();
+        const gone=await deletion.POST(req({action:'confirm',understood:true,email:second,phrase:'DELETE',challenge}));
+        assert.equal(gone.status,200);assert.equal(countWallet(second),0);
+        const retrySignup=await prepare(second,await guest());
+        assert.equal((await call(retrySignup.input,retrySignup.proof)).status,403);
+        assert.equal(countWallet(second),0);assert.equal(await emailUser(set(other)),null);
+
         // A verified legacy email still points at its old identity, and an
         // already-issued v3 contract, even if refunded, cannot lose a credit.
         const refund='returning@example.invalid',legacyId='pre-email-user',now=Date.now();
         db.prepare('INSERT INTO accounts(user_id,trial_copper,accepted_version,created_at) VALUES (?,0,?,?)').run(legacyId,version,now);
-        db.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) VALUES (?,?,?,?)').run(legacyId,refund,version,now);
+        db.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) VALUES (?,?,?,?)').run(legacyId,refund,'demo-copper-single-v3',now);
         db.prepare(`INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload,status,settled_at,observed,source_url)
             VALUES ('refund-fixture',?,'BTC',2,1,?,'{}','refunded',3,'100','https://site.test/close')`).run(legacyId,version);
         const c=await prepare(refund,g2,true),back=await call(c.input,c.proof);
-        const conflict=await back.json();assert.equal(conflict.guestCopy.result.estimate,13);
+        assert.equal(back.status,200);assert.equal((await back.json()).guestCopy,null);
         const returning=await emailUser(set(back));assert.equal(returning.userId,legacyId);
-        assert.equal((await wallet(returning)).available,1);assert.equal(await previousPreview(simulateRequest(set(back))),null);
-        assert.deepEqual((await previousPreview(simulateRequest(g2))).result,{estimate:13});
+        const toppedUp=await wallet(returning);assert.equal(toppedUp.available,2);assert.equal(toppedUp.returned,1);
+        assert.equal((await previousPreview(simulateRequest(set(back)))).result.estimate,13);
+        assert.equal(await previousPreview(simulateRequest(g2)),null);
+        db.prepare(`INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload,status,settled_at,observed,source_url)
+            VALUES ('consumed-fixture',?,'ETH',2,1,'demo-copper-single-v3/wallet','{}','consumed',3,'100','https://site.test/close')`).run(legacyId);
+        const repeat=await prepare(refund,await guest()),again=await call(repeat.input,repeat.proof);
+        const repeatUser=await emailUser(set(again));await enroll(repeatUser);
+        const accounted=await wallet(repeatUser);assert.equal(accounted.available,1);assert.equal(accounted.consumed,1);
+        assert.equal(accounted.returned,1);assert.equal(countWallet(refund),1);
         assert.notEqual(legacyId,await emailOwnerKey(refund));
         // Multiple verified sessions can recover the same original demo.
         const d=await prepare(first,await guest()),newDevice=await call(d.input,d.proof);
         assert.deepEqual((await previousPreview(simulateRequest(set(newDevice)))).result,{estimate:42});
-        const e=await prepare(first,g2,true),occupied=await call(e.input,e.proof);
-        assert.equal((await occupied.json()).guestCopy.result.estimate,13);
+        const g3=await guest();await withDemoPrediction(simulateRequest(g3),async()=>({estimate:31}),'ETH');
+        const e=await prepare(first,g3,true),occupied=await call(e.input,e.proof);
+        assert.equal((await occupied.json()).guestCopy.result.estimate,31);
+        assert.equal((await previousPreview(simulateRequest(g3))).result.estimate,31);
         assert.equal((await previousPreview(simulateRequest(set(occupied)))).result.estimate,42);
     }finally{globalThis.fetch=original;}
+});
+
+test('research gate releases a reserved copper, keeps the exact rejected target closed and never queues a notification', async()=>{
+    harness.user={userId:'gate-study',email:'study@example.invalid'};
+    const [status]=await post({action:'enroll',...accept});
+    assert.equal(status,200);
+    harness.score=14;
+    const [quoted,q]=await tickQuote('BTC');
+    assert.equal(quoted,200);assert.equal(q.jointHits,14);
+    assert.equal((await post({action:'confirm',id:q.id,...accept}))[0],400);
+    assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[1].available,1);
+    try {
+        harness.clock=dateNow();Date.now=()=>harness.clock;harness.retestHits=13;
+        let state;
+        for(let i=0;i<80;i++){
+            [,state]=await post({action:'advance'});
+            if(state.jobs[0].status==='released')break;
+        }
+        assert.equal(state.jobs[0].status,'released');assert.ok(state.jobs[0].releasedAt>=state.jobs[0].startedAt);
+        assert.equal(state.available,2);assert.equal(state.held,0);assert.equal(state.returnedBeforeIssue,1);assert.equal(state.returned,1);
+        assert.deepEqual(state.forecasts,[]);
+        assert.equal((await tickQuote('BTC'))[0],409);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[1].available,2);
+        assert.equal(db.prepare('SELECT count(*) n FROM demo_research_mail WHERE forecast_id=?').get(q.id).n,0);
+    }finally{harness.retestHits=null;harness.clock=null;Date.now=dateNow;}
+});
+
+test('open eligible quotes are bounded per wallet while rejected or expired checks free capacity',async()=>{
+    harness.user={userId:'quote-limits',email:'limits@example.invalid'};
+    assert.equal((await post({action:'enroll',...accept}))[0],200);
+    const open=()=>db.prepare('SELECT count(*) n FROM demo_pending_quotes WHERE user_id=?').get(harness.user.userId).n;
+    harness.score=13;
+    for(let i=0;i<9;i++)assert.equal((await tickQuote('BTC'))[1].eligible,false);
+    assert.equal(open(),0);
+    harness.score=14;
+    for(let i=0;i<8;i++)assert.equal((await tickQuote('BTC'))[1].eligible,true);
+    assert.equal((await tickQuote('SOL'))[0],429);
+    assert.equal(open(),8);assert.equal((await (await readWallet()).json()).available,2);
+    try{
+        const later=dateNow()+601000;Date.now=()=>later;
+        assert.equal((await tickQuote('ETH'))[1].eligible,true);assert.equal(open(),1);
+    }finally{Date.now=dateNow;}
+});
+
+test('unattended research requires a fresh owner ticket and cannot replay one or change the full settlement clock',async()=>{
+    const maintenance=await import('../app/api/demo/maintenance/route.ts');
+    const send=async input=>maintenance.POST(req(input));
+    const initial=await send({action:'prepare'});assert.equal(initial.status,200);
+    const row=db.prepare('SELECT ticket,last_run FROM demo_ticks WHERE id=1').get();
+    const valid=await send({action:'research',ticket:row.ticket});assert.equal(valid.status,200);
+    const report=await valid.json();assert.equal(report.completed,true);assert.equal(report.research.pending,0);
+    assert.equal((await send({action:'research',ticket:row.ticket})).status,403);
+    assert.equal(db.prepare('SELECT last_run FROM demo_ticks WHERE id=1').get().last_run,row.last_run);
 });

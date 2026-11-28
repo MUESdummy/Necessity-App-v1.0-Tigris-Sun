@@ -1,17 +1,5 @@
 # Necessity · Tigris Sun
 
-An early-beta research workspace for exploring how markets and world conditions (for now) may change, using Emergent Necessity Theory as a PoC for emergence. Choose a topic, follow the evidence and see how earlier estimates performed.
+An early beta exploring how markets and world events may change using Emergent Necessity Theory. Choose a topic, see the forecast and its evidence, and check how earlier forecasts performed.
 
-[Try the demo](https://necessity-markets.c9f6jspny4.chatgpt.site/)
-
-
-
-[What is ENT](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT#formal-definitions-updated)
-
-
->'Scroll down to ENT Wiki in link above..'
-
-
-
-
-
+[Try the beta](https://necessity-markets.c9f6jspny4.chatgpt.site/) · [Explore Emergent Necessity Theory on GitHub](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT)

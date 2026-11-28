@@ -92,3 +92,5 @@ console.log(report.referenceMonth, report.targetMonth, report.hits, report.count
 For the issued monthly outlook, run the archived-input commodity precision and threshold tests described above.
 
 Sources: [World Bank Commodity Markets](https://www.worldbank.org/en/research/commodity-markets) and the [archived public input extract](../public/validation/commodity-pink-sheet-2026-10.json).
+
+The public forecast comparison follows the historical reliability percentage. A comparable survey would need to cover the same commodity benchmark, unit and full calendar month. For December 2026 gold, the app provides [LBMA’s year-end survey](https://www.lbma.org.uk/articles/gold-price-lbma-snapshot-survey-of-professional-analysts) as separately dated context. The two targets differ, so the receipt leaves the numerical gap unscored.

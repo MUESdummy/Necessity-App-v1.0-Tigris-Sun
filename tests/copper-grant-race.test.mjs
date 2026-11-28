@@ -1,0 +1,82 @@
+// Exercise the production reservation and settlement statements through
+// independent connections to one disposable SQLite WAL database.
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { issueSQL, settleSQL } from '../lib/server/demo-sql.ts';
+
+const owner='simulated-verified-account',policy='demo-copper-research-v4';
+const issuedAt=1000,maturity=2000;
+const fixtures=['BTC','ETH','DOGE'];
+
+if(!isMainThread){
+    const {path,action,id,status,at=issuedAt}=workerData;
+    const db=new DatabaseSync(path);
+    db.exec('PRAGMA busy_timeout=10000; PRAGMA foreign_keys=ON');
+    parentPort.once('message',()=>{
+        try{
+            db.exec('BEGIN IMMEDIATE');
+            const changes=action==='reserve' ?
+                db.prepare(issueSQL).run(at,'wallet',owner,id,policy,at,at).changes :
+                db.prepare(settleSQL).run(status,'100','https://example.invalid/test-observation',maturity,id,maturity).changes;
+            db.exec('COMMIT');
+            parentPort.postMessage({id,changes});
+        }finally{db.close();}
+    });
+    parentPort.postMessage('ready');
+}else{
+    async function compete(path,requests){
+        const workers=requests.map(request=>new Worker(new URL(import.meta.url),{workerData:{path,...request}}));
+        try{
+            await Promise.all(workers.map(async worker=>assert.deepEqual(await once(worker,'message'),['ready'])));
+            const responses=workers.map(worker=>once(worker,'message'));
+            for(const worker of workers)worker.postMessage('begin');
+            return (await Promise.all(responses)).map(([response])=>response);
+        }finally{await Promise.all(workers.map(worker=>worker.terminate()));}
+    }
+
+    test('three independent writers can hold only two copper and overlapping settlements change each receipt once',async()=>{
+        const dir=mkdtempSync(join(tmpdir(),'necessity-wallet-')),path=join(dir,'isolated.sqlite');
+        const db=new DatabaseSync(path);
+        try{
+            db.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
+            const migrations=new URL('../drizzle/',import.meta.url);
+            for(const file of readdirSync(migrations).filter(name=>name.endsWith('.sql')).sort()){
+                db.exec(readFileSync(new URL(file,migrations),'utf8'));
+            }
+            db.prepare('INSERT INTO accounts(user_id,trial_copper,accepted_version,created_at) VALUES (?,0,?,?)').run(owner,policy,1);
+            db.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) VALUES (?,?,?,?)').run(owner,'concurrent@example.invalid',policy,1);
+            const holds=fixtures.map(instrument=>({action:'reserve',id:crypto.randomUUID(),instrument}));
+            // Each browser already has its own valid quote when the race starts.
+            for(const {id,instrument} of holds){
+                db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
+                    VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,id,instrument,maturity,issuedAt+100,policy);
+            }
+            const responses=await compete(path,holds);
+            assert.deepEqual(responses.map(r=>r.changes).sort(),[0,1,1]);
+            const issued=responses.filter(r=>r.changes===1).map(r=>holds.find(h=>h.id===r.id));
+            const reruns=await compete(path,[issued[0],issued[0],issued[1]]);
+            assert.deepEqual(reruns.map(r=>r.changes),[0,0,0]);
+            const accountState=()=>db.prepare('SELECT status,count(*) AS n FROM demo_forecasts WHERE user_id=? GROUP BY status ORDER BY status').all(owner).map(r=>[r.status,r.n]);
+            assert.deepEqual(accountState(),[['held',2]]);
+            const settlements=issued.map((r,i)=>({action:'settle',id:r.id,status:i===0?'consumed':'refunded'}));
+            const outcomes=await compete(path,[...settlements,...settlements]);
+            for(const {id} of settlements){
+                assert.deepEqual(outcomes.filter(o=>o.id===id).map(o=>o.changes).sort(),[0,1]);
+            }
+            const repeated=await compete(path,settlements.map(s=>({...s,status:s.status==='consumed'?'refunded':'consumed'})));
+            assert.deepEqual(repeated.map(r=>r.changes),[0,0]);
+            assert.deepEqual(accountState(),[['consumed',1],['refunded',1]]);
+            const newId=crypto.randomUUID(),nextIssue=maturity+1;
+            db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
+                VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,newId,'BTC',nextIssue+1000,nextIssue+100,policy);
+            assert.equal((await compete(path,[{action:'reserve',id:newId,at:nextIssue}]))[0].changes,1);
+            assert.deepEqual(accountState(),[['consumed',1],['held',1],['refunded',1]]);
+        }finally{db.close();rmSync(dir,{recursive:true,force:true});}
+    });
+}

@@ -35,12 +35,13 @@ const hooks=registerHooks({
 after(()=>hooks.deregister());
 
 const {MarketInterests,BranchPicker,interestSelection}=await import('../app/ui/market-interests.tsx');
-const {QuoteReview}=await import('../app/ui/copper-wallet.tsx');
+const {default:SignIn}=await import('../app/sign-in/page.tsx');
+const {QuoteReview,CopperJobCard,CopperEvidence,ReceiptStatus,CopperTerms,WalletOverview}=await import('../app/ui/copper-wallet.tsx');
 const {Method}=await import('../app/ui/method.tsx');
 const {ENT_BUNDLE}=await import('../lib/core/ent-bundle.ts');
 const {marketLenses}=await import('../lib/core/market-sources.ts');
 const render=(Component,props)=>renderToStaticMarkup(createElement(Component,props));
-const quote={id:'test-quote',instrument:'SPY',eligible:true,cases:20,toleranceCoverage:75,rangeCoverage:80,referenceAt:Date.now(),maturesAt:Date.now()+18*86400000,expiresAt:Date.now()+60000};
+const quote={id:'test-quote',instrument:'SPY',eligible:true,cases:20,jointHits:14,jointCoverage:70,toleranceCoverage:75,rangeCoverage:80,referenceAt:Date.now(),maturesAt:Date.now()+18*86400000,expiresAt:Date.now()+60000};
 const wallet={available:1,mailReady:false};
 
 test('every field opens a genuine destination before client hydration',()=>{
@@ -81,6 +82,26 @@ test('the event methods describe the catalog and validation for the chosen field
         assert.doesNotMatch(html,/The four checks before a price forecast/);
     }
 });
+test('registration and wallet terms explain the one-time grant and independent preview',()=>{
+    const signup=render(SignIn,{});
+    assert.match(signup,/two copper tokens/i);
+    assert.match(signup,/same email/i);
+    assert.match(signup,/type="email"/);
+    const terms=render(CopperTerms,{});
+    assert.match(terms,/two copper tokens/i);
+    assert.match(terms,/free preview uses no copper/i);
+    assert.match(terms,/if the research cannot issue a qualifying forecast/i);
+});
+test('wallet totals include released research even when the recent receipt list is empty',()=>{
+    const html=render(WalletOverview,{wallet:{granted:2,available:1,held:0,consumed:1,returned:5,returnedBeforeIssue:4,jobs:[],forecasts:[]}});
+    assert.match(html,/<dt>Available<\/dt><dd>1<\/dd>/);
+    assert.match(html,/<dt>Reserved<\/dt><dd>0<\/dd>/);
+    assert.match(html,/<dt>Used<\/dt><dd>1<\/dd>/);
+    assert.match(html,/one-time grant of 2 copper tokens/);
+    assert.match(html,/5 returns so far\.<\/strong> 4 before a forecast was issued and 1 after the market closed/);
+    assert.match(html,/at least 10 minutes/i);
+    assert.match(html,/free preview uses no copper/i);
+});
 test('a qualifying quote can be agreed to even if email delivery is unavailable',()=>{
     const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
     const consent=html.match(/<input[^>]*id="copper-agreement"[^>]*>/)?.[0];
@@ -98,10 +119,51 @@ test('email is offered only on a configured wallet and does not start selected',
     assert.doesNotMatch(email,/checked/);
 });
 test('stale or under-threshold quotes have no consent or commitment control',()=>{
-    for(const patch of [{eligible:false},{expiresAt:Date.now()-60000}]){
+    for(const patch of [{eligible:false},{jointHits:undefined},{expiresAt:Date.now()-60000}]){
         const html=render(QuoteReview,{quote:{...quote,...patch},wallet,busy:false,onConfirm(){},onReset(){}});
         assert.doesNotMatch(html,/id="copper-agreement"|Confirm and lock one copper/);
     }
+});
+
+test('copper explains the time commitment and return rule before consent',()=>{
+    const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
+    assert.match(html,/<strong>[^<]*at least 10 minutes/i);
+    assert.match(html,/14 of 20 past closes met both conditions at once/);
+    assert.match(html,/published price range/);
+    assert.match(html,/Previous predictions/);
+});
+test('pending research reports measured work and never renders its price',()=>{
+    const job={id:'test',instrument:'SPY',startedAt:Date.now(),maturesAt:quote.maturesAt,
+        minimumResearchMs:600000,activeResearchMs:73000,completedChecks:2,status:'researching',delivery:'wallet'};
+    const html=render(CopperJobCard,{job});
+    assert.match(html,/1 min 13 sec/);
+    assert.match(html,/Research in progress/);
+    assert.match(html,/Previous predictions/);
+    assert.doesNotMatch(html,/Forecast ready|Forecast estimate|notification sent/);
+    const released=render(CopperJobCard,{job:{...job,status:'released',reason:'The data check could not be completed.'}});
+    assert.match(released,/Copper returned/);
+    assert.ok(released.includes('The data check could not be completed.'));
+    assert.doesNotMatch(released,/Research in progress/);
+});
+test('the issued copper receipt shows actual research work and its price sensitivity',()=>{
+    const groups=[{family:null,runs:2,lowCenter:103,highCenter:105,lowHits:14,highHits:16,lowToleranceHits:15,lowJointHits:14,cases:20},
+        {family:'dollar',runs:2,lowCenter:101,highCenter:106,lowHits:13,highHits:15,lowToleranceHits:12,cases:20}];
+    const forecast={instrument:'SPY',estimate:104,backtest:{ent:{count:20,rangeHits:15,toleranceHits:14}},
+        copperResearch:{startedAt:1,completedAt:630001,evidenceAt:2,activeResearchMs:612000,completedChecks:4,jointHits:14,groups}};
+    const html=render(CopperEvidence,{forecast});
+    for(const fragment of ['10 min 12 sec','4 checks','$104.00','$101.00 to $106.00','Neutralizing dollar','13–15 of 20','14 of 20 earlier closes met both copper conditions at once','14 of 20 passed both conditions together in every replay','lowest 12% score was 15 of 20'])assert.ok(html.includes(fragment),fragment);
+    assert.equal(render(CopperEvidence,{forecast:{...forecast,copperResearch:undefined}}),'');
+});
+test('settlement shows the issued rule and keeps older wallet contracts accurate',()=>{
+    const item={id:'test',instrument:'SPY',forecast:{maturesAt:quote.maturesAt},status:'refunded',
+        settledAt:Date.now(),observed:110,sourceUrl:null,emailStatus:'wallet_only',readyEmailStatus:'wallet_only',
+        usesResearchTerms:true,settlementReason:'outside_range'};
+    const html=render(ReceiptStatus,{item});
+    assert.match(html,/outside the published price range/);
+    assert.doesNotMatch(html,/missed ±12%/);
+    const old=render(ReceiptStatus,{item:{...item,usesResearchTerms:false,settlementReason:null}});
+    assert.match(old,/±12%/);
+    assert.doesNotMatch(old,/outside the published price range/);
 });
 
 test('each collectible picker has a separate text label linked to its select',()=>{

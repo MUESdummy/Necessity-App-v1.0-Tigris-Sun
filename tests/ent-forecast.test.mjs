@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DAY } from '../lib/core/trial.ts';
-import { LENSES, HORIZON, alignLens, entState, contiguousTail, exchangeCandles, orderedSeries } from '../lib/core/forecast-evidence.ts';
+import { compactPanel, runCopperCheck, recordCopperCheck } from '../lib/core/copper-research.ts';
+import { LENSES, HORIZON, prepareFeatures, alignLens, entState, contiguousTail, exchangeCandles, orderedSeries } from '../lib/core/forecast-evidence.ts';
 import { modelFromEvidence, persistenceStep } from '../lib/core/ent-forecast.ts';
 import { isForecast, isEnt } from '../lib/core/forecast-result.ts';
 import {VERIFIED_MARKETS,isMarket} from '../lib/core/forecast-markets.ts';
@@ -117,4 +118,22 @@ test('old forecast records keep their original model identity',()=>{
         assert.ok(isForecast(record));
         assert.ok(isEnt(record));
     }
+});
+
+
+test('paid sensitivity replays use the same frozen history, neutralize an entire family, and retain actual case counts',()=>{
+    const prepared=prepareFeatures(prices,evidence,'daily');
+    const receipt=modelFromEvidence(prices,evidence);
+    const panel={receipt,rows:compactPanel(prepared.rows)};
+    const full=runCopperCheck(panel,0),neutral=runCopperCheck(panel,1);
+    assert.equal(full.family,null);
+    assert.equal(neutral.family,receipt.sources[0].family);
+    assert.equal(full.cases,receipt.backtest.ent.count);
+    assert.equal(neutral.cases,full.cases);
+    assert.ok(full.jointHits<=Math.min(full.rangeHits,full.toleranceHits));
+    assert.notEqual(neutral.center,full.center);
+    assert.deepEqual(runCopperCheck(JSON.parse(JSON.stringify(panel)),1),neutral);
+    const again=runCopperCheck(panel,new Set(receipt.sources.map(s=>s.family)).size+1);
+    assert.notEqual(again.threshold,full.threshold);
+    assert.deepEqual(recordCopperCheck(recordCopperCheck([],full),again).map(g=>[g.family,g.runs,g.cases]),[[null,2,full.cases]]);
 });

@@ -1,3 +1,4 @@
+import type { CopperReading } from './copper-research.ts';
 import { HORIZON, MIN_CONTIGUOUS_FEATURES, mean, clip, entState, prepareFeatures, type DailyFeatures, type LensData, type MarketDay, type UsedLens } from './forecast-evidence.ts';
 import { withinTwelvePercent } from './forecast-outcome.ts';
 import type { Market } from './forecast-markets.ts';
@@ -24,6 +25,8 @@ export type Score = { mape: number; toleranceHits: number; rangeHits: number; in
 export type ModelCase = { at: number; resolvesAt: number; actual: number; reference: number; ent: DevResult; standard: DevResult; noChange: DevResult; tau: number; above: boolean; continued: boolean; threshold?: number; trainingThrough?: number; calibrationFrom?: number };
 export type SourceCheck = { id: string; domain: string; used: boolean; provider: string; reason?: string };
 export type EntForecast = DevResult & {
+    copperResearch?: CopperReading;
+    publicConsensus?: import('./public-consensus.ts').PublicConsensus;
     evidenceReview?: ForecastEvidenceReview;
     theoryBundle?: typeof ENT_BUNDLE;
     id: string; liquidity?: {medianDailyNotionalUSD:number;minimumUSD:number;sessions:number;provider:string}; research?: ContextResearch; horizonUnit?: 'calendar days'|'trading sessions'; model: typeof ENT_MODEL | typeof V4_ENT_MODEL | typeof V3_ENT_MODEL | typeof PREVIOUS_ENT_MODEL | typeof LEGACY_ENT_MODEL; theoryRevision: string; instrument: Market; days: 12;
@@ -45,11 +48,10 @@ function quantile(values: number[], p: number) {
 }
 /** Independently sample a contiguous 12-observation block for each family. This preserves
  * within-family dependence and local persistence while breaking cross-family timing. */
-export function nullThreshold(training:DailyFeatures[], families:string[]){
+export function nullThreshold(training:DailyFeatures[], families:string[], seed=0x4e454e54){
     const startsInHistory=training.flatMap((r,i)=>r.block===training[i+HORIZON-1]?.block&&i+HORIZON<=training.length?[i]:[]);
     if(!startsInHistory.length)throw new Error('Too few observations for the comparative simulations.');
     const unique=[...new Set(families)], groupIndex=families.map(f=>unique.indexOf(f));
-    let seed=0x4e454e54;
     const pick=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return startsInHistory[Math.floor(seed/4294967296*startsInHistory.length)];};
     const maxima=[];
     for(let run=0;run<64;run++){
@@ -137,7 +139,10 @@ function score(cases: ModelCase[], key: 'ent'|'standard'|'noChange'): Score {
 }
 
 export function modelFromEvidence(prices: MarketDay[], evidence: LensData[], sessions: import('./forecast-evidence.ts').MarketCalendar='daily') {
-    const {rows,used,families,excluded}=prepareFeatures(prices,evidence,sessions);
+    return modelFromPanel(prepareFeatures(prices,evidence,sessions));
+}
+
+export function modelFromPanel({rows,used,families,excluded}: Pick<ReturnType<typeof prepareFeatures>,'rows'|'used'|'families'|'excluded'>, seed?:number) {
     const calibrationCount=20;
     const minimumStates=TRAIN_MIN+HORIZON+HORIZON*(calibrationCount+12);
     if(rows.length<minimumStates)throw new Error(`Only ${rows.length} usable historical observations. At least ${minimumStates} are needed for separate fitting, calibration and evaluation.`);
@@ -160,7 +165,7 @@ export function modelFromEvidence(prices: MarketDay[], evidence: LensData[], ses
     function fitAt(origin:number) {
         const trainingEnd=origin-HORIZON+1, training=rows.slice(0,trainingEnd).filter((_,i)=>validLabel(i));
         const trainingCount=training.length;
-        const threshold=nullThreshold(training,families);
+        const threshold=nullThreshold(training,families,seed);
         const labels=allLabels.slice(0,trainingEnd).filter((x):x is number=>x!==null);
         let memory=0,block=rows[0].block;
         const entTraining:number[][]=[];

@@ -1,3 +1,4 @@
+import {commodityConsensus} from '../core/public-consensus.ts';
 import {commodityIds,forecastCommodity,monthKey,type Commodity} from '../core/commodity-model';
 import {parsePinkSheet,discoverWorkbook} from '../core/pink-sheet';
 import {boundedBytes,boundedText,cacheRead} from './feeds';
@@ -50,6 +51,7 @@ export async function commodityReport(id?:Commodity){
             const precision=precisionForecast(rows,id,now,macro?.panel,market?.bridge);
             return {
                 publishedForecast:publishedCommodityForecast(comparison,precision), receiptVersion:2,
+                publicConsensus:commodityConsensus(id,comparison.targetMonth,now),
                 compatibility:{topLevelPriceFields:'legacy-comparison',publishedDetails:'precision'},
                 ...comparison,...meta,sourceUrl,precision,
                 ...(macro && {macroEvidence:macro.evidence}),

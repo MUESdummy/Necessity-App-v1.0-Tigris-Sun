@@ -91,6 +91,12 @@ export const demoQuotes = sqliteTable('demo_quotes', {
     id:text('id').notNull().unique(), instrument:text('instrument').notNull(), maturesAt:integer('matures_at').notNull(),
     expiresAt:integer('expires_at').notNull(), eligible:integer('eligible').notNull(), policy:text('policy').notNull(), payload:text('payload').notNull(),
 });
+// Quotes may be reviewed on different devices before reserving any copper.
+export const demoPendingQuotes = sqliteTable('demo_pending_quotes', {
+    id:text('id').primaryKey(), userId:text('user_id').notNull().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
+    instrument:text('instrument').notNull(), maturesAt:integer('matures_at').notNull(), expiresAt:integer('expires_at').notNull(),
+    eligible:integer('eligible').notNull(), policy:text('policy').notNull(), payload:text('payload').notNull(),
+},t=>[index('demo_quote_expiry').on(t.expiresAt),index('demo_quote_owner').on(t.userId)]);
 export const demoForecasts = sqliteTable('demo_forecasts', {
     id:text('id').primaryKey(), userId:text('user_id').notNull().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
     instrument:text('instrument').notNull(), maturesAt:integer('matures_at').notNull(), confirmedAt:integer('confirmed_at').notNull(),
@@ -125,3 +131,22 @@ export const demoPreviews = sqliteTable('demo_previews', {
     ownerKey:text('owner_key').primaryKey(), userId:text('user_id').unique(), leaseId:text('lease_id').notNull(),
     leaseUntil:integer('lease_until').notNull(), selection:text('selection').notNull(), issuedAt:integer('issued_at'), payload:text('payload'),
 });
+
+// A paid job keeps its authenticated owner's reservation until it issues or releases it.
+// Checkpointed inputs and accumulated research are private and cascade on account deletion.
+export const demoResearchJobs = sqliteTable('demo_research_jobs', {
+    id:text('id').primaryKey(), userId:text('user_id').notNull().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
+    instrument:text('instrument').notNull(), delivery:text('delivery').notNull(), referenceAt:integer('reference_at').notNull(),
+    maturesAt:integer('matures_at').notNull(), startedAt:integer('started_at').notNull(), state:text('state').notNull().default('researching'),
+    nextAt:integer('next_at').notNull().default(0), leaseId:text('lease_id'), leaseUntil:integer('lease_until').notNull().default(0),
+    activeMs:integer('active_ms').notNull().default(0), checks:integer('checks').notNull().default(0),
+    retries:integer('retries').notNull().default(0), inputs:text('inputs'), progress:text('progress'), reason:text('reason'), releasedAt:integer('released_at'),
+},t=>[index('demo_research_due').on(t.state,t.nextAt,t.leaseUntil),index('demo_research_owner').on(t.userId,t.startedAt),
+    check('research_state',sql`${t.state} IN ('researching','ready','released','ineligible')`),check('research_delivery',sql`${t.delivery} IN ('email','wallet')`)]);
+
+// Separate ready notices allow an additive migration of existing wallet installations.
+export const demoResearchMail = sqliteTable('demo_research_mail', {
+    id:text('id').primaryKey(), forecastId:text('forecast_id').notNull().unique().references(()=>demoForecasts.id,{onDelete:'cascade'}),
+    availableAt:integer('available_at').notNull(), sentAt:integer('sent_at'), leaseUntil:integer('lease_until').notNull().default(0),
+    attempts:integer('attempts').notNull().default(0),
+},t=>[index('demo_research_mail_due').on(t.sentAt,t.availableAt)]);

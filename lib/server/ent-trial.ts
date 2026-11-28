@@ -1,11 +1,12 @@
+import {marketConsensus} from '../core/public-consensus.ts';
 import { withinResearchBudget } from './research-deadline';
 import { db } from './db';
 import { sha256 } from '../core/analysis';
 import { DAY } from '../core/trial';
-import { ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromEvidence, type EntForecast } from '../core/ent-forecast';
+import { ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromPanel, type EntForecast } from '../core/ent-forecast';
 import { ENT_BUNDLE } from '../core/ent-bundle';
 import { reviewMarketEvidence } from '../core/financial-evidence-review';
-import { CHANGE_DAYS, LOOKBACK, MIN_DOMAINS, HORIZON } from '../core/forecast-evidence';
+import { prepareFeatures, CHANGE_DAYS, LOOKBACK, MIN_DOMAINS, HORIZON } from '../core/forecast-evidence';
 import { MARKETS, isListedMarket, listing, type Market } from '../core/forecast-markets';
 import { cacheRead } from './feeds';
 import { HttpError } from './http';
@@ -14,6 +15,7 @@ import { activeMarkets, marketHistory, collectLenses, marketLenses, getJSON } fr
 import { usPriceTape } from '../core/us-equity-tape';
 import { listingReference, listingMaturity } from '../core/listing-sessions';
 import { cryptoLiquidity } from '../core/liquidity';
+import { compactPanel } from '../core/copper-research';
 import { researchContext } from './market-context';
 
 export type Progress = { stage: 'prices'|'sources'|'validation'; symbol: Market; startedAt: number; checked: number; available: number; total: number };
@@ -67,8 +69,11 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     if(inputs.length+1<MIN_DOMAINS)throw new HttpError(503,`Only ${inputs.length+1} evidence domains answered. At least ${MIN_DOMAINS} are required.`);
     await notify?.('validation',lenses.length,inputs.length,lenses.length);
     const dataDone=Date.now();
-    let computed;
-    try {computed=modelFromEvidence(prices,inputs,isListedMarket(symbol)?listing(symbol).calendar:'daily');}
+    let computed, panel;
+    try {
+        panel=prepareFeatures(prices,inputs,isListedMarket(symbol)?listing(symbol).calendar:'daily');
+        computed=modelFromPanel(panel);
+    }
     catch(e){throw new HttpError(503,(e instanceof Error?e.message:'Evaluation could not be completed.'));}
     const {excluded,...result}=computed;
     const sourceChecks=lenses.map(l=>{
@@ -78,20 +83,28 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const issuedAt=Date.now();
     if(issuedAt-begin>=45_000)throw new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
     if(issuedAt>=anchor+DAY)throw new HttpError(503,'The daily cutoff changed during calculation. Please retry with the new day.');
-    return {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt};
+    return {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel};
 }
 
 export async function computeEntForecast(symbol: Market, notify: Notify): Promise<EntForecast> {
-    return withinResearchBudget(45_000,signal=>forecastReceipt(symbol,signal,notify),budgetError);
+    return withinResearchBudget(45_000,async signal=>(await forecastReceipt(symbol,signal,notify)).receipt,budgetError);
 }
 
-async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify): Promise<EntForecast> {
-    const {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt} = await evaluateMarket(symbol,signal,notify);
+export async function gatherCopperPanel(symbol:Market) {
+    return withinResearchBudget(45_000,async signal=>{
+        const {receipt,panel}=await forecastReceipt(symbol,signal,async()=>{});
+        return {receipt,rows:compactPanel(panel.rows)};
+    },budgetError);
+}
+
+async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify) {
+    const {result, prices, urls, provider, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel} = await evaluateMarket(symbol,signal,notify);
     const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:12,
         ...(liquidity?{liquidity}:{}),research,horizonUnit:isListedMarket(symbol)?'trading sessions':'calendar days',source:isListedMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
         dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isListedMarket(symbol)?listingMaturity(symbol,result.referenceAt):result.referenceAt+HORIZON*DAY };
+    snapshot.publicConsensus = marketConsensus(symbol);
     snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research);
-    return {...snapshot,evidenceHash:await sha256(snapshot)};
+    return {receipt:{...snapshot,evidenceHash:await sha256(snapshot)},panel};
 }
 
 /** Return only results for already matured historical predictions. */

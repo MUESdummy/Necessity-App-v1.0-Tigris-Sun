@@ -44,17 +44,14 @@ export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<
     if(old?.issued_at!=null)return replayable&&old.selection===key&&old.payload?json(JSON.parse(old.payload)):used();
     const database=db(), lease=randomSecret(),now=Date.now(),ownerKey=old?.owner_key??who.key;
     const acquired=await database.prepare(`INSERT INTO demo_previews(owner_key,user_id,lease_id,lease_until,selection)
-        SELECT ?,?,?,?,? WHERE NOT EXISTS(
-          SELECT 1 FROM demo_forecasts f JOIN demo_accounts a ON a.user_id=f.user_id
-          WHERE f.user_id=? AND a.policy='demo-copper-single-v3')
+        VALUES(?,?,?,?,?)
         ON CONFLICT DO UPDATE SET lease_id=excluded.lease_id,lease_until=excluded.lease_until,selection=excluded.selection
         WHERE demo_previews.issued_at IS NULL AND demo_previews.lease_until<=?
           AND (demo_previews.user_id IS excluded.user_id) RETURNING owner_key`)
-        .bind(ownerKey,who.userId,lease,now+120000,key,who.userId,now).first<{owner_key:string}>();
+        .bind(ownerKey,who.userId,lease,now+120000,key,now).first<{owner_key:string}>();
     if(!acquired){
         const current=await findPreview(who);
         if(current?.issued_at!=null)return replayable&&current.selection===key&&current.payload?json(JSON.parse(current.payload)):used();
-        if(who.userId && !current)return used();
         return json({code:'DEMO_BUSY',error:'A forecast is already running. Open Previous predictions when it finishes.'},409);
     }
     try{

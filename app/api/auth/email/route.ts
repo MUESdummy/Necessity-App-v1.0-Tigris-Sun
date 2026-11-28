@@ -1,3 +1,4 @@
+import { DEMO_POLICY } from '@/lib/core/demo-policy';
 import { body, failure, HttpError, json } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
 import { mailReady, sendMail } from '@/lib/server/mail';
@@ -64,13 +65,16 @@ export async function POST(request:Request) {
             database.prepare(`INSERT OR IGNORE INTO accounts(user_id,trial_copper,accepted_version,created_at)
                 SELECT ?,0,'email-sign-in-v1',? WHERE EXISTS(SELECT 1 FROM email_sessions WHERE token_hash=?)`)
                 .bind(userId,now,sessionHash),
+            database.prepare(`INSERT INTO demo_accounts(user_id,email,policy,created_at)
+                SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM email_sessions WHERE token_hash=?)
+                ON CONFLICT(user_id) DO NOTHING`)
+                .bind(userId,email,DEMO_POLICY,now,sessionHash),
         ];
         if(previousSession)changes.push(database.prepare('DELETE FROM email_sessions WHERE token_hash=?').bind(await digest('session/'+previousSession)));
         const attach=!!(savePreview&&guest&&view);
         if(attach)changes.push(database.prepare(`UPDATE OR IGNORE demo_previews SET user_id=?,lease_id='' WHERE owner_key=? AND user_id IS NULL
-            AND issued_at IS NOT NULL AND lease_id=? AND EXISTS(SELECT 1 FROM email_sessions WHERE token_hash=?)
-            AND NOT EXISTS(SELECT 1 FROM demo_forecasts f JOIN demo_accounts a ON f.user_id=a.user_id
-                WHERE a.user_id=? AND a.policy='demo-copper-single-v3')`).bind(userId,guest,view,sessionHash,userId));
+            AND issued_at IS NOT NULL AND lease_id=? AND EXISTS(SELECT 1 FROM email_sessions WHERE token_hash=?)`)
+            .bind(userId,guest,view,sessionHash));
         const signed=await database.batch(changes);
         if(!signed[0].meta.changes)throw new HttpError(403,'This Necessity account has been closed.');
         let guestCopy:unknown=null;

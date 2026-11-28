@@ -75,3 +75,18 @@
 .price-outlook .price-outlook-comparison { margin-block-start: .8rem; }
 .commodity-dynamics { margin-block: 1rem; }
 .commodity-dynamics h4 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 600; }
+
+.consensus-comparison { margin-block: 1rem; padding-block-start: .9rem; border-top: 1px solid var(--border); }
+.consensus-comparison h4 { margin-block: 0 .4rem; font-size: 1rem; font-weight: 650; }
+.consensus-comparison p + p { margin-block-start: .45rem; }
+
+.wallet-overview { margin-block: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; }
+.wallet-overview h2, .wallet-activity-title { font-size: 1.2rem; font-weight: 650; }
+.wallet-overview p { margin-block: .5rem; }
+.wallet-balances { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-block: 1rem; }
+.wallet-balances div { padding: .65rem; border-radius: .5rem; background: var(--surface); }
+.wallet-balances dt { font-size: .85rem; }
+.wallet-balances dd { font-size: 1.5rem; font-weight: 650; }
+.wallet-overview ol { margin-block: .75rem 0; padding-inline-start: 1.35rem; list-style: decimal; }
+.wallet-overview li + li { margin-block-start: .5rem; }
+.wallet-activity-title { margin-block-start: 1.5rem; }

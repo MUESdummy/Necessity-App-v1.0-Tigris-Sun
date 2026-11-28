@@ -1,6 +1,7 @@
-import { DEMO_POLICY } from '@/lib/core/demo-policy';
+import { DEMO_POLICY, COPPER_RESEARCH_POLICY } from '@/lib/core/demo-policy';
 import { enroll, wallet, quote, confirm } from '@/lib/server/demo-wallet';
 import { body, identity, json, failure, HttpError } from '@/lib/server/http';
+import { advanceCopperResearch } from '@/lib/server/demo-research';
 import { ensureBrowserCookie } from '@/lib/server/demo-preview';
 
 export async function GET(request:Request){
@@ -11,9 +12,10 @@ export async function GET(request:Request){
 export async function POST(req:Request){
     try{
         const user=await identity(),input=await body(req);
+        if(input.action==='advance'){await advanceCopperResearch(user.userId);return json(await wallet(user));}
         if(input.action==='quote')return json(await quote(user,input.instrument));
         if(input.action!=='enroll'&&input.action!=='confirm')throw new HttpError(400,'Choose a supported demo action.');
-        if(input.accepted!==true||input.policyVersion!==DEMO_POLICY)throw new HttpError(400,'Read the current copper terms and confirm explicitly.');
+        if(input.accepted!==true||input.policyVersion!==(input.action==='confirm'?COPPER_RESEARCH_POLICY:DEMO_POLICY))throw new HttpError(400,'Read the current copper terms and confirm explicitly.');
         if(input.action==='enroll')await enroll(user);
         else await confirm(user,input.id,input.delivery);
         return json(await wallet(user));

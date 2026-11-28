@@ -1,4 +1,6 @@
 'use client';
+import {ConsensusComparison, CopperScope} from './public-consensus';
+import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {MetWeatherOutlook} from './met-weather-outlook';
@@ -12,7 +14,7 @@ const difference=(a:number,b:number)=>Math.abs(a-b);
 
 type WeatherReading=WeatherResult|MetWeatherResult;
 
-export function WeatherOutlook({result:r}:{result:WeatherReading}) {
+export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus}) {
     if ('kind' in r) return <MetWeatherOutlook result={r}/>;
     const {european,american}=r.runs;
     const spell=european>=3 && american>=3?'Both models foresee a stretch of unusually warm days.':
@@ -29,6 +31,7 @@ export function WeatherOutlook({result:r}:{result:WeatherReading}) {
         <h4>Why this outlook?</h4>
         <p>A day counts as unusually warm here when its high exceeds about nine out of ten local highs for this time of year. This week that line falls between {degrees(Math.min(...warmThresholds))} and {degrees(Math.max(...warmThresholds))}. The longest stretch above it is {european} {european===1?'day':'days'} in the European model and {american} in the US model.</p>
         <p>{r.disagreementDays>=2?'Treat the heat signal as uncertain. ':''}The models disagree about crossing the line on {r.disagreementDays} of seven days{r.disagreementDays>=2?', more than a quarter of the outlook':''}. Their largest difference on a single day is {degrees(spread)}. Both can miss in the same direction. The app has yet to measure the chance that this outlook will come true.</p>
+        <ConsensusComparison value={r.publicConsensus}/><CopperScope/>
         <details><summary>What could this mean locally?</summary><p>If these temperatures persist, cooling demand could rise in warm weather, or heating demand could fall in a cool season. To estimate a change in electricity prices or output, you would also need local demand, power supply and how much of the region shares the same conditions.</p></details>
         <details><summary>How was this calculated?</summary>
             <p>The app checks the ECMWF and NOAA GFS forecasts for the land grid near {r.location.latitude}°, {r.location.longitude}°. For each day, it sorts ERA5-Land daily highs from 1991–2020 in a 15-day window around the same calendar date. A run of three or more consecutive days above the local 90th percentile is this app’s warm-spell signal. This applies ENT’s idea of a threshold that has to persist. The weather models supply the temperatures.</p>

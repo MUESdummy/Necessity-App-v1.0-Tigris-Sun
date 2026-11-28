@@ -3,6 +3,38 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readdirSync,readFileSync } from 'node:fs';
 import { processDueNotices } from '../lib/server/demo-notice-processor.ts';
+import { researchReadyMailSQL } from '../lib/server/demo-sql.ts';
+import { copperSettlementReason,COPPER_RESEARCH_POLICY,researchEvidenceGate } from '../lib/core/demo-policy.ts';
+
+test('research eligibility counts past outcomes meeting both settlement conditions together',()=>{
+ const tight={estimate:100,lower:99,upper:101};
+ const wide={estimate:100,lower:80,upper:120};
+ const both={ent:tight,actual:101},rangeOnly={ent:wide,actual:118},toleranceOnly={ent:tight,actual:108};
+ const cases=[...Array(4).fill(both),...Array(3).fill(rangeOnly),...Array(3).fill(toleranceOnly)];
+ const marginalPass=researchEvidenceGate({ent:{count:10,rangeHits:7,toleranceHits:7},cases});
+ assert.equal(marginalPass.rangeCoverage,70);
+ assert.equal(marginalPass.toleranceCoverage,70);
+ assert.equal(marginalPass.jointHits,4);
+ assert.equal(marginalPass.jointCoverage,40);
+ assert.equal(marginalPass.eligible,false);
+ const matching=[...Array(7).fill(both),...Array(3).fill({ent:tight,actual:150})];
+ assert.equal(researchEvidenceGate({ent:{count:10,rangeHits:7,toleranceHits:7},cases:matching}).eligible,true);
+ assert.throws(()=>researchEvidenceGate({ent:{count:10,rangeHits:8,toleranceHits:7},cases}),/disagree/);
+ assert.throws(()=>researchEvidenceGate({ent:{count:11,rangeHits:7,toleranceHits:7},cases}),/incomplete/);
+});
+
+test('one close is checked against its frozen terms with inclusive endpoints',()=>{
+ const legacy='demo-copper-single-v3/wallet', policy=COPPER_RESEARCH_POLICY+'/email';
+ const tight={lower:96,upper:104,estimate:100}, wide={lower:80,upper:120,estimate:100};
+ assert.equal(copperSettlementReason(policy,tight,96),'met_terms');
+ assert.equal(copperSettlementReason(policy,tight,104),'met_terms');
+ assert.equal(copperSettlementReason(policy,tight,104.01),'outside_range');
+ assert.equal(copperSettlementReason(legacy,tight,104.01),'met_terms');
+ assert.equal(copperSettlementReason(policy,wide,112),'met_terms');
+ assert.equal(copperSettlementReason(policy,wide,112.00001),'outside_tolerance');
+ assert.equal(copperSettlementReason(policy,tight,112.00001),'outside_both');
+ assert.throws(()=>copperSettlementReason(policy,{...tight,lower:101},100));
+});
 
 test('outbox uses only enrolled email, skips stale reminders, retries on failure without touching credits',async()=>{
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
@@ -11,7 +43,7 @@ test('outbox uses only enrolled email, skips stale reminders, retries on failure
  db.prepare('INSERT INTO accounts(user_id,trial_copper,accepted_version,created_at) VALUES(?,0,?,?)').run('u','policy',now);
  db.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) VALUES(?,?,?,?)').run('u',email,'policy',now);
  function row(id,kind,state,stamp,market) {
-  db.prepare("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload,status,observed,settled_at,source_url) VALUES(?,'u',?,?,0,'v','{}',?,?,?,?)").run(id,market,stamp,state,state==='held'?null:'110',state==='held'?null:now,state==='held'?null:'https://example.invalid/close');
+  db.prepare("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload,status,observed,settled_at,source_url) VALUES(?,'u',?,?,0,'demo-copper-2026-11-27','{}',?,?,?,?)").run(id,market,stamp,state,state==='held'?null:'110',state==='held'?null:now,state==='held'?null:'https://example.invalid/close');
   db.prepare('INSERT INTO demo_mail(id,forecast_id,kind,created_at,available_at) VALUES(?,?,?,0,0)').run(id+':'+kind,id,kind);
  }
  row('a','result','consumed',now-100,'BTC');row('b','result','refunded',Date.UTC(2026,10,26),'1306.T');row('c','reminder','held',Date.UTC(2026,10,28),'SPY');row('d','reminder','held',now-200,'ADA');
@@ -27,4 +59,39 @@ test('outbox uses only enrolled email, skips stale reminders, retries on failure
  clock.value+=60000;assert.deepEqual(await run(),{configured:true,accepted:1,retry:0});assert.equal(messages[1][3],messages[3][3]);
  assert.equal(db.prepare("SELECT count(*) n FROM demo_forecasts WHERE status='held'").get().n,2);
  assert.equal(db.prepare("SELECT count(*) n FROM demo_mail WHERE sent_at IS NOT NULL").get().n,3);
+});
+
+test('ready notifications are idempotent, opt-in, dated, and require a completed research job',async()=>{
+ const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
+ for(const file of readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
+ const now=Date.UTC(2026,10,27);
+ db.prepare("INSERT INTO accounts VALUES('u',0,'v',0)").run();
+ db.prepare("INSERT INTO demo_accounts VALUES('u','consented@example.invalid','v',0)").run();
+ for(const [id,delivery,state] of [['ready','email','ready'],['unfinished','email','researching'],['private','wallet','ready']]) {
+  const at=now+86400000;
+  db.prepare("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload) VALUES(?,'u',?,?,0,?,?)").run(id,id==='ready'?'SPY':id==='private'?'BTC':'ETH',at,COPPER_RESEARCH_POLICY+'/'+delivery,JSON.stringify({issuedAt:now}));
+  db.prepare("INSERT INTO demo_research_jobs(id,user_id,instrument,delivery,reference_at,matures_at,started_at,state) VALUES(?,'u','test-fixture',?,0,?,0,?)").run(id,delivery,at,state);
+  db.prepare(researchReadyMailSQL).run(id);
+  assert.equal(db.prepare(researchReadyMailSQL).run(id).changes,0);
+ }
+ assert.deepEqual(db.prepare('SELECT id,available_at FROM demo_research_mail').all().map(x=>[x.id,x.available_at]),[['ready:ready',now]]);
+ const api={prepare(sql){return {bind(...args){const st=db.prepare(sql);return{all:async()=>({results:st.all(...args)}),first:async()=>st.get(...args),run:async()=>st.run(...args)}}}}};
+ // The oldest item is sent first across both outboxes. A transient error on
+ // ready delivery leaves the account receipt intact and retries the same message.
+ db.prepare("INSERT INTO demo_mail(id,forecast_id,kind,created_at,available_at) VALUES('ready:reminder','ready','reminder',0,?)").run(now-1);
+ const messages=[];let clock=now;
+ const preview=()=>processDueNotices({db:api,now:()=>clock,send:async(...args)=>{
+  messages.push(args);if(messages.length===2)throw Error('provider busy');
+ }},1);
+ assert.equal((await preview()).accepted,1);
+ assert.match(messages[0][1],/reminder/);
+ assert.equal((await preview()).retry,1);
+ assert.equal((await preview()).accepted,0);
+ clock+=60000;
+ assert.equal((await preview()).accepted,1);
+ assert.equal((await preview()).accepted,0);
+ assert.match(messages[2][1],/forecast is ready/);
+ assert.match(messages[2][2],/Sign in with the same email/);
+ assert.equal(messages[1][3],messages[2][3]);
+ db.close();
 });

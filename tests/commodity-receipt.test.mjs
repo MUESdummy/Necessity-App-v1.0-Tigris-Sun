@@ -25,6 +25,9 @@ test('new commodity API and saved receipt expose the issued price and historical
     const report=await response.json(),p=report.publishedForecast;
     assert.equal(Object.keys(report)[0],'publishedForecast');
     assert.equal(report.receiptVersion,2);
+    assert.equal(report.publicConsensus.status,'unavailable');
+    assert.equal(report.publicConsensus.context.source.name,'London Bullion Market Association');
+    assert.equal(report.publicConsensus.differencePoints,undefined);
     assert.equal(p.model,'commodity-ent-threshold-band-v1');
     assert.deepEqual([p.commodity,p.unit,p.measure],['gold','USD/troy oz','calendar-month average']);
     assert.deepEqual(p.period,{from:'2026-12-01',through:'2026-12-31'});

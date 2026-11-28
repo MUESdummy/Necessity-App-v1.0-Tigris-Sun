@@ -12,8 +12,11 @@ import type {GoldMacroEvidence} from '@/lib/core/gold-macro';
 import type {ResultEvidence} from '@/lib/core/result-explanation';
 import {PriceOutlook} from './price-outlook';
 
+import type {WithConsensus} from '@/lib/core/public-consensus';
+import {CopperScope} from './public-consensus';
+
 type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|null;updated:string;retrievedAt:string};
-export type CommodityReport=CommodityEstimate&Provenance&{publishedForecast?:PublishedCommodityForecast;precision?:CommodityPrecision;bridgeEvidence?:GoldBridgeEvidence;macroEvidence?:GoldMacroEvidence;updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
+export type CommodityReport=CommodityEstimate&Provenance&WithConsensus&{publishedForecast?:PublishedCommodityForecast;precision?:CommodityPrecision;bridgeEvidence?:GoldBridgeEvidence;macroEvidence?:GoldMacroEvidence;updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
 type Option={id:Commodity;hits:number;count:number;referenceMonth:string};
 export function CommodityDesk(){
     const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
@@ -184,7 +187,8 @@ export function CommodityOutcome({result}:{result:CommodityReport}) {
         <PriceOutlook period={(published?.label??picked.label)+' · '+monthPeriod(period)}
             range={usd(band.lower)+' to '+usd(band.upper)} unit={unit}
             reading={<>eNecessity’s best estimate for the monthly average is <strong>{usd(band.estimate)}</strong>. A single day’s price can go higher or lower.</>}
-            outcome="monthly average" coverage={coverage} comparison={comparison}/>
+            outcome="monthly average" publicConsensus={result.publicConsensus} coverage={coverage} comparison={comparison}/>
+        <CopperScope gold={result.id==='gold'}/>
         <ResultExplanation explanation={commodityExplanation(result)}><EntReadings result={result}/></ResultExplanation>
         {precision&&<details className="research-detail"><summary>Compare with the original price forecast</summary>
             <p>The original model estimated {usd(result.lower)} to {usd(result.upper)} {unit}, with a central estimate of {usd(result.estimate)}. Its earlier ranges caught {result.rangeHits} of {result.count} monthly averages.</p>

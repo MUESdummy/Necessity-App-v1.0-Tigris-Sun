@@ -1,4 +1,6 @@
 'use client';
+import {ConsensusComparison, CopperScope} from './public-consensus';
+import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -57,7 +59,7 @@ function EventForm({domain}:{domain:EventDomain}) {
         </div>
     </section>;
 }
-export function EventOutcome({result}:{result:EventResult}) {
+export function EventOutcome({result}:{result:EventResult&WithConsensus}) {
     const definition=eventTargets[result.target];
     const amount=Math.round(result.estimate);
     const unit=amount===1?(definition.domain==='politics'?'notice about proposed rules':'earthquake'):definition.unit;
@@ -65,6 +67,7 @@ export function EventOutcome({result}:{result:EventResult}) {
         <h3>Expect about {amount} {unit}.</h3>
         <p>From {result.targetStart} to {result.targetEnd}, {result.lower===result.upper?'a count of '+result.lower:'anywhere from '+result.lower+' to '+result.upper} would fit the variation in earlier weeks. Last week had {result.lastWeek}.</p>
         <p>{trackRecord(result.hits,result.cases)?.description}</p>
+        <ConsensusComparison value={result.publicConsensus}/><CopperScope/>
         <ResultExplanation explanation={eventExplanation(result)}/>
     </>;
 }

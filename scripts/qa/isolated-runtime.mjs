@@ -22,7 +22,9 @@ function prepare(sql, args=[]) {
         bind: (...values) => prepare(sql, values),
         first: () => query.get(...args) ?? null,
         all: () => ({results:query.all(...args)}),
-        run: () => ({meta:query.run(...args)}),
+        run: () => query.columns().length
+            ? {results:query.all(...args),meta:{changes:0}}
+            : {results:[],meta:query.run(...args)},
     };
 }
 const environment = {

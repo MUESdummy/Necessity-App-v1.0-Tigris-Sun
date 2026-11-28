@@ -6,7 +6,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {context,noticeCount,publicReplay} from './qa/isolated-runtime.mjs';
-import {DEMO_POLICY,evidenceGate} from '../lib/core/demo-policy.ts';
+import {DEMO_POLICY} from '../lib/core/demo-policy.ts';
 import {sha256} from '../lib/core/analysis.ts';
 
 const names=['demo','demo/preview','trial/explore','trial/markets','events','commodities','weather','sky','economic-outlook','geopolitics','auth/email'];
@@ -17,7 +17,7 @@ const feeds=publicReplay(folder);
 const visitor=n=>({jar:new Map(),persistent:new Set(),email:'visitor-'+n+'@example.invalid'});
 const counters={requests:0,users:0,guestResults:0,restoredAfterSignIn:0,declinedPreviewSave:0,freshAfterClose:0,replays:0,blockedSecondResults:0,
     invalidChoices:0,recoveredOutages:0,sourceAbstentions:0,concurrentChoices:0,declinedTerms:0,verifiedWallets:0,eligibleQuotes:0,
-    ineligibleQuotes:0,expiredQuotes:0,confirmed:0,duplicateConfirms:0,ownershipChecks:0,consentedReminders:0,limitedQuotes:0};
+    ineligibleQuotes:0,expiredQuotes:0,confirmed:0,duplicateConfirms:0,ownershipChecks:0,emailOptIns:0,restoredJobs:0,independentPreviews:0,secondReservations:0,doubleSpendBlocks:0,previewTransfersWithTwoCredits:0};
 
 async function call(v,path,{body,mail=false,offline=false,offset=0}={}) {
     const method=body===undefined?'GET':'POST',target=path.split('?')[0];
@@ -46,7 +46,7 @@ async function signIn(v,{wrong=false,savePreview=false}={}) {
 const market=symbol=>({name:symbol,path:'trial/explore',body:{instrument:symbol},type:'market'});
 const topic=(name,path,type)=>({name,path,type,body:{}});
 const choices=[
-    ...['ETH','SPY','AAPL','GLD','CSPX.L','1306.T','2800.HK','IOZ.AX','XIU.TO','EIMI.L','2828.HK'].map(market),
+    ...['ETH','BTC','AVAX','DOGE','NEAR','LTC','SOL','BCH','ADA','LINK','SPY','AAPL','GLD','CSPX.L','1306.T','2800.HK','IOZ.AX','XIU.TO','EIMI.L','2828.HK'].map(market),
     topic('Japan earthquakes','events?target=japan-m50','events'),
     topic('US environmental proposals','events?target=epa-proposals','events'),
     topic('Riyadh heat','weather?target=riyadh','weather'),
@@ -58,6 +58,8 @@ const choices=[
     topic('Silver','commodities?target=silver','commodity'),
     topic('Brent crude oil','commodities?target=brent','commodity'),
     {name:'Brazil economic outlook',path:'economic-outlook',type:'economy',body:{country:'BRA'}},
+    {name:'Canada economic outlook',path:'economic-outlook',type:'economy',body:{country:'CAN'}},
+    {name:'Swiss economic outlook',path:'economic-outlook',type:'economy',body:{country:'CHE'}},
 ];
 function validateMonthlyDynamics(d,referenceMonth){
     assert.ok(d && d.stateMonth===referenceMonth && d.trainingFrom<d.trainingThrough && d.trainingThrough<d.stateMonth);
@@ -76,6 +78,12 @@ function validateMonthlyDynamics(d,referenceMonth){
     assert.ok(labels.includes(d.neutralizedFamily.label));close(d.neutralizedFamily.change,d.neutralizedFamily.tau-d.tau);
 }
 async function validate(c,r){
+    const comparison=(c.type==='market'?r.forecast:r).publicConsensus;
+    assert.ok(['matched','unavailable','inapplicable'].includes(comparison?.status),'Missing public comparison for '+c.name);
+    if(comparison.status==='matched'){
+        assert.ok(comparison.source.url.startsWith('https://') && comparison.source.vintage && comparison.explanation);
+        assert.ok(Math.abs(comparison.estimate-comparison.panelMean-comparison.differencePoints)<1e-9);
+    }
     if(c.type==='market'){
         const f=r.forecast;assert.equal(f.instrument,c.name);
         assert.ok(f.lower>0 && f.lower<=f.estimate && f.estimate<=f.upper && f.referenceAt<=f.issuedAt && f.issuedAt<f.maturesAt);
@@ -109,7 +117,16 @@ async function validate(c,r){
             }
         }
     }
-    else if(c.type==='economy'){assert.equal(r.code,'BRA');assert.ok(r.outlook && r.sources.length>=3);}
+    else if(c.type==='economy'){
+        assert.equal(r.code,c.body.country);assert.ok(r.outlook && r.sources.length>=3);
+        if(comparison.status==='matched'){
+            assert.equal(comparison.estimate,r.outlook.estimate);
+            assert.equal(comparison.period,String(r.outlook.targetYear));
+            assert.equal(comparison.ent.estimate,r.outlook.calls.structural);
+            assert.equal(comparison.ent.issuedMethod,r.outlook.selected);
+            assert.ok(Math.abs(comparison.ent.estimate-comparison.panelMean-comparison.ent.differencePoints)<1e-9);
+        }
+    }
 }
 const issue=(v,c,options={})=>call(v,c.path,{body:c.body,...options});
 const verified=[],gates=new Map(),unavailable=[];
@@ -122,7 +139,11 @@ async function capture(c,i){
         unavailable.push({selection:c.name,status:res.status,reason:res.data.error});return;
     }
     const r=expect(res,200);await validate(c,r);verified.push(c);
-    if(c.type==='market')gates.set(c.name,evidenceGate(r.forecast.backtest.ent).eligible);
+    if(c.type==='market'){
+        const cases=r.forecast.backtest.cases;
+        const passed=cases.filter(({ent,actual})=>actual>=ent.lower && actual<=ent.upper && Math.abs(ent.estimate-actual)<=0.12*ent.estimate);
+        gates.set(c.name,100*passed.length>=70*cases.length);
+    }
 }
 const terms={accepted:true,policyVersion:DEMO_POLICY};
 async function issueAndReplay(v,c){
@@ -134,21 +155,45 @@ async function issueAndReplay(v,c){
     const blocked=expect(await issue(v,other),409);assert.equal(blocked.code,'DEMO_USED');counters.blockedSecondResults++;
     return result;
 }
+async function racePrequalifiedQuotes(symbols){
+    if(symbols.length<2)return {tested:false,availableEligibleMarkets:symbols.length};
+    const selections=[symbols[0],symbols[1],symbols[2]??symbols[0]];
+    const devices=[visitor('reservation-race'),visitor('reservation-race')];
+    for(const device of devices){await start(device);await signIn(device);}
+    const quotes=[];
+    for(const [index,symbol] of selections.entries()){
+        const response=await call(devices[index%2],'demo',{body:{action:'quote',instrument:symbol},offset:index*6000});
+        const quote=expect(response,200);assert.equal(quote.eligible,true);quotes.push(quote);
+    }
+    assert.equal(new Set(quotes.map(q=>q.id)).size,3);
+    const attempts=await Promise.all(quotes.map((q,index)=>call(devices[index%2],'demo',{
+        body:{action:'confirm',id:q.id,delivery:'wallet',accepted:true,policyVersion:q.policyVersion},offset:12000
+    })));
+    assert.deepEqual(attempts.map(a=>a.status).sort(),[200,200,409]);
+    const expected=quotes.filter((_,index)=>attempts[index].status===200).map(q=>q.id).sort();
+    for(const device of devices){
+        const wallet=expect(await call(device,'demo'),200);
+        assert.deepEqual([wallet.available,wallet.held,wallet.jobs.map(j=>j.id).sort()],[0,2,expected]);
+    }
+    return {tested:true,submitted:3,distinctMarketWindows:new Set(selections).size,held:2,blocked:1};
+}
 async function walletJourney(v,i){
     await signIn(v,{wrong:i%3===0});
+    const startingWallet=expect(await call(v,'demo'),200);
+    assert.deepEqual([startingWallet.enrolled,startingWallet.available,startingWallet.held,startingWallet.consumed],[true,2,0,0]);
     const enroll=body=>call(v,'demo',{body:{action:'enroll',...terms,...body}});
-    if(i%5===0){expect(await enroll({accepted:false}),400);assert.equal(expect(await call(v,'demo'),200).enrolled,false);counters.declinedTerms++;}
-    assert.equal(expect(await enroll({}),200).available,1);
-    assert.equal(expect(await enroll({}),200).available,1);counters.verifiedWallets++;
+    if(i%5===0){expect(await enroll({accepted:false}),400);assert.equal(expect(await call(v,'demo'),200).available,2);counters.declinedTerms++;}
+    assert.equal(expect(await enroll({}),200).available,2);
+    assert.equal(expect(await enroll({}),200).available,2);counters.verifiedWallets++;
     const eligible=[...gates].find(s=>s[1]),ineligible=[...gates].find(s=>!s[1]);
     const candidate=(i%4===0?ineligible:eligible)??eligible??ineligible;
     assert.ok(candidate,'At least one market must produce a real receipt.');
     const q=expect(await call(v,'demo',{body:{action:'quote',instrument:candidate[0]}}),200);
     assert.equal(q.eligible,candidate[1]);assert.equal(q.estimate,undefined);
-    const confirm={action:'confirm',id:q.id,...terms,delivery:'wallet'};
+    const confirm={action:'confirm',id:q.id,accepted:true,policyVersion:q.policyVersion,delivery:'wallet'};
     if(!q.eligible){
         expect(await call(v,'demo',{body:confirm}),409);counters.ineligibleQuotes++;
-        assert.equal(expect(await call(v,'demo'),200).available,1);return;
+        assert.equal(expect(await call(v,'demo'),200).available,2);return;
     }
     counters.eligibleQuotes++;
     if(i%7===0){
@@ -156,19 +201,49 @@ async function walletJourney(v,i){
     }
     expect(await call(v,'demo',{body:{...confirm,accepted:false}}),400);
     expect(await call(v,'demo',{body:{...confirm,delivery:'email'}}),503);
-    assert.equal(expect(await call(v,'demo'),200).available,1);
+    assert.equal(expect(await call(v,'demo'),200).available,2);
     const mail=i%5===1;
     const confirmed={...confirm,delivery:mail?'email':'wallet'};
     const state=expect(await call(v,'demo',{body:confirmed,mail}),200);
-    assert.deepEqual([state.available,state.held,state.forecasts.length],[0,1,1]);
-    assert.equal(state.forecasts[0].id,q.id);
-    assert.equal(state.forecasts[0].emailStatus,mail?'queued':'wallet_only');
-    counters.confirmed++;if(mail)counters.consentedReminders++;
-    assert.deepEqual(expect(await call(v,'demo',{body:confirmed,mail}),200),state);counters.duplicateConfirms++;
+    assert.deepEqual([state.available,state.held,state.forecasts.length,state.jobs.length],[1,1,0,1]);
+    const [job]=state.jobs;
+    assert.equal(job.id,q.id);assert.equal(job.instrument,q.instrument);assert.equal(job.maturesAt,q.maturesAt);
+    assert.equal(job.status,'researching');assert.equal(job.delivery,confirmed.delivery);
+    assert.ok(job.minimumResearchMs>=600000);assert.ok(job.activeResearchMs<job.minimumResearchMs);
+    for(const key of ['estimate','payload','consensus','forecast','evidenceHash'])assert.equal(job[key],undefined);
+    counters.confirmed++;if(mail)counters.emailOptIns++;
+    const repeat=expect(await call(v,'demo',{body:confirmed,mail}),200);
+    assert.deepEqual([repeat.available,repeat.held,repeat.jobs.length,repeat.jobs[0].startedAt],[1,1,1,job.startedAt]);
+    counters.duplicateConfirms++;
     const peer=visitor('peer-'+i);await start(peer);await signIn(peer);expect(await call(peer,'demo',{body:{action:'enroll',...terms}}),200);
-    expect(await call(peer,'demo',{body:confirm}),409);assert.deepEqual(expect(await call(peer,'demo'),200).forecasts,[]);counters.ownershipChecks++;
+    expect(await call(peer,'demo',{body:confirm}),409);
+    const peerWallet=expect(await call(peer,'demo'),200);
+    assert.deepEqual([peerWallet.jobs,peerWallet.forecasts],[[],[]]);counters.ownershipChecks++;
     assert.equal((await preview(v)),null);
-    const second=await issue(v,verified.find(x=>x.type==='events')??verified[0]);expect(second,409);counters.limitedQuotes++;
+    const freeSelection=verified.find(x=>x.type==='events')??verified[0];
+    const freeResult=expect(await issue(v,freeSelection),200);await validate(freeSelection,freeResult);
+    assert.equal(expect(await call(v,'demo'),200).available,1);counters.independentPreviews++;
+    const jobIds=[q.id];
+    const secondMarket=[...gates].find(([symbol,pass])=>pass&&symbol!==q.instrument);
+    if(secondMarket && i%2===0){
+        const secondQuote=expect(await call(v,'demo',{body:{action:'quote',instrument:secondMarket[0]},offset:6000}),200);
+        assert.equal(secondQuote.eligible,true);
+        const secondConfirmation={...confirmed,id:secondQuote.id,delivery:'wallet'};
+        const otherDevice=visitor(i);await start(otherDevice);await signIn(otherDevice);
+        const attempts=await Promise.all([call(v,'demo',{body:secondConfirmation,offset:6000}),call(otherDevice,'demo',{body:secondConfirmation,offset:6000})]);
+        for(const attempt of attempts){
+            const next=expect(attempt,200);
+            assert.deepEqual([next.available,next.held,next.jobs.length],[0,2,2]);
+        }
+        jobIds.push(secondQuote.id);counters.secondReservations++;
+        expect(await call(v,'demo',{body:{action:'quote',instrument:q.instrument},offset:12000}),409);counters.doubleSpendBlocks++;
+    }
+    expect(await call(v,'auth/email',{body:{action:'logout'}}),200);
+    const returning=visitor(i);await start(returning);await signIn(returning);
+    const restored=expect(await call(returning,'demo'),200);
+    assert.deepEqual([restored.jobs.map(j=>j.id).sort(),restored.available,restored.held,restored.forecasts.length],[jobIds.sort(),2-jobIds.length,jobIds.length,0]);
+    assert.deepEqual((await preview(returning)).result,freeResult);
+    counters.restoredJobs++;
 }
 async function journey(i){
     const v=visitor(i), cohort=Math.floor(i/50),c=verified[i%verified.length];await start(v);
@@ -200,9 +275,12 @@ async function journey(i){
     if(cohort===1){
         if(i%3===0){expect(await call(v,'auth/email',{body:{action:'request',email:v.email}}),503);assert.deepEqual((await preview(v)).result,result);}
         const savePreview=i%5!==0;
-        await signIn(v,{wrong:i%4===0,savePreview});assert.deepEqual((await preview(v))?.result??null,savePreview?result:null);
+        await signIn(v,{wrong:i%4===0,savePreview});
+        assert.equal(expect(await call(v,'demo'),200).available,2);counters.previewTransfersWithTwoCredits++;
+        assert.deepEqual((await preview(v))?.result??null,savePreview?result:null);
         expect(await call(v,'auth/email',{body:{action:'logout'}}),200);await start(v);
         const secondBrowser=visitor(i);await start(secondBrowser);await signIn(secondBrowser);
+        assert.equal(expect(await call(secondBrowser,'demo'),200).available,2);
         assert.deepEqual((await preview(secondBrowser))?.result??null,savePreview?result:null);
         if(savePreview){counters.restoredAfterSignIn++;const other=verified.find(x=>x!==c);expect(await issue(secondBrowser,other),409);}
         else counters.declinedPreviewSave++;
@@ -219,7 +297,10 @@ try{
     assert.ok(verified.some(c=>c.name==='Gold'),'Fresh Gold forecast unavailable in simulation.');
     for(const required of ['market','events','weather','moon','commodity'])assert.ok(verified.some(c=>c.type===required),'No verified '+required+' data.');
     verified.sort((a,b)=>choices.indexOf(a)-choices.indexOf(b));feeds.seal();counters.requests=0;
-    console.log(JSON.stringify({captured:verified.map(c=>c.name),unavailable,...feeds.stats()}));
+    const eligibleMarkets=[...gates].filter(([,pass])=>pass).map(([symbol])=>symbol);
+    console.log(JSON.stringify({captured:verified.map(c=>c.name),eligibleMarkets,unavailable,...feeds.stats()}));
+    const threeWayReservation=await racePrequalifiedQuotes(eligibleMarkets);
+    counters.requests=0;
     const cohorts=[];
     for(let k=0;k<4;k++){
         const n=counters.requests;
@@ -229,6 +310,9 @@ try{
     assert.equal(counters.users,200);assert.equal(counters.guestResults,150);
     assert.equal(counters.restoredAfterSignIn,40);assert.equal(counters.declinedPreviewSave,10);
     assert.equal(counters.freshAfterClose,50);assert.equal(counters.recoveredOutages,50);
-    assert.equal(noticeCount(),counters.consentedReminders);assert.equal(feeds.stats().attemptsOutsideRecording,0);
-    console.log(JSON.stringify({result:'passed',...counters,cohorts,fieldRuns,unavailable,realEmailsSent:0,...feeds.stats()}));
+    assert.equal(counters.restoredJobs,counters.confirmed);assert.equal(counters.previewTransfersWithTwoCredits,50);
+    assert.equal(counters.independentPreviews,counters.confirmed);assert.equal(counters.doubleSpendBlocks,counters.secondReservations);
+    assert.equal(noticeCount(),0,'Pending research should not queue issuance or settlement messages.');
+    assert.equal(feeds.stats().attemptsOutsideRecording,0);
+    console.log(JSON.stringify({result:'passed',...counters,cohorts,fieldRuns,threeWayReservation,unavailable,realEmailsSent:0,...feeds.stats()}));
 } finally {if(!process.argv[2])rmSync(folder,{recursive:true,force:true});}

@@ -1,0 +1,143 @@
+import { sha256 } from '../core/analysis';
+import { DEMO_FLOOR, researchEvidenceGate, evidenceGate } from '../core/demo-policy';
+import { MIN_COPPER_RESEARCH_MS, recordCopperCheck, runCopperCheck, type CopperPanel, type CopperReading } from '../core/copper-research';
+import type { EntForecast } from '../core/ent-forecast';
+import { outcomeVenue } from '../core/forecast-outcome';
+import type { Market } from '../core/forecast-markets';
+import { db } from './db';
+import { reminderSQL, researchReadyMailSQL } from './demo-sql';
+import { gatherCopperPanel } from './ent-trial';
+
+type Job = {id:string;user_id:string;instrument:Market;delivery:'email'|'wallet';reference_at:number;matures_at:number;started_at:number;released_at:number|null;
+    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number};
+const HOUR=3_600_000;
+const eligible="state='researching' AND next_at<=? AND lease_until<=?";
+const owned="id=? AND state='researching' AND lease_id=?";
+const walletColumns='id,instrument,delivery,matures_at,started_at,released_at,state,reason,checks,active_ms';
+
+export function walletJobsStatement(userId:string) {
+    return db().prepare(`SELECT ${walletColumns} FROM demo_research_jobs WHERE user_id=? AND state!='ready' ORDER BY (state='researching') DESC,started_at DESC,id DESC LIMIT 24`).bind(userId);
+}
+export function walletJobs(rows:unknown[]) {
+    return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
+        reason:j.reason,completedChecks:j.checks,activeResearchMs:j.active_ms,minimumResearchMs:MIN_COPPER_RESEARCH_MS}));
+}
+
+async function release(job:Job, lease:string,reason:string,state:'released'|'ineligible',activeMs:number) {
+    const d=db();
+    const [updated]=await d.batch([
+        d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,progress=NULL,lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,job.id,lease),
+        d.prepare("DELETE FROM demo_forecasts WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state IN ('released','ineligible'))").bind(job.id,job.user_id),
+    ]);
+    return updated.meta.changes===1;
+}
+
+/** Each invocation claims one due job, with bounded work and compare-and-swap
+ * writes. A browser, an automated tick or a second device may call this safely. */
+async function advanceSlice(userId?:string) {
+    const d=db(),lease=crypto.randomUUID(),now=Date.now();
+    const args:(string|number)[]=[lease,now+120_000,now,now];
+    if(userId)args.push(userId);
+    const job=await d.prepare(`UPDATE demo_research_jobs SET lease_id=?,lease_until=? WHERE id=(
+        SELECT id FROM demo_research_jobs WHERE ${eligible} ${userId?'AND user_id=?':''} ORDER BY next_at,started_at,id LIMIT 1) RETURNING *`).bind(...args).first<Job>();
+    const stats={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0};
+    if(!job)return stats;
+    const deadline=Math.min(job.matures_at,job.started_at+72*HOUR);
+    const fail=async(reason:string,state:'ineligible'|'released'='released',activeMs=job.active_ms)=>{
+        if(await release(job,lease,reason,state,activeMs)){
+            stats.released++;
+            stats.activeMsAdded=activeMs-job.active_ms;
+        }
+        return stats;
+    };
+    if(now>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
+    try {
+        const began=Date.now();
+        let panel:CopperPanel, packed:string|null=null, checks=job.checks;
+        let groups:CopperReading['groups']=job.progress?JSON.parse(job.progress):[];
+        if(!job.inputs) {
+            panel=await gatherCopperPanel(job.instrument);
+            const f=panel.receipt;
+            const quoted=await d.prepare("SELECT payload FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'").bind(job.id,job.user_id).first<{payload:string}>();
+            if(!quoted||!outcomeVenue(f)||outcomeVenue(f)!==outcomeVenue(JSON.parse(quoted.payload) as EntForecast)
+                ||f.referenceAt!==job.reference_at||f.maturesAt!==job.matures_at||f.instrument!==job.instrument)
+                return fail('The original market window or settlement source changed before research could be frozen. Your copper was returned.');
+            if(!researchEvidenceGate(f.backtest).eligible)return fail('The latest historical evidence fell below the 70% research minimum. Your copper was returned.','ineligible');
+            packed=JSON.stringify(panel);
+            if(new TextEncoder().encode(packed).length>1_800_000)return fail('The complete evidence could not be saved for replay. Your copper was returned.');
+        } else {
+            panel=JSON.parse(job.inputs) as CopperPanel;
+            // Bound iterations explicitly. Edge clocks can remain frozen between I/O operations.
+            for(let repeat=0;repeat<12;repeat++){
+                groups=recordCopperCheck(groups,runCopperCheck(panel,checks));
+                checks++;
+            }
+        }
+        // Persisting the completed research evidence is a real I/O boundary.
+        // Expired workers may not credit an interval after another worker reclaimed it.
+        const saved=await d.prepare(`UPDATE demo_research_jobs SET progress=?,inputs=COALESCE(?,inputs),checks=? WHERE ${owned}`)
+            .bind(JSON.stringify(groups),packed,checks,job.id,lease).run();
+        if(saved.meta.changes!==1)return stats;
+        const completedAt=Date.now();
+        if(completedAt>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
+        // Count only the span of a successful batch and its evidence checkpoint.
+        // Neither time between wakes nor expired work from another lease earns credit.
+        const workMs=Math.min(45_000,Math.max(0,completedAt-began));
+        const activeMs=job.active_ms+workMs;
+        const expectedGroups=new Set(panel.receipt.sources.map(source=>source.family)).size+1;
+        if(activeMs>=MIN_COPPER_RESEARCH_MS && completedAt-job.started_at>=MIN_COPPER_RESEARCH_MS && groups.length===expectedGroups){
+            const full=groups.find(group=>group.family===null);
+            if(!full || 100*full.lowJointHits<DEMO_FLOOR*full.cases ||
+                !evidenceGate({count:full.cases,rangeHits:full.lowHits,toleranceHits:full.lowToleranceHits}).eligible)
+                return fail('Repeated ENT checks on the full evidence did not consistently meet the 70% research minimum. Your copper was returned.','ineligible',activeMs);
+            const {evidenceHash:sourceEvidenceHash,...base}=panel.receipt;
+            const reading:CopperReading={method:'family-neutralization-and-null-replay-v1',startedAt:job.started_at,evidenceAt:base.issuedAt,sourceEvidenceHash,jointHits:researchEvidenceGate(panel.receipt.backtest).jointHits,completedAt,
+                activeResearchMs:activeMs,completedChecks:checks,groups};
+            const receipt={...base,id:job.id,issuedAt:completedAt,copperResearch:reading};
+            const payload=JSON.stringify({...receipt,evidenceHash:await sha256(receipt)});
+            // Every write is fenced. The notification queries select only successfully issued rows.
+            const [ready]=await d.batch([
+                d.prepare(`UPDATE demo_research_jobs SET state='ready',active_ms=?,lease_id=NULL,lease_until=0,inputs=NULL,progress=NULL WHERE ${owned}`).bind(activeMs,job.id,lease),
+                d.prepare("UPDATE demo_forecasts SET payload=? WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state='ready' AND json_extract(demo_forecasts.payload,'$.copperResearch') IS NULL)").bind(payload,job.id,job.user_id),
+                d.prepare(researchReadyMailSQL).bind(job.id),d.prepare(reminderSQL).bind(job.id,job.user_id),
+            ]);
+            stats.issued=ready.meta.changes===1?1:0;
+            if(stats.issued)stats.activeMsAdded=activeMs-job.active_ms;
+        } else {
+            const upd=await d.prepare(`UPDATE demo_research_jobs SET active_ms=?,next_at=?,lease_id=NULL,lease_until=0,retries=0 WHERE ${owned}`).bind(activeMs,completedAt,job.id,lease).run();
+            stats.advanced=upd.meta.changes===1?1:0;
+            if(stats.advanced)stats.activeMsAdded=activeMs-job.active_ms;
+            stats.pending=stats.advanced;
+        }
+        return stats;
+    }catch{
+        if(job.retries>=2||Date.now()+60_000>=deadline)return fail('The data or research checks could not be completed reliably. Your copper was returned.');
+        const r=await d.prepare(`UPDATE demo_research_jobs SET retries=retries+1,next_at=?,lease_id=NULL,lease_until=0 WHERE ${owned}`)
+            .bind(Date.now()+60_000*(job.retries+1),job.id,lease).run();
+        stats.retried=r.meta.changes===1?1:0;
+        return stats;
+    }
+}
+
+/** Under idle load, one tick serves several distinct historical refits. The
+ * absolute cap applies even if the platform clock stops between I/O events. */
+export async function advanceCopperResearch(userId?:string) {
+    const stop=Date.now()+12_000;
+    const total={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0,runnable:0};
+    for(let slice=0;slice<12;slice++){
+        const r=await advanceSlice(userId);
+        total.advanced+=r.advanced;
+        total.issued+=r.issued;
+        total.released+=r.released;
+        total.retried+=r.retried;
+        total.activeMsAdded+=r.activeMsAdded;
+        if(!(r.advanced||r.issued||r.released||r.retried)||Date.now()>=stop)break;
+    }
+    const args=userId?[userId]:[];
+    const now=Date.now();
+    const pending=await db().prepare(`SELECT count(*) AS any_jobs, count(CASE WHEN next_at<=? AND lease_until<=? THEN 1 END) AS runnable
+        FROM demo_research_jobs WHERE state='researching' ${userId?'AND user_id=?':''}`).bind(now,now,...args).first<{any_jobs:number;runnable:number}>();
+    total.pending=pending?.any_jobs??0;
+    total.runnable=pending?.runnable??0;
+    return total;
+}

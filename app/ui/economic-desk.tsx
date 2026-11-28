@@ -1,4 +1,5 @@
 'use client';
+import {ConsensusComparison, CopperScope} from './public-consensus';
 import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
@@ -29,6 +30,7 @@ export function EconomicResult({report}:{report:EconomicReport}){
         <p>Expect {view} in {r.targetYear}. A basket that costs 100 in local currency on average in {r.targetYear-1} could cost about <strong>{num(100+low)} to {num(100+high)}</strong> on average in {r.targetYear}. Individual households buy different things.</p>
         <p>{summary} In {r.referenceYear}, consumer prices changed by {num(r.last.prices)}% locally and {num(r.last.worldwide)}% worldwide. The local economy {r.last.production<0?'shrank':'grew'} by {num(Math.abs(r.last.production))}% after adjusting for prices.</p>
         <p><strong>How much trust to place in the range.</strong> {record?.description} {r.halfGap>0.25?'The hit rate also differed by more than 25 percentage points between the earlier and later halves of the test.':''}</p>
+        <ConsensusComparison value={report.publicConsensus}/><CopperScope/>
         <p>Across these tests, the method missed annual inflation by {num(r.selectedError)} percentage points on average. Keeping the last inflation rate would have missed by {num(r.baselineError)} points. {r.selectedError>r.baselineError?'The simpler forecast did better here.':r.selectedError<r.baselineError?'The model did better in this sample.':'Both methods had the same average miss.'}</p>
         <p><strong>What could change this?</strong> {counter}</p>
         <ResultExplanation explanation={{summary:summary+'The cross-economy comparison found similar starting conditions in '+r.matches.join(', ')+'. Its estimate was '+num(r.calls.structural)+'%, compared with '+num(r.calls.local)+'% from local history alone and '+num(r.calls.unchanged)+'% if inflation stayed at the last reading.',

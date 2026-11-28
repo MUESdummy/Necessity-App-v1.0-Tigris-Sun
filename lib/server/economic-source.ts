@@ -1,3 +1,4 @@
+import {inflationConsensus} from './inflation-consensus.ts';
 import publication from './economic-publication.json' with {type:'json'};
 import {economicIndicators,economicOutlook,type AnnualReading} from '../core/economic-outlook.ts';
 import {boundedText} from './response-size.ts';
@@ -67,7 +68,8 @@ export async function economicReport(code:SocietalCountry,issued:Date,signal:Abo
         mode='archive';columns=archiveColumns(code);
     }
     const outlook=economicOutlook(rowsOf(columns,year-1),year);
-    return {code,name:societalCountries[code],outlook,mode,checked:mode==='archive'?publication.downloaded:issued.toISOString().slice(0,10),
+    const publicConsensus=await inflationConsensus(code,outlook.targetYear,outlook,issued.getTime(),signal);
+    return {code,name:societalCountries[code],outlook,publicConsensus,mode,checked:mode==='archive'?publication.downloaded:issued.toISOString().slice(0,10),
         released:columns[0].released,sources:columns.map(({id,country,url,observations})=>({id,country,url,years:observations.size}))};
 }
 export type EconomicReport=Awaited<ReturnType<typeof economicReport>>;

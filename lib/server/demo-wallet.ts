@@ -1,22 +1,23 @@
-import { DEMO_POLICY, evidenceGate } from '../core/demo-policy';
+import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, copperSettlementReason, usesResearchTerms } from '../core/demo-policy';
 import type { EntForecast } from '../core/ent-forecast';
 import { isMarket, type Market } from '../core/forecast-markets';
-import { outcomeScores, outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
+import { outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
 import { DAY } from '../core/trial';
 import { getJSON } from './ent-data';
 import { computeEntForecast } from './ent-trial';
 import { db } from './db';
 import { HttpError,rateLimit } from './http';
+import { emailOwnerKey, normalizedEmail } from './email-session';
 import { mailReady } from './mail';
-import { issueSQL,reminderSQL,settleSQL,resultMailSQL } from './demo-sql';
+import { issueSQL,settleSQL,resultMailSQL } from './demo-sql';
+import { walletJobs, walletJobsStatement } from './demo-research';
 
 type Visitor={userId:string; email:string};
-type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';payload:string;matures_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null; notice_id:string|null};
+type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';policy:string;payload:string;matures_at:number;confirmed_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null;notice_id:string|null;ready_sent_at:number|null};
 
 function canonicalEmail(v:Visitor) {
-    const email=v.email.normalize('NFC').trim().toLowerCase();
-    if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||/[\x00-\x1f\x7f]/.test(email))
-        throw new HttpError(403,'The sign-in provider did not supply a valid email.');
+    const email=normalizedEmail(v.email);
+    if(!email)throw new HttpError(403,'The sign-in provider did not supply a valid email.');
     return email;
 }
 async function account(v:Visitor) {
@@ -30,13 +31,15 @@ async function requireAccount(v:Visitor) {
 export async function enroll(v:Visitor) {
     if(await account(v))return;
     const email=canonicalEmail(v),now=Date.now(),d=db();
-    if(await d.prepare('SELECT 1 FROM closed_accounts WHERE user_id=?').bind(v.userId).first())
+    const emailKey=await emailOwnerKey(email);
+    if(await d.prepare('SELECT 1 FROM closed_accounts WHERE user_id IN (?,?)').bind(v.userId,emailKey).first())
         throw new HttpError(409,'This Necessity account has been closed.');
     try{
-        await d.batch([
-            d.prepare('INSERT OR IGNORE INTO accounts(user_id,trial_copper,accepted_version,created_at) SELECT ?,0,?,? WHERE NOT EXISTS (SELECT 1 FROM closed_accounts WHERE user_id=?)').bind(v.userId,DEMO_POLICY,now,v.userId),
-            d.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) VALUES(?,?,?,?)').bind(v.userId,email,DEMO_POLICY,now),
+        const [,created]=await d.batch([
+            d.prepare('INSERT OR IGNORE INTO accounts(user_id,trial_copper,accepted_version,created_at) SELECT ?,0,?,? WHERE NOT EXISTS (SELECT 1 FROM closed_accounts WHERE user_id IN (?,?))').bind(v.userId,DEMO_POLICY,now,v.userId,emailKey),
+            d.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM closed_accounts WHERE user_id IN (?,?))').bind(v.userId,email,DEMO_POLICY,now,v.userId,emailKey),
         ]);
+        if(!created.meta.changes)throw new HttpError(409,'This Necessity account has been closed.');
     }catch(err){
         if(await account(v))return;
         if(await d.prepare('SELECT 1 FROM demo_accounts WHERE email=?').bind(email).first())
@@ -44,65 +47,105 @@ export async function enroll(v:Visitor) {
         throw err;
     }
 }
-async function totals(uid:string) {
-    const t=await db().prepare(`SELECT count(CASE WHEN status='held' THEN 1 END) AS held,count(CASE WHEN status='consumed' THEN 1 END) AS consumed,
-        (SELECT CASE WHEN policy=? THEN 1 - EXISTS(SELECT 1 FROM demo_previews p WHERE p.user_id=a.user_id AND
-        (p.issued_at IS NOT NULL OR p.lease_until>?)) ELSE 2 END FROM demo_accounts a WHERE a.user_id=?) AS allowance
-        FROM demo_forecasts WHERE user_id=?`).bind(DEMO_POLICY,Date.now(),uid,uid).first<{held:number;consumed:number;allowance:number}>();
-    const held=t?.held??0,consumed=t?.consumed??0;
-    return {available:Math.max(0,(t?.allowance??0)-held-consumed),held,consumed};
+type WalletTotals = {email:string;created_at:number;held:number;consumed:number;refunded:number;released:number};
+function walletTotalsStatement(userId:string) {
+    return db().prepare(`SELECT a.email,a.created_at,
+        count(CASE WHEN f.status='held' THEN 1 END) AS held,
+        count(CASE WHEN f.status='consumed' THEN 1 END) AS consumed,
+        count(CASE WHEN f.status='refunded' THEN 1 END) AS refunded,
+        (SELECT count(*) FROM demo_research_jobs j WHERE j.user_id=a.user_id AND j.state IN ('released','ineligible')) AS released
+        FROM demo_accounts a LEFT JOIN demo_forecasts f ON f.user_id=a.user_id
+        WHERE a.user_id=? GROUP BY a.user_id`).bind(userId);
+}
+function balance(t?:WalletTotals) {
+    const granted=t?DEMO_GRANT:0,held=t?.held??0,consumed=t?.consumed??0,returnedBeforeIssue=t?.released??0;
+    return {granted,held,consumed,available:Math.max(0,granted-held-consumed),returnedBeforeIssue,returned:returnedBeforeIssue+(t?.refunded??0)};
+}
+function readBalance(email:string,t?:WalletTotals) {
+    if(t&&t.email!==email)throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
+    return {enrolled:!!t,policyVersion:DEMO_POLICY,...balance(t),openedAt:t?.created_at??null};
+}
+export async function walletBalance(v:Visitor) {
+    const t=await walletTotalsStatement(v.userId).first<WalletTotals>();
+    return readBalance(canonicalEmail(v),t??undefined);
 }
 export async function wallet(v:Visitor) {
-    const a=await account(v),ready=mailReady();
-    const base={enrolled:!!a,email:canonicalEmail(v),mailReady:ready,policyVersion:DEMO_POLICY};
-    if(!a)return {...base,available:0,held:0,consumed:0,forecasts:[]};
-    const rows=await db().prepare(`SELECT f.id,f.instrument,f.status,f.payload,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id
+    const email=canonicalEmail(v),ready=mailReady(),d=db();
+    const receipts=d.prepare(`SELECT f.id,f.instrument,f.status,f.policy,f.payload,f.confirmed_at,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id,r.sent_at AS ready_sent_at
         FROM demo_forecasts f LEFT JOIN demo_mail m ON m.forecast_id=f.id AND m.kind=CASE f.status WHEN 'held' THEN 'reminder' ELSE 'result' END
-        WHERE f.user_id=? ORDER BY f.confirmed_at DESC,f.id DESC LIMIT 24`).bind(v.userId).all<Reservation>();
-    return {...base,...await totals(v.userId),forecasts:rows.results.map(r=>({id:r.id,instrument:r.instrument,
-        forecast:JSON.parse(r.payload) as EntForecast,status:r.status,settledAt:r.settled_at,observed:r.observed==null?null:Number(r.observed),sourceUrl:r.source_url,
-        emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':ready?'queued':'not_configured'}))};
+        LEFT JOIN demo_research_mail r ON r.forecast_id=f.id
+        WHERE f.user_id=? AND (f.policy NOT LIKE 'demo-copper-research-v4/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=f.id AND j.state='ready')) ORDER BY (f.status='held') DESC,f.confirmed_at DESC,f.id DESC LIMIT 24`).bind(v.userId);
+    // Read balances and visible activity in the same database snapshot across settlements.
+    const [totals,history,jobs]=await d.batch([walletTotalsStatement(v.userId),receipts,walletJobsStatement(v.userId)]);
+    const t=totals.results[0] as WalletTotals|undefined;
+    const base={email,mailReady:ready,...readBalance(email,t)};
+    return {...base,jobs:walletJobs(jobs.results),forecasts:(history.results as Reservation[]).map(r=>{
+        const forecast=JSON.parse(r.payload) as EntForecast;
+        const observed=r.observed==null?null:Number(r.observed);
+        const research=usesResearchTerms(r.policy);
+        return {id:r.id,instrument:r.instrument,forecast,status:r.status,confirmedAt:r.confirmed_at,settledAt:r.settled_at,observed,sourceUrl:r.source_url,
+            usesResearchTerms:research,settlementReason:observed==null?null:research?copperSettlementReason(r.policy,forecast,observed):
+                r.status==='refunded'?'outside_tolerance':'met_terms',
+            readyEmailStatus:!research?null:r.policy.endsWith('/wallet')?'wallet_only':r.ready_sent_at!=null?'sent':
+                r.status!=='held'?null:ready?'queued':'not_configured',
+            emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':ready?'queued':'not_configured'};
+    })};
 }
 export async function quote(v:Visitor,instrument:unknown) {
     if(!isMarket(instrument))throw new HttpError(400,'Choose a supported market.');
     await requireAccount(v);
-    if((await totals(v.userId)).available<1)throw new HttpError(409,'No copper is available to reserve.');
+    const totals=await walletTotalsStatement(v.userId).first<WalletTotals>();
+    if(!totals||balance(totals).available<1)throw new HttpError(409,'No copper is available to reserve.');
     await rateLimit(v.userId); // Shares the private key erased by account deletion.
     const f=await computeEntForecast(instrument,async()=>{});
     if(!outcomeVenue(f))throw new HttpError(503,'The original settlement venue could not be verified. No copper was used.');
-    const g=evidenceGate(f.backtest.ent),expiresAt=Math.min(f.issuedAt+10*60*1000,(Math.floor(f.issuedAt/DAY)+1)*DAY,f.maturesAt);
+    const g=researchEvidenceGate(f.backtest),expiresAt=Math.min(f.issuedAt+10*60*1000,(Math.floor(f.issuedAt/DAY)+1)*DAY,f.maturesAt);
     if(expiresAt<=Date.now())throw new HttpError(409,'The daily cutoff changed. Please calculate again.');
-    const existing=await db().prepare('SELECT id FROM demo_forecasts WHERE user_id=? AND instrument=? AND matures_at=?').bind(v.userId,instrument,f.maturesAt).first();
+    const existing=await db().prepare(`SELECT id FROM demo_forecasts WHERE user_id=? AND instrument=? AND matures_at=?
+        UNION ALL SELECT id FROM demo_research_jobs WHERE user_id=? AND instrument=? AND matures_at=? AND state='ineligible'`)
+        .bind(v.userId,instrument,f.maturesAt,v.userId,instrument,f.maturesAt).first();
     if(existing)throw new HttpError(409,'This account has already confirmed this market and target date.');
-    await db().prepare(`INSERT INTO demo_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload) VALUES(?,?,?,?,?,?,?,?)
-        ON CONFLICT(user_id) DO UPDATE SET id=excluded.id,instrument=excluded.instrument,matures_at=excluded.matures_at,expires_at=excluded.expires_at,eligible=excluded.eligible,policy=excluded.policy,payload=excluded.payload`)
-        .bind(v.userId,f.id,instrument,f.maturesAt,expiresAt,Number(g.eligible),DEMO_POLICY,JSON.stringify(f)).run();
     // No pre-confirmation client access to the predicted price or signed snapshot.
-    return {id:f.id,instrument,...g,expiresAt,policyVersion:DEMO_POLICY,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
+    const review={id:f.id,instrument,...g,expiresAt,policyVersion:COPPER_RESEARCH_POLICY,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
+    if(!g.eligible)return review;
+    const d=db();
+    const [,saved]=await d.batch([
+        d.prepare('DELETE FROM demo_pending_quotes WHERE id IN (SELECT id FROM demo_pending_quotes WHERE expires_at<=? ORDER BY expires_at LIMIT 100)').bind(Date.now()),
+        d.prepare(`INSERT INTO demo_pending_quotes(id,user_id,instrument,matures_at,expires_at,eligible,policy,payload)
+            SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM demo_pending_quotes WHERE user_id=? AND expires_at>?)<8`)
+            .bind(f.id,v.userId,instrument,f.maturesAt,expiresAt,Number(g.eligible),COPPER_RESEARCH_POLICY,JSON.stringify(f),v.userId,Date.now()),
+    ]);
+    if(!saved.meta.changes)throw new HttpError(429,'You already have eight open quotes. Confirm one or let it expire before requesting another.');
+    return review;
 }
 export async function confirm(v:Visitor,id:unknown,delivery:unknown) {
     if(typeof id!=='string'||!/^[a-f\d-]{36}$/.test(id))throw new HttpError(400,'Choose the unexpired forecast quote to confirm.');
     await requireAccount(v);
     const d=db(),now=Date.now();
-    const owned=()=>d.prepare('SELECT id FROM demo_forecasts WHERE user_id=? AND id=?').bind(v.userId,id).first();
+    const owned=()=>d.prepare('SELECT id FROM demo_research_jobs WHERE user_id=? AND id=?').bind(v.userId,id).first();
     if(await owned())return; // Idempotent even if the email provider is disconnected after issuance.
     if(delivery!=='wallet'&&delivery!=='email')
         throw new HttpError(400,'Choose your private wallet alone or your wallet plus email for this receipt.');
     if(delivery==='email'&&!mailReady())
         throw new HttpError(503,'Email delivery is unavailable. Choose wallet only to continue. No copper was locked.');
     await d.batch([
-        d.prepare(issueSQL).bind(now,delivery,v.userId,id,DEMO_POLICY,now,now,now),
-        d.prepare(reminderSQL).bind(id,v.userId),
+        d.prepare(issueSQL).bind(now,delivery,v.userId,id,COPPER_RESEARCH_POLICY,now,now),
+        d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at)
+            SELECT id,user_id,instrument,CAST(json_extract(payload,'$.referenceAt') AS INTEGER),matures_at,?,confirmed_at FROM demo_forecasts
+            WHERE id=? AND user_id=? AND policy=? AND status='held'`).bind(delivery,id,v.userId,COPPER_RESEARCH_POLICY+'/'+delivery),
+        d.prepare('DELETE FROM demo_pending_quotes WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM demo_research_jobs WHERE id=? AND user_id=?)').bind(id,v.userId,id,v.userId),
     ]);
-    if(!await owned())throw new HttpError(409,'This quote expired, did not meet both 70% thresholds, was already issued for this target, or has no copper available. No additional copper was locked.');
+    if(!await owned())throw new HttpError(409,'This quote expired, did not meet the 70% historical requirement, was already issued for this target, or has no copper available. No additional copper was locked.');
 }
 /** Verify only the original venue and UTC close. Data outages leave the hold
  * unchanged and postpone the next retry so an unavailable market cannot block others. */
 export async function settleDue(limit=3,userId?:string) {
     const now=Date.now(),d=db(),bound=Math.max(1,Math.min(8,Math.trunc(limit)||1));
     const args:(string|number)[]=[now,now];if(userId)args.push(userId);args.push(bound);
-    const due=await d.prepare(`SELECT id,instrument,matures_at,payload FROM demo_forecasts WHERE status='held'
-      AND matures_at<=? AND next_check_at<=? ${userId?'AND user_id=?':''} ORDER BY next_check_at,matures_at,id LIMIT ?`).bind(...args).all<Pick<Reservation,'id'|'instrument'|'matures_at'|'payload'>>();
+    const due=await d.prepare(`SELECT id,instrument,matures_at,policy,payload FROM demo_forecasts WHERE status='held'
+      AND (policy NOT LIKE 'demo-copper-research-v4/%' OR
+        EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state='ready'))
+      AND matures_at<=? AND next_check_at<=? ${userId?'AND user_id=?':''} ORDER BY next_check_at,matures_at,id LIMIT ?`).bind(...args).all<Pick<Reservation,'id'|'instrument'|'matures_at'|'policy'|'payload'>>();
     let verified=0,deferred=0;
     for(const row of due.results){
         const lease=await d.prepare("UPDATE demo_forecasts SET next_check_at=? WHERE id=? AND status='held' AND next_check_at<=? RETURNING id").bind(now+15*60*1000,row.id,now).first();
@@ -111,7 +154,7 @@ export async function settleDue(limit=3,userId?:string) {
         if(!venue||f.id!==row.id||f.instrument!==row.instrument||f.maturesAt!==row.matures_at){deferred++;continue;}
         const close=await readClosingPrice(row.instrument,venue,row.matures_at,now,getJSON);
         if(close.status!=='observed'){deferred++;continue;}
-        const hit=outcomeScores(f,close.close).inTolerance;
+        const hit=copperSettlementReason(row.policy,f,close.close)==='met_terms';
         const at=Date.now(),res=await d.batch([
             d.prepare(settleSQL).bind(hit?'consumed':'refunded',String(close.close),close.sourceUrl,at,row.id,at),
             d.prepare(resultMailSQL).bind(row.id),

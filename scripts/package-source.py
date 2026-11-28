@@ -18,7 +18,7 @@ ROOT_FILES = {
     "drizzle.config.ts", "eslint.config.mjs", "next.config.ts", "package.json", "pnpm-lock.yaml",
     "pnpm-workspace.yaml", "postcss.config.mjs", "tsconfig.json", "vite.config.ts",
 }
-TEXT_EXTENSIONS = {".css", ".js", ".json", ".md", ".mjs", ".py", ".sh", ".sql", ".svg", ".ts", ".tsx", ".txt", ".LICENSE"}
+TEXT_EXTENSIONS = {".cjs", ".css", ".js", ".json", ".md", ".mjs", ".py", ".sh", ".sql", ".svg", ".ts", ".tsx", ".txt", ".LICENSE"}
 FONT = "public/fonts/DejaVuSans.ttf"
 FORBIDDEN_CONTENT = re.compile(
     rb"appg(?:prj|ver|dep)_[0-9a-f]{24,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|"

@@ -1,4 +1,6 @@
 'use client';
+import {ConsensusComparison, CopperScope} from './public-consensus';
+import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +11,7 @@ import { ResultExplanation } from './result-explanation';
 const spotSource={label:'WDC-SILSO, Royal Observatory of Belgium, Brussels · monthly measurements',url:skySources.sunspots};
 const radioSource={label:'NOAA Space Weather Prediction Center · 10.7 cm radio flux',url:skySources.radio};
 const moonSource={label:'NASA Goddard · Moon phase calendar, Universal Time',url:skySources.moon};
-function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>}) {
+function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus}) {
     const direction=r.latestSpots>r.previousSpots?'rose':r.latestSpots<r.previousSpots?'fell':'held steady';
     const narrow=r.lower===r.upper;
     const range=narrow?String(r.lower):r.lower+' to '+r.upper;
@@ -18,6 +20,7 @@ function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>}) {
     return <div aria-live="polite"><h3>Expect a sunspot index of roughly {range} in {r.target}.</h3>
         <p>Observers count both individual dark spots and groups of spots on the Sun. Higher numbers mean greater activity. {directionText}</p>
         <p>{trackRecord(r.hits,r.tests)?.description}</p>
+        <ConsensusComparison value={r.publicConsensus}/><CopperScope/>
         {r.wide&&<p><strong>There is considerable uncertainty.</strong> Part of this range is more than 25% away from the middle estimate.</p>}
         <ResultExplanation explanation={{
             summary:directionText+' The latest comparison favoured “'+r.method+'”. '+(r.flux===null?'A matching radio measurement was unavailable.':r.agrees?'The direction of solar radio output supported the five-month move.':'Solar radio output did not confirm the five-month move.'),
@@ -62,10 +65,11 @@ export function SkyDesk() {
         {result&&<SkyOutcome result={result}/>}
     </section>;
 }
-export function SkyOutcome({result}:{result:SkyResult}){
+export function SkyOutcome({result}:{result:SkyResult&WithConsensus}){
     return <>{result?.kind==='sunspots'&&<SunspotResult r={result}/>}
         {result?.kind==='moon'&&<div aria-live="polite"><h3>The next four Moon phases</h3>
             <ul>{result.phases.map(p=><li key={p.at}><strong>{p.phase}</strong> · {new Date(p.at).toLocaleString(undefined,{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hour12:false})} UT</li>)}</ul>
+            <ConsensusComparison value={result.publicConsensus}/><CopperScope/>
             <ResultExplanation explanation={{summary:'As the Moon orbits Earth, we see a changing fraction of its sunlit half. These dates mark the four main positions in that cycle.',
                 mechanics:'NASA’s calendar uses the Sun, Earth and Moon’s orbital motions to calculate each phase. The app returns the next four entries after the current time, to the nearest published minute.',
                 assumptions:'Times use Universal Time. Local time zones can place a phase on another calendar date.',counterevidence:'Seeing the Moon from your location depends on local moonrise, daylight and cloud cover.',

@@ -21,7 +21,7 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false}:{forecas
         <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)}
             range={price(f.lower)+' to '+price(f.upper)}
             reading={<>eNecessity estimates a closing price of <strong>{price(f.estimate)}</strong> for {MARKETS[f.instrument]}. The last recorded close was {price(f.referencePrice)}.</>}
-            coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>
+            publicConsensus={f.publicConsensus} coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>
         <div className="forecast-meta"><div><span>Reference close</span><strong>{closeLabel(f.instrument,f.referenceAt)}</strong></div></div>
         <ResultExplanation explanation={marketExplanation(f)}/>
         <div className="backtest-summary">
