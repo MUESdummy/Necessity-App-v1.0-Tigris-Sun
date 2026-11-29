@@ -1,0 +1,30 @@
+name: Refresh public weather data
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/weather-data.yml
+
+permissions: {}
+
+concurrency:
+  group: public-weather-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'MUESdummy/Necessity-App-v1.0-Tigris-Sun' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Publish verified provider receipts to the data branch
+        run: bash scripts/publish-weather-data.sh

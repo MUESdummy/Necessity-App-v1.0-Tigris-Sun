@@ -15,9 +15,12 @@ The audit exercised the ten branches in Explore. Each successful forecast was ch
 
 All 55 crypto pairs, 13 ETFs and three stocks were visible. Each of the 40 withheld pairs traded below the model’s minimum of $1 million in median daily turnover over 30 completed days. Their names stay in the menu for a fresh check. An unsuccessful lookup preserves the visitor’s allowance.
 
+After deployment, a signed-out visitor on the custom domain opened Riyadh’s seven daily results for 30 November to 6 December, then reopened the same readings and source timestamp in Previous predictions. The visitor counted all 71 instruments in the public menus. The public sign-in form enabled its verification action. Weather and sign-in fit a 337-pixel-wide viewport. [Open the beta](https://enecessity.io/)
+
 ## What was repaired
 
 - Riyadh’s weather lookup could fail after local midnight. The app now selects the next seven local dates from a validated nine-day provider response and can reuse a recent copy during an outage. All 12 cities passed with live sources and again with the providers offline. All 4,392 stored seasonal median/90th-percentile pairs matched a fresh calculation from 1991–2020 temperatures. Cairo’s invalid precipitation observation withheld the rain comparison alone. [Weather data](WEATHER_DATA.md)
+- A daily job refreshes public weather records independently of Site deployment. If the Site’s live sources and local copies cannot supply a valid week, it checks the data branch for the selected city. The same 48-hour limit applies. The outage, partial-update and integrity tests brought the final offline suite to 290 Node checks, plus the 13 database tests. [Public refresh workflow](../.github/workflows/weather-data.yml)
 - Missing currency history and gaps or duplicate entries in international share-price feeds could block eligible forecasts. Source identity, date, unit and exchange checks still apply. In Hong Kong the app fills a missing historical session only with corroborated observations. Settlement still requires the originally specified closing source. [Market data](ENT_MARKET_MODEL.md)
 - The commodity picker used a different historical score from the range that visitors received. It now displays the dated replay for the issued range method. [Commodity methods](COMMODITIES.md)
 - A copper job that first resumed after the next market close could lose its original reference data. Confirmation now attaches the evidence for the accepted quote to the reservation. The paid research clock starts at confirmation. [Copper operations](DEMO_OPERATIONS.md)
@@ -28,7 +31,11 @@ Each of 300 distinct simulated users verified an address and received exactly tw
 
 A separate burst test requested 300 signups simultaneously. The service accepted 60 immediately and temporarily limited the other 240. All 300 verified across five waves with a simulated minute between retries. The email provider and clock were simulated in this burst. Run `node scripts/simulate-users.mjs --signup-burst-only` to repeat it.
 
+The first published release for this review passed TypeScript, 286 Node checks and 13 database tests. GitHub then installed the locked dependencies in a fresh runner and passed the checks and signup burst there. [GitHub run](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/actions/runs/46232250595)
+
 The beta grants starter copper per verified email account. It does not enforce a permanent one-account-per-IP limit. Unattended jobs have a 72-hour deadline. At the time of this review, the Friday/Sunday processing schedule left a five-day gap for a visitor who closed the app. [Operational details](DEMO_OPERATIONS.md)
+
+A separate GLD copper reservation ran on an unmodified clock. It performed 3,756 historical refits and issued after 600.741 seconds of measured research (601.630 seconds elapsed). The original reference, closing date and reserved token were preserved. This verifies a single job in isolation. Throughput for hundreds of simultaneous paid jobs and its future closing-price accuracy remain unmeasured. [Clock check](../scripts/qa/check-copper-clock.mjs)
 
 ## What the research supports
 

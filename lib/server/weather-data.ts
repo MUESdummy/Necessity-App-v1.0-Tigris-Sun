@@ -64,7 +64,7 @@ function parseDays(raw:WeatherResponse,location:WeatherLocation,start:string,end
     });
 }
 
-type ForecastReceipt={
+export type ForecastReceipt={
     forecastCheckedAt:string; forecastUrl:string;forecastRaw:string;forecastSha256:string;
     forecastReceiptSha256?:string;
 };
@@ -113,6 +113,14 @@ async function verifiedClimate(saved:PublishedWeather|undefined,url:URL,now:numb
 const hour=3_600_000;
 const storedDays=9;
 const maxCopyAge=48*hour;
+const dataRepo='MUESdummy/Necessity-App-v1.0-Tigris-Sun';
+const dailyFile='forecasts.json';
+const dailyBranch='weather-data';
+const dailySource='https://github.com/'+dataRepo+'/blob/'+dailyBranch+'/'+dailyFile;
+const dailyEndpoints=[
+    'https://raw.githubusercontent.com/'+dataRepo+'/'+dailyBranch+'/'+dailyFile,
+    'https://api.github.com/repos/'+dataRepo+'/contents/'+dailyFile+'?ref='+dailyBranch,
+];
 function receiptHash(record:ForecastReceipt){
     return hashWeather(JSON.stringify([record.forecastUrl,record.forecastCheckedAt,record.forecastSha256]));
 }
@@ -142,6 +150,42 @@ async function checkedForecast(record:ForecastReceipt,location:WeatherLocation,n
     return forecastReadings(record.forecastRaw,location,start,end,selectedStart,7);
 }
 
+/** Nine complete pairs are required before a receipt can enter a published daily feed. */
+export async function captureWeatherReceipt(location:WeatherLocation,now=Date.now(),request:typeof fetch=fetch,signal=AbortSignal.timeout(20_000)) {
+    const forecast=await fetchForecast(location,now,request,signal,storedDays);
+    const {start,end}=forecastWindow(location,now,storedDays);
+    forecastReadings(forecast.forecastRaw,location,start,end,start,storedDays);
+    return forecast;
+}
+
+export async function validatedDailyReceipt(value:unknown,location:WeatherLocation,now:number) {
+    const record=value as ForecastReceipt|null;
+    if(!record||typeof record.forecastReceiptSha256!=='string'||!record.forecastReceiptSha256||
+        typeof record.forecastRaw!=='string'||record.forecastRaw.length>50_000)throw new Error('Incomplete daily weather receipt.');
+    const {start}=forecastWindow(location,now,7);
+    const selection=await checkedForecast(record,location,now,start);
+    const {start:origin,end}=forecastWindow(location,Date.parse(record.forecastCheckedAt),storedDays);
+    if(record.forecastUrl!==weatherURL(false,location,origin,end).href)throw new Error('Incorrect daily publication window.');
+    forecastReadings(record.forecastRaw,location,origin,end,origin,storedDays);
+    const {forecastCheckedAt,forecastUrl,forecastRaw,forecastSha256,forecastReceiptSha256}=record;
+    return {record:{forecastCheckedAt,forecastUrl,forecastRaw,forecastSha256,forecastReceiptSha256},selection};
+}
+
+async function readDailyCopy(key:string,location:WeatherLocation,now:number,request:typeof fetch,signal:AbortSignal){
+    for(const endpoint of dailyEndpoints){
+        try{
+            const response=await request(new URL(endpoint),{redirect:'error',
+                signal:AbortSignal.any([signal,AbortSignal.timeout(3500)]),
+                headers:{accept:'application/vnd.github.raw+json','user-agent':'NecessityApp/1.0'}});
+            if(!response.ok)continue;
+            const feed=JSON.parse(await boundedText(response,300_000));
+            if(feed?.schema!==1||!Object.hasOwn(feed.forecasts??{},key))continue;
+            return await validatedDailyReceipt(feed.forecasts[key],location,now);
+        }catch{signal.throwIfAborted();}
+    }
+    throw new Error('No verified daily weather copy covers the requested dates.');
+}
+
 // Capture the original provider response and the fixed climate normal independently.
 export async function captureWeather(location:WeatherLocation,current?:PublishedWeather,now=Date.now(),request:typeof fetch=fetch):Promise<PublishedWeather> {
     const archiveUrl=archiveFor(location),signal=AbortSignal.timeout(55_000);
@@ -153,11 +197,7 @@ export async function captureWeather(location:WeatherLocation,current?:Published
         return {url:archiveUrl.href,checkedAt:new Date(now).toISOString(),rawSha256:await hashWeather(raw),
             thresholdSha256:await hashWeather(JSON.stringify(days)),days};
     };
-    const [forecast,climate]=await Promise.all([fetchForecast(location,now,request,signal,storedDays),readClimate()]);
-    const {start,end}=forecastWindow(location,now,storedDays);
-    // A missing or physically invalid rainfall value withholds the weekly rainfall total,
-    // while all nine temperature pairs must still validate for a publication.
-    forecastReadings(forecast.forecastRaw,location,start,end,start,storedDays);
+    const [forecast,climate]=await Promise.all([captureWeatherReceipt(location,now,request,signal),readClimate()]);
     return {...forecast,climate};
 }
 
@@ -169,14 +209,23 @@ async function pairedWeatherForecast(location:WeatherLocation,request:typeof fet
     return withinResearchBudget(26_000,async signal=>{
         const readForecast=async()=>{
             let attempted=false,live:ForecastReceipt|undefined,cached:ForecastReceipt|null=null;
-            const refresh=async()=>{
+            const refresh=async(fetchSignal=signal)=>{
                 attempted=true;
-                live=await fetchForecast(location,now,request,AbortSignal.any([signal,AbortSignal.timeout(10_000)]),key?storedDays:7);
+                live=await fetchForecast(location,now,request,AbortSignal.any([fetchSignal,AbortSignal.timeout(10_000)]),key?storedDays:7);
                 return live;
             };
             if(key&&database){
-                try{cached=await readSharedFeed(database,'weather-forecast-v2:'+key,15*60_000,refresh,signal);}
-                catch{signal.throwIfAborted();if(!attempted)await refresh().catch(()=>undefined);}
+                // Leave time for a verified copy when another request holds the database lease.
+                const waitExpired=new Error('Weather cache wait expired.');
+                try{
+                    cached=await withinResearchBudget(12_000,cacheDeadline=>{
+                        const cacheSignal=AbortSignal.any([signal,cacheDeadline]);
+                        return readSharedFeed(database,'weather-forecast-v2:'+key,15*60_000,()=>refresh(cacheSignal),cacheSignal);
+                    },()=>waitExpired);
+                }catch(error){
+                    signal.throwIfAborted();
+                    if(error!==waitExpired&&!attempted)await refresh().catch(()=>undefined);
+                }
             }else await refresh().catch(()=>undefined);
             const candidates=[...new Set([live,cached,saved])].filter((r):r is ForecastReceipt=>Boolean(r));
             candidates.sort((a,b)=>Date.parse(b.forecastCheckedAt)-Date.parse(a.forecastCheckedAt));
@@ -186,6 +235,11 @@ async function pairedWeatherForecast(location:WeatherLocation,request:typeof fet
                     return {...selected,mode:record===live?'live' as const:'verified copy' as const,
                         checkedAt:record.forecastCheckedAt,sourceUrl:record.forecastUrl};
                 }catch{signal.throwIfAborted();}
+            }
+            if(key){
+                const {record,selection}=await readDailyCopy(key,location,now,request,signal);
+                return {...selection,mode:'verified copy' as const,checkedAt:record.forecastCheckedAt,
+                    sourceUrl:record.forecastUrl,publicationUrl:dailySource};
             }
             throw new Error('No validated forecast covers the requested week.');
         };
@@ -197,7 +251,8 @@ async function pairedWeatherForecast(location:WeatherLocation,request:typeof fet
         const [forecast,climate]=await Promise.all([readForecast(),readClimate()]);
         const comparison=climate.table?compareForecast(forecast.days,index=>climate.table[index]):compareWeather(climate.history,forecast.days);
         return {...comparison,precipitation:forecast.precipitation,location,forecastMode:forecast.mode,
-            checkedAt:forecast.checkedAt,archiveUrl:archiveUrl.href,forecastUrl:forecast.sourceUrl};
+            checkedAt:forecast.checkedAt,archiveUrl:archiveUrl.href,forecastUrl:forecast.sourceUrl,
+            ...('publicationUrl' in forecast?{forecastPublicationUrl:forecast.publicationUrl}:{})};
     },()=>new Error('The weather sources exceeded the research deadline.'));
 }
 

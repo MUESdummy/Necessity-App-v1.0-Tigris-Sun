@@ -86,5 +86,6 @@ export function compareForecast(forecast:ModelDay[],sample:(index:number)=>numbe
 export type WeatherResult=ReturnType<typeof compareWeather>&{
     location:WeatherLocation; checkedAt:string; forecastUrl:string; archiveUrl:string;
     forecastMode?:'live'|'verified copy';
+    forecastPublicationUrl?:string;
     precipitation?:{european:number;american:number}|null;
 };
