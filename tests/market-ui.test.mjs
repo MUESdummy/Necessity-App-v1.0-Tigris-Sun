@@ -48,6 +48,7 @@ function reading(html) {
     assert.ok(start>=0&&end>start);
     const after=html.slice(end);
     assert.match(html.slice(start,end),/<small>A black swan is a rare, unexpected event with a large impact\./);
+    assert.equal(html.split('Research proof of concept. Do not use this forecast for investment decisions or betting.').length-1,1,'Every result carries one research-use notice');
     assert.doesNotMatch(html.slice(0,start),/How was this calculated|Why this result|How reliable is this range|Economic and newspaper context/);
     assert.doesNotMatch(after,/In plain language/);
     return html.slice(start,end);

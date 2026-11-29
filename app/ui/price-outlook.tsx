@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 import type {PublicConsensus} from '@/lib/core/public-consensus';
 import {ConsensusComparison} from './public-consensus';
-import {PlainReading} from './plain-reading';
+import {PlainReading, ResearchDisclaimer} from './plain-reading';
 
 type Coverage = {hits:number; count:number; low:number; high:number; recent?: {hits:number; count:number}};
 type PriceOutlookProps = {
@@ -20,7 +20,7 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
     const heading=useId();
     return <>
         <section className="price-outlook" aria-labelledby={heading}>
-            <PlainReading>
+            <PlainReading deferDisclaimer>
                 <p>{reading}</p>
                 <p className="price-outlook-period">{period}</p>
                 <h3 id={heading}><strong>{range}</strong>{unit&&<span> {unit}</span>}</h3>
@@ -33,6 +33,6 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
             <ConsensusComparison value={publicConsensus}/>
             {comparison&&<p className="price-outlook-comparison">{comparison}</p>}
         </section>
-        <p className="price-outlook-disclaimer">Research proof of concept. Do not use this forecast for investment decisions or betting.</p>
+        <ResearchDisclaimer/>
     </>;
 }
