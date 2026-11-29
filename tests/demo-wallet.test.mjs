@@ -221,7 +221,7 @@ test('email codes bind the requester, save consent and account; prior balances a
         assert.equal(String(url),'https://api.resend.com/emails');
         const msg=JSON.parse(opts.body);assert.ok(msg.to[0].endsWith('@example.invalid'));
         transport.set(msg.to[0],/Enter ([A-Z2-9]{5})/.exec(msg.text)[1]);
-        return Response.json({id:'local-test'});
+        return Response.json({id:crypto.randomUUID()});
     };
     const path='https://site.test/api/auth/email';
     const make=(value,cookie='',origin='https://site.test')=>new Request(path,{method:'POST',headers:{origin,'Content-Type':'application/json',cookie},body:JSON.stringify(value)});

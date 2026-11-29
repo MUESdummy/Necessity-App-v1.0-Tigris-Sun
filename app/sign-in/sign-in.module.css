@@ -49,3 +49,9 @@
 .error { color: var(--destructive); font-size: .94rem; line-height: 1.55; }
 .change { min-height: 2.75rem; font-size: .94rem; }
 .back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; font-size: .94rem; }
+
+.deliveryHelp { display: grid; gap: .5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.deliveryHelp summary { cursor: pointer; font-weight: 600; }
+.deliveryHelp p { margin: .5rem 0 0; color: var(--muted-foreground); font-size: .94rem; line-height: 1.55; }
+.deliveryHelp p:empty { display: none; }
+.change:disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }

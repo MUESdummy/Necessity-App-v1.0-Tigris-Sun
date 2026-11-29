@@ -18,11 +18,12 @@ globalThis.fetch=async(url, options)=>{
     assert.match(to[0],/@example\.invalid$/);
     const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(text)?.[1];
     assert.match(code,/[A-Z]/);assert.match(code,/[2-9]/);
+    assert.ok(html.includes('>'+code+'</strong>'));
     mailbox.set(to[0],code);
     const link=new URL(text.match(/https:\/\/site\.test\/sign-in#confirm=[0-9a-f]{64}/)[0]);
     assert.equal(link.search,'');assert.ok(html.includes('href="'+link.href+'"'));
     links.set(to[0],link.hash.slice('#confirm='.length));
-    return Response.json({id:'local-only'});
+    return Response.json({id:crypto.randomUUID()});
 };
 after(()=>{globalThis.fetch=originalFetch;});
 
@@ -99,6 +100,93 @@ test('codes expire, bind browser and consent, survive provider outage, and permi
     const exhausted=await start(email),wrong=exhausted.code==='A2345'?'B2345':'A2345';
     for(let i=0;i<5;i++)assert.equal((await call({action:'verify',email,code:wrong},exhausted.cookie)).status,400);
     assert.equal((await call({action:'verify',email,code:exhausted.code},exhausted.cookie)).status,400);
+});
+
+test('a send requires a provider receipt before issuing a browser challenge',async t=>{
+    const email='unacknowledged@example.invalid';
+    const replies=[
+        ()=>new Response(null,{status:204}),
+        ()=>new Response('not JSON'),
+        ()=>Response.json({}),
+        ()=>Response.json({id:'-'.repeat(36)}),
+        ()=>new Response(null,{status:429}),
+        ()=>{throw new TypeError('network unavailable');},
+    ];
+    const stub=t.mock.method(globalThis,'fetch');
+    for(const reply of replies){
+        stub.mock.mockImplementationOnce(reply);
+        const result=await call({action:'request',email});
+        assert.equal(result.status,503);
+        assert.deepEqual(await result.json(),{error:'Email delivery could not be confirmed. Please try again.'});
+        assert.equal(result.headers.getSetCookie().length,0);
+    }
+    const issued=await start(email);
+    await verify(email,issued);
+});
+
+test('a failed resend preserves the original code, link, expiry and remaining attempts',async t=>{
+    const email='resend-outage@example.invalid', original=await start(email),token=links.get(email);
+    const key=await session.emailOwnerKey(email);
+    const wrong=original.code==='A2345'?'B2345':'A2345';
+    assert.equal((await call({action:'verify',email,code:wrong},original.cookie)).status,400);
+    const saved=()=>d.prepare('SELECT * FROM email_challenges WHERE address_key=?').bind(key).first();
+    const before=await saved();
+    const stub=t.mock.method(globalThis,'fetch');
+    stub.mock.mockImplementationOnce(()=>Response.json({error:'no receipt'}));
+    const resend=await call({action:'request',email},original.cookie,61000);
+    assert.equal(resend.status,503);assert.equal(resend.headers.getSetCookie().length,0);
+    assert.deepEqual(await saved(),before);
+    assert.deepEqual(await (await call(null,original.cookie,61000)).json(),{configured:true,pending:true});
+    assert.deepEqual(await (await call({action:'inspect-link',token},original.cookie,61000)).json(),{email});
+    await verify(email,original);
+});
+
+test('an in-flight resend keeps the prior code usable and a late failure cannot revive it',async t=>{
+    const email='resend-in-flight@example.invalid',original=await start(email);
+    const reached=Promise.withResolvers(),delivery=Promise.withResolvers();
+    t.mock.method(globalThis,'fetch').mock.mockImplementationOnce(()=>{
+        reached.resolve();return delivery.promise;
+    });
+    const sending=call({action:'request',email},original.cookie,61000);
+    await reached.promise;
+    try{
+        assert.equal((await call({action:'request',email},original.cookie,61000)).status,429);
+        await verify(email,original);
+    }finally{
+        delivery.resolve(new Response(null,{status:503}));
+        assert.equal((await sending).status,503);
+    }
+    assert.equal((await call({action:'verify',email,code:original.code},original.cookie)).status,400);
+});
+
+test('an expired send reservation cannot replace or clear a newer challenge',async t=>{
+    const stub=t.mock.method(globalThis,'fetch');
+    for(const lateSuccess of [true,false]){
+        const email='stale-'+lateSuccess+'@example.invalid';
+        const reached=Promise.withResolvers(),delivery=Promise.withResolvers();
+        stub.mock.mockImplementationOnce(()=>{reached.resolve();return delivery.promise;});
+        const older=call({action:'request',email});
+        await reached.promise;
+        let newer;
+        try {
+            newer=await call({action:'request',email},'',61000);
+            assert.equal(newer.status,200);
+        } finally {
+            delivery.resolve(lateSuccess?Response.json({id:crypto.randomUUID()}):new Response(null,{status:503}));
+            const stale=await older;
+            assert.equal(stale.status,lateSuccess?409:503);assert.equal(stale.headers.getSetCookie().length,0);
+        }
+        await verify(email,{cookie:cookieOf(newer,session.CHALLENGE_COOKIE),code:mailbox.get(email)});
+    }
+});
+
+test('acknowledged resends replace both the old link and code',async()=>{
+    const email='resend-accepted@example.invalid',original=await start(email),token=links.get(email);
+    const sent=await call({action:'request',email},original.cookie,61000);
+    assert.equal(sent.status,200);
+    assert.equal((await call({action:'inspect-link',token},original.cookie,61000)).status,400);
+    assert.equal((await call({action:'verify',email,code:original.code},original.cookie,61000)).status,400);
+    await verify(email,{cookie:cookieOf(sent,session.CHALLENGE_COOKIE),code:mailbox.get(email)});
 });
 
 test('legacy sessions and eight-digit codes keep original wallet IDs, grants and closed-account markers',async()=>{

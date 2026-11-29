@@ -20,14 +20,30 @@ export async function sendMail(to: string, subject: string, text: string, key: s
     if (!mailReady())
         throw new HttpError(503, 'Email delivery is not connected yet. No email has been sent.');
     const e = mailConfig();
-    const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${e.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ from: e.MAIL_FROM, to: [to], subject, text, html: brandedMail(subject,text,action) }), signal: AbortSignal.timeout(10000) });
+    const unconfirmed = () => new HttpError(503, 'Email delivery could not be confirmed. Please try again.');
+    const message = { from: e.MAIL_FROM, to: [to], subject, text, html: brandedMail(subject,text,action) };
+    let response: Response;
+    try {
+        response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${e.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
+            body: JSON.stringify(message),
+            signal: AbortSignal.timeout(10000),
+        });
+    } catch {
+        console.error('Resend mail request did not complete');
+        throw unconfirmed();
+    }
     if (!response.ok) {
         console.error('Resend rejected a mail request', { status: response.status });
-        throw new HttpError(503, 'Email delivery failed. Please try again later.');
+        throw unconfirmed();
     }
     const receipt = await response.json().catch(() => null) as { id?: unknown } | null;
-    if (typeof receipt?.id === 'string' && /^[0-9a-f-]{36}$/i.test(receipt.id))
-        console.info('Resend accepted email ' + receipt.id);
+    if (typeof receipt?.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(receipt.id)) {
+        console.error('Resend returned no valid mail receipt', { status: response.status });
+        throw unconfirmed();
+    }
+    console.info('Resend accepted email ' + receipt.id);
 }
 export async function codeHash(user: string, id: string, code: string) {
     if (!deletionReady())

@@ -33,7 +33,7 @@ test('50 isolated wallets receive only their own opted-in ready, weekly, result 
         assert.match(message.to[0],/@example\.invalid$/);assert.ok(message.html.includes('necessity<span'));
         const capture={key,...message};attempted.push(capture);
         if(failOne){failOne=false;return new Response(null,{status:503});}
-        messages.push(capture);return Response.json({id:'captured-locally'});
+        messages.push(capture);return Response.json({id:crypto.randomUUID()});
     };
     const read=(sql,...args)=>DB.prepare(sql).bind(...args).all().results;
     const run=(sql,...args)=>DB.prepare(sql).bind(...args).run();

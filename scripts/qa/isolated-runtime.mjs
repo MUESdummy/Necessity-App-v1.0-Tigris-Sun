@@ -88,7 +88,7 @@ export function publicReplay(folder) {
             assert.ok(visitor.email.endsWith('@example.invalid'));
             const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(message.text)?.[1];
             assert.ok(code);visitor.inbox=code;
-            return Response.json({id:'local-delivery'});
+            return Response.json({id:crypto.randomUUID()});
         }
         assert.equal(method,'GET');
         assert.equal(url.protocol,'https:');

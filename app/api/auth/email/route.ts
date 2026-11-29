@@ -77,17 +77,18 @@ export async function POST(request:Request) {
                 encryptEmail(email,'challenge/'+browser),browserOwner(cookies),browserViewKey(cookies),
             ]);
             const proof=JSON.stringify({code:codeHash,link:linkHash,contact,savePreview,guest,view} satisfies LinkProof);
-            await database.batch([
+            // Reserve a send without disturbing the currently usable code or link.
+            const reservation='sending/'+addressKey, reservationOwner='sending/'+browser;
+            const reserved=await database.batch([
                 database.prepare('DELETE FROM email_challenges WHERE expires_at<=?').bind(now),
                 database.prepare('DELETE FROM email_sessions WHERE expires_at<=?').bind(now),
+                database.prepare(`INSERT INTO email_challenges(address_key,browser_key,proof,sent_at,expires_at,attempts)
+                    SELECT ?,?,'',?,?,0 WHERE (SELECT count(DISTINCT replace(address_key,'sending/',''))
+                        FROM email_challenges WHERE sent_at>?)<60
+                    AND NOT EXISTS(SELECT 1 FROM email_challenges WHERE address_key IN (?,?,?) AND sent_at>?)`)
+                    .bind(reservation,reservationOwner,now,now+60000,now-lifetime,addressKey,legacyKey,reservation,now-60000),
             ]);
-            const permitted=await database.prepare(`INSERT INTO email_challenges(address_key,browser_key,proof,sent_at,expires_at,attempts)
-                SELECT ?,?,?,?,?,0 WHERE (SELECT count(*) FROM email_challenges WHERE sent_at>?)<60
-                AND NOT EXISTS(SELECT 1 FROM email_challenges WHERE address_key=? AND sent_at>?)
-                ON CONFLICT(address_key) DO UPDATE SET browser_key=excluded.browser_key,proof=excluded.proof,
-                sent_at=excluded.sent_at,expires_at=excluded.expires_at,attempts=0 WHERE email_challenges.sent_at<=?
-                RETURNING address_key`).bind(addressKey,browser,proof,now,now+lifetime,now-lifetime,legacyKey,now-60000,now-60000).first();
-            if(!permitted)throw new HttpError(429,'Please wait a minute before requesting another sign-in code.');
+            if(!reserved[2].meta.changes)throw new HttpError(429,'Please wait a minute before requesting another sign-in code.');
             try{
                 // The edge's request origin keeps the link on the same host as the secure browser cookie.
                 const actionUrl=new URL('/sign-in',request.url);
@@ -95,12 +96,23 @@ export async function POST(request:Request) {
                 await sendMail(email,'Your Necessity sign-in code',
                     'Confirm your email to open your wallet in the browser where you started.\n\n'+actionUrl.href+
                     '\n\nOr use your code. Enter '+code+' in the same browser to sign in to eNecessity. The link and code expire in ten minutes. If you did not request this email, you can ignore it.',
-                    crypto.randomUUID(),{actionLabel:'Confirm my email',actionUrl:actionUrl.href});
-                await database.prepare('DELETE FROM email_challenges WHERE address_key=?').bind(legacyKey).run();
+                    crypto.randomUUID(),{actionLabel:'Confirm my email',actionUrl:actionUrl.href,verificationCode:code});
             }catch(error){
-                await database.prepare('DELETE FROM email_challenges WHERE address_key=? AND browser_key=?').bind(addressKey,browser).run();
+                await database.prepare('DELETE FROM email_challenges WHERE address_key=? AND browser_key=?').bind(reservation,reservationOwner).run();
                 throw error;
             }
+            // A late response can only promote its own reservation. The active code, link
+            // and any legacy challenge are replaced together after provider acceptance.
+            const acceptedAt=Date.now();
+            const activated=await database.batch([
+                database.prepare(`UPDATE OR REPLACE email_challenges SET address_key=?,browser_key=?,proof=?,sent_at=?,expires_at=?
+                    WHERE address_key=? AND browser_key=? AND expires_at>?`)
+                    .bind(addressKey,browser,proof,acceptedAt,acceptedAt+lifetime,reservation,reservationOwner,acceptedAt),
+                database.prepare(`DELETE FROM email_challenges WHERE address_key=?
+                    AND EXISTS(SELECT 1 FROM email_challenges WHERE address_key=? AND browser_key=?)`)
+                    .bind(legacyKey,addressKey,browser),
+            ]);
+            if(!activated[0].meta.changes)throw new HttpError(409,'This sign-in request has expired. Please request a new email.');
             const result=json({sent:true});setSecretCookie(result,CHALLENGE_COOKIE,nonce,600);return result;
         }
         let challenge:Challenge, browser:string;
