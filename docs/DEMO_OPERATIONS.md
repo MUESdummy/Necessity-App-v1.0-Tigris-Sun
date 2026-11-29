@@ -71,7 +71,9 @@ When the authorized run reports runnable research, the same scheduled invocation
 | --- | --- | --- |
 | Linked Sites maintenance | 07:56 and 19:56 Asia/Riyadh (04:56 and 16:56 UTC) | Advances the shared research queue, verifies due closes and processes eligible notices. The processing budget is shared. |
 | Public weather and financial refresh | 03:17 and 15:17 UTC | Fetches public provider records and publishes validated data independently of user accounts. |
-| Optional email dispatcher | Every five minutes at UTC minutes 02, 07, …, 57 | Handles eligible notices and can wake within one invocation for an upcoming preferred minute. It does not advance forecast research or change a wallet balance. |
+| Optional email dispatcher | GitHub schedules a start every five minutes at UTC minutes 02, 07, …, 57 | One delivery worker runs at a time. Each configured worker polls for approximately 15–16 minutes and checks again just inside the handoff minute. Read-only sender checks run separately. |
+
+GitHub can delay or drop a scheduled start. Longer worker runs reduce the gaps between checks. A preferred-time email still requires an active worker, an eligible notice and a response from the provider. A missed minute moves the notice to the next eligible slot. The 24-hour per-account limit applies across all optional notice types. [GitHub scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
 The two research checks provide opportunities before a job’s 72-hour deadline. Queue depth, data outages, worker capacity and the target cutoff determine whether it can finish. Nearer-term market observations in a held wallet have their own source and observation date. They leave the issued estimate, horizon and terms fixed. A current observation requires a valid source for the expected latest completed session. A dated historical check may still be available after a current update becomes unavailable. [Research operations](../app/api/demo/maintenance/route.ts) · [Public data workflow](../.github/workflows/weather-data.yml)
 

@@ -149,7 +149,7 @@ function commodityExplanation(result:CommodityReport):ResultEvidence {
     const bridge=bridgeDate&&precision.bridgeForecast!==null
         ?' Shares in a gold-backed fund (GLD) supplied a newer reading on '+bridgeDate+'. Applying the fund’s price change since the last full month to the gold benchmark gives '+usd(precision.bridgeForecast)+' per troy ounce. The forecast gives that update and the estimate from monthly patterns equal weight.'
         :'';
-    const confidenceCheck='To allow for a run of good or bad months, the model also repeated the test by sampling groups of six consecutive forecasts. It shows the outer ends of those results and a standard 95% interval for the historical hit rate, rounded out to whole percentages. The interval estimates reliability under similar conditions.';
+    const confidenceCheck='To allow for a run of good or bad months, the model also repeated the test by sampling groups of six consecutive forecasts. It shows the outer ends of those results and a standard 95% interval for the historical hit rate, rounded out to whole percentages.';
     const dynamics=precision.entDynamics;
     const samePrice=dynamics&&usd(precision.noStructureEstimate)===usd(precision.estimate);
     const priceEffect=!dynamics?'':samePrice?'Removing the ENT calculation gave the same central price, '+usd(precision.estimate)+'.':'Removing the ENT calculation gave a central price of '+usd(precision.noStructureEstimate)+', compared with '+usd(precision.estimate)+' for the full model.';

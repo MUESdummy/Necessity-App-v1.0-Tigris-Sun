@@ -49,7 +49,7 @@ function reading(html) {
     const after=html.slice(end);
     assert.match(html.slice(start,end),/<small>A black swan is a rare, unexpected event with a large impact\./);
     assert.equal(html.split('Research proof of concept. Do not use this forecast for investment decisions or betting.').length-1,1,'Every result carries one research-use notice');
-    assert.doesNotMatch(html.slice(0,start),/How was this calculated|Why this result|How reliable is this range|Economic and newspaper context/);
+    assert.doesNotMatch(html.slice(0,start),/How was this calculated|Why this result|How often did earlier ranges|Economic and newspaper context/);
     assert.doesNotMatch(after,/In plain language/);
     return html.slice(start,end);
 }
@@ -354,6 +354,10 @@ test('a narrow scenario that missed more than it hit explains that outcome upfro
     const html=render(PriceOutlook,{period:'January 2027',range:'$50 to $55',reading:'Estimate',coverage:{low:8,high:26,hits:12,count:76}});
     assert.match(html,/outside the range was more common/);
     assert.match(html,/12 times and missed 64 times/);
+    assert.match(html,/<strong>In 76 earlier tests,[^<]*12 times and missed 64 times\.<\/strong>/);
+    assert.match(html,/95% interval for the historical hit rate is 8% to 26%/);
+    assert.match(html,/similar periods can make the uncertainty wider/i);
+    assert.doesNotMatch(html,/could land inside their forecast range/);
     const untested=render(PriceOutlook,{period:'January 2027',range:'$50 to $55',reading:'Untested range'});
     assert.doesNotMatch(untested,/markets|%|similar market conditions/);
 });
@@ -365,13 +369,13 @@ test('older statistical receipts distinguish their simulation coverage from test
         backtest:{modelErrorPercent:4,baselineErrorPercent:5,toleranceHits:5,intervalHits:6,cases:Array(7).fill({})}};
     const archived=render(TrialResult,{forecast:{...source,historyUrl:'https://api.kraken.com/0/public/OHLC?pair=ETHUSD&interval=1440'},walletContext:'Wallet balance',onMethod(){}});
     assert.match(archived,/ETH\/USD · Kraken · 12 calendar days/);
-    assert.match(archived,/In plain language[\s\S]*Market and forecast details[\s\S]*Wallet balance[\s\S]*How reliable is this range/);
+    assert.match(archived,/In plain language[\s\S]*Market and forecast details[\s\S]*Wallet balance[\s\S]*How often did earlier ranges/);
     assert.match(reading(archived),/below the starting price/);
     assert.match(archived,/95% of its simulated outcomes/);
     assert.match(archived,/6 times and missed 1 time/);
     const missing=render(TrialResult,{forecast:{...source,backtest:{...source.backtest,intervalHits:undefined}},onMethod(){}});
     assert.match(missing,/no range hit count/);
-    assert.doesNotMatch(missing,/6 times|How reliable is this range/);
+    assert.doesNotMatch(missing,/6 times|How often did earlier ranges/);
 });
 
 test('the method for a saved price-only trial describes its original inputs and replay',()=>{
