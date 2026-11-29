@@ -2,7 +2,7 @@
 // Replays the dated sources. Finance and event scores retain their own audit dates.
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
-import finance from '../public/validation/market-accuracy-2026-11-29.json' with {type:'json'};
+import finance from '../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
 import events from '../public/validation/event-accuracy.json' with {type:'json'};
 import pinkSheet from '../public/validation/commodity-pink-sheet-2026-10.json' with {type:'json'};
 import goldRates from '../public/validation/gold-monthly-macro.json' with {type:'json'};
@@ -58,7 +58,7 @@ const solar=forecastSunspots(attachRadio(parseSunspotCSV(spots.text,now),flux.te
 if(solar.flux===null)throw Error('The latest radio observation could not be matched to the sunspot record.');
 const evidence={
     checked:now.toISOString().slice(0,10),
-    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-2026-11-29.json',scored:scored.length,
+    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-2026-11-29-expanded.json',scored:scored.length,
         offered:Object.keys(finance.options).length,
         lowerPointErrorThanMatched:scored.filter(row=>row.pointMapePercent<row.matchedMapePercent).length,
         lowerPointErrorThanUnchanged:scored.filter(row=>row.pointMapePercent<row.noChangeMapePercent).length,

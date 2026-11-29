@@ -2,18 +2,20 @@ import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, 
 import type { EntForecast } from '../core/ent-forecast';
 import { isMarket, type Market } from '../core/forecast-markets';
 import { outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
+import { lockCopperPanel } from '../core/copper-audit';
 import { DAY } from '../core/trial';
 import { getJSON } from './ent-data';
 import { gatherCopperPanel } from './ent-trial';
 import { db } from './db';
 import { HttpError,rateLimit } from './http';
 import { emailOwnerKey, legacyEmailOwnerKey, normalizedEmail, accountEmail, findEmailAccount, prepareAccountEmail } from './email-session';
+import { ensureProgressSchedules } from './progress-schedule';
 import { mailReady } from './mail';
 import { issueSQL,settleSQL,resultMailSQL } from './demo-sql';
 import { walletJobs, walletJobsStatement } from './demo-research';
 
 type Visitor={userId:string; email:string};
-type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';policy:string;payload:string;matures_at:number;confirmed_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null;notice_id:string|null;ready_notice_id:string|null;ready_sent_at:number|null};
+type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';policy:string;payload:string;matures_at:number;confirmed_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null;notice_id:string|null;ready_notice_id:string|null;ready_sent_at:number|null;attempted:number;ready_attempted:number};
 
 function canonicalEmail(v:Visitor) {
     const email=normalizedEmail(v.email);
@@ -75,9 +77,12 @@ export async function walletBalance(v:Visitor) {
 export async function wallet(v:Visitor,page=0) {
     if(!Number.isSafeInteger(page)||page<0||!Number.isSafeInteger(page*24))throw new HttpError(400,'Choose a valid wallet history page.');
     const email=canonicalEmail(v),ready=mailReady(),d=db();
-    const receipts=d.prepare(`SELECT f.id,f.instrument,f.status,f.policy,f.payload,f.confirmed_at,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id,r.id AS ready_notice_id,r.sent_at AS ready_sent_at
+    const receipts=d.prepare(`SELECT f.id,f.instrument,f.status,f.policy,f.payload,f.confirmed_at,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id,r.id AS ready_notice_id,r.sent_at AS ready_sent_at,
+        m_attempt.notice_id IS NOT NULL AS attempted,r_attempt.notice_id IS NOT NULL AS ready_attempted
         FROM demo_forecasts f LEFT JOIN demo_mail m ON m.forecast_id=f.id AND m.kind=CASE f.status WHEN 'held' THEN 'reminder' ELSE 'result' END
         LEFT JOIN demo_research_mail r ON r.forecast_id=f.id
+        LEFT JOIN notice_dispatch_attempts m_attempt ON m_attempt.notice_id=m.id AND m_attempt.user_id=f.user_id
+        LEFT JOIN notice_dispatch_attempts r_attempt ON r_attempt.notice_id=r.id AND r_attempt.user_id=f.user_id
         WHERE f.user_id=? AND (f.policy NOT LIKE 'demo-copper-research-%/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=f.id AND j.state='ready')) ORDER BY (f.status='held') DESC,f.confirmed_at DESC,f.id DESC LIMIT 25 OFFSET ?`).bind(v.userId,page*24);
     // Read balances and visible activity in the same database snapshot across settlements.
     const [totals,history,jobs]=await d.batch([walletTotalsStatement(v.userId),receipts,walletJobsStatement(v.userId,page*24)]);
@@ -91,8 +96,8 @@ export async function wallet(v:Visitor,page=0) {
             policyVersion:r.policy, usesResearchTerms:research,usesScoreTerms:usesScoreTerms(r.policy),realizedScore:observed!=null&&Number.isFinite(forecast.estimate)&&forecast.estimate>0&&Number.isFinite(observed)&&observed>0?realizedPriceScore(forecast.estimate,observed):null,settlementReason:observed==null?null:research?copperSettlementReason(r.policy,forecast,observed):
                 r.status==='refunded'?'outside_tolerance':'met_terms',
             readyEmailStatus:!research?null:!r.ready_notice_id?'wallet_only':r.ready_sent_at!=null?'sent':
-                r.status!=='held'?null:ready?'queued':'not_configured',
-            emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':ready?'queued':'not_configured'};
+                r.status!=='held'?null:r.ready_attempted?'unconfirmed':ready?'queued':'not_configured',
+            emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':r.attempted?'unconfirmed':ready?'queued':'not_configured'};
     })};
 }
 export async function quote(v:Visitor,instrument:unknown) {
@@ -112,7 +117,7 @@ export async function quote(v:Visitor,instrument:unknown) {
     // No pre-confirmation client access to the predicted price or signed snapshot.
     const review={id:f.id,instrument,...g,expiresAt,policyVersion:COPPER_RESEARCH_POLICY,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
     if(!g.eligible)return review;
-    const packed=JSON.stringify(panel);
+    const packed=JSON.stringify({...panel,auditLock:await lockCopperPanel(panel)});
     if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');
     const d=db();
     const [,saved]=await d.batch([
@@ -136,14 +141,19 @@ export async function confirm(v:Visitor,id:unknown,delivery:unknown) {
         throw new HttpError(503,'Email delivery is unavailable. Choose wallet only to continue. No copper was locked.');
     await d.batch([
         d.prepare(issueSQL).bind(now,delivery,v.userId,id,COPPER_RESEARCH_POLICY,now,now),
-        d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at,inputs)
+        d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at,inputs,progress)
             SELECT f.id,f.user_id,f.instrument,CAST(json_extract(f.payload,'$.referenceAt') AS INTEGER),f.matures_at,?,f.confirmed_at,
-                CASE WHEN json_type(q.payload,'$.rows')='array' THEN q.payload END
+                CASE WHEN json_type(q.payload,'$.rows')='array' THEN q.payload END,
+                CASE WHEN json_type(q.payload,'$.auditLock')='object' THEN json_object('lock',json_extract(q.payload,'$.auditLock'),'groups',json('[]')) END
             FROM demo_forecasts f LEFT JOIN demo_pending_quotes q ON q.id=f.id AND q.user_id=f.user_id
             WHERE f.id=? AND f.user_id=? AND f.policy=? AND f.status='held'`).bind(delivery,id,v.userId,COPPER_RESEARCH_POLICY+'/'+delivery),
         d.prepare('DELETE FROM demo_pending_quotes WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM demo_research_jobs WHERE id=? AND user_id=?)').bind(id,v.userId,id,v.userId),
     ]);
     if(!await owned())throw new HttpError(409,'This quote expired, did not meet the 70% historical requirement, was already issued for this target, or has no copper available. No additional copper was locked.');
+    if(delivery==='email'){
+        // The reservation is already committed. A sender tick repairs an interrupted reminder setup.
+        await ensureProgressSchedules(d,now,50,v.userId).catch(()=>console.error('Progress reminder setup deferred'));
+    }
 }
 /** Verify only the original venue and UTC close. Data outages leave the hold
  * unchanged and postpone the next retry so an unavailable market cannot block others. */

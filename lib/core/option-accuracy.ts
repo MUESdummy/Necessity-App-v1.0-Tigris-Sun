@@ -1,9 +1,11 @@
-import current from '../../public/validation/market-accuracy-2026-11-29.json' with { type: 'json' };
+import current from '../../public/validation/market-accuracy-2026-11-29-expanded.json' with { type: 'json' };
 import archive from '../../public/validation/option-accuracy.json' with { type: 'json' };
+
+export const publicFinanceCodeHash=current.financeCodeHash;
 
 type Liquidity = { medianDailyNotionalUSD:number; minimumUSD:number; checkedOn?:string; provider?:string };
 type Measurement =
-    | {metric:'range-coverage';hits:number;cases:number;through?:string;liquidity?:Liquidity}
+    | {metric:'range-coverage';hits:number;cases:number;jointHits?:number;through?:string;liquidity?:Liquidity}
     | {metric:'unavailable';reason:string;liquidity?:Liquidity}
     | {metric:'weekly-count-mae'};
 
@@ -13,7 +15,9 @@ function measurement(snapshot:{options:Record<string,unknown>},id:string){
 export function getOptionAccuracy(id:string):string {
     const measured=measurement(current,id);
     if(measured?.metric==='range-coverage'){
-        return `The closing price landed inside the predicted range in ${measured.hits} of ${measured.cases} earlier tests. Checked ${current.checkedOn}.`;
+        const joint=measured.jointHits;
+        const copper=joint===undefined?'':` In ${joint} of those ${measured.cases} tests the close was also within 12% of the estimate.`;
+        return `The closing price landed inside the predicted range in ${measured.hits} of ${measured.cases} earlier tests.${copper} Checked ${current.checkedOn}.`;
     }
     if(measured?.metric==='unavailable'){
         return `No current-model score on ${current.checkedOn}. ${measured.reason}`;

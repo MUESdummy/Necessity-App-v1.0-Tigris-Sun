@@ -3,8 +3,11 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { closeLabel, horizonLabel } from './market-interests';
 import { NotificationPreferences } from './notification-preferences';
+import { CopperAuditResult } from './copper-audit';
+import {HeldMarketUpdate} from './held-market-update';
 import { Coin } from './brand';
 import { meccaTime } from '@/lib/core/predictions';
+import { priceWindow } from '@/lib/core/forecast-window';
 import { MARKETS, marketPrice, type Market } from '@/lib/core/forecast-markets';
 import type { wallet, quote } from '@/lib/server/demo-wallet';
 
@@ -69,6 +72,17 @@ function CopperDialog({title,children,actions}:{title:string;children:ReactNode;
     </dialog>;
 }
 
+function OutcomeDate({symbol,cutoff}:{symbol:Market;cutoff:number}){
+    const window=priceWindow(symbol,cutoff);
+    return <><div className="copper-outcome-date"><dt>{window.closingSession?'Expected outcome or copper return · verification cutoff':'Target close · expected outcome or copper return'}</dt>
+        <dd><strong><time dateTime={new Date(cutoff).toISOString()}>{window.time}</time></strong></dd></div>
+        {window.closingSession&&<div><dt>Target close · trading session</dt><dd><strong>{window.closingSession}</strong></dd></div>}</>;
+}
+
+function OutcomeTerms(){
+    return <p>If research cannot issue a forecast, your copper returns early. Once the source publishes the closing price, a price accuracy score of <strong>70% or higher uses the copper</strong>. <strong>Below 70%, it returns</strong> to your wallet. If the close is unavailable, your copper stays reserved until it can be verified.</p>;
+}
+
 export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,error=''}:{quote:DemoQuote|null;instrument:Market;wallet:DemoWallet;onConfirm:(mode:Delivery)=>void;onReset:()=>void;busy:boolean;error?:string|Error}){
     const [mode,setMode]=useState<Delivery>('wallet');
     const delivery=wallet.mailReady?mode:'wallet';
@@ -88,13 +102,13 @@ export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,er
         {!q&&!error&&<p role="status">Checking this market and its closing date. Your copper stays available until you confirm.</p>}
         {q&&<>
             {!expired&&<dl className="copper-window"><div><dt>Forecast starts at the reference close</dt><dd>{closeLabel(symbol,q.referenceAt)}</dd></div>
-                <div><dt>Target close</dt><dd>{closeLabel(symbol,q.maturesAt)}</dd></div></dl>}
+                <OutcomeDate symbol={symbol} cutoff={q.maturesAt}/></dl>}
             {!eligible?<p role="status">{hasJointCheck?'This market fell below the 70% historical minimum.':'The full historical check is unavailable.'} No copper was reserved.</p>:
              expired?<p role="status">This check expired. Go back to request a fresh closing date.</p>:
              wallet.available<1?<p role="status">You have no copper available to reserve.</p>:
              <><p>Confirming reserves <strong>1 copper</strong>. Your available balance will change from <strong className="copper-available">{wallet.available}</strong> to <strong className="copper-available">{wallet.available-1}</strong>.</p>
                 <p>Research starts when you confirm and takes at least 10 minutes of active work. Once it starts, you cannot undo this reservation.</p>
-                <p>If research cannot issue a forecast, your copper returns. At the verified close, a price accuracy score of 70% or higher uses the copper. Below 70%, it returns. If the close is unavailable, the copper stays reserved.</p>
+                <OutcomeTerms/>
                 {wallet.mailReady&&<fieldset className="delivery-options" disabled={busy}><legend>Updates</legend>
                     <label><input type="radio" name="delivery" value="wallet" checked={mode==='wallet'} onChange={()=>setMode('wallet')}/> Wallet only</label>
                     <label><input type="radio" name="delivery" value="email" checked={mode==='email'} onChange={()=>setMode('email')}/> Apply my wallet email preferences</label>
@@ -116,27 +130,35 @@ export function CopperReserved({item,wallet,onDone}:{item:DemoWallet['jobs'][num
     const reserved=item.status==='researching'||item.status==='held';
     const returned=item.status==='released'||item.status==='refunded';
     const startedAt='startedAt' in item?item.startedAt:item.confirmedAt;
+    const settledAt='releasedAt' in item?item.releasedAt:item.settledAt;
     return <CopperDialog title={reserved?'Copper reserved':returned?'Copper returned':'Copper used'} actions={<Button type="button" onClick={onDone}>View my predictions</Button>}>
         <p className="copper-receipt-balance"><strong>{reserved?'1 copper reserved for this prediction':returned?'1 copper returned':'1 copper used'} · <span className="copper-available">{wallet.available} available</span></strong></p>
         <p><strong>{MARKETS[item.instrument]} · {item.instrument}</strong> · {horizonLabel(item.instrument)}</p>
         <dl className="copper-window"><div><dt>Research started</dt><dd>{meccaTime(startedAt)}</dd></div>
-            <div><dt>Target close</dt><dd>{closeLabel(item.instrument,item.maturesAt)}</dd></div></dl>
-        {reserved&&<ClosingCountdown cutoff={item.maturesAt}/>}
+            {reserved?<OutcomeDate symbol={item.instrument} cutoff={item.maturesAt}/>:<div><dt>{returned?'Copper returned':'Copper used'}</dt><dd><strong>{meccaTime(settledAt)}</strong></dd></div>}</dl>
+        {reserved&&<><ClosingCountdown cutoff={item.maturesAt}/><OutcomeTerms/></>}
         <p>{item.status==='researching'?'Research takes at least 10 minutes of active work. You can leave and reopen Previous predictions to check progress and read the forecast.':item.status==='held'?'Your forecast is ready in Previous predictions. Your copper stays reserved until the closing price is verified.':'Open Previous predictions to review the outcome.'}</p>
     </CopperDialog>;
 }
 
 export function CopperJobCard({job}:{job:DemoWallet['jobs'][number]}){
     const released=job.status==='released';
+    async function downloadAudit(){
+        const {downloadBlob}=await import('@/lib/client/export-pdf');
+        const record={id:job.id,instrument:job.instrument,startedAt:job.startedAt,releasedAt:job.releasedAt,maturesAt:job.maturesAt,reason:job.reason,audit:job.audit};
+        downloadBlob(JSON.stringify(record,null,2),`necessity-copper-${job.instrument.toLowerCase()}-${job.id}-audit.json`,'application/json');
+    }
     return <article className="prediction-card" aria-label={MARKETS[job.instrument]+' copper research'}>
         <div className="section-label"><span>{job.instrument} · {horizonLabel(job.instrument)}</span><span className="status-pill">{released?'Copper returned':'Research in progress'}</span></div>
         <h3>{MARKETS[job.instrument]}</h3>
-        {released?<p>{job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
+        {released?<p>{job.audit?'One copper was returned to your available balance.':job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
         <><p><strong>{researchDuration(job.activeResearchMs)}</strong> of active research recorded. The minimum is {Math.ceil(job.minimumResearchMs/60000)} minutes.</p>
             <p>Minimum active research remaining: {researchDuration(Math.max(0,job.minimumResearchMs-job.activeResearchMs))}. Progress updates after a block of work is saved.</p>
             <ClosingCountdown cutoff={job.maturesAt}/>
+            <HeldMarketUpdate instrument={job.instrument} referenceAt={job.referenceAt} referencePrice={job.referencePrice} venue={job.venue} maturesAt={job.maturesAt}/>
             <p>{job.completedChecks} {job.completedChecks===1?'check':'checks'} completed. One copper is reserved.</p>
             <p>The finished reading appears here in <strong>Previous predictions</strong>. You can leave and sign in again.{job.delivery==='email'?' Your wallet email preferences apply to this request.':''}</p></>}
+        {released&&job.audit&&<><CopperAuditResult audit={job.audit}/><button type="button" className="text-action" onClick={downloadAudit}>Download research audit</button></>}
         <p className="muted-note">Research started {meccaTime(job.startedAt)}.<br/>Target close: {closeLabel(job.instrument,job.maturesAt)}</p>
     </article>;
 }
@@ -175,6 +197,7 @@ export function CopperEvidence({forecast}:{forecast:DemoReceipt['forecast']}){
     const low=Math.min(...alternatives.map(group=>group.lowCenter)),high=Math.max(...alternatives.map(group=>group.highCenter));
     return <section className="receipt-status" aria-label="Copper research evidence">
         <h2>What the extra research found</h2>
+        {evidence.audit&&<CopperAuditResult audit={evidence.audit}/>}
         <p>Necessity recorded <strong>{researchDuration(evidence.activeResearchMs)}</strong> of research and completed {evidence.completedChecks} checks using evidence frozen at {meccaTime(evidence.evidenceAt)}.</p>
         {alternatives.length>0&&<p>The full model estimated <strong>{price(forecast.estimate)}</strong>. With one group of signals set to neutral at a time, the central estimate {price(low)===price(high)?'was '+price(low):'ranged from '+range(low,high)}. This measures how much those inputs can move the estimate.</p>}
         {evidence.jointHits!=null?<p><strong>{evidence.jointHits} of {records.count} earlier closes met both historical eligibility checks at once.</strong> Each landed inside the forecast range and within 12% of the estimate. At least 70% had to pass before this reading could be issued.</p>:<p>The full model included the close in its range {records.rangeHits} times out of {records.count}. The close was within 12% of the estimate {records.toleranceHits} times.</p>}
@@ -202,6 +225,15 @@ function settlementExplanation(r:DemoReceipt) {
     return 'One copper was returned to your available balance.';
 }
 
+function mailStatusLabel(status:string){
+    switch(status){
+        case 'sent':return 'accepted by the mail provider';
+        case 'queued':return 'queued for sending';
+        case 'unconfirmed':return 'delivery could not be confirmed';
+        default:return 'delivery service unavailable';
+    }
+}
+
 export function ReceiptStatus({item:r}:{item:DemoReceipt}){
     const pending=r.status==='held';
     async function download(){const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(r,null,2),`necessity-copper-${r.instrument.toLowerCase()}-${r.id}.json`,'application/json');}
@@ -210,8 +242,8 @@ export function ReceiptStatus({item:r}:{item:DemoReceipt}){
         <p>{settlementExplanation(r)} {r.observed!=null&&<>Observed close: <strong>{marketPrice(r.instrument,r.observed)}</strong>. </>}{r.sourceUrl&&<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">Price source</a>}</p>}
         {pending&&<ClosingCountdown cutoff={r.maturesAt??r.forecast.maturesAt}/>}
         {r.realizedScore&&<p>Realized price accuracy: <strong>{r.realizedScore.label}</strong>. {r.usesScoreTerms?'The verified closing price is the denominator.':'This earlier receipt settled under its original terms.'}</p>}
-        <p className="muted-note">{pending?'Target close: '+closeLabel(r.instrument,r.maturesAt??r.forecast.maturesAt):'Settled: '+meccaTime(r.settledAt)}<br/>{r.emailStatus==='wallet_only'?'Saved to your wallet.':<>{pending?'Reminder email':'Result email'}: {r.emailStatus==='not_configured'?'delivery service unavailable':r.emailStatus==='sent'?'accepted by the mail provider':'queued for sending'}.</>}</p>
-        {r.readyEmailStatus&&r.readyEmailStatus!=='wallet_only'&&<p className="muted-note">Forecast-ready email: {r.readyEmailStatus==='sent'?'accepted by the mail provider':r.readyEmailStatus==='queued'?'queued for sending':'delivery service unavailable'}.</p>}
+        <p className="muted-note">{pending?'Target close: '+closeLabel(r.instrument,r.maturesAt??r.forecast.maturesAt):'Settled: '+meccaTime(r.settledAt)}<br/>{r.emailStatus==='wallet_only'?'Saved to your wallet.':<>{pending?'Reminder email':'Result email'}: {mailStatusLabel(r.emailStatus)}.</>}</p>
+        {r.readyEmailStatus&&r.readyEmailStatus!=='wallet_only'&&<p className="muted-note">Forecast-ready email: {mailStatusLabel(r.readyEmailStatus)}.</p>}
         <button className="text-action" onClick={download}>Download copper receipt</button>
     </section>;
 }

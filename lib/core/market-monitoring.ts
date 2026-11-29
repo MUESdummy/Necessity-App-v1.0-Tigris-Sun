@@ -1,0 +1,73 @@
+import { isMarket, isListedMarket, type Market } from './forecast-markets.ts';
+import { outcomeVenue } from './forecast-outcome.ts';
+import { isCheckedUSListing, nasdaqHistoryUrl, type PriceCrossCheck } from './nasdaq-close-check.ts';
+import { DEMO_FLOOR } from './demo-policy.ts';
+import { listingReference, shiftListingSession } from './listing-sessions.ts';
+import { DAY } from './trial.ts';
+
+export const marketStatusURL='https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/weather-data/market-status.json';
+export type MarketObservation={
+    instrument:Market;referenceAt:number;referencePrice:number;venue:string;sourceUrl:string;checkedAt:number;
+    barDate:string;state?:string;ratio?:number;threshold?:number;memory?:number;
+};
+export type MarketMeasurement={
+    financeCodeHash:string;hits:number;cases:number;jointHits:number;copperEligible:boolean;through:string;
+    tapeHash:string;receiptHash:string;observation:MarketObservation;sourceConfirmation?:PriceCrossCheck;
+};
+export type MarketStatus={status:'measured'|'unavailable';reason?:string;lastMeasured?:MarketMeasurement};
+export type MarketStatusFeed={schema:1;checkedAt:number;financeCodeHash:string;markets:Partial<Record<Market,MarketStatus>>};
+const hash=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+export async function marketFeedHash(feed:MarketStatusFeed){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(feed)));
+    return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+export function validMeasurement(id:Market,m:MarketMeasurement,at:number){
+    if(!m||!hash(m.financeCodeHash)||!hash(m.receiptHash)||!hash(m.tapeHash)||
+        !Number.isSafeInteger(m.cases)||m.cases<1||!Number.isSafeInteger(m.hits)||m.hits<0||m.hits>m.cases||
+        !Number.isSafeInteger(m.jointHits)||m.jointHits<0||m.jointHits>m.hits||m.copperEligible!==(100*m.jointHits>=DEMO_FLOOR*m.cases)||
+        typeof m.through!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.through))return false;
+    const o=m.observation;
+    if(!o||o.instrument!==id||!Number.isSafeInteger(o.referenceAt)||o.referenceAt<=0||o.referenceAt%DAY!==0||
+        !Number.isSafeInteger(o.checkedAt)||o.checkedAt<o.referenceAt||o.checkedAt>at||
+        !Number.isFinite(o.referencePrice)||o.referencePrice<=0||
+        typeof o.venue!=='string'||typeof o.sourceUrl!=='string'||o.sourceUrl.length>1500||
+        o.barDate!==new Date(o.referenceAt-DAY).toISOString().slice(0,10)||
+        !(Date.parse(m.through)<=o.checkedAt)||
+        outcomeVenue({instrument:id,historyUrl:o.sourceUrl,historyProvider:o.venue})!==o.venue)return false;
+    try{
+        const url=new URL(o.sourceUrl);
+        if(url.username||url.password||url.hash)return false;
+        const anchor=Math.floor(o.checkedAt/DAY)*DAY;
+        if(o.referenceAt!==(isListedMarket(id)?listingReference(id,anchor):anchor))return false;
+        if(isCheckedUSListing(id)){
+            const cross=m.sourceConfirmation,last=o.referenceAt-DAY;
+            if(!cross||cross.source!=='Nasdaq'||cross.url!==nasdaqHistoryUrl(id,last)||cross.sessions!==10||
+                !Number.isFinite(cross.maxDifferenceUsd)||cross.maxDifferenceUsd<0||cross.maxDifferenceUsd>.01)return false;
+            const through=Date.parse(cross.through);
+            if((through!==last&&through!==shiftListingSession('US',last,-1))||
+                Date.parse(cross.from)!==shiftListingSession('US',through,-9))return false;
+        }
+    }catch{return false;}
+    return [o.ratio,o.threshold,o.memory].every(n=>n===undefined||Number.isFinite(n))&&
+        (o.threshold===undefined||o.threshold>0);
+}
+export async function checkedMarketFeed(envelope:{feed:MarketStatusFeed;sha256:string},now:number){
+    const f=envelope?.feed;
+    if(!f||f.schema!==1||!hash(f.financeCodeHash)||!Number.isSafeInteger(f.checkedAt)||f.checkedAt<=0||f.checkedAt>now||
+        !f.markets||typeof f.markets!=='object'||Array.isArray(f.markets)||await marketFeedHash(f)!==envelope.sha256)throw Error('Invalid financial publication.');
+    for(const [id,row] of Object.entries(f.markets)){
+        if(!isMarket(id)||!row||!['measured','unavailable'].includes(row.status)||
+            (row.status==='unavailable'&&(typeof row.reason!=='string'||row.reason.length>240||!row.reason.trim()))||
+            (row.status==='measured'&&(!row.lastMeasured||row.lastMeasured.financeCodeHash!==f.financeCodeHash))||
+            (row.lastMeasured&&!validMeasurement(id,row.lastMeasured,f.checkedAt)))throw Error('Invalid market publication row: '+id);
+    }
+    return f;
+}
+export function currentObservation(id:Market,feed:MarketStatusFeed,now:number){
+    const row=feed.markets[id],o=row?.lastMeasured?.observation;
+    if(!o||row?.status!=='measured'||now<feed.checkedAt||now-feed.checkedAt>24*3600000||now-o.checkedAt>24*3600000)return;
+    const anchor=Math.floor(now/DAY)*DAY;
+    try{if(o.referenceAt!==(isListedMarket(id)?listingReference(id,anchor):anchor))return;}catch{return;}
+    const {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory}=o;
+    return {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory};
+}

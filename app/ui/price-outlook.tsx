@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
 
+import {isListedMarket,listing,listingCurrency,type Market} from '@/lib/core/forecast-markets';
+import {horizonLabel} from './market-interests';
 import type {PublicConsensus} from '@/lib/core/public-consensus';
 import {ConsensusComparison} from './public-consensus';
 import {PlainReading, ResearchDisclaimer} from './plain-reading';
@@ -13,10 +15,11 @@ type PriceOutlookProps = {
     coverage?: Coverage | null;
     comparison?: ReactNode;
     publicConsensus?:PublicConsensus;
+    marketContext?: ReactNode;
     outcome?: 'monthly average' | 'closing price';
 };
 
-export function PriceOutlook({period,range,unit,reading,coverage,comparison,publicConsensus,outcome='closing price'}:PriceOutlookProps) {
+export function PriceOutlook({period,range,unit,reading,coverage,comparison,publicConsensus,marketContext,outcome='closing price'}:PriceOutlookProps) {
     const heading=useId();
     return <>
         <section className="price-outlook" aria-labelledby={heading}>
@@ -25,6 +28,7 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
                 <p className="price-outlook-period">{period}</p>
                 <h3 id={heading}><strong>{range}</strong>{unit&&<span> {unit}</span>}</h3>
             </PlainReading>
+            {marketContext}
             {coverage&&<div className="price-outlook-confidence">
                 <h4>How reliable is this range?</h4>
                 <p><strong>Under similar market conditions, about {coverage.low}% to {coverage.high}% of {outcome==='monthly average'?'monthly averages':'closing prices'} could land inside their forecast range.</strong></p>
@@ -35,4 +39,14 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
         </section>
         <ResearchDisclaimer/>
     </>;
+}
+
+export function PriceMarketContext({symbol,source,reference,referenceLabel,model,children}:{symbol:Market;source?:string|null;reference:string;referenceLabel:string;model:string;children?:ReactNode}){
+    const venue=isListedMarket(symbol)?listing(symbol).venue:source;
+    return <section className="price-market-context" aria-label="Market and forecast details">
+        <span className="status-pill">{model}</span>
+        <p className="market-window-line">{symbol}/{listingCurrency(symbol)} · {venue||'Venue unrecorded'} · {horizonLabel(symbol)}</p>
+        <p className="market-reference">{referenceLabel} · {reference}{isListedMarket(symbol)&&source&&<> · Source: {source}</>}</p>
+        {children}
+    </section>;
 }

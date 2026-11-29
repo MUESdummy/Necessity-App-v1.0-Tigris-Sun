@@ -1,9 +1,10 @@
 /** Curated launch universe; live Kraken product status and history are checked on the server. */
 const ETF_MARKETS = {
     SPY: 'SPDR S&P 500 ETF Trust', QQQ: 'Invesco QQQ Trust', IWM: 'iShares Russell 2000 ETF',
-    GLD: 'SPDR Gold Shares', XLE: 'Energy Select Sector SPDR Fund', TLT: 'iShares 20+ Year Treasury Bond ETF',
+    XLP: 'State Street Consumer Staples Select Sector SPDR ETF', XLV: 'State Street Health Care Select Sector SPDR ETF',
+    IEF: 'iShares 7-10 Year Treasury Bond ETF', GLD: 'SPDR Gold Shares', XLE: 'Energy Select Sector SPDR Fund', TLT: 'iShares 20+ Year Treasury Bond ETF',
 } as const;
-const US_EQUITIES = { AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA' } as const;
+const US_EQUITIES = { AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA', JPM: 'JPMorgan Chase & Co.' } as const;
 const INTERNATIONAL_ETFS = {
     'CSPX.L':'iShares Core S&P 500 UCITS ETF', 'EIMI.L':'iShares Core MSCI Emerging Markets IMI UCITS ETF',
     '2800.HK':'Tracker Fund of Hong Kong', '2828.HK':'Hang Seng China Enterprises Index ETF',

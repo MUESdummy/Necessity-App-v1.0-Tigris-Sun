@@ -189,5 +189,22 @@ try{
     await expect(clean.getByRole('alert')).toContainText('different verified email');
     await openAccount(clean,await signInMail(phone,third),third);
     assert.ok(await findEmailAccount(first));assert.ok(await findEmailAccount(third));assert.equal(sessionCount(),2);
+    await clean.setViewportSize({width:320,height:568});
+    await clean.goto(origin+'/?view=previous');
+    const daily=clean.getByRole('checkbox',{name:'Daily progress while my copper is reserved'});
+    const weekly=clean.getByRole('checkbox',{name:'Weekly reminder about my copper and its closing date'});
+    await expect(daily).not.toBeChecked();await expect(weekly).not.toBeChecked();
+    await daily.check();await expect(daily).toBeChecked();await weekly.check();await expect(weekly).toBeChecked();
+    const time=clean.getByLabel('Preferred progress email time (optional)'),zone=clean.getByLabel('Time zone',{exact:true});
+    await time.fill('09:00');await zone.fill('Asia/Kathmandu');
+    await clean.getByRole('button',{name:'Save preferred time'}).click();
+    await expect(clean.getByRole('button',{name:'Use default timing'})).toBeVisible();
+    await clean.reload();await expect(daily).toBeChecked();await expect(weekly).toBeChecked();
+    await expect(time).toHaveValue('09:00');await expect(zone).toHaveValue('Asia/Kathmandu');
+    const fit=await time.evaluate(el=>{const field=el.closest('fieldset');return field.scrollWidth<=field.clientWidth+1;});assert.equal(fit,true);
+    await clean.getByRole('button',{name:'Use default timing'}).click();await expect(time).toHaveValue('');
+    await weekly.uncheck();await expect(weekly).not.toBeChecked();await daily.uncheck();await expect(daily).not.toBeChecked();
+    await clean.reload();await expect(daily).not.toBeChecked();await expect(weekly).not.toBeChecked();await expect(time).toHaveCount(0);
+    console.log('Passed 320px daily/weekly preference consent, local-time save, reload and withdrawal');
     assert.deepEqual(errors,[]);console.log('Passed closed-address rejection and a different signup on the same network');
 }finally{await browser?.close();await fixtureSite.close();}

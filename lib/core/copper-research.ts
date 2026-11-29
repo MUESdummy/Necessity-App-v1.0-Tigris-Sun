@@ -8,6 +8,7 @@ export type CopperCheck = {family:string|null; center:number; threshold:number; 
 type Group = {family:string|null; runs:number; lowCenter:number; highCenter:number; lowThreshold:number; highThreshold:number; lowHits:number; highHits:number; lowToleranceHits:number; lowJointHits:number; cases:number};
 export type CopperReading = {
     method:'family-neutralization-and-null-replay-v1';
+    audit?:import('./copper-audit.ts').CopperAudit;
     evidenceAt:number;
     sourceEvidenceHash:string;
     jointHits:number;

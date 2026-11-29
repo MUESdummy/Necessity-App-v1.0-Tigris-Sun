@@ -201,6 +201,21 @@ test('the transaction receipt uses the updated wallet balance and actual job sta
     assert.match(receipt('released',2),/1 copper returned · 2 available/);
 });
 
+test('the quote and reserved receipt distinguish the closing session from when copper can settle',()=>{
+    const cutoff=Date.UTC(2026,11,16);
+    const review=renderReview({quote:{...quote,maturesAt:cutoff}});
+    const receipt=render(CopperReserved,{item:{id:'job',instrument:'SPY',status:'researching',startedAt:quote.referenceAt,maturesAt:cutoff},wallet,onDone(){}});
+    for(const html of [review,receipt]){
+        assert.match(html,/<strong><time dateTime="2026-12-16T00:00:00.000Z">[^<]*Wednesday, 16 December 2026[^<]*03:00[^<]*Mecca \(UTC\+03:00\)<\/time><\/strong>/);
+        const plain=html.replace(/<[^>]+>/g,'');
+        assert.match(plain,/trading session on Tuesday, 15 December 2026/);
+        assert.match(plain,/source publishes the closing price/);
+        assert.match(plain,/cannot issue a forecast, your copper returns early/);
+        assert.match(plain,/70% or higher uses the copper.*Below 70%, it returns/);
+        assert.match(plain,/close is unavailable, your copper stays reserved/);
+    }
+});
+
 test('pending research reports measured work and never renders its price',()=>{
     const job={id:'test',instrument:'SPY',startedAt:Date.now(),maturesAt:quote.maturesAt,
         minimumResearchMs:600000,activeResearchMs:73000,completedChecks:2,status:'researching',delivery:'wallet'};
@@ -223,6 +238,21 @@ test('the issued copper receipt shows actual research work and its price sensiti
     for(const fragment of ['10 min 12 sec','4 checks','$104.00','$101.00 to $106.00','Neutralizing dollar','13–15 of 20','14 of 20 earlier closes met both historical eligibility checks at once','14 of 20 passed both conditions together in every replay','lowest 12% score was 15 of 20'])assert.ok(html.includes(fragment),fragment);
     assert.equal(render(CopperEvidence,{forecast:{...forecast,copperResearch:undefined}}),'');
 });
+test('issued and returned copper show the four-stage record, with measurements and a downloadable abstention',()=>{
+    const names=['sources','structure','stress','validation'];
+    const audit={version:1,status:'pass',reason:'All four checks completed.',lock:{version:1,sourceHash:'a'.repeat(64),panelHash:'b'.repeat(64)},
+        stages:names.map((stage,i)=>({stage,status:'pass',detail:'Measured '+stage,metrics:i===3?{heldOutCloses:23}:undefined}))};
+    const copperResearch={startedAt:1,completedAt:601001,evidenceAt:2,activeResearchMs:600000,completedChecks:10,groups:[{family:null,runs:10,lowCenter:103,highCenter:105,lowHits:16,highHits:16,lowToleranceHits:17,lowJointHits:16,cases:23}]};
+    const forecast={instrument:'SPY',estimate:104,backtest:{ent:{count:23,rangeHits:16,toleranceHits:17}},copperResearch};
+    assert.doesNotMatch(render(CopperEvidence,{forecast}),/Four-stage ENT research audit/);
+    const issued=render(CopperEvidence,{forecast:{...forecast,copperResearch:{...copperResearch,audit}}});
+    for(const fragment of ['Source and time integrity','Structural threshold and memory','Cross-field stress tests','Chronological validation and controls','Held-out closes','23','a'.repeat(64),'b'.repeat(64)])assert.ok(issued.includes(fragment),fragment);
+    assert.equal((issued.match(/· Passed/g)||[]).length,4);
+    const job={id:'closed',instrument:'SPY',startedAt:1,maturesAt:quote.maturesAt,releasedAt:2,status:'released',delivery:'wallet',reason:'Incomplete source data.'};
+    assert.doesNotMatch(render(CopperJobCard,{job}),/Download research audit/);
+    const returned=render(CopperJobCard,{job:{...job,audit:{...audit,status:'abstain',reason:'Source records differed.',stages:names.map((stage,i)=>({stage,status:i?'not-run':'abstain',detail:'Incomplete'}))}}});
+    for(const fragment of ['Source records differed.','Source and time integrity · Withheld','Chronological validation and controls · Not completed','Download research audit'])assert.ok(returned.includes(fragment),fragment);
+});
 test('settlement shows the issued rule and keeps older wallet contracts accurate',()=>{
     const item={id:'test',instrument:'SPY',forecast:{maturesAt:quote.maturesAt},status:'refunded',
         settledAt:Date.now(),observed:110,sourceUrl:null,emailStatus:'wallet_only',readyEmailStatus:'wallet_only',
@@ -233,6 +263,15 @@ test('settlement shows the issued rule and keeps older wallet contracts accurate
     const old=render(ReceiptStatus,{item:{...item,usesResearchTerms:false,settlementReason:null}});
     assert.match(old,/±12%/);
     assert.doesNotMatch(old,/outside the published price range/);
+});
+
+test('the receipt distinguishes terminal unconfirmed email from queued or accepted delivery',()=>{
+    const item={id:'mail-state',instrument:'ETH',forecast:{maturesAt:quote.maturesAt},status:'refunded',settledAt:Date.now(),usesScoreTerms:true};
+    for(const [status,expected] of [['unconfirmed','delivery could not be confirmed'],['queued','queued for sending'],['sent','accepted by the mail provider']]){
+        const text=render(ReceiptStatus,{item:{...item,emailStatus:status,readyEmailStatus:status}}).replace(/<[^>]+>/g,'');
+        assert.ok(text.includes('Result email: '+expected));
+        assert.ok(text.includes('Forecast-ready email: '+expected));
+    }
 });
 
 test('each collectible picker has a separate text label linked to its select',()=>{
@@ -324,7 +363,9 @@ test('older statistical receipts distinguish their simulation coverage from test
     const source={instrument:'ETH',estimate:3200,lower:2900,upper:3500,referencePrice:3300,
         issuedAt:Date.UTC(2026,10,28),maturesAt:Date.UTC(2026,11,10),
         backtest:{modelErrorPercent:4,baselineErrorPercent:5,toleranceHits:5,intervalHits:6,cases:Array(7).fill({})}};
-    const archived=render(TrialResult,{forecast:source,onMethod(){}});
+    const archived=render(TrialResult,{forecast:{...source,historyUrl:'https://api.kraken.com/0/public/OHLC?pair=ETHUSD&interval=1440'},walletContext:'Wallet balance',onMethod(){}});
+    assert.match(archived,/ETH\/USD · Kraken · 12 calendar days/);
+    assert.match(archived,/In plain language[\s\S]*Market and forecast details[\s\S]*Wallet balance[\s\S]*How reliable is this range/);
     assert.match(reading(archived),/below the starting price/);
     assert.match(archived,/95% of its simulated outcomes/);
     assert.match(archived,/6 times and missed 1 time/);

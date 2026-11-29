@@ -14,6 +14,7 @@ if (!flags.includes('--capture')) replay.seal();
 const {enroll, quote, confirm, wallet, settleDue} = await import('../../lib/server/demo-wallet.ts');
 const {advanceCopperResearch} = await import('../../lib/server/demo-research.ts');
 const {MIN_COPPER_RESEARCH_MS} = await import('../../lib/core/copper-research.ts');
+const {sha256} = await import('../../lib/core/analysis.ts');
 const visitor = {userId:'isolated-clock-check', email:'clock-check@example.invalid'};
 await enroll(visitor);
 const selected = await quote(visitor, symbol);
@@ -47,6 +48,15 @@ while (performance.now() - start < 15 * 60_000) {
         assert.equal(receipt.maturesAt, selected.maturesAt);
         assert.equal(receipt.id, selected.id);
         assert.deepEqual([state.available, state.held, state.jobs.length, state.forecasts.length], [1, 1, 0, 1]);
+        const audit=receipt.copperResearch.audit;
+        assert.equal(audit?.status,'pass');
+        assert.equal(audit.lock.sourceHash,receipt.copperResearch.sourceEvidenceHash);
+        const {evidenceHash,...signedFields}=receipt;
+        assert.equal(await sha256(signedFields),evidenceHash);
+        assert.deepEqual(audit.stages.map(stage=>[stage.stage,stage.status]),[
+            ['sources','pass'],['structure','pass'],['stress','pass'],['validation','pass'],
+        ]);
+        console.log(JSON.stringify({symbol,audit,sourceEvidenceHash:receipt.copperResearch.sourceEvidenceHash}));
         assert.equal(receipt.copperResearch.groups.reduce((n, group) => n + group.runs, 0), checks);
         const full = receipt.copperResearch.groups.find(group => group.family === null);
         assert.ok(full && 100 * full.lowJointHits >= 70 * full.cases);
@@ -57,7 +67,7 @@ while (performance.now() - start < 15 * 60_000) {
     if (step.released) {
         assert.deepEqual([state.available, state.held, state.returnedBeforeIssue, state.forecasts.length], [2, 0, 1, 0]);
         assert.equal(state.jobs[0].status, 'released');
-        console.log(JSON.stringify({reason:state.jobs[0].reason}));
+        console.log(JSON.stringify({reason:state.jobs[0].reason,audit:state.jobs[0].audit}));
         terminal = true;
         break;
     }

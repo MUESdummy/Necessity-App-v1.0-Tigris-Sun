@@ -47,6 +47,11 @@ const hook=registerHooks({resolve(spec,ctx,next){
     if(spec==='@/lib/server/trial')return mock('export const session=async()=>({row:globalThis.__walletTest.legacy});');
     if(spec==='@/lib/server/ent-trial')return mock('export const trialRun=async()=>globalThis.__walletTest.legacyEnt;');
     if(spec==='./ent-trial')return mock('export const computeEntForecast=async m=>globalThis.__walletTest.model(m); export const gatherCopperPanel=async m=>globalThis.__walletTest.gather(m);');
+    // The transaction fixtures supply invented model rows. The audit's full numerical replay is exercised in ent-forecast.test.mjs.
+    if(spec==='../core/copper-audit'&&ctx.parentURL?.endsWith('/lib/server/demo-research.ts'))return mock(`export {abstainCopperAudit} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-audit.ts').href)};
+        import {auditCopperSources as realSources} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-audit.ts').href)};
+        export const auditCopperSources=async(...args)=>globalThis.__walletTest.realAuditSources?realSources(...args):({stage:'sources',status:'pass',detail:'Synthetic source fixture.'});
+        export const auditCopperReading=async(panel,lock,window,groups)=>({version:1,status:'pass',lock,reason:'Transaction fixture.',stages:[]});`);
     if(spec==='../core/copper-research')return mock(`export {MIN_COPPER_RESEARCH_MS,recordCopperCheck} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-research.ts').href)};export const runCopperCheck=(p,i)=>globalThis.__walletTest.check(p,i);`);
     if(spec==='./ent-data')return mock('export const getJSON=async url=>globalThis.__walletTest.feed(url);');
     if(spec==='./http'||spec==='@/lib/server/http')return {url:pathToFileURL(root+'lib/server/http.ts').href,shortCircuit:true};
@@ -127,6 +132,12 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
         assert.equal(progress.forecasts.length,2);assert.deepEqual(progress.jobs,[]);
         assert.ok(progress.forecasts.every(item=>item.forecast.copperResearch.activeResearchMs>=600000));
         assert.ok(progress.forecasts.every(item=>item.forecast.id===item.id));
+        const {sha256}=await import('../lib/core/analysis.ts');
+        for(const {forecast:{evidenceHash,...signedFields}} of progress.forecasts){
+            assert.equal(evidenceHash,await sha256(signedFields));
+            if(signedFields.id===q1.id)assert.equal(signedFields.copperResearch.audit,undefined);
+            else assert.equal(signedFields.copperResearch.audit.lock.sourceHash,signedFields.copperResearch.sourceEvidenceHash);
+        }
         assert.equal(progress.forecasts.find(f=>f.id===q1.id).emailStatus,'wallet_only');
         assert.equal(db.prepare("select count(*) n from demo_research_mail").get().n,1);
         harness.clock=null;
@@ -474,6 +485,12 @@ test('a scheduled maintenance run advances a closed-tab wallet and returns aggre
         assert.equal(transport.mock.callCount(),0);
         assert.ok(!JSON.stringify(report).includes(user.userId)&&!JSON.stringify(report).includes(q.id));
         const status=await workerStatus();assert.equal(status.recent,true);
+        assert.equal(status.expectedIntervalMs,12*3600000);
+        const clock=t.mock.method(Date,'now',()=>status.lastAttemptAt+12*3600000);
+        assert.equal((await workerStatus()).recent,true);
+        clock.mock.mockImplementation(()=>status.lastAttemptAt+13*3600000);
+        assert.equal((await workerStatus()).recent,false);
+        clock.mock.restore();
         assert.equal((await send({action:'run',ticket})).status,403);
         harness.user=user;
         const resumed=await (await readWallet()).json();
@@ -593,7 +610,7 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
             assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
         }
         // Older reservations predate the ability to keep the original market panel.
-        db.prepare('UPDATE demo_research_jobs SET inputs=NULL WHERE user_id=?').run(user.userId);
+        db.prepare('UPDATE demo_research_jobs SET inputs=NULL,progress=NULL WHERE user_id=?').run(user.userId);
         gathers=0;
         const first=await advanceCopperResearch(user.userId);
         assert.deepEqual([first.advanced,first.pending,first.runnable,gathers],[1,2,2,1]);
@@ -614,6 +631,45 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
         assert.ok(rows().every(r=>r.checks>0));assert.equal(gathers,2);
     }finally{
         Date.now=dateNow;harness.gather=gather;harness.check=check;
+        db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('failed copper source audit returns the token and keeps the four-stage abstention after deleting frozen inputs',async()=>{
+    const user={userId:'audit-release',email:'audit-release@example.invalid'};
+    harness.user=user;harness.score=14;harness.realAuditSources=true;
+    try{
+        await post({action:'enroll',...accept});
+        const [status,q]=await tickQuote('BTC');assert.equal(status,200);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
+        const result=(await post({action:'advance'}))[1];
+        assert.deepEqual([result.available,result.held,result.returnedBeforeIssue,result.forecasts.length],[2,0,1,0]);
+        const job=result.jobs.find(j=>j.id===q.id);
+        assert.equal(job.audit.status,'abstain');
+        assert.deepEqual(job.audit.stages.map(s=>s.status),['abstain','not-run','not-run','not-run']);
+        assert.match(job.audit.stages[0].detail,/frozen source receipt/);
+        assert.match(job.audit.lock.panelHash,/^[a-f0-9]{64}$/);
+        assert.equal(db.prepare('SELECT inputs FROM demo_research_jobs WHERE id=?').get(q.id).inputs,null);
+        assert.deepEqual((await (await readWallet()).json()).jobs[0].audit,job.audit);
+    }finally{
+        delete harness.realAuditSources;
+        db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('loss of a new research checkpoint cannot silently downgrade a confirmed hold to an older unaudited job',async()=>{
+    const user={userId:'audit-checkpoint',email:'audit-checkpoint@example.invalid'};
+    harness.user=user;harness.score=14;
+    try{
+        await post({action:'enroll',...accept});
+        const [status,q]=await tickQuote('BTC');assert.equal(status,200);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
+        db.prepare('UPDATE demo_research_jobs SET progress=NULL WHERE id=?').run(q.id);
+        const result=(await post({action:'advance'}))[1];
+        assert.deepEqual([result.available,result.held,result.forecasts.length],[2,0,0]);
+        assert.match(result.jobs[0].audit.reason,/checkpoint/);
+        assert.deepEqual(result.jobs[0].audit.stages.map(s=>s.status),['abstain','not-run','not-run','not-run']);
+    }finally{
         db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
     }
 });

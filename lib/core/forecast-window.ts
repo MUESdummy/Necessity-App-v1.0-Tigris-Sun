@@ -26,9 +26,10 @@ export function fullTime(at:number,timeZone='UTC') {
 export function priceWindow(symbol:Market,cutoff:number) {
     const listed=isListedMarket(symbol);
     const session=fullDate(new Date(cutoff-DAY).toISOString().slice(0,10));
-    return {time:fullTime(cutoff,'Asia/Riyadh'),at:cutoff,
+    const closingSession=listed?listing(symbol).venue+' trading session on '+session:null;
+    return {time:fullTime(cutoff,'Asia/Riyadh'),at:cutoff,closingSession,
         label:listed?'Closing price verification cutoff':'Daily closing price cutoff',
-        detail:listed?listing(symbol).venue+' trading session on '+session+'. Verification can follow once the closing price is published.':
+        detail:closingSession?closingSession+'. Verification can follow once the closing price is published.':
             'The 12-calendar-day forecast ends at the close of the exchange’s UTC day.'};
 }
 

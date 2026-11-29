@@ -1,3 +1,4 @@
+import type {PriceCrossCheck} from './nasdaq-close-check.ts';
 import type { CopperReading } from './copper-research.ts';
 import { HORIZON, MIN_CONTIGUOUS_FEATURES, mean, clip, entState, prepareFeatures, type DailyFeatures, type LensData, type MarketDay, type UsedLens } from './forecast-evidence.ts';
 import { withinTwelvePercent } from './forecast-outcome.ts';
@@ -31,7 +32,7 @@ export type EntForecast = DevResult & {
     theoryBundle?: typeof ENT_BUNDLE;
     id: string; liquidity?: {medianDailyNotionalUSD:number;minimumUSD:number;sessions:number;provider:string}; research?: ContextResearch; horizonUnit?: 'calendar days'|'trading sessions'; model: typeof ENT_MODEL | typeof V4_ENT_MODEL | typeof V3_ENT_MODEL | typeof PREVIOUS_ENT_MODEL | typeof LEGACY_ENT_MODEL; theoryRevision: string; instrument: Market; days: 12;
     issuedAt: number; maturesAt: number; referenceAt: number; referencePrice: number; changePercent: number;
-    source: string; historyUrl: string; historyRequests: string[]; historyProvider: string; supplementalSessions?: number; evidenceHash: string; marketFingerprint: string;
+    source: string; historyUrl: string; historyRequests: string[]; historyProvider: string; priceCrossCheck?:PriceCrossCheck; supplementalSessions?: number; evidenceHash: string; marketFingerprint: string;
     priceDays: number; datasetDays: number; sourceChecks: SourceCheck[]; sources: UsedLens[];
     dataTimeMs: number; computeTimeMs: number;
     state: { support: number; disruption: number; tau: number; threshold: number; resilience: number; persistence: number };

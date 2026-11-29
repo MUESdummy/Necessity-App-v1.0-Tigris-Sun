@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import current from '../public/validation/market-accuracy-2026-11-29.json' with {type:'json'};
+import current from '../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
 import comparisons from '../public/validation/domain-comparisons.json' with {type:'json'};
 import cacheReplay from '../public/validation/market-cache-replay-2026-11-28.json' with {type:'json'};
 import archive from '../public/validation/option-accuracy.json' with {type:'json'};
@@ -32,6 +32,13 @@ test('all measured listings name their sample or observed coverage limits',()=>{
         const label=getOptionAccuracy(id);
         assert.ok(label.includes(current.checkedOn));
         if(score.metric==='range-coverage'){
+            assert.ok(Number.isInteger(score.jointHits)&&score.jointHits>=0&&score.jointHits<=score.hits);
+            assert.equal(score.copperEligible,100*score.jointHits>=70*score.cases);
+            assert.equal(score.observation.instrument,id);
+            assert.ok(score.observation.referenceAt<=score.observation.checkedAt);
+            assert.equal(score.observation.barDate,new Date(score.observation.referenceAt-86400000).toISOString().slice(0,10));
+            assert.ok(score.observation.referencePrice>0&&score.observation.threshold>1);
+            assert.deepEqual(Object.keys(score.observation).sort(),['barDate','checkedAt','instrument','memory','ratio','referenceAt','referencePrice','sourceUrl','threshold','venue'].sort());
             assert.ok(Number.isInteger(score.cases)&&score.cases>=12&&score.cases<=36);
             assert.ok(Number.isInteger(score.hits)&&score.hits>=0&&score.hits<=score.cases);
             assert.ok([score.pointMapePercent,score.matchedMapePercent,score.noChangeMapePercent].every(n=>Number.isFinite(n)&&n>=0));

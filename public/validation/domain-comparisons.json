@@ -2,11 +2,11 @@
   "checked": "2026-11-29",
   "finance": {
     "checked": "2026-11-29",
-    "source": "/validation/market-accuracy-2026-11-29.json",
-    "scored": 31,
-    "offered": 71,
+    "source": "/validation/market-accuracy-2026-11-29-expanded.json",
+    "scored": 35,
+    "offered": 75,
     "lowerPointErrorThanMatched": 16,
-    "lowerPointErrorThanUnchanged": 2,
+    "lowerPointErrorThanUnchanged": 3,
     "lowerPointErrorThanBoth": 2
   },
   "commodities": {

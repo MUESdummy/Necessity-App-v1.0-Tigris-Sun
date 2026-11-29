@@ -57,8 +57,8 @@ test('outbox uses only enrolled email, skips stale reminders, retries on failure
  clock.value++;assert.equal((await run()).retry,1);
  assert.match(messages[1][2],/returned to your account/);
  assert.match(messages[1][2],/2026-11-25 trading session/);assert.match(messages[1][2],/JPY 110/);
- clock.value+=86400000;assert.equal((await run()).accepted,0);
- clock.value+=60000;assert.equal((await run()).accepted,1);
+ clock.value+=59_999;assert.equal((await run()).accepted,0);
+ clock.value++;assert.equal((await run()).accepted,1);
  assert.equal(messages[1][3],messages[2][3]);
  assert.equal(db.prepare("SELECT count(*) n FROM demo_forecasts WHERE status='held'").get().n,2);
  assert.equal(db.prepare('SELECT count(*) n FROM demo_mail WHERE sent_at IS NOT NULL').get().n,2);
@@ -94,7 +94,7 @@ test('ready notifications are idempotent, opt-in, dated, and require a completed
  clock+=86400000-1;assert.equal((await preview()).accepted,0);assert.equal(messages.length,1);
  clock+=1;assert.equal((await preview()).retry,1);
  assert.equal((await preview()).accepted,0);
- clock+=86400000+60000;
+ clock+=60000;
  assert.equal((await preview()).accepted,1);
  assert.equal((await preview()).accepted,0);
  assert.match(messages[2][1],/forecast is ready/);
