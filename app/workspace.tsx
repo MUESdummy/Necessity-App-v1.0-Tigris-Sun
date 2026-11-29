@@ -35,15 +35,16 @@ export default function Workspace({initialField='',initialBranch='',initialView=
     const [wallet,setWallet]=useState<DemoWallet|null>(null),[session,setSession]=useState<Session>('loading');
     const [checkError,setCheckError]=useState(''),[hidden,setHidden]=useState(false);
     const revision=useRef(0), owner=useRef<string|undefined>(undefined), checkingIdentity=useRef(false);
+    const guestView=useRef<string|undefined>(undefined);
     const [generation,setGeneration]=useState(0);
     const [progressError,setProgressError]=useState('');
     const pending=wallet?.jobs?.some(job=>job.status==='researching')??false;
     const refresh=useCallback(async()=>{
         const current=++revision.current;
         checkingIdentity.current=true;
-        function selectOwner(email:string) {
-            if(owner.current!==undefined&&owner.current!==email)setGeneration(n=>n+1);
-            owner.current=email;
+        function selectOwner(email:string,view?:string) {
+            if(owner.current!==undefined&&(owner.current!==email||guestView.current!==view))setGeneration(n=>n+1);
+            owner.current=email;guestView.current=view;
         }
         try {
             const data:DemoWallet=await api('/api/demo');
@@ -51,9 +52,10 @@ export default function Workspace({initialField='',initialBranch='',initialView=
             selectOwner(data.email);setCheckError('');setProgressError('');setWallet(data);setSession('verified');return data;
         } catch(err){
             if(current!==revision.current)return null;
-            selectOwner('');setWallet(null);
-            if((err as {status?:number}).status===401){setSession('anonymous');setCheckError('');}
-            else {setSession('error');setCheckError((err as Error).message);}
+            const failure=err as Error&{status?:number;guestView?:string};
+            selectOwner('',failure.guestView);setWallet(null);
+            if(failure.status===401){setSession('anonymous');setCheckError('');}
+            else {setSession('error');setCheckError(failure.message);}
             return null;
         }finally {
             if(current===revision.current){checkingIdentity.current=false;setHidden(false);}
@@ -78,7 +80,9 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         function visibility(){if(document.hidden)conceal();else foreground();}
         function restore(e:PageTransitionEvent){if(e.persisted){conceal();foreground();}}
         function accountChanged(event:StorageEvent){
-            if(event.key==='necessity-account-deleted'){conceal();foreground();}
+            if(event.key==='necessity-account-deleted'||event.key==='necessity-account-changed'){
+                conceal();setGeneration(n=>n+1);foreground();
+            }
         }
         document.addEventListener('visibilitychange',visibility);
         window.addEventListener('focus',foreground);
@@ -88,14 +92,15 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         // Detect revocation on another device even when this window stays open.
         let active=true,polling=false;
         const timer=window.setInterval(async()=>{
-            if(!owner.current||document.hidden||checkingIdentity.current||polling)return;
+            if(owner.current===undefined||document.hidden||checkingIdentity.current||polling)return;
             const current=revision.current;
             polling=true;
             try {
                 const identity=await api('/api/demo?identity=1');
                 if(active&&current===revision.current&&identity.email!==owner.current){conceal();foreground();}
             } catch(error) {
-                if(active&&current===revision.current&&(error as {status?:number}).status===401){conceal();foreground();}
+                const failure=error as {status?:number;guestView?:string};
+                if(active&&current===revision.current&&failure.status===401&&(owner.current!==''||guestView.current!==failure.guestView)){conceal();foreground();}
             } finally {polling=false;}
         },30000);
         return()=>{
@@ -163,7 +168,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const [theme,setTheme]=useState<Theme>('dark'),[markets,setMarkets]=useState(()=>marketCatalog());
     const [rankingStatus,setRankingStatus]=useState<'loading'|'available'|'unavailable'>('loading'),[rankingAttempt,setRankingAttempt]=useState(0);
     const [records,setRecords]=useState<PredictionRecord[]>([]),[recordError,setRecordError]=useState('');
-    const [reservationOpen,setReservationOpen]=useState(false);
+    const [reservationOpen,setReservationOpen]=useState(false),[reservationError,setReservationError]=useState('');
     const quoteRequest=useRef<AbortController|null>(null);
     const [quote,setQuote]=useState<DemoQuote|null>(null),[accepted,setAccepted]=useState(false);
     const [review,setReview]=useState<Forecast|null>(null),[busy,setBusy]=useState<Action|null>(null),[error,setError]=useState<string|Error>('');
@@ -205,9 +210,10 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         }catch(err){if(mounted.current)setArchiveError((err as Error).message);}
         finally{if(mounted.current)setLoadingOlder(false);}
     }
-    const [confirmedId,setConfirmedId]=useState('');
-    const confirmedItem=wallet?.jobs?.find(job=>job.id===confirmedId)
-        ??wallet?.forecasts.find(receipt=>receipt.id===confirmedId);
+    const [confirmation,setConfirmation]=useState<{id:string;email:string}|null>(null);
+    const confirmedItem=confirmation&&confirmation.email===wallet?.email
+        ?wallet.jobs.find(job=>job.id===confirmation.id)??wallet.forecasts.find(receipt=>receipt.id===confirmation.id)
+        :null;
     const [readyId,setReadyId]=useState('');
     const priorJobs=useRef(new Set<string>());
     const readyReceipt=wallet?.forecasts.find(receipt=>receipt.id===readyId);
@@ -256,9 +262,18 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         const timer=window.setInterval(()=>setElapsed(Math.floor((Date.now()-started)/1000)),1000);
         return()=>window.clearInterval(timer);
     },[busy]);
+    useEffect(()=>{
+        if(!quote||busy==='confirm')return;
+        // Expiry also releases a failed live market check on the selector.
+        const timer=window.setTimeout(()=>{
+            setQuote(null);
+            if(reservationOpen)setReservationError('This check expired. Go back to check the market again.');
+        },Math.max(0,quote.expiresAt-Date.now()));
+        return()=>window.clearTimeout(timer);
+    },[quote,reservationOpen,busy]);
     function closeReservation(){
         quoteRequest.current?.abort();quoteRequest.current=null;
-        setReservationOpen(false);setError('');
+        setReservationOpen(false);setReservationError('');setError('');
     }
     function clear(){closeReservation();setQuote(null);setReview(null);setError('');setAccepted(false);}
     function changeBranch(b:Branch|''){clear();setAsset('');setBranch(b);}
@@ -272,7 +287,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     }
     async function beginReservation(recheck=false){
         if(!asset||!wallet?.enrolled||wallet.available<1||busy||quoteRequest.current)return;
-        setReservationOpen(true);setError('');
+        setReservationOpen(true);setReservationError('');setError('');
         if(!recheck&&quote?.instrument===asset&&Date.now()<quote.expiresAt)return;
         const controller=new AbortController();
         quoteRequest.current=controller;
@@ -284,14 +299,14 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
             setQuote(q);
         } catch(err) {
             if(controller.signal.aborted)return;
-            setError(err instanceof Error?err:'This market check is unavailable.');
+            setReservationError(err instanceof Error?err.message:'This market check is unavailable.');
             if((err as {status?:number}).status===401)void refresh();
         } finally {
             if(quoteRequest.current===controller)quoteRequest.current=null;
         }
     }
-    function showConfirmation(id:string){
-        setReservationOpen(false);setConfirmedId(id);setQuote(null);setOlder(null);setArchiveError('');setError('');setView('previous');
+    function showConfirmation(id:string,email:string){
+        setReservationOpen(false);setConfirmation({id,email});setQuote(null);setOlder(null);setArchiveError('');setError('');setView('previous');
     }
     async function run(kind:Action,delivery?:Delivery){
         if(lock.current)return;
@@ -310,7 +325,11 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
                 const data:DemoWallet=await api('/api/demo',{action:'confirm',id:quote.id,accepted:true,delivery,policyVersion:quote.policyVersion});
                 if(!mounted.current)return;
                 updateWallet(data);
-                if(data.email===wallet?.email)showConfirmation(quote.id);
+                if(data.email!==wallet?.email)return;
+                if(!data.jobs.some(job=>job.id===quote.id)&&!data.forecasts.some(receipt=>receipt.id===quote.id)){
+                    throw new Error('The wallet has not confirmed this reservation yet. Check its latest status.');
+                }
+                showConfirmation(quote.id,data.email);
             }
         }catch(err){
             if(!mounted.current)return;
@@ -319,7 +338,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
                 const data=await refresh();
                 if(mounted.current&&data&&data.email===wallet?.email&&
                     (data.jobs.some(job=>job.id===quote.id)||data.forecasts.some(receipt=>receipt.id===quote.id))){
-                    showConfirmation(quote.id);
+                    showConfirmation(quote.id,data.email);
                 }
             }else if((err as {status?:number}).status===401)void refresh();
         }finally{lock.current=false;if(mounted.current)setBusy(null);}
@@ -353,10 +372,10 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         </div>:guest?<Button asChild variant="outline"><a href={signInDestination} aria-label="Sign up or sign in with email">Sign up or sign in</a></Button>:<span className="account-check" role="status">{session==='loading'?'Checking sign-in…':'Account unavailable'}</span>}
     </div></header>
     <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
-    {reservationOpen&&asset&&wallet&&<QuoteReview quote={quote} instrument={asset} wallet={wallet} busy={busy==='confirm'} error={error}
+    {reservationOpen&&asset&&wallet&&<QuoteReview quote={quote} instrument={asset} wallet={wallet} busy={busy==='confirm'} error={reservationError||error}
         onConfirm={delivery=>void run('confirm',delivery)} onReset={closeReservation}/>}
     {confirmedItem&&wallet&&<CopperReserved item={confirmedItem} wallet={wallet} onDone={()=>{
-        setConfirmedId('');requestAnimationFrame(()=>document.getElementById('wallet-balance-title')?.focus());
+        setConfirmation(null);requestAnimationFrame(()=>document.getElementById('wallet-balance-title')?.focus());
     }}/>}
     {readyReceipt&&<div className="completed-trial-note" role="status">Your <strong>{MARKETS[readyReceipt.instrument]}</strong> copper forecast is ready. <button className="text-action" onClick={()=>open(readyReceipt.forecast)}>Read my forecast</button></div>}
     <PreviewAccess.Provider value={{available:canRequestPreview,recordUsed}}>
@@ -391,7 +410,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         <select id="market-selector" className="market-selector" value={asset} onChange={e=>{closeReservation();setAsset(e.target.value as Market|'');setQuote(null);}} disabled={!!busy}><option value="">Select a market</option>
             {choices.map(m=><option key={m.symbol} value={m.symbol}>{m.name} ({m.symbol}){m.group==='crypto'&&(' · '+(m.turnoverCheck?(m.turnoverCheck.meetsMinimum?'Met minimum':'Below minimum'):'Turnover unverified'))}</option>)}</select>
         {memberCopperAction}
-        {(asset||financialField==='crypto')&&<ForecastCutoff kind="market" symbol={asset||'BTC'} cutoff={quote?.instrument===asset?quote?.maturesAt:undefined}/>}
+        {(asset||financialField==='crypto')&&<ForecastCutoff kind="market" symbol={asset||'BTC'} quote={quote?.instrument===asset?quote:undefined}/>}
         {financialField==='crypto'&&<p className="muted-note">Each forecast rechecks whether median daily trading value on its exchange reached $1 million over 30 completed days. You can request a fresh check for any pair.</p>}
         {turnoverCheck&&<p className="muted-note" aria-live="polite">The check on {turnoverCheck.checkedOn} measured a median of ${Math.round(turnoverCheck.medianDailyNotionalUSD).toLocaleString('en-US')} per day{turnoverCheck.provider?' on '+turnoverCheck.provider:''}.</p>}
         {showEtfs&&<p className="muted-note" role="status">{rankingStatus==='loading'?'Checking the latest ETF trading values. You can choose a fund now.':rankingStatus==='available'?'Funds with comparable data appear first, ordered by median daily trading value in US dollars.':'Comparable trading values are unavailable. All supported funds are listed alphabetically.'} {rankingStatus==='unavailable'&&<button className="text-action" onClick={()=>setRankingAttempt(n=>n+1)}>Retry trading values</button>}</p>}

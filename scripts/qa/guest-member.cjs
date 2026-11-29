@@ -1,14 +1,10 @@
 // Browser regression for the forecast and account UI. Network responses are isolated fixtures.
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { createRequire } = require('node:module');
-const { join, resolve } = require('node:path');
+const { resolve } = require('node:path');
+const { buildWorkspaceFixture } = require('./workspace-browser-fixture.cjs');
 const { chromium, expect } = require('playwright/test');
 
 const root = resolve(__dirname, '../..');
-const fromApp = createRequire(join(root, 'package.json'));
-const esbuild = createRequire(fromApp.resolve('vite'))('esbuild');
-const css = readFileSync(join(root, 'app/globals.css'), 'utf8').replace(/^@import .*$/gm, '');
 const source = `import {createRoot} from 'react-dom/client';
 import Workspace from './app/workspace';
 createRoot(document.getElementById('app')).render(<Workspace initialField="events" initialBranch="sky"/>);`;
@@ -19,9 +15,9 @@ function luminance(cssColor) {
     return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
 }
 
-async function exercise(browser, bundle, width) {
+async function exercise(browser, bundle, css, width) {
     const page = await browser.newPage({viewport:{width,height:667}});
-    let member=false, used=false, saved=true, issues=0;
+    let member=false, used=false, saved=true, issues=0, guestView='first-view';
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     const phases=['New Moon','First Quarter','Full Moon','Last Quarter'].map((phase,index)=>({
@@ -32,10 +28,10 @@ async function exercise(browser, bundle, width) {
     await page.route('**/*',route=>{
         const url=new URL(route.request().url());
         switch(url.pathname){
-            case '/':return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/app.js"></script>'});
+            case '/':return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en" class="dark"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/app.js"></script></html>'});
             case '/app.css':return route.fulfill({contentType:'text/css',body:css});
             case '/app.js':return route.fulfill({contentType:'application/javascript',body:bundle});
-            case '/api/demo':return route.fulfill({status:member?200:401,json:member?wallet:{error:'Sign in.'}});
+            case '/api/demo':return route.fulfill({status:member?200:401,json:member?wallet:{error:'Sign in.',guestView}});
             case '/api/demo/preview':return route.fulfill({json:url.searchParams.has('status')?{used,canOpenPrevious:used&&saved}:
                 {preview:used&&saved?{selection:'/api/sky?moon',issuedAt:Date.now(),result}:null}});
             case '/api/research':return route.fulfill({json:{research:[]}});
@@ -56,7 +52,22 @@ async function exercise(browser, bundle, width) {
         await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toHaveCount(0);
         await expect(page.getByRole('heading',{name:'The next four Moon phases'})).toBeVisible();
 
-        member=true;
+        // Another tab signs in and out while this page is suspended. Both identity
+        // checks say guest, but the original session's receipt is no longer readable.
+        await page.evaluate(()=>{
+            Object.defineProperty(document,'hidden',{configurable:true,value:true});
+            document.dispatchEvent(new Event('visibilitychange'));
+        });
+        guestView='after-sign-out';saved=false;
+        await page.evaluate(()=>{
+            Object.defineProperty(document,'hidden',{configurable:true,value:false});
+            document.dispatchEvent(new Event('visibilitychange'));
+        });
+        await expect(notice).toBeInViewport();
+        await expect(page.getByRole('heading',{name:'The next four Moon phases'})).toHaveCount(0);
+        await expect(page.getByRole('button',{name:'Open saved forecast'})).toHaveCount(0);
+
+        member=true;saved=true;
         await page.reload();
         const header=page.getByRole('button',{name:'My wallet, 2 copper available'});
         await expect(header).toBeInViewport();
@@ -99,10 +110,9 @@ async function exercise(browser, bundle, width) {
 }
 
 async function main(){
-    const built=await esbuild.build({stdin:{contents:source,resolveDir:root,loader:'tsx'},bundle:true,jsx:'automatic',write:false,
-        outfile:'ui.js',format:'iife',tsconfig:join(root,'tsconfig.json'),loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'}});
+    const {js, css} = await buildWorkspaceFixture(root, source);
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
-    try {for(const width of [320,375,1280]){await exercise(browser,built.outputFiles[0].text,width);console.log('Passed guest-to-member forecast journey at '+width+'px');}}
+    try {for(const width of [320,375,1280]){await exercise(browser,js,css,width);console.log('Passed guest-to-member forecast journey at '+width+'px');}}
     finally {await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -125,6 +125,7 @@ try{
         await expect(page).toHaveURL(origin+'/?view=settings');await signedIn(page,email);
     };
     const sessionCount=()=>db.prepare('SELECT count(*) n FROM email_sessions').first().n;
+    const accountSignal=page=>page.evaluate(()=>localStorage.getItem('necessity-account-changed'));
     const desktop=await pageFor(),phone=await pageFor(true);
 
     const firstLink=await signInMail(desktop,first);
@@ -139,13 +140,18 @@ try{
     await phone.getByRole('button',{name:'Confirm and open my wallet'}).click();
     await expect(phone).toHaveURL(origin+'/?view=settings');await signedIn(phone,first);
     assert.equal(sessionCount(),1);
+    const firstSignal=await accountSignal(phone);assert.match(firstSignal,/^[0-9a-f-]{36}$/);
+    const otherTab=await phone.context().newPage();await otherTab.goto(origin+'/?view=settings');await signedIn(otherTab,first);
     await phone.goto(secondLink);
     await expect(phone.getByRole('heading',{name:'Switch accounts?'})).toBeVisible();
     await expect(phone.locator('main')).toContainText(first);await expect(phone.locator('main')).toContainText(second);
     await phone.getByRole('link',{name:'Keep current account'}).click();await signedIn(phone,first);
-    assert.equal(await findEmailAccount(second),null);
+    assert.equal(await findEmailAccount(second),null);assert.equal(await accountSignal(phone),firstSignal);
     await phone.goto(secondLink);await phone.getByRole('button',{name:'Switch account',exact:true}).click();
     await signedIn(phone,second);assert.equal(sessionCount(),1);
+    assert.notEqual(await accountSignal(phone),firstSignal);
+    await expect(otherTab.getByText('Signed in as '+first,{exact:true})).toBeHidden();
+    await otherTab.close();
     await openAccount(desktop,await signInMail(desktop,first),first);
     console.log('Passed cross-browser sign-in, shared-network wallets, keep and switch, and settings return');
 
@@ -162,6 +168,11 @@ try{
     await clean.goto(deletion);
     await expect(clean.getByRole('button',{name:'Permanently delete my account'})).toBeVisible();
     assert.ok(await findEmailAccount(second));assert.equal(sessionCount(),2);
+    const wrongLink=new URL(deletion);wrongLink.hash='confirm='+'0'.repeat(64);
+    await clean.goto(wrongLink.href);
+    await expect(clean.getByRole('alert')).toContainText('invalid');
+    await expect(clean.getByRole('button',{name:'Permanently delete my account'})).toHaveCount(0);
+    assert.ok(await findEmailAccount(second));await clean.goto(deletion);
     await clean.getByRole('button',{name:'Keep my account'}).click();await expect(clean).toHaveURL(origin+'/');
     assert.ok(await findEmailAccount(second));
     await clean.goto(deletion);await clean.getByRole('button',{name:'Permanently delete my account'}).click();

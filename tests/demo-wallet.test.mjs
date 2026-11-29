@@ -227,10 +227,17 @@ test('a carried-over guest cookie cannot open another visitor’s receipts',asyn
 
 test('one anonymous forecast survives retry and concurrent submissions; session-only receipt access',async()=>{
     const {withDemoPrediction,previousPreview,previewStatus}=await import('../lib/server/demo-preview.ts');
+    harness.user=null;
     const bootstrap=await readWallet();
     const cookies=bootstrap.headers.getSetCookie().map(x=>x.split(';')[0]);
     assert.equal(cookies.length,2);
     assert.ok(!bootstrap.headers.getSetCookie().find(x=>x.startsWith('__Host-necessity-receipt=')).includes('Max-Age'));
+    const viewTag=(await bootstrap.json()).guestView;
+    const lookup=async cookie=>await (await api.GET(new Request('https://site.test/api/demo?identity=1',{headers:{cookie}}))).json();
+    assert.match(viewTag??'',/^[0-9a-f]{64}$/);
+    assert.ok(cookies.every(cookie=>!cookie.includes(viewTag)));
+    assert.equal((await lookup(cookies.join('; '))).guestView,viewTag);
+    for(const oneCookie of cookies)assert.notEqual((await lookup(oneCookie)).guestView,viewTag);
     const request=(cookie=cookies.join('; '))=>new Request('https://site.test/api/events',{method:'POST',headers:{origin:'https://site.test','Content-Type':'application/json',cookie},body:'{}'});
     assert.deepEqual(await previewStatus(request()),{used:false,canOpenPrevious:false});
     await assert.rejects(withDemoPrediction(request(),async()=>{throw Error('source offline')},'japan-m50'),/source offline/);

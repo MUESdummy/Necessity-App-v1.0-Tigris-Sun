@@ -11,25 +11,34 @@ export default function DeleteAccount() {
     const [email,setEmail]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
     useEffect(()=>{
         let active=true;
+        function openNextLink(){
+            if(new URLSearchParams(window.location.hash.slice(1)).has('confirm')){
+                active=false;
+                token.current='';
+                setState('loading');
+                window.location.reload();
+            }
+        }
+        window.addEventListener('hashchange',openNextLink);
         const received=new URLSearchParams(window.location.hash.slice(1)).get('confirm');
         if(received){
             token.current=received;
             window.history.replaceState(null,'',window.location.pathname);
         }
-        if(!token.current){setState('invalid');setError('Open the deletion link from your email.');return;}
-        api('/api/account/delete',{action:'inspect-link',token:token.current})
+        if(!token.current){setState('invalid');setError('Open the deletion link from your email.');}
+        else api('/api/account/delete',{action:'inspect-link',token:token.current})
             .then(result=>{if(active){setEmail(result.email);setState('ready');}})
             .catch(cause=>{if(active){setError(cause.message);setState('invalid');}});
-        return ()=>{active=false;};
+        return ()=>{active=false;window.removeEventListener('hashchange',openNextLink);};
     },[]);
     async function confirmDeletion(){
-        if(lock.current||state!=='ready')return;
+        if(lock.current||state!=='ready'||!token.current||window.location.hash)return;
         lock.current=true;setBusy(true);setError('');
         try {
             const result=await api('/api/account/delete',{action:'confirm-link',token:token.current,understood:true});
             if(!result.deleted)throw Error('Deletion could not be confirmed. Check Settings before trying again.');
             token.current='';setEmail('');setState('deleted');
-            try {localStorage.setItem('necessity-account-deleted',String(Date.now()));} catch { /* Other tabs also check their sessions. */ }
+            try {localStorage.setItem('necessity-account-deleted',crypto.randomUUID());} catch { /* Other tabs also check their sessions. */ }
         } catch(cause){
             setError(cause instanceof Error?cause.message:'Deletion could not be confirmed. Please check Settings.');
             if([400,409].includes((cause as {status?:number})?.status??0))setState('invalid');

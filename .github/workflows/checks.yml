@@ -30,7 +30,7 @@ jobs:
       - name: Verify 400 varied offline account journeys
         run: node scripts/qa/check-400-accounts.mjs
   browser-journeys:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

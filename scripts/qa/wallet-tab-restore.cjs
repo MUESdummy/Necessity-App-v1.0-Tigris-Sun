@@ -1,18 +1,11 @@
 // Optional browser regression. Run with Playwright and its Chromium binary installed.
 // CHROMIUM_PATH can select an existing Chromium binary.
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { createRequire } = require('node:module');
-const { join, resolve } = require('node:path');
+const { resolve } = require('node:path');
+const { buildWorkspaceFixture } = require('./workspace-browser-fixture.cjs');
 const { chromium, expect } = require('playwright/test');
 
 const root = resolve(__dirname, '../..');
-const fromApp = createRequire(join(root, 'package.json'));
-const fromVite = createRequire(fromApp.resolve('vite'));
-const esbuild = fromVite('esbuild');
-const tailwind = fromApp('@tailwindcss/postcss');
-const postcss = createRequire(fromApp.resolve('@tailwindcss/postcss'))('postcss');
-
 function deferred() {
     let resolve;
     const promise = new Promise(done => { resolve = done; });
@@ -51,6 +44,7 @@ async function exercise(browser, bundle, css, scenario) {
         });
     }
     const attempts = [];
+    let quotes=0;
     let wallet = initial, committed = false, restoring = false, restoreReads = 0, recoveryReads = 0;
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -58,7 +52,7 @@ async function exercise(browser, bundle, css, scenario) {
         const request = route.request(), path = new URL(request.url()).pathname;
         const reply = (json, status = 200) => route.fulfill({ json, status });
         if (path === '/ui.js') return route.fulfill({ contentType: 'application/javascript', body: bundle });
-        if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/ui.js"></script>' });
+        if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en" class="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/ui.js"></script></html>' });
         if (path === '/app.css') return route.fulfill({ contentType: 'text/css', body: css });
         if (path === '/api/demo/preview') return reply({preview:null,used:scenario==='lateError',canOpenPrevious:scenario==='lateError'});
         if (path === '/api/demo/preferences') return reply({ready:false,refund:false,result:false,weekly:false,legacy:false});
@@ -73,6 +67,11 @@ async function exercise(browser, bundle, css, scenario) {
                     return scenario==='lateError'?reply({error:'Abandoned market check failed.'},503):reply({...quote,instrument:'BTC',id:'abandoned'});
                 }
                 await releaseQuote.promise;
+                quotes++;
+                if(quotes===1&&(scenario==='expiredNegative'||scenario==='expiredOpen')){
+                    const negative=scenario==='expiredNegative';
+                    return reply({...quote,jointHits:negative?10:15,eligible:!negative,expiresAt:Date.now()+1500});
+                }
                 return reply(quote);
             }
             if (input.action === 'advance' || input.action === 'settle') return reply(wallet);
@@ -142,6 +141,21 @@ async function exercise(browser, bundle, css, scenario) {
         await expect(confirmAction).toBeDisabled();
         await checkModal();
         releaseQuote.resolve();
+        if(scenario==='expiredNegative'){
+            await expect(dialog).toContainText('below the 70% historical minimum');
+            await dialog.getByRole('button',{name:'Back',exact:true}).click();
+            await expect(paidAction).toBeDisabled();
+            await expect(paidAction).toBeEnabled();
+            await paidAction.click();
+        }
+        if(scenario==='expiredOpen'){
+            await expect(confirmAction).toBeEnabled();
+            await expect(dialog).toContainText('This check expired');
+            await expect(confirmAction).toBeDisabled();
+            await expect(dialog).not.toContainText('Target close');
+            await dialog.getByRole('button',{name:'Back',exact:true}).click();
+            await paidAction.click();
+        }
         await expect(confirmAction).toBeEnabled();
         if(cancelWhileLoading){
             const late=page.waitForResponse(response=>response.request().method()==='POST'&&response.request().postDataJSON()?.instrument==='BTC');
@@ -234,15 +248,11 @@ async function exercise(browser, bundle, css, scenario) {
 
 async function main() {
     const source = "import React from 'react';import {createRoot} from 'react-dom/client';import Workspace from './app/workspace';createRoot(document.getElementById('app')).render(<Workspace initialField='markets' initialBranch='crypto'/>);";
-    const stylesheet = join(root,'app/globals.css');
-    const {css} = await postcss([tailwind()]).process(readFileSync(stylesheet,'utf8'),{from:stylesheet});
-    const result = await esbuild.build({ stdin: { contents: source, resolveDir: root, loader: 'tsx' }, bundle: true, jsx: 'automatic',
-        write: false, outfile: 'ui.js', format: 'iife', tsconfig: join(root, 'tsconfig.json'), loader: { '.css': 'empty' },
-        define: { 'process.env.NODE_ENV': '"production"' } });
+    const {js, css} = await buildWorkspaceFixture(root, source);
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
     try {
-        for (const scenario of ['accepted', 'lateQuote', 'lateError', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
-            await exercise(browser, result.outputFiles[0].text, css, scenario);
+        for (const scenario of ['accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
+            await exercise(browser, js, css, scenario);
             console.log('Passed copper reservation scenario '+scenario);
         }
     } finally { await browser.close(); }

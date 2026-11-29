@@ -71,3 +71,16 @@ test('every API route and exported HTTP method has an anonymous contract', async
         }
     }
 });
+
+test('the public Moon window returns the original NASA fourth phase and rolls at the first phase without a demo cookie',async t=>{
+    const route=await import(new URL('sky/route.ts',api));
+    t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-29T19:00Z')});
+    t.mock.method(globalThis,'fetch',async()=>{throw new Error('Offline');});
+    const request=new Request('https://simulation.invalid/api/sky?window=moon');
+    const first=await route.GET(request);
+    assert.equal(first.status,200);
+    assert.equal(first.headers.get('set-cookie'),null);
+    assert.deepEqual(await first.json(),{endsAt:Date.parse('2026-12-24T01:28Z'),refreshAt:Date.parse('2026-12-01T06:09Z')});
+    t.mock.timers.setTime(Date.parse('2026-12-01T06:09Z'));
+    assert.deepEqual(await (await route.GET(request)).json(),{endsAt:Date.parse('2026-12-30T18:59Z'),refreshAt:Date.parse('2026-12-09T00:52Z')});
+});

@@ -7,7 +7,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 export async function api(path: string, value?: unknown, signal?: AbortSignal) {
     const r=await fetch(path,value===undefined?{cache:'no-store',signal}:{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
     const data: any=await r.json().catch(()=>null);
-    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status,code:data?.code,canOpenPrevious:data?.code==='DEMO_USED'&&data?.canOpenPrevious===true});
+    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status,guestView:data?.guestView,code:data?.code,canOpenPrevious:data?.code==='DEMO_USED'&&data?.canOpenPrevious===true});
     return data;
 }
 export type Theme = 'light' | 'dark' | 'system';
@@ -25,7 +25,11 @@ export function Settings({ balance, mailReady, emailAddress, theme, setTheme }: 
     const lock=useRef(false);
     async function signOut(){
         setBusy(true);setError('');
-        try { await api('/api/auth/email',{action:'logout'});window.location.replace('/'); }
+        try {
+            await api('/api/auth/email',{action:'logout'});
+            try {localStorage.setItem('necessity-account-changed',crypto.randomUUID());} catch { /* Other tabs also check their sessions. */ }
+            window.location.replace('/');
+        }
         catch(e){setError(e instanceof Error?e.message:'Sign-out did not finish. Please try again.');setBusy(false);}
     }
     async function requestDeletion(){

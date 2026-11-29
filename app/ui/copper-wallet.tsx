@@ -71,16 +71,11 @@ function CopperDialog({title,children,actions}:{title:string;children:ReactNode;
 
 export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,error=''}:{quote:DemoQuote|null;instrument:Market;wallet:DemoWallet;onConfirm:(mode:Delivery)=>void;onReset:()=>void;busy:boolean;error?:string|Error}){
     const [mode,setMode]=useState<Delivery>('wallet');
-    const [now,setNow]=useState(()=>Date.now());
-    useEffect(()=>{
-        if(!q)return;
-        const timer=window.setTimeout(()=>setNow(Date.now()),Math.max(1,q.expiresAt-Date.now()+5));
-        return()=>window.clearTimeout(timer);
-    },[q]);
+    const expired=!!q&&Date.now()>=q.expiresAt;
     const hasJointCheck=!!q&&Number.isInteger(q.cases)&&q.cases>0&&Number.isInteger(q.jointHits)&&q.jointHits>=0&&q.jointHits<=q.cases;
     const eligible=q?.eligible&&hasJointCheck&&100*q.jointHits>=70*q.cases;
     const symbol=q?.instrument??instrument;
-    const canConfirm=q&&eligible&&now<q.expiresAt&&wallet.available>0&&!busy;
+    const canConfirm=q&&eligible&&!expired&&wallet.available>0&&!busy;
     return <CopperDialog title={'Reserve 1 copper for '+MARKETS[symbol]+'?'} actions={<>
         <Button type="button" variant="outline" disabled={busy} onClick={onReset}>Back</Button>
         <Button type="button" disabled={!canConfirm} onClick={()=>{if(canConfirm&&Date.now()<q.expiresAt)onConfirm(mode);}}>{busy?'Reserving…':'Confirm'}</Button>
@@ -88,10 +83,10 @@ export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,er
         <p><strong>{symbol} · {horizonLabel(symbol)}</strong></p>
         {!q&&!error&&<p role="status">Checking this market and its closing date. Your copper stays available until you confirm.</p>}
         {q&&<>
-            <dl className="copper-window"><div><dt>Forecast starts at the reference close</dt><dd>{closeLabel(symbol,q.referenceAt)}</dd></div>
-                <div><dt>Target close</dt><dd>{closeLabel(symbol,q.maturesAt)}</dd></div></dl>
+            {!expired&&<dl className="copper-window"><div><dt>Forecast starts at the reference close</dt><dd>{closeLabel(symbol,q.referenceAt)}</dd></div>
+                <div><dt>Target close</dt><dd>{closeLabel(symbol,q.maturesAt)}</dd></div></dl>}
             {!eligible?<p role="status">{hasJointCheck?'This market fell below the 70% historical minimum.':'The full historical check is unavailable.'} No copper was reserved.</p>:
-             now>=q.expiresAt?<p role="status">This check expired. Go back to request a fresh closing date.</p>:
+             expired?<p role="status">This check expired. Go back to request a fresh closing date.</p>:
              wallet.available<1?<p role="status">You have no copper available to reserve.</p>:
              <><p>Confirming reserves <strong>1 copper</strong>. Your available balance will change from <strong className="copper-available">{wallet.available}</strong> to <strong className="copper-available">{wallet.available-1}</strong>.</p>
                 <p>Research starts when you confirm and takes at least 10 minutes of active work. Once it starts, you cannot undo this reservation.</p>

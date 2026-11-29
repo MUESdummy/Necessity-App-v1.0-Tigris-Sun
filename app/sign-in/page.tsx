@@ -65,6 +65,7 @@ export default function SignIn() {
             }
             const result=await api('/api/auth/email',{action:'confirm-link',token:linkToken.current,switchFrom:currentEmail||undefined});
             if(result.signedIn!==true)throw Error('Please try confirming your email again.');
+            try{localStorage.setItem('necessity-account-changed',crypto.randomUUID());}catch{ /* Other tabs recheck their sessions. */ }
             linkToken.current='';setEmail(result.email);
             if(result.guestCopy)setGuestCopy(result.guestCopy);
             else window.location.replace(returnPath);

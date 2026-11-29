@@ -183,3 +183,6 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
     .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .75rem; }
     .trial-composer:has(.copper-primary) { margin-top: .75rem; padding: 1rem; }
 }
+
+.price-outlook .price-outlook-period { color: #93400c; }
+.dark .price-outlook .price-outlook-period { color: #ffad65; }

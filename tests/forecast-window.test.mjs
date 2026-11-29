@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBoundary, calendarWindow, monthlyTarget, nextWeek, priceMaturity, projectedPriceMaturity, priceWindow} from '../lib/core/forecast-window.ts';
+import {calendarBoundary, calendarWindow, monthlyTarget, nextWeek, priceMaturity, projectedPriceMaturity, priceWindow, selectedPriceWindow} from '../lib/core/forecast-window.ts';
 const at=Date.parse;
 const now=at('2026-11-29T19:00:00Z');
 
@@ -47,4 +47,16 @@ test('the published ephemeris gives the same fourth phase used for issuance, eve
     assert.equal(new Set(calendar.default.times).size,calendar.default.times.length);
     assert.equal(publishedPhases(new Date('2031-11-01T00:00:00Z')),null);
     await assert.rejects(runSky('moon',new Date('2031-11-01T00:00:00Z'),async()=>new Response('',{status:503})),/Observatory unavailable/);
+});
+
+test('the selected market follows the locked quote until expiry and then projects the next day',()=>{
+    const expiresAt=at('2026-11-30T00:00Z');
+    const quote={expiresAt,maturesAt:at('2026-12-11T00:00Z')};
+    assert.match(selectedPriceWindow('BTC',expiresAt-1000).label,/^Expected/);
+    assert.match(selectedPriceWindow('BTC',expiresAt-1,quote).label,/^Quoted/);
+    assert.equal(selectedPriceWindow('BTC',expiresAt-1,quote).at,quote.maturesAt);
+    const current=selectedPriceWindow('BTC',expiresAt,quote);
+    assert.match(current.label,/^Expected/);
+    assert.equal(current.at,at('2026-12-12T00:00Z'));
+    assert.equal(priceWindow('BTC',quote.maturesAt).at,quote.maturesAt);
 });

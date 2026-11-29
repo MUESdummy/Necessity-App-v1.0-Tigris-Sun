@@ -1,17 +1,25 @@
 import { db } from './db';
 import { HttpError, json } from './http';
-import { browserOwner, browserViewKey, BROWSER_COOKIE, VIEW_COOKIE, cookieValue, emailUser, randomSecret, setSecretCookie } from './email-session';
+import { browserOwner, browserViewKey, BROWSER_COOKIE, VIEW_COOKIE, cookieValue, digest, emailUser, randomSecret, setSecretCookie } from './email-session';
 
 type PreviewRow={owner_key:string;selection:string;issued_at:number|null;payload:string|null};
 type Owner={userId:string|null;key:string;view:string|null};
 const unavailableReason='The free forecast has already been used. Its saved result is unavailable in this session.';
 
-export function ensureBrowserCookie(request:Request,response:Response) {
+export function ensureBrowserCookie(request:Request,response:Response,fresh?:{browser:string;view:string}) {
     if(!cookieValue(request.headers.get('Cookie'),BROWSER_COOKIE))
-        setSecretCookie(response,BROWSER_COOKIE,randomSecret(),31536000);
+        setSecretCookie(response,BROWSER_COOKIE,fresh?.browser??randomSecret(),31536000);
     if(!cookieValue(request.headers.get('Cookie'),VIEW_COOKIE))
-        setSecretCookie(response,VIEW_COOKIE,randomSecret());
+        setSecretCookie(response,VIEW_COOKIE,fresh?.view??randomSecret());
     return response;
+}
+export async function anonymousWalletResponse(request:Request,message:string) {
+    const header=request.headers.get('Cookie');
+    const browser=cookieValue(header,BROWSER_COOKIE)??randomSecret(),view=cookieValue(header,VIEW_COOKIE)??randomSecret();
+    // A different browser or receipt session invalidates the cached UI. The
+    // public tag cannot serve as either of the cookies required to read a result.
+    const guestView=await digest('workspace-guest-view/'+browser+'/'+view);
+    return ensureBrowserCookie(request,json({error:message,guestView},401),{browser,view});
 }
 async function owner(request:Request):Promise<Owner|null> {
     const header=request.headers.get('cookie'), user=await emailUser(header);

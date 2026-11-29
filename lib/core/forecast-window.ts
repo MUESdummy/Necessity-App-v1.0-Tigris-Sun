@@ -32,6 +32,12 @@ export function priceWindow(symbol:Market,cutoff:number) {
             'The 12-calendar-day forecast ends at the close of the exchange’s UTC day.'};
 }
 
+export function selectedPriceWindow(symbol:Market,now:number,quote?:{expiresAt:number;maturesAt:number}){
+    const locked=quote&&now<quote.expiresAt?quote:null;
+    const window=priceWindow(symbol,locked?.maturesAt??projectedPriceMaturity(symbol,now));
+    return {...window,label:(locked?'Quoted ':'Expected ')+window.label.toLowerCase()};
+}
+
 /** First instant after the included day. Midnight can shift to 01:00 at a DST transition. */
 export function calendarBoundary(through:string,timeZone:string) {
     const tomorrow=addWeatherDays(through,1),utc=Date.parse(tomorrow+'T00:00:00Z');
