@@ -54,6 +54,12 @@ test('the new US listings require a dated Nasdaq corroboration and preserve the 
     const publication=await build({JPM:row});
     assert.deepEqual(publication.feed.markets.JPM.lastMeasured.sourceConfirmation,row.sourceConfirmation);
     assert.equal(currentObservation('JPM',publication.feed,check+12*hour).referenceAt,row.observation.referenceAt);
+    const copy={url:'https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-nasdaq.json',
+        capturedAt:new Date(check-2*day).toISOString(),sha256:'3'.repeat(64)};
+    row.sourceConfirmation={...row.sourceConfirmation,from:'2026-11-12',through:'2026-11-25',publicCopy:copy};
+    await assert.rejects(build({JPM:row}),/Invalid or stale source observation/);
+    copy.capturedAt=new Date(check-2*day+1).toISOString();
+    assert.equal((await build({JPM:row})).feed.markets.JPM.lastMeasured.sourceConfirmation.publicCopy.capturedAt,copy.capturedAt);
     row.sourceConfirmation.maxDifferenceUsd=.02;
     await assert.rejects(build({JPM:row}),/Invalid or stale source observation/);
 });

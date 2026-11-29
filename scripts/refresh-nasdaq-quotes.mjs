@@ -12,30 +12,32 @@ const iso=at=>new Date(at).toISOString().slice(0,10);
 class ProviderUnavailable extends Error {}
 const headers={Accept:'application/json','User-Agent':'NecessityResearchDemo/1.0 (https://necessity-markets.c9f6jspny4.chatgpt.site; public data research)'};
 async function readPublicJSON(url,maxBytes,request){
+    const deadline=AbortSignal.timeout(25000);
     let response;
-    try{response=await request(url,{headers,redirect:'manual',signal:AbortSignal.timeout(25000)});}
+    try{response=await request(url,{headers,redirect:'manual',signal:deadline});}
     catch{throw new ProviderUnavailable('public provider connection failed');}
     const media=(response.headers.get('content-type')??'').toLowerCase();
     const temporary=[403,408,425,429].includes(response.status)||response.status>=500;
     if(response.status!==200&&!temporary)throw Error('unverified public response');
     let bytes;
-    try{bytes=await boundedBytes(response,maxBytes);}
+    try{bytes=response.body?await boundedBytes(response,maxBytes):new Uint8Array();}
     catch(error){
-        if(error.name==='TimeoutError'||error.name==='AbortError')throw new ProviderUnavailable('public provider response timed out');
-        // An empty service error commonly has no readable body.
-        if(temporary&&!response.body&&!media.includes('json'))throw new ProviderUnavailable('public provider HTTP '+response.status);
+        if(deadline.aborted||error instanceof TypeError||['TimeoutError','AbortError','NetworkError'].includes(error.name))
+            throw new ProviderUnavailable('public provider response interrupted');
         throw error;
     }
     const body=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+    const financialFields=/"(?:symbol|rows|tradesTable|totalRecords|close)"\s*:/i.test(body);
     if(temporary){
-        if(media.includes('json')||/^\s*[\[{]/.test(body)){
+        if(financialFields)throw Error('unverified data returned with an error status');
+        if(body.trim()&&(media.includes('json')||/^\s*[\[{]/.test(body))){
             const issue=JSON.parse(body);
             if(!issue||typeof issue!=='object'||Array.isArray(issue)||issue.data!=null||
-                'symbol' in issue||'tradesTable' in issue||'rows' in issue)throw Error('unverified data returned with an error status');
+                issue.status?.rCode===200)throw Error('unverified data returned with an error status');
         }
         throw new ProviderUnavailable('public provider HTTP '+response.status);
     }
-    if(media.includes('text/html')&&/^\s*(?:<!doctype html|<html)/i.test(body)&&
+    if(media.includes('text/html')&&!financialFields&&/^\s*(?:<!doctype html|<html)/i.test(body)&&
         /access denied|request blocked|just a moment|verification required/i.test(body))throw new ProviderUnavailable('public provider unavailable');
     if(!media.includes('json'))throw Error('unverified public response');
     return {body,json:JSON.parse(body)};

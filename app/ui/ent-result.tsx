@@ -42,7 +42,7 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false,walletCon
         </details>}
         {f.priceCrossCheck&&<details className="research-detail"><summary>Closing price source check</summary>
             <p>Nasdaq and Yahoo Finance reported closing prices within one cent on {f.priceCrossCheck.sessions} consecutive trading sessions, from {f.priceCrossCheck.from} through {f.priceCrossCheck.through}. Both can use the same exchange trades. This checks the price data used by the model.</p>
-            {f.priceCrossCheck.publicCopy&&<p>The direct Nasdaq request was unavailable. The app checked <a href={f.priceCrossCheck.publicCopy.url} target="_blank" rel="noreferrer">a public copy of Nasdaq’s response</a> captured {f.priceCrossCheck.publicCopy.capturedAt} against the primary price history.</p>}
+            {f.priceCrossCheck.publicCopy&&<p>The direct Nasdaq request was unavailable. The app checked <a href={f.priceCrossCheck.publicCopy.url} target="_blank" rel="noreferrer">a public copy of Nasdaq’s response</a> captured <time dateTime={f.priceCrossCheck.publicCopy.capturedAt}>{meccaTime(Date.parse(f.priceCrossCheck.publicCopy.capturedAt))}</time> against the primary price history.</p>}
             <a href={f.priceCrossCheck.url} target="_blank" rel="noreferrer">Nasdaq closing price history</a>
         </details>}
         {!withWalletReceipt&&<ForecastOutcome key={f.id} forecast={f}/>}
