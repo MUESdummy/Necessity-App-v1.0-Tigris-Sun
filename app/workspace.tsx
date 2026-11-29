@@ -127,7 +127,7 @@ export default function Workspace({initialField='',initialBranch='',initialView=
 function Desk({initialField,initialBranch,initialView,wallet,session,accountError,progressError,refresh,updateWallet}:{initialField:Interest|'';initialBranch:Branch|'';initialView:'predict'|'previous';wallet:DemoWallet|null;session:Session;accountError:string;progressError:string;refresh:()=>Promise<DemoWallet|null>;updateWallet:(w:DemoWallet)=>void}){
     const [view,setView]=useState<string>(initialView),[field,setField]=useState<Interest|''>(initialField),[asset,setAsset]=useState<Market|''>('');
     const [branch,setBranch]=useState<Branch|''>(initialBranch);
-    const [theme,setTheme]=useState<Theme>('system'),[markets,setMarkets]=useState<MarketOption[]|null>(null),[marketError,setMarketError]=useState('');
+    const [theme,setTheme]=useState<Theme>('dark'),[markets,setMarkets]=useState<MarketOption[]|null>(null),[marketError,setMarketError]=useState('');
     const [records,setRecords]=useState<PredictionRecord[]>([]),[recordError,setRecordError]=useState('');
     const [quote,setQuote]=useState<DemoQuote|null>(null),[accepted,setAccepted]=useState(false);
     const [review,setReview]=useState<Forecast|null>(null),[busy,setBusy]=useState<Action|null>(null),[error,setError]=useState<string|Error>('');
@@ -171,11 +171,9 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     },[]);
     useEffect(()=>{
         mounted.current=true;
-        try{const stored=localStorage.getItem('necessity-theme');changeTheme(stored==='dark'||stored==='light'?stored:'system');}catch{/* Device storage may be disabled. */}
-        const media=matchMedia('(prefers-color-scheme: dark)');
-        const change=()=>{try{if(localStorage.getItem('necessity-theme')==='system')applyTheme('system');}catch{/* Storage is optional. */}};
-        media.addEventListener('change',change);
-        return()=>{mounted.current=false;media.removeEventListener('change',change);};
+        const initial=document.documentElement.dataset.theme;
+        setTheme(initial==='light'||initial==='system'?initial:'dark');
+        return()=>{mounted.current=false;};
     },[]);
     useEffect(()=>{if(financial&&!markets&&!marketError)void loadMarkets();},[financial,markets,marketError,loadMarkets]);
     useEffect(()=>{window.scrollTo(0,0);},[view,field,branch,review?.id,quote?.id]);
@@ -312,5 +310,5 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     {recordError&&<p role="alert" className="error">{recordError}</p>}</div></TabsContent>
     <TabsContent value="method"><Method forecast={review} field={field} branch={branch} market={asset} onExplore={()=>setView('predict')}/></TabsContent>
     <TabsContent value="settings"><Settings key={wallet?.email??'guest'} onboarded={!!wallet?.enrolled} balance={wallet?.available??0} mailReady={wallet?.mailReady??false} emailAddress={wallet?.email??''} onDeleted={()=>{setRecords([]);changeField('');setView('predict');void refresh();}} theme={theme} setTheme={changeTheme}/></TabsContent>
-    </Tabs><footer className="app-footer"><span>Necessity · Early beta</span><div className="source-links"><a href={appRepository} target="_blank" rel="noopener noreferrer">App repository on GitHub</a><a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer">ENT repository on GitHub</a></div></footer></main></div>;
+    </Tabs><footer className="app-footer"><span>Necessity • Early <span className="beta-label">Beta</span> (Tigris Sun).</span><div className="source-links"><a href={appRepository} target="_blank" rel="noopener noreferrer">App repository on GitHub</a><a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer">ENT repository on GitHub</a></div></footer></main></div>;
 }

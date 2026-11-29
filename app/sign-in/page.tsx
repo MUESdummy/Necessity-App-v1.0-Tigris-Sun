@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { api, applyTheme } from '../ui/settings';
+import { api } from '../ui/settings';
 import { Brand } from '../ui/brand';
 import { Button } from '@/components/ui/button';
 import styles from './sign-in.module.css';
@@ -19,10 +19,6 @@ export default function SignIn() {
     const verifying=step!=='email';
     useEffect(()=>{
         let active=true;
-        try {
-            const theme=localStorage.getItem('necessity-theme');
-            applyTheme(theme==='dark'||theme==='light'?theme:'system');
-        } catch { /* Cookie and email verification still work with device storage disabled. */ }
         const fragment=new URLSearchParams(window.location.hash.slice(1));
         const received=fragment.get('confirm');
         if(received){

@@ -12,7 +12,12 @@ export async function api(path: string, value?: unknown) {
     return data;
 }
 export type Theme = 'light' | 'dark' | 'system';
-export function applyTheme(theme: Theme) { try{localStorage.setItem('necessity-theme', theme);}catch{/* Appearance can still follow this session. */} document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)); }
+export function applyTheme(theme: Theme) {
+    const root=document.documentElement;
+    root.dataset.theme=theme;
+    root.classList.toggle('dark',theme==='dark'||(theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));
+    try { localStorage.setItem('necessity-theme',theme); } catch { /* Keep the choice for this visit. */ }
+}
 export function Settings({ onboarded, balance, mailReady, emailAddress, onDeleted, theme, setTheme }: {
     onboarded:boolean;balance:number;mailReady:boolean;emailAddress:string;onDeleted:()=>void;theme:Theme;setTheme:(t:Theme)=>void;
 }) {
@@ -40,7 +45,7 @@ export function Settings({ onboarded, balance, mailReady, emailAddress, onDelete
         setBusy(false);
     } }
     return <section><div className="page-title"><span className="eyebrow">MADE FOR YOU</span><h1>Settings</h1><p>A few choices. You stay in control.</p></div>
- <div className="settings-group"><h2>Appearance</h2><div className="setting-row"><div><strong>Theme</strong><p>Follow your device or choose your own.</p></div><Select value={theme} onValueChange={v => setTheme(v as Theme)}><SelectTrigger aria-label="Theme"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="system">System default</SelectItem><SelectItem value="light">Light</SelectItem><SelectItem value="dark">Dark</SelectItem></SelectContent></Select></div></div>
+ <div className="settings-group"><h2>Appearance</h2><div className="setting-row"><div><strong>Theme</strong><p>Dark is the default. Choose System to follow your device.</p></div><Select value={theme} onValueChange={v => setTheme(v as Theme)}><SelectTrigger aria-label="Theme"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dark">Dark</SelectItem><SelectItem value="system">System</SelectItem><SelectItem value="light">Light</SelectItem></SelectContent></Select></div></div>
  <div className="settings-group"><h2>Account and email</h2>{emailAddress?<><div className="setting-row"><div><strong><Mail size={16}/>Verified email</strong><p>{emailAddress}</p><p>{mailReady?'You can choose forecast-ready, reminder and outcome emails when you start copper research.':'Email updates are unavailable. Your copper forecasts and outcomes are saved in Previous predictions.'}</p></div></div><Button variant="outline" disabled={busy} onClick={signOut}>Sign out</Button></>:<Button asChild variant="outline"><a href="/sign-in">Sign up or sign in by email</a></Button>}{error&&!dialog&&<p role="alert">{error}</p>}</div>
  <div className="settings-group danger-zone"><h2>Delete account</h2><p>Your private prediction history, settings and unused trial credits will be deleted. Export your records first.</p><p className="muted-note">A closed-account record prevents anyone from claiming the two copper tokens again with the same email.</p><Button variant="outline" disabled={!emailAddress} onClick={() => { setDialog(true); setError(''); setSent(false); setCode(''); setUnderstood(false); setPhrase(''); setTypedEmail(''); setChallenge(''); }}><Trash2 />Delete Necessity account</Button></div>
  <AlertDialog open={dialog} onOpenChange={setDialog}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete your Necessity account?</AlertDialogTitle><AlertDialogDescription>This removes your private prediction history and settings. Your wallet holds {balance} trial copper; all balances will be lost. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader><label className="accept-line"><input type="checkbox" checked={understood} onChange={e=>setUnderstood(e.target.checked)} disabled={busy}/><span>I understand my wallet and every remaining credit will be destroyed.</span></label>

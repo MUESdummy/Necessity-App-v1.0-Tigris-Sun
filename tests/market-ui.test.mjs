@@ -3,6 +3,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,7 +25,7 @@ const hooks=registerHooks({
         return next(specifier,ctx);
     },
     load(url,ctx,next){
-        if(url.endsWith('.module.css'))return {format:'module',source:'export default {};',shortCircuit:true};
+        if(url.endsWith('.module.css')||url.endsWith('/app/globals.css'))return {format:'module',source:'export default {};',shortCircuit:true};
         if(!url.startsWith('file:')||!url.match(/\.tsx?$/))return next(url,ctx);
         const file=fileURLToPath(url);
         const source=ts.transpileModule(readFileSync(file,'utf8'),{fileName:file,compilerOptions:{
@@ -64,6 +65,29 @@ test('every field opens a genuine destination before client hydration',()=>{
 test('the shared logo links to the home route before hydration',async()=>{
     const {Brand}=await import('../app/ui/brand.tsx');
     for(const html of [render(Brand,{}),render(SignIn,{})])assert.match(html,/<a class="brand" href="\/" aria-label="Necessity home">/);
+});
+test('the home footer identifies the early beta and release name',async()=>{
+    const {default:Workspace}=await import('../app/workspace.tsx');
+    const html=render(Workspace,{});
+    const footer=html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer,'home footer is present before hydration');
+    assert.match(footer.replace(/<[^>]*>/g,''),/^Necessity • Early Beta \(Tigris Sun\)\./);
+});
+test('appearance starts dark and honors saved choices before hydration',async()=>{
+    const {default:Layout}=await import('../app/layout.tsx');
+    const html=render(Layout,{children:'App'});
+    assert.match(html,/<html[^>]*class="dark"/);
+    const script=html.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script);
+    for(const [saved,deviceDark,expected] of [[null,false,true],['invalid',false,true],['dark',false,true],['light',true,false],['system',false,false],['system',true,true]]){
+        let dark=true,change;
+        const device={matches:deviceDark,addEventListener:(_,listener)=>{change=listener;}};
+        const root={dataset:{},classList:{toggle:(_,value)=>{dark=value;}}};
+        runInNewContext(script,{document:{documentElement:root},localStorage:{getItem:()=>saved},matchMedia:()=>device});
+        assert.equal(dark,expected);
+        device.matches=!deviceDark;change();
+        assert.equal(dark,saved==='system'?!deviceDark:expected);
+    }
 });
 test('branches are confined to their category and old field links resolve to the new path',()=>{
     const markets=render(BranchPicker,{field:'markets',branch:'',onChange(){}});

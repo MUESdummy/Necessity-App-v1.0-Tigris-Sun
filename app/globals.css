@@ -47,6 +47,8 @@
 .trial-app .accept-line input:focus-visible{outline:3px solid var(--ring);outline-offset:4px}
 .trial-app .delivery-options{margin:1.2rem 0;padding:.75rem 1rem;border:1px solid var(--border);border-radius:.65rem}
 .trial-app .delivery-options legend{padding:0 .25rem}
+.app-footer .beta-label{font-weight:650;font-size:1.1em;color:#bc401f}
+.dark .app-footer .beta-label{color:#ff8c64}
 .app-footer a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.interest-choice{padding:.85rem;gap:.5rem;flex-direction:column;align-items:flex-start}.interest-choice small{font-size:.88rem}}
 .source-links{display:flex;gap:.45rem 1rem;flex-wrap:wrap}.source-check-list{padding-left:1.25rem}.source-check-list li{margin:.55rem 0}.source-check-list small{display:block;color:var(--muted-foreground)}.source-check-list a{text-decoration:underline}
