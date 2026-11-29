@@ -38,9 +38,7 @@
 .field input:focus-visible, .change:focus-visible, .back:focus-visible, .check input:focus-visible {
     outline: 2px solid var(--ring); outline-offset: 2px;
 }
-.field .code { font-family: ui-monospace, monospace; font-size: 1.35rem; letter-spacing: .19em; }
-.field p, .status { font-size: .94rem; line-height: 1.55; }
-.field p { color: var(--muted-foreground); }
+.status { font-size: .94rem; line-height: 1.55; }
 .check { display: flex; gap: .65rem; align-items: flex-start; font-size: .94rem; line-height: 1.5; }
 .check input { appearance: auto; flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: var(--primary); }
 .form .submit { min-height: 3rem; font-size: 1rem; }

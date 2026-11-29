@@ -1,4 +1,6 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
+import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {useEffect,useState,useRef} from 'react';
 import {readForecastResponse} from './forecast-response';
@@ -20,6 +22,7 @@ type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|
 export type CommodityReport=CommodityEstimate&Provenance&WithConsensus&{publishedForecast?:PublishedCommodityForecast;precision?:CommodityPrecision;bridgeEvidence?:GoldBridgeEvidence;macroEvidence?:GoldMacroEvidence;updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
 type Option={id:Commodity;referenceMonth:string;rangeReplay?:{issueDate:string;through:string;hits:number;count:number}|null};
 export function CommodityDesk(){
+    const {available,recordUsed}=usePreviewAccess();
     const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
     const [catalogError,setCatalogError]=useState(''),[forecastError,setForecastError]=useState<Error|null>(null);
     const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
@@ -41,7 +44,7 @@ export function CommodityDesk(){
             const response=await fetch('/api/commodities?target='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctrl.signal});
             const data=await readForecastResponse<CommodityReport>(response,'The forecast could not be loaded. Please try again.');
             if(data.id!==id)throw new Error('The forecast did not match your selection. Please try again.');
-            if(!ctrl.signal.aborted)setResult(data);
+            if(!ctrl.signal.aborted){setResult(data);recordUsed(true);}
         }catch(e){if(!ctrl.signal.aborted)setForecastError(e instanceof Error?e:new Error('Could not complete the forecast.'));}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
@@ -54,13 +57,14 @@ export function CommodityDesk(){
         <select id="commodity-target" value={id} disabled={busy} onChange={e=>{select(e.target.value as Commodity|'');setResult(null);setForecastError(null);}}>
             <option value="">Choose a commodity</option>{commodityIds.map(k=><option value={k} key={k}>{commodityTargets[k].label}</option>)}
         </select>
+        <ForecastCutoff kind="commodity" through={result?commodityTargetPeriod(result.targetMonth).through:undefined}/>
         {picked&&<details className="research-detail"><summary>Price history and source</summary>
             <p>{picked.series} · {picked.unit}. {picked.basis}</p>
             {selectedOption?.rangeReplay&&<p>The price range used in the {selectedOption.rangeReplay.issueDate} edition included {selectedOption.rangeReplay.hits} of {selectedOption.rangeReplay.count} monthly averages through {monthName(selectedOption.rangeReplay.through)}. A new forecast checks the inputs available today.</p>}
             {provenance?.sourceMode==='archived-publication'&&<p>The live World Bank download was unavailable. The app used the verified copy retrieved {provenance.retrievedAt.slice(0,10)}. {provenance.archiveUrl&&<a href={provenance.archiveUrl} target="_blank" rel="noopener noreferrer">Open the verified price history</a>}</p>}
         </details>}
         {selectedOption&&<p className="muted-note">Latest monthly price: {monthName(selectedOption.referenceMonth)}.{provenance?.sourceMode==='archived-publication'?' Using an archived World Bank publication.':''}</p>}
-        <Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price'}</Button>
+        {available&&<Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price'}</Button>}
         <span className="sr-only" role="status">{busy?'Preparing the forecast.':result?'Forecast ready for '+commodityTargets[result.id].label+'.':''}</span>
         {catalogError&&<p role="alert" className="error">{catalogError} <button className="text-action" onClick={()=>{setLoading(true);setCatalogError('');reload(n=>n+1);}}>Refresh histories</button></p>}
         {forecastError&&<ForecastErrorMessage error={forecastError}/>}

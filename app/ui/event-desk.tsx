@@ -1,4 +1,6 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
+import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
@@ -17,6 +19,7 @@ export function EventDesk({domain}:{domain:EventDomain}) {
 }
 
 function EventForm({domain}:{domain:EventDomain}) {
+    const {available,recordUsed}=usePreviewAccess();
     const targets = (Object.keys(eventTargets) as EventTarget[]).filter(key => eventTargets[key].domain === domain);
     const [target,setTarget] = useState<EventTarget|''>('');
     const [result,setResult] = useState<EventResult|null>(null);
@@ -36,7 +39,7 @@ function EventForm({domain}:{domain:EventDomain}) {
             const response = await fetch('/api/events?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const payload = await readForecastResponse<EventResult>(response,'The source is unavailable. Please try again.');
             if (payload.target !== target || !Number.isFinite(payload.estimate)) throw new Error('Invalid forecast response.');
-            if (!current.signal.aborted) setResult(payload);
+            if(!current.signal.aborted){setResult(payload);recordUsed(true);}
         } catch (e) {
             if (!current.signal.aborted) setError(e instanceof Error ? e : 'Could not reach the source. Please retry.');
         } finally {
@@ -53,8 +56,9 @@ function EventForm({domain}:{domain:EventDomain}) {
             <option value="">Choose an option</option>
             {targets.map(key => <option key={key} value={key}>{eventTargets[key].title}</option>)}
         </select>
+        <ForecastCutoff kind="events" through={result?.targetEnd}/>
         {target&&<p className="muted-note">In the last check, {snapshot.options[target].hits} of {snapshot.options[target].weeks} weekly counts fell in the predicted range. Checked {snapshot.checked}.</p>}
-        <Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>
+        {available&&<Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>}
         <div aria-live="polite" aria-busy={busy}>
             <ForecastErrorMessage error={error}/>
             {result && <EventOutcome result={result}/>}

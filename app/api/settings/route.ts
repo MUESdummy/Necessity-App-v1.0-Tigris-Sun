@@ -1,10 +1,10 @@
 import { identity, json, failure } from '@/lib/server/http';
 import { workerStatus } from '@/lib/server/demo-worker-status';
-import { mailReady, deletionReady } from '@/lib/server/mail';
+import { mailReady } from '@/lib/server/mail';
 export async function GET() {
     try {
         const user = await identity();
-        return json({ email: user.email, emailDeliveryConnected: mailReady(), deletionConnected: deletionReady(), maintenance: await workerStatus(), signIn: 'email-code' });
+        return json({ email: user.email, emailDeliveryConnected: mailReady(), deletionConnected: mailReady(), maintenance: await workerStatus(), signIn: 'email-link' });
     }
     catch (e) {
         return failure(e);

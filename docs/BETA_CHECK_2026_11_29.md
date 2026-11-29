@@ -33,7 +33,7 @@ A separate burst test requested 300 signups simultaneously. The service accepted
 
 The first published release for this review passed TypeScript, 286 Node checks and 13 database tests. GitHub then installed the locked dependencies in a fresh runner and passed the checks and signup burst there. [GitHub run](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/actions/runs/46232250595)
 
-The beta grants starter copper per verified email account. It does not enforce a permanent one-account-per-IP limit. Unattended jobs have a 72-hour deadline. At the time of this review, the Friday/Sunday processing schedule left a five-day gap for a visitor who closed the app. [Operational details](DEMO_OPERATIONS.md)
+The beta grants starter copper per verified email account. It does not enforce a permanent one-account-per-IP limit. Unattended jobs have a 72-hour deadline. The original Friday/Sunday schedule left a five-day gap. The follow-up changed processing to daily at 19:56 Riyadh time so an unattended job gets a check within its deadline. Capacity for a sustained queue of paid jobs remains unmeasured. [Operational details](DEMO_OPERATIONS.md)
 
 A separate GLD copper reservation ran on an unmodified clock. It performed 3,756 historical refits and issued after 600.741 seconds of measured research (601.630 seconds elapsed). The original reference, closing date and reserved token were preserved. This verifies a single job in isolation. Throughput for hundreds of simultaneous paid jobs and its future closing-price accuracy remain unmeasured. [Clock check](../scripts/qa/check-copper-clock.mjs)
 
@@ -44,6 +44,36 @@ The 31 issuing market forecasts used 14–17 measured series from 6–8 input fa
 The ENT features reduced historical point error against the same model with those features removed for 16 of 31 markets. They beat both that comparison and simply repeating the last close for two. In gold, the predicted range contained 57 of 75 later prices with the structural features and 58 of 75 without them at the same width. This evidence supports testing a hypothesis. Broad predictive superiority remains unproven. [Dated comparisons](../public/validation/domain-comparisons.json)
 
 The application identifies where it fits a support-to-disruption threshold and decaying memory, where it tests a narrower persistence rule, and where it displays an external prediction or timetable. The lunar calendar comes from NASA. Weather compares independent model runs against local climatology, with shared inputs limiting their independence as evidence. [Field-by-field methods and links to the ENT papers](ENT_DOMAIN_METHODS.md)
+
+## Link-only account and wallet follow-up
+
+The owner supplied a screenshot of a delivered sign-in email. The old link required a cookie from the original browser and could strand someone opening the message from a mail app. The revised message opens a single-use link. The page names the account and asks for confirmation. A different open wallet can be kept or explicitly switched. Settings offers deletion as a separate, email-confirmed action. People using the same Wi-Fi can keep separate accounts.
+
+The isolated follow-up exercised 400 verified email accounts sharing one simulated IP across 15,724 application requests. All 400 recovered their own wallets. The test used production route handlers, temporary databases, captured mail and synthetic market inputs.
+
+| Journey | Observations |
+|---|---|
+| Email and account switching | 200 new users verified in a fresh browser. The test also exercised 50 partial links, 50 superseded links, 50 expired links and 50 deliberate account switches. |
+| First forecast | 240 guest results and 160 included member forecasts. Of the guest results, 80 were transferred with consent in the original browser, 40 stayed private after a declined transfer and 120 remained in that browser following cross-browser sign-in. |
+| Copper | 100 ineligible checks, 100 abandoned reviews, 200 requests without acceptance, 100 duplicate confirmation cases and 50 tests reaching zero available copper. Duplicate confirmations held exactly one copper each. |
+| Account deletion | 50 owners confirmed deletion through an email link in a fresh browser. Both existing sessions were revoked in every case. |
+| Simultaneous arrivals | A separate test submitted 400 new addresses at once. The temporary service limit allowed 60 immediately. All 400 eventually verified in seven simulated waves. There is no permanent account limit per IP. |
+
+Run `node scripts/qa/check-400-accounts.mjs` for the varied journeys and `node scripts/simulate-users.mjs --signup-burst-only` for the separate arrival burst. The simulated users exercise different interaction paths. Measuring comprehension requires testing with people. The screenshot confirms delivery for the owner's earlier message. These simulations cannot establish deliverability to other mailboxes.
+
+### Mobile and data checks
+
+Chromium exercised account sign-in, switching, deletion and replay against the app’s real HTTPS handlers with captured email. The copper suite passed eleven reservation scenarios, including Back during a pending check, repeated confirmation, a lost response, an expired quote, and wallet-only retry when mail became unavailable. The retry held exactly one copper. At 320 × 568 the first copper action and the dialog controls fit on screen. Guest and signed-in flows passed at 320, 375 and 1280 pixels, including two tabs sharing a session. All ten Explore branches displayed their prediction window before submission.
+
+All 12 published city records passed their integrity and timestamp checks. For Riyadh, both the live sources and the archived fallback produced seven dates from 30 November through 6 December. A later feed revision changed one model’s first-day high from 27.5 °C to 26.9 °C. Preserving the source timestamp matters when comparing results. Publicly reported comparison data matched the repository copies byte for byte.
+
+The scheduled service now wakes once daily at 19:56 in Riyadh. Its 20-minute processing budget is shared across pending jobs. The 400-account tests establish how accounts and reservations behave. Throughput for 400 simultaneous, fully researched copper forecasts is still unmeasured.
+
+### Final catalog replay
+
+The final sweep exercised all 225 selections against production handlers with an isolated database and 706 distinct public source URLs. It issued 185 results. All 40 remaining selections returned the documented low-trading-volume decision and stayed on the menu. Of the 31 financial instruments that issued a free forecast, 11 met the additional historical threshold for copper. The live custom domain served all 71 financial menu choices and all 121 economic choices. A separate 300-member link-only run made 7,852 isolated requests, including 32 duplicate reservation checks. All passed.
+
+Upstream verification covered the 60 files in the pinned ENT repository, 23 wiki pages, both release PDFs and the archived manuscript. Their files and fingerprints establish the research version reviewed. The historical comparison measured point-error improvement over both comparison models on two of 31 scored financial markets. Five of the 121 economies had a published survey for the same annual window. The app labels missing or differently timed comparisons.
 
 ## Reproduce
 

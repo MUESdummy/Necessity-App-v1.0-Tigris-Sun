@@ -40,7 +40,7 @@ export const deletionChallenges = sqliteTable('deletion_challenges', {
     userId: text('user_id').primaryKey().references(() => accounts.userId, { onDelete: 'cascade' }),
     challengeId: text('challenge_id').notNull(), codeHash: text('code_hash').notNull(),
     expiresAt: integer('expires_at').notNull(), attempts: integer('attempts').notNull().default(0), sentAt: integer('sent_at').notNull(),
-});
+}, t => [index('deletion_link_hash_expiry').on(t.codeHash, t.expiresAt).where(sql`${t.challengeId} = 'link-v1'`)]);
 export const closedAccounts = sqliteTable('closed_accounts', {
     userId: text('user_id').primaryKey(), closedAt: integer('closed_at').notNull(),
 });

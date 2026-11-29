@@ -1,4 +1,7 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
+import {solarPeriodEnd} from '@/lib/core/forecast-period';
+import {ForecastCutoff,LunarCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
@@ -42,6 +45,7 @@ function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus
 }
 
 export function SkyDesk() {
+    const {available,recordUsed}=usePreviewAccess();
     const [target,select]=useState(''),[result,setResult]=useState<SkyResult|null>(null);
     const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
@@ -55,7 +59,7 @@ export function SkyDesk() {
             const response=await fetch('/api/sky?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const payload=await readForecastResponse<SkyResult>(response,'The observatory record could not be read. Please try again.');
             if(payload.kind!==target)throw new Error('The observatory returned a different event. Please try again.');
-            if(!current.signal.aborted)setResult(payload);
+            if(!current.signal.aborted){setResult(payload);recordUsed(true);}
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'The observatory is unavailable.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }
@@ -65,8 +69,9 @@ export function SkyDesk() {
             <option value="">Choose a question</option><option value="sunspots">How active will the Sun be next month?</option>
             <option value="moon">When are the next four Moon phases?</option>
         </select>
-        {target&&<p>{target==='moon'?'This choice uses your free demo to show four dates from NASA’s orbital calendar. The same phase happens everywhere at the same instant.':'Compare decades of sunspot measurements with solar radio observations to estimate next month’s activity.'}</p>}
-        <Button className="calculate-button" disabled={!target||busy} onClick={run}>{busy?'Checking observatory records…':target==='moon'?'Check the lunar calendar':'Check the outlook'}</Button>
+        {target==='moon'?<LunarCutoff lastPhaseAt={result?.kind==='moon'?result.phases.at(-1)?.at:undefined}/>:target==='sunspots'&&<ForecastCutoff kind="sunspots" through={result?.kind==='sunspots'?solarPeriodEnd(result.target):undefined}/>}
+        {target&&<p>{target==='moon'?'This shows four dates from NASA’s orbital calendar. The same phase happens everywhere at the same instant.':'Compare decades of sunspot measurements with solar radio observations to estimate next month’s activity.'}</p>}
+        {available&&<Button className="calculate-button" disabled={!target||busy} onClick={run}>{busy?'Checking observatory records…':target==='moon'?'Check the lunar calendar':'Check the outlook'}</Button>}
         <ForecastErrorMessage error={error}/>
         {result&&<SkyOutcome result={result}/>}
     </section>;

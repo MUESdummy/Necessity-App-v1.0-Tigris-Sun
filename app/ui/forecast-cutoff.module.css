@@ -1,0 +1,15 @@
+.panel {
+    --cutoff-accent: #93400c;
+    margin: .85rem 0 1rem;
+    padding: .7rem .95rem;
+    border-inline-start: 3px solid var(--cutoff-accent);
+    border-radius: .2rem;
+    background: color-mix(in srgb, var(--cutoff-accent) 7%, var(--background));
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+}
+:global(.dark) .panel { --cutoff-accent: #ffad65; }
+.label, .time { display: block; color: var(--cutoff-accent); }
+.label { font-size: .875rem; line-height: 1.4; font-weight: 600; }
+.time { margin-top: .25rem; font-size: 1.075rem; line-height: 1.45; font-weight: 650; font-variant-numeric: tabular-nums; }
+.detail { display: block; margin-top: .35rem; font-size: .875rem; line-height: 1.55; }

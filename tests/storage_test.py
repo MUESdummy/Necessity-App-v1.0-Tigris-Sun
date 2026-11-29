@@ -95,4 +95,30 @@ class Storage(unittest.TestCase):
         self.db.execute("DELETE FROM accounts WHERE user_id='alice'")
         self.assertIsNone(self.db.execute("SELECT payload FROM ent_trials").fetchone())
         self.assertEqual(self.db.execute("SELECT payload FROM guest_trials").fetchone()[0],'earlier')
+
+class DeletionLinkMigration(unittest.TestCase):
+    def test_existing_links_use_index_and_legacy_challenges_are_preserved(self):
+        database = sqlite3.connect(':memory:')
+        self.addCleanup(database.close)
+        database.execute('PRAGMA foreign_keys=ON')
+        migration = Path('drizzle/0012_deletion_link_lookup.sql')
+        for previous in sorted(migration.parent.glob('*.sql')):
+            if previous.name < migration.name:
+                database.executescript(previous.read_text())
+        rows = [('issue-'+str(i), 'link-v1', 'hash-'+str(i), 200, 0, 1) for i in range(512)]
+        rows.extend([('legacy', 'old-code', 'hash-2', 200, 2, 1),
+                     ('expired', 'link-v1', 'expired-hash', 100, 0, 1)])
+        database.executemany('INSERT INTO accounts VALUES (?,1,?,0)', ((r[0], 'fixture') for r in rows))
+        database.executemany('INSERT INTO deletion_challenges VALUES (?,?,?,?,?,?)', rows)
+        contents = 'SELECT * FROM deletion_challenges ORDER BY user_id'
+        before = database.execute(contents).fetchall()
+        lookup = "SELECT user_id FROM deletion_challenges WHERE challenge_id='link-v1' AND code_hash=? AND expires_at>?"
+        database.executescript(migration.read_text())
+        self.assertEqual(database.execute(contents).fetchall(), before)
+        self.assertEqual(database.execute(lookup, ('hash-2', 100)).fetchall(), [('issue-2',)])
+        self.assertEqual(database.execute(lookup, ('expired-hash', 100)).fetchall(), [])
+        plan = database.execute('EXPLAIN QUERY PLAN '+lookup, ('hash-2', 100)).fetchall()
+        self.assertTrue(any('SEARCH' in row[3] and 'deletion_link_hash_expiry' in row[3] for row in plan), plan)
+        self.assertEqual(database.execute('PRAGMA foreign_key_check').fetchall(), [])
+
 if __name__=='__main__': unittest.main()

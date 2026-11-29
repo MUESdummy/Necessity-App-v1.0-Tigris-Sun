@@ -133,7 +133,7 @@
 
 .copper-confirmation { position: fixed; inset: 0; margin: auto; width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.5rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--card); color: var(--foreground); }
 .copper-confirmation::backdrop { background: rgb(0 0 0 / .55); }
-.copper-confirmation h3 { margin: 0; font-weight: 650; font-size: 1.25rem; line-height: 1.35; }
+.copper-confirmation h2 { margin: 0; font-weight: 650; font-size: 1.25rem; line-height: 1.35; }
 .copper-confirmation p { margin: .75rem 0; }
 .copper-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
 .copper-confirm-actions button { min-height: 44px; }
@@ -143,3 +143,54 @@
 .token-outlook dl { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-block: .65rem; }
 .token-outlook dd { font-variant-numeric: tabular-nums; }
 .wallet-overview .token-outlook p { margin: 0; color: var(--muted-foreground); }
+
+.copper-primary { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin: .75rem 0; }
+.copper-primary button { min-height: 44px; }
+.copper-primary .metal-icon { width: 1.35rem; height: 1.35rem; color: currentColor; }
+.copper-primary .metal-icon svg { width: 1.25rem!important; height: 1.25rem!important; }
+.copper-confirmation[open] { display: flex; flex-direction: column; width: min(32rem, calc(100% - 1.5rem)); padding: 0; max-height: calc(100dvh - 1.5rem); overflow: hidden; }
+.copper-confirmation h2 { padding: 1.1rem 1.2rem .8rem; border-bottom: 1px solid var(--border); }
+.copper-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .2rem 1.2rem .8rem; }
+.copper-dialog-body .delivery-options { display: flex; flex-direction: column; gap: .35rem; margin: .8rem 0; }
+.copper-dialog-body .delivery-options input { accent-color: var(--primary); }
+.copper-confirm-actions { flex-shrink: 0; margin: 0; padding: .75rem 1.2rem; border-top: 1px solid var(--border); }
+.copper-window { display: grid; gap: .45rem; margin-block: .75rem; }
+.copper-window dt { font-size: .8rem; color: var(--muted-foreground); }
+.copper-window dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.copper-receipt-balance { padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+html:has(.copper-confirmation[open]) { overflow: hidden; }
+
+:root { --copper-available: #a63b13; }
+.dark { --copper-available: #ff9a64; }
+.copper-available { color: var(--copper-available); font-variant-numeric: tabular-nums; }
+.account-wallet { display: flex; align-items: center; gap: 1rem; }
+.signed-in, .wallet-link { min-height: 44px; }
+.signed-in, .account-check { font-size: .8125rem; color: var(--foreground); }
+.wallet-link { display: grid; align-content: center; line-height: 1.25; font-size: .875rem; }
+.wallet-link:hover, .signed-in:hover { text-decoration: underline; }
+.preview-completion { padding: .85rem 1rem; margin-block: .75rem; border: 1px solid var(--border); border-inline-start: 3px solid var(--copper-available); border-radius: .5rem; background: var(--surface); }
+.preview-completion > strong { display: block; }
+.preview-completion .text-action { text-decoration: underline; }
+@media (max-width: 480px) {
+    .account-wallet { flex-direction: column; align-items: flex-end; gap: 0; }
+    .signed-in, .wallet-link { min-height: 24px; }
+    .wallet-link { text-align: end; }
+    .wallet-link > span { display: none; }
+}
+@media (max-width: 520px) and (max-height: 740px) {
+    .trial-workspace:has(.copper-primary) { padding-top: 1rem; }
+    .trial-workspace:has(.copper-primary) .trial-intro h1 { margin-block: .25rem .5rem; }
+    .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .75rem; }
+    .trial-composer:has(.copper-primary) { margin-top: .75rem; padding: 1rem; }
+}
+
+.price-outlook .price-outlook-period { color: #93400c; }
+.dark .price-outlook .price-outlook-period { color: #ffad65; }
+@media (max-width: 520px) and (max-height: 620px) {
+    .trial-app:has(.copper-primary) .topbar { height: 60px; }
+    .trial-app:has(.copper-primary) .main-nav { height: 48px; }
+    .trial-app:has(.copper-primary) .main-nav [data-slot=tabs-trigger]::after { bottom: -4px; }
+    .trial-workspace:has(.copper-primary) { padding-top: .5rem; }
+    .trial-workspace:has(.copper-primary) .trial-intro .eyebrow { display: none; }
+    .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .4rem; }
+}

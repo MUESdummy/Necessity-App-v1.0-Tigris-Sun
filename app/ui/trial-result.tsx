@@ -3,6 +3,7 @@ import type {ReactNode} from 'react';
 import { Button } from '@/components/ui/button';
 import { ASSETS, type TrialForecast } from '@/lib/core/trial';
 import { meccaTime } from '@/lib/core/predictions';
+import {closeLabel} from './market-interests';
 import { PriceOutlook } from './price-outlook';
 import { trackRecord } from '@/lib/core/track-record';
 const usd=(v:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(v);
@@ -13,7 +14,7 @@ export function TrialResult({forecast:f,onMethod,children}:{forecast:TrialForeca
  const comparison=usd(f.estimate)===usd(f.referencePrice)?'about the same as':f.estimate>f.referencePrice?'above':'below';
  return <section className="trial-result" aria-labelledby="forecast-title">
   <h2 id="forecast-title">{ASSETS[f.instrument]} forecast</h2>
-  <PriceOutlook period={'Closing price · '+meccaTime(f.maturesAt)} range={usd(f.lower)+' to '+usd(f.upper)}
+  <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)} range={usd(f.lower)+' to '+usd(f.upper)}
     reading={<>The model put {ASSETS[f.instrument]}’s closing price around <strong>{usd(f.estimate)}</strong>, {comparison} the starting price of {usd(f.referencePrice)}.</>}
     comparison={<>The model built this range to contain 95% of its simulated outcomes. {tested?'The historical check uses actual later closing prices.':'This saved result contains no range hit count.'}</>}
     coverage={tested&&{low:tested.percentLow,high:tested.percentHigh,hits:f.backtest.intervalHits,count:n}}/>

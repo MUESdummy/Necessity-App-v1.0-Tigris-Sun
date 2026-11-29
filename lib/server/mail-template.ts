@@ -1,7 +1,7 @@
 function escapeHtml(value:string){
     return value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]!);
 }
-export type MailAction={actionLabel:string;actionUrl:string;verificationCode?:string};
+export type MailAction={actionLabel:string;actionUrl:string};
 export function brandedMail(subject:string,text:string,action?:MailAction){
     let button='';
     if(action){
@@ -11,10 +11,7 @@ export function brandedMail(subject:string,text:string,action?:MailAction){
     }
     const paragraphs=text.split(/\n\s*\n/).map(paragraph=>{
         if(action && paragraph.trim()===action.actionUrl)return button;
-        let content=escapeHtml(paragraph).replace(/\n/g,'<br>');
-        const code=action?.verificationCode;
-        if(code && /^[A-Z2-9]{5}$/.test(code))
-            content=content.replace('Enter '+code+' in', 'Enter <strong style="font-family:monospace;font-size:22px;letter-spacing:2px">'+code+'</strong> in');
+        const content=escapeHtml(paragraph).replace(/\n/g,'<br>');
         return '<p style="margin:0 0 16px">'+content+'</p>';
     }).join('');
     return `<!doctype html><html lang="en"><body style="margin:0;background:#f4f6fa;color:#192238;font-family:Arial,Helvetica,sans-serif">
