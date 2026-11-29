@@ -1,0 +1,67 @@
+// Run from the checkout with Node 22.13+ and a current directory of public
+// provider recordings. Add --capture to fetch missing public inputs for the quote.
+import assert from 'node:assert/strict';
+import {performance} from 'node:perf_hooks';
+import {publicReplay} from './isolated-runtime.mjs';
+
+const [, , folder, symbol, ...flags] = process.argv;
+if (!folder || !symbol || flags.some(flag => flag !== '--capture')) {
+    throw Error('Usage: node --use-env-proxy scripts/qa/check-copper-clock.mjs RECORDINGS_DIRECTORY SYMBOL [--capture]');
+}
+const replay = publicReplay(folder);
+if (!flags.includes('--capture')) replay.seal();
+
+const {enroll, quote, confirm, wallet, settleDue} = await import('../../lib/server/demo-wallet.ts');
+const {advanceCopperResearch} = await import('../../lib/server/demo-research.ts');
+const {MIN_COPPER_RESEARCH_MS} = await import('../../lib/core/copper-research.ts');
+const visitor = {userId:'isolated-clock-check', email:'clock-check@example.invalid'};
+await enroll(visitor);
+const selected = await quote(visitor, symbol);
+replay.seal();
+console.log(JSON.stringify({symbol, jointHits:selected.jointHits, cases:selected.cases, eligible:selected.eligible}));
+assert.ok(selected.eligible, 'Select a market that meets the current evidence minimum to exercise paid research.');
+assert.ok(100 * selected.jointHits >= 70 * selected.cases);
+assert.equal((await wallet(visitor)).available, 2);
+const start = performance.now();
+await confirm(visitor, selected.id, 'wallet');
+const reserved = await wallet(visitor);
+assert.deepEqual([reserved.available, reserved.held, reserved.forecasts.length, reserved.jobs[0].activeResearchMs], [1, 1, 0, 0]);
+
+let terminal = false;
+let lastMinute = -1;
+while (performance.now() - start < 15 * 60_000) {
+    const step = await advanceCopperResearch(visitor.userId);
+    const state = await wallet(visitor);
+    const elapsedMs = Math.round(performance.now() - start);
+    const receipt = state.forecasts[0]?.forecast;
+    const activeMs = receipt?.copperResearch?.activeResearchMs ?? state.jobs[0]?.activeResearchMs;
+    const checks = receipt?.copperResearch?.completedChecks ?? state.jobs[0]?.completedChecks;
+    const minute = Math.floor(elapsedMs / 60_000);
+    if (minute !== lastMinute || step.issued || step.released) {
+        console.log(JSON.stringify({symbol, elapsedMs, activeMs, checks, issued:step.issued, released:step.released}));
+        lastMinute = minute;
+    }
+    if (step.issued) {
+        assert.ok(elapsedMs >= MIN_COPPER_RESEARCH_MS && activeMs >= MIN_COPPER_RESEARCH_MS);
+        assert.equal(receipt.referenceAt, selected.referenceAt);
+        assert.equal(receipt.maturesAt, selected.maturesAt);
+        assert.equal(receipt.id, selected.id);
+        assert.deepEqual([state.available, state.held, state.jobs.length, state.forecasts.length], [1, 1, 0, 1]);
+        assert.equal(receipt.copperResearch.groups.reduce((n, group) => n + group.runs, 0), checks);
+        const full = receipt.copperResearch.groups.find(group => group.family === null);
+        assert.ok(full && 100 * full.lowJointHits >= 70 * full.cases);
+        assert.deepEqual(await settleDue(1, visitor.userId), {checked:0, verified:0, deferred:0});
+        terminal = true;
+        break;
+    }
+    if (step.released) {
+        assert.deepEqual([state.available, state.held, state.returnedBeforeIssue, state.forecasts.length], [2, 0, 1, 0]);
+        assert.equal(state.jobs[0].status, 'released');
+        console.log(JSON.stringify({reason:state.jobs[0].reason}));
+        terminal = true;
+        break;
+    }
+    assert.deepEqual([state.available, state.held, state.forecasts.length], [1, 1, 0]);
+    assert.ok(step.runnable > 0 && step.advanced > 0, 'Expected unfinished research to make progress.');
+}
+assert.ok(terminal, 'Real-clock research did not reach issuance or release within the test budget.');

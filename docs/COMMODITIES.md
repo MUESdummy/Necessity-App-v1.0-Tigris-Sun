@@ -58,7 +58,7 @@ Run `node --test tests/commodity-precision.test.mjs tests/monthly-coherence.test
 
 ## Running a commodity forecast
 
-`GET /api/commodities` lists the supported benchmarks. The forecast button sends a same-origin JSON `POST /api/commodities?target=<benchmark>`. One successful selection uses the visitor’s demo allowance across Markets and Global events. A failed source or model check preserves that allowance. Reopening the same saved result uses the frozen publication and forecast. Source identity, history and backtest scores belong to the selected benchmark.
+`GET /api/commodities` lists the supported benchmarks. Its `rangeReplay` field identifies the dated published-model edition and the share of its historical monthly outcomes inside the issued range. The menu displays that dated comparison. A new forecast recomputes the history for the eligible inputs at issue time. Original catalog `hits` and `count` fields retain the older point-tolerance definition for existing clients. The forecast button sends a same-origin JSON `POST /api/commodities?target=<benchmark>`. One successful selection uses the visitor’s demo allowance across Markets and Global events. A failed source or model check preserves that allowance. Reopening the same saved result uses the frozen publication and forecast. Source identity, history and backtest scores belong to the selected benchmark.
 
 ### Reading a saved response
 

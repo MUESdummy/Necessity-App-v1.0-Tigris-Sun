@@ -3,7 +3,8 @@ import { DEMO_GRANT } from '../core/demo-policy.ts';
 
 // The same atomic insert checks available copper for both new and existing wallets.
 export const issueSQL = `INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload)
- SELECT q.id,q.user_id,q.instrument,q.matures_at,?,q.policy || '/' || ?,q.payload FROM (
+ SELECT q.id,q.user_id,q.instrument,q.matures_at,?,q.policy || '/' || ?,
+     COALESCE(json_extract(q.payload,'$.receipt'),q.payload) FROM (
      SELECT id,user_id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_pending_quotes
      UNION ALL
      SELECT id,user_id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_quotes

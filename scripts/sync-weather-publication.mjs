@@ -1,6 +1,7 @@
 // node --use-env-proxy scripts/sync-weather-publication.mjs
 // Data-only build operation. Write the whole verified publication atomically.
-import {readFile,writeFile,rename} from 'node:fs/promises';
+import {readFile,writeFile,rename,rm} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {captureWeather} from '../lib/server/weather-data.ts';
@@ -18,7 +19,12 @@ for(const [key,location] of entries){
         console.log(key,'provider rate limit; waiting for next allowance');
         await delay(61_000);
     }
-    next[key]=result;console.log(key,result.forecastCheckedAt,'366 seasonal thresholds');
+    next[key]=result;
+    const dates=JSON.parse(result.forecastRaw).daily.time;
+    console.log(key,result.forecastCheckedAt,dates[0],dates.at(-1),'366 seasonal thresholds');
 }
-await writeFile(output+'.new',JSON.stringify(Object.fromEntries(entries.map(([key])=>[key,next[key]])))+'\n');
-await rename(output+'.new',output);
+const temporary=output+'.'+randomUUID()+'.new';
+try{
+    await writeFile(temporary,JSON.stringify(next)+'\n',{flag:'wx'});
+    await rename(temporary,output);
+}finally{await rm(temporary,{force:true});}

@@ -21,7 +21,8 @@ import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
 import { BranchPicker, MarketInterests, appRepository, interests, closeLabel, horizonLabel, type Branch, type Interest } from './ui/market-interests';
 import { WalletOverview, ClosingCountdown, CopperTerms, CopperResearchTerms, CopperJobCard, CopperEvidence, QuoteReview, ReceiptStatus, copperState, type Delivery, type DemoReceipt, type DemoQuote, type DemoWallet } from './ui/copper-wallet';
 import { isEnt, isForecast, type Forecast } from '@/lib/core/forecast-result';
-import { MARKETS, marketField, isListedMarket, listing, type Market, type MarketOption } from '@/lib/core/forecast-markets';
+import { MARKETS, marketField, type Market } from '@/lib/core/forecast-markets';
+import { marketCatalog } from '@/lib/core/market-catalog';
 import { meccaTime, type PredictionRecord } from '@/lib/core/predictions';
 
 type Session = 'loading'|'anonymous'|'verified'|'error';
@@ -127,7 +128,8 @@ export default function Workspace({initialField='',initialBranch='',initialView=
 function Desk({initialField,initialBranch,initialView,wallet,session,accountError,progressError,refresh,updateWallet}:{initialField:Interest|'';initialBranch:Branch|'';initialView:'predict'|'previous';wallet:DemoWallet|null;session:Session;accountError:string;progressError:string;refresh:()=>Promise<DemoWallet|null>;updateWallet:(w:DemoWallet)=>void}){
     const [view,setView]=useState<string>(initialView),[field,setField]=useState<Interest|''>(initialField),[asset,setAsset]=useState<Market|''>('');
     const [branch,setBranch]=useState<Branch|''>(initialBranch);
-    const [theme,setTheme]=useState<Theme>('dark'),[markets,setMarkets]=useState<MarketOption[]|null>(null),[marketError,setMarketError]=useState('');
+    const [theme,setTheme]=useState<Theme>('dark'),[markets,setMarkets]=useState(()=>marketCatalog());
+    const [rankingStatus,setRankingStatus]=useState<'loading'|'available'|'unavailable'>('loading'),[rankingAttempt,setRankingAttempt]=useState(0);
     const [records,setRecords]=useState<PredictionRecord[]>([]),[recordError,setRecordError]=useState('');
     const [quote,setQuote]=useState<DemoQuote|null>(null),[accepted,setAccepted]=useState(false);
     const [review,setReview]=useState<Forecast|null>(null),[busy,setBusy]=useState<Action|null>(null),[error,setError]=useState<string|Error>('');
@@ -160,22 +162,30 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const financialField=field==='markets'&&(branch==='etfs'||branch==='equities'||branch==='crypto')?branch:null;
     const financial=!!financialField;
     const specialized=field==='events'||branch==='commodities';
-    const choices=markets?.filter(m=>financialField===marketField(m.symbol));
-    const selectedMarket=choices?.find(m=>m.symbol===asset);
+    const choices=markets.filter(m=>financialField===m.group);
+    const selectedMarket=choices.find(m=>m.symbol===asset);
+    const turnoverCheck=selectedMarket?.turnoverCheck;
     const previouslyShortHistory=!!asset&&marketForecastUnavailable(asset);
     function changeTheme(t:Theme){setTheme(t);applyTheme(t);}
-    const loadMarkets=useCallback(async()=>{
-        setMarketError('');
-        try{const data=await api('/api/trial/markets');setMarkets(data.markets);}
-        catch(err){setMarkets(null);setMarketError((err as Error).message);}
-    },[]);
     useEffect(()=>{
         mounted.current=true;
         const initial=document.documentElement.dataset.theme;
         setTheme(initial==='light'||initial==='system'?initial:'dark');
         return()=>{mounted.current=false;};
     },[]);
-    useEffect(()=>{if(financial&&!markets&&!marketError)void loadMarkets();},[financial,markets,marketError,loadMarkets]);
+    const showEtfs=financialField==='etfs';
+    useEffect(()=>{
+        if(!showEtfs)return;
+        let active=true;
+        setRankingStatus('loading');
+        api('/api/trial/markets?turnover=1').then(data=>{
+            if(!active)return;
+            const catalog=marketCatalog(Array.isArray(data.markets)?data.markets:[]);
+            setMarkets(catalog);
+            setRankingStatus(catalog.some(row=>row.medianDailyTurnoverUsd!==undefined)?'available':'unavailable');
+        }).catch(()=>{if(active){setMarkets(marketCatalog());setRankingStatus('unavailable');}});
+        return ()=>{active=false;};
+    },[showEtfs,rankingAttempt]);
     useEffect(()=>{window.scrollTo(0,0);},[view,field,branch,review?.id,quote?.id]);
     useEffect(()=>{
         if(view!=='previous'||session!=='verified')return;
@@ -281,11 +291,12 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
      field==='events'&&branch==='economic'?<EconomicDesk/>:
      field==='markets'&&branch==='commodities'?<CommodityDesk/>:
      financial?<section className="trial-composer"><label className="market-label" htmlFor="market-selector">{financialField==='crypto'?'Cryptocurrency':financialField==='etfs'?'Exchange-traded fund':'Listed company'}</label>
-        <select id="market-selector" className="market-selector" value={asset} onChange={e=>{setAsset(e.target.value as Market|'');setError('');}} disabled={!!busy||!choices?.length}><option value="">{marketError?'Market list unavailable':choices?.length?'Select a market':markets?'No markets currently available':'Loading markets…'}</option>
-            {choices?.map(m=><option key={m.symbol} value={m.symbol}>{m.name} ({m.symbol})</option>)}</select>
-        {financialField==='etfs'&&<p className="muted-note">The list compares supported listings by the value traded on a typical day, converted to US dollars. A fund can trade on more than one exchange.</p>}
-        {financialField==='etfs'&&selectedMarket&&<p className="muted-note">{selectedMarket.listingVenue??(isListedMarket(selectedMarket.symbol)?listing(selectedMarket.symbol).venue:'')} · prices in {selectedMarket.currency??(isListedMarket(selectedMarket.symbol)?listing(selectedMarket.symbol).currency:'')}. {selectedMarket.medianDailyTurnoverUsd!=null?'Typical daily trading value '+new Intl.NumberFormat('en',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(selectedMarket.medianDailyTurnoverUsd)+' over 30 sessions through '+selectedMarket.turnoverThrough+'.':'Comparable trading value is unavailable for this listing.'}</p>}
-        {(marketError||markets&&!choices?.length)&&<><p className="error" role="alert">{marketError||'No eligible markets were returned for this field.'}</p><Button variant="outline" onClick={loadMarkets}>Reload markets</Button></>}
+        <select id="market-selector" className="market-selector" value={asset} onChange={e=>{setAsset(e.target.value as Market|'');setError('');}} disabled={!!busy}><option value="">Select a market</option>
+            {choices.map(m=><option key={m.symbol} value={m.symbol}>{m.name} ({m.symbol}){m.group==='crypto'&&(' · '+(m.turnoverCheck?(m.turnoverCheck.meetsMinimum?'Met minimum':'Below minimum'):'Turnover unverified'))}</option>)}</select>
+        {financialField==='crypto'&&<p className="muted-note">Each forecast rechecks whether median daily trading value on its exchange reached $1 million over 30 completed days. You can request a fresh check for any pair.</p>}
+        {turnoverCheck&&<p className="muted-note" aria-live="polite">The check on {turnoverCheck.checkedOn} measured a median of ${Math.round(turnoverCheck.medianDailyNotionalUSD).toLocaleString('en-US')} per day{turnoverCheck.provider?' on '+turnoverCheck.provider:''}.</p>}
+        {showEtfs&&<p className="muted-note" role="status">{rankingStatus==='loading'?'Checking the latest ETF trading values. You can choose a fund now.':rankingStatus==='available'?'Funds with comparable data appear first, ordered by median daily trading value in US dollars.':'Comparable trading values are unavailable. All supported funds are listed alphabetically.'} {rankingStatus==='unavailable'&&<button className="text-action" onClick={()=>setRankingAttempt(n=>n+1)}>Retry trading values</button>}</p>}
+        {showEtfs&&selectedMarket&&<p className="muted-note">{selectedMarket.listingVenue} · prices in {selectedMarket.currency}. {selectedMarket.medianDailyTurnoverUsd!=null?'Typical daily trading value '+new Intl.NumberFormat('en',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(selectedMarket.medianDailyTurnoverUsd)+' over 30 sessions through '+selectedMarket.turnoverThrough+'.':rankingStatus==='available'?'Comparable trading value is unavailable for this listing.':''}</p>}
         <p className="trial-kind">{asset?'Look ahead '+horizonLabel(asset)+'. ':''}Your free preview uses no copper. Choose a market to see its forecast.</p>
         {asset&&<p className="muted-note" aria-live="polite">{getOptionAccuracy(asset)}{previouslyShortHistory?' You can check again with the latest prices. If the history is still too short, your demo or copper stays available.':''}</p>}
         <Button className="calculate-button" disabled={!!busy||!asset} onClick={()=>run('explore')}>{busy==='explore'?'Checking the evidence…':'Make my forecast'}</Button>

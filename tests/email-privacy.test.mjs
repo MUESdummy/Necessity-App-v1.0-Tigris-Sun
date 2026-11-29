@@ -289,3 +289,59 @@ test('a confirmation link cannot attach a guest receipt from another browser ide
     assert.equal(confirmed.status,200);assert.equal((await confirmed.json()).guestCopy,null);
     assert.equal((await d.prepare('SELECT user_id FROM demo_previews WHERE owner_key=?').bind(guest).first()).user_id,null);
 });
+
+test('closing a verified wallet revokes its pending sign-ins, in-flight resend and private exports',async t=>{
+    const deletion=await import('../app/api/account/delete/route.ts');
+    const exports=await import('../app/api/export/route.ts');
+    const email='closing-wallet@example.invalid',otherEmail='retained-wallet@example.invalid';
+    const active=await verify(email,await start(email)),other=await verify(otherEmail,await start(otherEmail));
+    const otherPending=await start(otherEmail),pending=await start(email);
+    const owner=(await session.emailUser(active)).userId,retained=(await session.emailUser(other)).userId;
+    const seed=async(id,userId)=>d.prepare(`INSERT INTO research(id,user_id,request_key,question,instrument,days,created_at,policy_version)
+        VALUES(?,?,'first','Synthetic market question','BTC',12,?,'fixture')`).bind(id,userId,Date.now()).run();
+    await seed('closing-receipt',owner);
+    await seed('retained-receipt',retained);
+
+    async function records(cookie){
+        const req=request(null,cookie,'export');
+        return context.run({headers:req.headers},()=>exports.GET(req));
+    }
+    assert.equal((await records('')).status,401);
+    assert.deepEqual((await (await records(active)).json()).records.map(r=>r.id),['closing-receipt']);
+    assert.deepEqual((await (await records(other)).json()).records.map(r=>r.id),['retained-receipt']);
+
+    const close=async action=>{
+        const req=request({...action,understood:true},active,'account/delete');
+        return context.run({headers:req.headers,mail:true},()=>deletion.POST(req));
+    };
+    let deletionCode;
+    t.mock.method(globalThis,'fetch').mock.mockImplementationOnce(async(url,options)=>{
+        const message=JSON.parse(options.body);
+        assert.equal(message.subject,'Confirm deletion of your Necessity wallet');
+        assert.deepEqual(message.to,[email]);
+        deletionCode=/deletion code is (\d{6})/.exec(message.text)[1];
+        return Response.json({id:crypto.randomUUID()});
+    });
+    environment.DELETE_CODE_SECRET='s'.repeat(32);
+    t.after(()=>{delete environment.DELETE_CODE_SECRET;});
+    const requested=await close({action:'request'});
+    assert.equal(requested.status,200);assert.equal((await requested.json()).mode,'email');
+    const reached=Promise.withResolvers(),delivery=Promise.withResolvers();
+    globalThis.fetch.mock.mockImplementationOnce(()=>{reached.resolve();return delivery.promise;});
+    const resend=call({action:'request',email},pending.cookie,61000);
+    await reached.promise;
+    try{
+        const closed=await close({action:'confirm',code:deletionCode});
+        assert.equal(closed.status,200);assert.deepEqual(await closed.json(),{deleted:true});
+        assert.equal((await records(active)).status,401);
+        assert.equal(await session.findEmailAccount(email),null);
+        assert.equal((await d.prepare('SELECT count(*) n FROM research WHERE user_id=?').bind(owner).first()).n,0);
+        assert.deepEqual(await (await call(null,pending.cookie)).json(),{configured:true,pending:false});
+    }finally{
+        delivery.resolve(Response.json({id:crypto.randomUUID()}));
+    }
+    const late=await resend;
+    assert.equal(late.status,409);assert.equal(late.headers.getSetCookie().length,0);
+    assert.deepEqual((await (await records(other)).json()).records.map(r=>r.id),['retained-receipt']);
+    assert.deepEqual(await (await call(null,otherPending.cookie)).json(),{configured:true,pending:true});
+});

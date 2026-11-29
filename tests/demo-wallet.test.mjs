@@ -100,7 +100,7 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
     harness.score=14;let [,q1]=await tickQuote('SOL');assert.equal(q1.eligible,true);assert.equal((await post({action:'confirm',id:q1.id,...commit,accepted:false}))[0],400);
     // An unexpired quote from before the additive multi-device migration still confirms.
     db.prepare(`INSERT INTO demo_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
-        SELECT user_id,id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_pending_quotes WHERE id=?`).run(q1.id);
+        SELECT user_id,id,instrument,matures_at,expires_at,eligible,policy,json_extract(payload,'$.receipt') FROM demo_pending_quotes WHERE id=?`).run(q1.id);
     db.prepare('DELETE FROM demo_pending_quotes WHERE id=?').run(q1.id);
     [status,state]=await post({action:'confirm',id:q1.id,...commit,delivery:'wallet'});assert.equal(status,200);assert.equal(state.held,1);assert.equal(state.available,1);
     assert.equal(state.forecasts.length,0);assert.equal(state.jobs[0].status,'researching');assert.equal(state.jobs[0].activeResearchMs,0);
@@ -374,6 +374,39 @@ test('unattended research requires a fresh owner ticket and cannot replay one or
     assert.equal(db.prepare('SELECT last_run FROM demo_ticks WHERE id=1').get().last_run,row.last_run);
 });
 
+test('a scheduled maintenance run advances a closed-tab wallet and returns aggregate status',async t=>{
+    const maintenance=await import('../app/api/demo/maintenance/route.ts');
+    const {workerStatus}=await import('../lib/server/demo-worker-status.ts');
+    const send=input=>maintenance.POST(req(input));
+    const user={userId:'offline-wallet-fixture',email:'offline-wallet@example.invalid'};
+    harness.user=user;harness.score=14;
+    assert.equal((await post({action:'enroll',...accept}))[0],200);
+    const [status,q]=await tickQuote('BTC');assert.equal(status,200);
+    assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
+    harness.user=null;
+    const transport=t.mock.method(globalThis,'fetch',async()=>{throw Error('Unexpected network request');});
+    try{
+        assert.equal((await send({action:'prepare'})).status,200);
+        const {ticket}=db.prepare('SELECT ticket FROM demo_ticks WHERE id=1').get();
+        const response=await send({action:'run',ticket});
+        assert.equal(response.status,200);
+        const report=await response.json();
+        assert.deepEqual(Object.keys(report).sort(),['completed','mail','privacyMigration','research','settlement']);
+        assert.equal(report.completed,true);
+        assert.ok(report.research.advanced>=1);assert.equal(report.research.pending,1);
+        assert.equal(report.settlement.verified,0);assert.equal(report.mail.accepted,0);
+        assert.equal(transport.mock.callCount(),0);
+        assert.ok(!JSON.stringify(report).includes(user.userId)&&!JSON.stringify(report).includes(q.id));
+        const status=await workerStatus();assert.equal(status.recent,true);
+        assert.equal((await send({action:'run',ticket})).status,403);
+        harness.user=user;
+        const resumed=await (await readWallet()).json();
+        assert.equal(resumed.available,1);assert.equal(resumed.held,1);assert.equal(resumed.jobs[0].id,q.id);
+    }finally{
+        db.prepare('DELETE FROM accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
 test('older private receipt and research pages remain reachable after twenty-four newer items',async()=>{
     const archive={userId:'archive-example',email:'archive@example.invalid'};
     const other={userId:'separate-example',email:'separate@example.invalid'};
@@ -431,7 +464,41 @@ test('the same observed close settles an old research reservation and a new one 
     }finally{harness.actual=oldActual;}
 });
 
-test('a research tick gathers one new panel alone and later ticks fairly replay frozen jobs',async()=>{
+test('an overnight first wallet wake researches the original quote and accrues only completed work',async()=>{
+    const user={userId:'overnight-wallet',email:'overnight-wallet@example.invalid'};
+    const originalGather=harness.gather,day=86_400_000;
+    const start=Math.floor(dateNow()/day)*day+18*3_600_000;
+    try{
+        harness.user=user;harness.score=14;harness.clock=start;Date.now=()=>harness.clock;
+        assert.equal((await post({action:'enroll',...accept}))[0],200);
+        const [status,q]=await tickQuote('BTC');assert.equal(status,200);
+        const pending=db.prepare('SELECT payload FROM demo_pending_quotes WHERE id=?').get(q.id);
+        const panel=JSON.parse(pending.payload);
+        assert.equal(panel.receipt.referenceAt,q.referenceAt);assert.ok(panel.rows.length>0);
+        assert.equal(q.rows,undefined);assert.equal(q.estimate,undefined);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
+        const held=db.prepare('SELECT active_ms,inputs FROM demo_research_jobs WHERE id=?').get(q.id);
+        assert.equal(held.active_ms,0);assert.equal(held.inputs,pending.payload);
+        // The replacement quote would use a different reference close after midnight.
+        harness.gather=()=>{throw Error('A frozen job must not refetch a new market date');};
+        harness.clock+=day;
+        let [,wallet]=await post({action:'advance'});
+        assert.equal(wallet.forecasts.length,0);assert.equal(wallet.jobs[0].status,'researching');
+        assert.ok(wallet.jobs[0].activeResearchMs>0&&wallet.jobs[0].activeResearchMs<600000);
+        for(let i=0;i<100&&wallet.jobs.length;i++)[,wallet]=await post({action:'advance'});
+        assert.equal(wallet.forecasts.length,1);
+        const f=wallet.forecasts[0].forecast;
+        assert.equal(f.referenceAt,q.referenceAt);assert.equal(f.maturesAt,q.maturesAt);
+        assert.equal(f.copperResearch.evidenceAt,panel.receipt.issuedAt);
+        assert.ok(f.copperResearch.activeResearchMs>=600000);
+        assert.equal(wallet.available,1);assert.equal(wallet.held,1);
+    }finally{
+        Date.now=dateNow;harness.clock=null;harness.gather=originalGather;
+        db.prepare('DELETE FROM accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('a research tick gathers one legacy job alone and later ticks fairly replay frozen jobs',async()=>{
     const {advanceCopperResearch}=await import('../lib/server/demo-research.ts');
     const user={userId:'research-slice-budget',email:'slice-budget@example.invalid'};
     harness.user=user;
@@ -449,6 +516,9 @@ test('a research tick gathers one new panel alone and later ticks fairly replay 
             assert.equal(status,200);
             assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
         }
+        // Older reservations predate the ability to keep the original market panel.
+        db.prepare('UPDATE demo_research_jobs SET inputs=NULL WHERE user_id=?').run(user.userId);
+        gathers=0;
         const first=await advanceCopperResearch(user.userId);
         assert.deepEqual([first.advanced,first.pending,first.runnable,gathers],[1,2,2,1]);
         assert.deepEqual(rows().map(r=>r.checks),[0,0]);

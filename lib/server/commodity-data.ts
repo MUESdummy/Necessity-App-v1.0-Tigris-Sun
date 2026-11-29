@@ -5,7 +5,8 @@ import {boundedBytes,boundedText,cacheRead} from './feeds';
 import {HttpError} from './http';
 import {resolveCommodityPanel,type Panel} from '../core/commodity-archive';
 import {withinResearchBudget} from './research-deadline';
-import {precisionForecast} from '../core/commodity-precision';
+import comparisons from '../../public/validation/domain-comparisons.json' with {type:'json'};
+import {commodityPrecisionModel,precisionForecast} from '../core/commodity-precision';
 import {publishedCommodityForecast} from '../core/commodity-receipt';
 import {goldMacroData} from './gold-macro-data';
 import {loadGoldMarketBridge} from './gold-market-bridge';
@@ -58,9 +59,15 @@ export async function commodityReport(id?:Commodity){
                 ...(market && {bridgeEvidence:market.bridgeEvidence}),
             };
         }
+        const edition=comparisons.commodities;
+        const canShowReplay=edition.model===commodityPrecisionModel && comparisons.checked<=new Date(now).toISOString().slice(0,10);
         return {options:commodityIds.map(id=>{
+            // Preserve the original point-tolerance fields for existing API clients.
             const {hits,count,referenceMonth}=forecastCommodity(rows,id,now);
-            return {id,hits,count,referenceMonth};
+            const replay=edition.targets[id];
+            const rangeReplay=canShowReplay?{model:edition.model,checked:comparisons.checked,
+                issueDate:edition.issueDate,through:replay.lastTarget,hits:replay.hits,count:replay.cases}:null;
+            return {id,hits,count,referenceMonth,rangeReplay};
         }),...meta,sourceUrl};
     },()=>new HttpError(503,'The benchmark research time limit was reached. Please retry.'));
 }

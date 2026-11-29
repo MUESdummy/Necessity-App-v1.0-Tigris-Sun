@@ -2,12 +2,12 @@
 // Replays the dated sources. Finance and event scores retain their own audit dates.
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
-import finance from '../public/validation/market-accuracy-v5.json' with {type:'json'};
+import finance from '../public/validation/market-accuracy-2026-11-29.json' with {type:'json'};
 import events from '../public/validation/event-accuracy.json' with {type:'json'};
 import pinkSheet from '../public/validation/commodity-pink-sheet-2026-10.json' with {type:'json'};
 import goldRates from '../public/validation/gold-monthly-macro.json' with {type:'json'};
 import goldFund from '../public/validation/gold-bridge-2026-11-28.json' with {type:'json'};
-import {precisionForecast} from '../lib/core/commodity-precision.ts';
+import {commodityPrecisionModel,precisionForecast} from '../lib/core/commodity-precision.ts';
 import {commodityIds} from '../lib/core/commodity-model.ts';
 import {selectGoldMacro} from '../lib/core/gold-macro.ts';
 import shippingPublication from '../lib/server/shipping-publication.json' with {type:'json'};
@@ -32,7 +32,7 @@ for(const id of commodityIds){
         gold?{moves:new Map(goldFund.moves),latest:goldFund.through}:null);
     commodityResults[id]={cases:r.count,firstTarget:r.historicalFrom,lastTarget:r.historicalTo,
         hits:r.hits,sameWidthNoStructureHits:r.noStructureHits,unchangedHits:r.baselineHits,
-        mape:r.mape,unchangedMape:r.baselineMape};
+        mape:r.mape,sameInputsMape:r.noStructureMape,unchangedMape:r.baselineMape};
 }
 const routes={};
 for(const route of Object.keys(shippingRoutes)){
@@ -58,11 +58,12 @@ const solar=forecastSunspots(attachRadio(parseSunspotCSV(spots.text,now),flux.te
 if(solar.flux===null)throw Error('The latest radio observation could not be matched to the sunspot record.');
 const evidence={
     checked:now.toISOString().slice(0,10),
-    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-v5.json',scored:scored.length,
+    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-2026-11-29.json',scored:scored.length,
         offered:Object.keys(finance.options).length,
         lowerPointErrorThanMatched:scored.filter(row=>row.pointMapePercent<row.matchedMapePercent).length,
-        lowerPointErrorThanUnchanged:scored.filter(row=>row.pointMapePercent<row.noChangeMapePercent).length},
-    commodities:{issueDate:goldFund.issueDate,priceWorkbook: pinkSheet.downloadUrl,priceWorkbookSha256:pinkSheet.fingerprint,
+        lowerPointErrorThanUnchanged:scored.filter(row=>row.pointMapePercent<row.noChangeMapePercent).length,
+        lowerPointErrorThanBoth:scored.filter(row=>row.pointMapePercent<Math.min(row.matchedMapePercent,row.noChangeMapePercent)).length},
+    commodities:{model:commodityPrecisionModel,issueDate:goldFund.issueDate,priceWorkbook: pinkSheet.downloadUrl,priceWorkbookSha256:pinkSheet.fingerprint,
         goldMacroSha256:goldRates.sha256,goldFundSha256:goldFund.fingerprint,targets:commodityResults},
     events:{checked:events.checked,source:'/validation/event-accuracy.json',model:events.model},
     shipping:{publicationChecked:shippingPublication.checkedAt,routes},

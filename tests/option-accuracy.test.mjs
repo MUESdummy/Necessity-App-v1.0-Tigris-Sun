@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import current from '../public/validation/market-accuracy-v5.json' with {type:'json'};
+import current from '../public/validation/market-accuracy-2026-11-29.json' with {type:'json'};
+import comparisons from '../public/validation/domain-comparisons.json' with {type:'json'};
 import cacheReplay from '../public/validation/market-cache-replay-2026-11-28.json' with {type:'json'};
 import archive from '../public/validation/option-accuracy.json' with {type:'json'};
 import {ENT_MODEL,THEORY_REVISION} from '../lib/core/ent-forecast.ts';
@@ -13,12 +14,10 @@ test('current measured scores reproduce source fingerprints and preserve archive
     const hash=createHash('sha256');
     for(const name of current.financeFiles)hash.update(name+'\0').update(readFileSync(new URL('../'+name,import.meta.url))).update('\0');
     const runtimeHash=hash.digest('hex');
-    if(runtimeHash!==current.financeCodeHash){
-        const original=readFileSync(new URL('../public/validation/'+cacheReplay.historicalSnapshot,import.meta.url));
-        assert.equal(createHash('sha256').update(original).digest('hex'),cacheReplay.historicalSnapshotSha256);
-        assert.equal(current.financeCodeHash,cacheReplay.historicalFinanceCodeHash);
-        assert.equal(runtimeHash,cacheReplay.replayedFinanceCodeHash);
-    }
+    assert.equal(runtimeHash,current.financeCodeHash);
+    const original=readFileSync(new URL('../public/validation/'+cacheReplay.historicalSnapshot,import.meta.url));
+    assert.equal(createHash('sha256').update(original).digest('hex'),cacheReplay.historicalSnapshotSha256);
+    assert.equal(JSON.parse(original).financeCodeHash,cacheReplay.historicalFinanceCodeHash);
     assert.equal(current.financeModel,ENT_MODEL);
     assert.equal(current.theoryRevision,THEORY_REVISION);
     const archivedFile=readFileSync(new URL('../public/validation/option-accuracy.json',import.meta.url));
@@ -53,4 +52,16 @@ test('all measured listings name their sample or observed coverage limits',()=>{
     assert.equal(getOptionAccuracy('__proto__'),'No historical score available.');
     assert.equal(meetsPublishedLiquidityCheck('__proto__'),false);
     assert.equal(marketForecastUnavailable('__proto__'),false);
+});
+
+test('the public method page counts paired wins against both benchmarks on the same instruments',()=>{
+    const eligible=Object.values(current.options).filter(row=>row.metric==='range-coverage');
+    const summary=comparisons.finance;
+    assert.equal(summary.checked,current.checkedOn);
+    assert.equal(summary.scored,eligible.length);
+    assert.equal(summary.offered,Object.keys(current.options).length);
+    const lowerThan=(row,benchmark)=>row.pointMapePercent<row[benchmark];
+    assert.equal(summary.lowerPointErrorThanMatched,eligible.filter(row=>lowerThan(row,'matchedMapePercent')).length);
+    assert.equal(summary.lowerPointErrorThanUnchanged,eligible.filter(row=>lowerThan(row,'noChangeMapePercent')).length);
+    assert.equal(summary.lowerPointErrorThanBoth,eligible.filter(row=>lowerThan(row,'matchedMapePercent')&&lowerThan(row,'noChangeMapePercent')).length);
 });

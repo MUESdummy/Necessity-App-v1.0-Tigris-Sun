@@ -15,7 +15,7 @@ export type Delivery = 'wallet'|'email';
 export const copperState = {held:'Copper held',refunded:'Copper returned',consumed:'Copper used'} as const;
 
 export function CopperResearchTerms(){
-    return <p><strong>One copper starts at least 10 minutes of research to test what could change the forecast for your exact closing date.</strong> Necessity gathers market data and checks how the estimate changes when groups of signals are removed. More research can change the estimate. Its accuracy is measured once the market closes.</p>;
+    return <p><strong>One copper starts at least 10 minutes of research for your exact closing date.</strong> Necessity fixes the market data when it prepares your quote. It then tests the estimate with different thresholds and groups of signals. If the full-data checks pass, you receive the original estimate and can see how much it varied in those tests. If the checks fall short, your copper returns.</p>;
 }
 
 const newCopperTerms = 'After the market closes, a score of 70% or higher uses the reserved copper. A lower score returns it. For example, if the verified price is $100, an estimate from $70 through $130 uses one copper. A larger miss returns it.';

@@ -41,3 +41,21 @@ test('new commodity API and saved receipt expose the issued price and historical
     assert.deepEqual((await (await history()).json()).preview.result,report);
     assert.deepEqual(await (await issue()).json(),report);
 });
+
+
+test('commodity menu reports dated coverage separately from the legacy point-tolerance score',async t=>{
+    let now=Date.UTC(2026,10,29,12);
+    t.mock.method(Date,'now',()=>now);
+    t.mock.method(globalThis,'fetch',async()=>{throw new Error('Using frozen public releases only.');});
+    const {GET}=await import('../app/api/commodities/route.ts');
+    const menu=async()=>{const response=await GET(new Request('https://simulation.invalid/api/commodities'));
+        assert.equal(response.status,200);return (await response.json()).options;};
+    const options=await menu();
+    assert.equal(options.length,8);
+    const gold=options.find(option=>option.id==='gold');
+    assert.deepEqual(gold.rangeReplay,{model:'commodity-ent-threshold-band-v1',checked:'2026-11-29',
+        issueDate:'2026-11-28',through:'2026-10',hits:57,count:75});
+    assert.equal(gold.count,36);
+    now=Date.UTC(2026,10,28,23);
+    assert.ok((await menu()).every(option=>option.rangeReplay===null));
+});

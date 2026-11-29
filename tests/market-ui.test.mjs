@@ -104,6 +104,23 @@ test('branches are confined to their category and old field links resolve to the
     assert.deepEqual(interestSelection('markets','crypto'),{field:'markets',branch:'crypto'});
     assert.deepEqual(interestSelection('toString',''),{field:'',branch:''});
 });
+test('market selectors include every trial-supported instrument before any ranking request',async()=>{
+    const {default:Workspace}=await import('../app/workspace.tsx');
+    const {ETF_LISTINGS,LISTED_MARKETS,VERIFIED_MARKETS}=await import('../lib/core/forecast-markets.ts');
+    const expected={crypto:[...VERIFIED_MARKETS],etfs:Object.keys(ETF_LISTINGS),equities:Object.keys(LISTED_MARKETS).filter(s=>!Object.hasOwn(ETF_LISTINGS,s))};
+    for(const [branch,symbols] of Object.entries(expected)){
+        const html=render(Workspace,{initialField:'markets',initialBranch:branch});
+        const select=html.match(/<select\b[^>]*id="market-selector"[^>]*>([\s\S]*?)<\/select>/)?.[0];
+        assert.ok(select);
+        assert.doesNotMatch(select,/disabled/);
+        const choices=[...select.matchAll(/<option value="([^"]+)"/g)].map(match=>match[1]);
+        assert.deepEqual(choices.sort(),symbols.sort());
+        if(branch==='crypto'){
+            assert.match(select,/>Bitcoin \(BTC\)[^<]*met minimum/i);
+            assert.match(select,/>Bitcoin Cash \(BCH\)[^<]*below minimum/i);
+        }
+    }
+});
 test('the financial method lists the selected market inputs and links to the pinned ENT source inventory',()=>{
     for(const [field,market] of [['equities','MSFT'],['crypto','ETH']]){
         const html=render(Method,{field:'markets',branch:field,market});

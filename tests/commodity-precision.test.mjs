@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import publication from '../public/validation/commodity-pink-sheet-2026-10.json' with {type:'json'};
+import comparisons from '../public/validation/domain-comparisons.json' with {type:'json'};
 import monetary from '../public/validation/gold-monthly-macro.json' with {type:'json'};
 import marketUpdate from '../public/validation/gold-bridge-2026-11-28.json' with {type:'json'};
 import {precisionForecast} from '../lib/core/commodity-precision.ts';
@@ -15,6 +16,8 @@ const bridge={latest:'2026-11-27',moves:new Map(rows.map(({month},i)=>[month,.02
 test('Every case compares identical predeclared widths with the same benchmark outcome',()=>{
     const result=precisionForecast(rows,'gold',issued,panel,bridge);
     assert.equal(result.widthPercent,9);
+    const matchedMean=result.cases.reduce((sum,c)=>sum+100*Math.abs(c.noStructure-c.actual)/c.actual,0)/result.count;
+    assert.ok(Math.abs(matchedMean-result.noStructureMape)<1e-12);
     assert.equal(result.macroReferenceMonth,'2026-10');
     assert.equal(result.bridgeDate,bridge.latest);
     assert.ok(result.width>=300 && result.width<=400);
@@ -86,8 +89,13 @@ test('A stale bridge or insufficient eligible history cannot silently replace mi
 });
 
 test('All eight real monthly benchmark histories produce finite intervals in their own units',()=>{
+    const sourceBridge={latest:marketUpdate.through,moves:new Map(marketUpdate.moves)};
     for(const id of commodityIds){
-        const r=precisionForecast(rows,id,issued,panel,bridge);
+        const r=precisionForecast(rows,id,issued,panel,sourceBridge);
+        const recorded=comparisons.commodities.targets[id];
+        assert.equal(comparisons.commodities.model,r.model);
+        assert.equal(recorded.sameInputsMape,r.noStructureMape);
+        assert.deepEqual([recorded.hits,recorded.cases,recorded.lastTarget],[r.hits,r.count,r.historicalTo]);
         assert.ok(Number.isFinite(r.lower)&&r.estimate>=r.lower&&r.upper>=r.estimate);
         assert.equal(r.recentCount,12);
         assert.ok(r.width>=rows.at(-1).values[id]*.09-1e-9);

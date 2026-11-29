@@ -1,14 +1,16 @@
 {
   "checked": "2026-11-29",
   "finance": {
-    "checked": "2026-11-28",
-    "source": "/validation/market-accuracy-v5.json",
-    "scored": 26,
+    "checked": "2026-11-29",
+    "source": "/validation/market-accuracy-2026-11-29.json",
+    "scored": 31,
     "offered": 71,
-    "lowerPointErrorThanMatched": 13,
-    "lowerPointErrorThanUnchanged": 2
+    "lowerPointErrorThanMatched": 16,
+    "lowerPointErrorThanUnchanged": 2,
+    "lowerPointErrorThanBoth": 2
   },
   "commodities": {
+    "model": "commodity-ent-threshold-band-v1",
     "issueDate": "2026-11-28",
     "priceWorkbook": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
     "priceWorkbookSha256": "3c8d9d8dbb48342fdbf24777c39a8ce8964cc2fd0958f72f6779e6e4ad99cde2",
@@ -23,6 +25,7 @@
         "sameWidthNoStructureHits": 58,
         "unchangedHits": 43,
         "mape": 2.9539730949570147,
+        "sameInputsMape": 2.946096502941584,
         "unchangedMape": 4.573970969428509
       },
       "silver": {
@@ -33,6 +36,7 @@
         "sameWidthNoStructureHits": 29,
         "unchangedHits": 29,
         "mape": 7.3195026587248595,
+        "sameInputsMape": 7.33534062140835,
         "unchangedMape": 7.490977639447277
       },
       "copper": {
@@ -43,6 +47,7 @@
         "sameWidthNoStructureHits": 38,
         "unchangedHits": 36,
         "mape": 5.495610724950616,
+        "sameInputsMape": 5.543630128644601,
         "unchangedMape": 5.588006432698667
       },
       "platinum": {
@@ -53,6 +58,7 @@
         "sameWidthNoStructureHits": 26,
         "unchangedHits": 26,
         "mape": 7.257448470260637,
+        "sameInputsMape": 7.294191847159236,
         "unchangedMape": 7.165790913882915
       },
       "brent": {
@@ -63,6 +69,7 @@
         "sameWidthNoStructureHits": 17,
         "unchangedHits": 16,
         "mape": 13.680974037457434,
+        "sameInputsMape": 13.670391274089067,
         "unchangedMape": 13.636896451654511
       },
       "gas": {
@@ -73,6 +80,7 @@
         "sameWidthNoStructureHits": 14,
         "unchangedHits": 18,
         "mape": 18.382881820166652,
+        "sameInputsMape": 18.262302089284947,
         "unchangedMape": 17.758748687726552
       },
       "wheat": {
@@ -83,6 +91,7 @@
         "sameWidthNoStructureHits": 24,
         "unchangedHits": 27,
         "mape": 7.403344498358488,
+        "sameInputsMape": 7.372505145734946,
         "unchangedMape": 7.182985820632008
       },
       "maize": {
@@ -93,6 +102,7 @@
         "sameWidthNoStructureHits": 30,
         "unchangedHits": 32,
         "mape": 7.494156768727817,
+        "sameInputsMape": 7.423097000222355,
         "unchangedMape": 7.182708676316017
       }
     }

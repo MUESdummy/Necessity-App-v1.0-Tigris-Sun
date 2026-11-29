@@ -14,6 +14,7 @@ export { marketLenses };
 
 const HOUR=3600000;
 const PARALLEL=5;
+const listedLookback=1670;
 const ttl=4*HOUR;
 const PRODUCTS_URL=`${EXCHANGE}/AssetPairs`;
 type MarketPair=MarketOption&{pair:string;key:string};
@@ -24,7 +25,8 @@ async function dataText(url: string, media: 'json'|'csv', limit?: number, signal
     const response=await fetch(url,{headers:{Accept:media==='json'?'application/json':'text/csv, text/plain;q=0.8', 'User-Agent':'NecessityResearchDemo/1.0 (https://necessity-markets.c9f6jspny4.chatgpt.site; public data research)'},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(7500)]):AbortSignal.timeout(7500)});
     if(!response.ok)throw new Error('Upstream status '+response.status);
     const ct=response.headers.get('content-type')??'';
-    if(media==='json'&&!ct.includes('json'))throw new Error('Upstream response is not JSON');
+    const declaredTextJSON=url.startsWith('https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?')&&ct.includes('text/html');
+    if(media==='json'&&!ct.includes('json')&&!declaredTextJSON)throw new Error('Upstream response is not JSON');
     if(media==='csv'&&ct.includes('html'))throw new Error('Upstream response is not CSV');
     return boundedText(response,limit);
 }
@@ -94,12 +96,22 @@ async function getLens(lens:MarketLens, anchor:number, lookback:number, signal?:
     try{
         let points:Point[], url:string, provider=lens.provider, sourceUrl=lens.sourceUrl;
         if(FRED_LENSES.some(l=>l.id===lens.id)) {
-            url='https://fred.stlouisfed.org/graph/fredgraph.csv?'+new URLSearchParams({id:lens.id,cosd:isoDay(start),coed:isoDay(anchor-DAY)});
-            try {points=csvPoints(await dataText(url,'csv',undefined,signal),lens.id);}
-            catch(e){
-                if(lens.id!=='VIXCLS')throw e;
-                url='https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv';
-                points=csvPoints(await dataText(url,'csv',undefined,signal),'CLOSE');provider='Cboe (direct)';sourceUrl='https://www.cboe.com/tradable_products/vix/vix_historical_data/';
+            const readFred=async(from:number)=>{
+                const url='https://fred.stlouisfed.org/graph/fredgraph.csv?'+new URLSearchParams({id:lens.id,cosd:isoDay(from),coed:isoDay(anchor-DAY)});
+                return {url,points:csvPoints(await dataText(url,'csv',undefined,signal),lens.id)};
+            };
+            try {
+                ({url,points}=await readFred(start));
+            } catch(error) {
+                signal?.throwIfAborted();
+                if(lens.id==='VIXCLS'){
+                    url='https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv';
+                    points=csvPoints(await dataText(url,'csv',undefined,signal),'CLOSE');provider='Cboe (direct)';sourceUrl='https://www.cboe.com/tradable_products/vix/vix_historical_data/';
+                } else if(lookback<listedLookback) {
+                    // The same series may be available for the longer exchange-session request.
+                    // pointsBetween still enforces this forecast's original observation window.
+                    ({url,points}=await readFred(anchor-listedLookback*DAY));
+                } else throw error;
             }
         } else if(lens.id===EU_SURVEY.id) {
             url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsco_m?'+new URLSearchParams({lang:'EN',freq:'M',indic:'BS-CSMCI',s_adj:'SA',unit:'BAL',geo:'EU27_2020',sinceTimePeriod:isoDay(start).slice(0,7)});
@@ -151,7 +163,7 @@ export async function collectLenses(anchor:number,onBatch:(complete:number,avail
     const gathered:Array<LensData|null>=[];
     for(let i=0;i<lenses.length;i+=PARALLEL){
         signal?.throwIfAborted();
-        const lookback=isListedMarket(symbol)?1670:HISTORY_DAYS+40;
+        const lookback=isListedMarket(symbol)?listedLookback:HISTORY_DAYS+40;
         const wave=new Map(lenses.slice(i,i+PARALLEL).map(lens=>[`ent-v1:verified-series-v2:${lens.id}:${anchor}:${lookback}`,lens]));
         const rows=await readSharedFeedGroup(db(),[...wave.keys()],ttl,key=>getLens(wave.get(key)!,anchor,lookback,signal),signal);
         gathered.push(...rows);

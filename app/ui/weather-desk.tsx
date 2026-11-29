@@ -32,7 +32,7 @@ export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus})
         <p><strong>{spell}</strong> Across the week, forecast afternoon highs range from {degrees(Math.min(...lows))} to {degrees(Math.max(...highs))}.</p>
         {r.precipitation?<p>Over those seven days, the European model expects {r.precipitation.european.toFixed(1)} mm of rain or melted snow and the US model expects {r.precipitation.american.toFixed(1)} mm. A weekly total does not show whether a single downpour will cause flooding.</p>:<p>Comparable rainfall totals are unavailable for this forecast.</p>}
         </PlainReading>
-        {r.forecastMode==='verified copy'&&<p className="muted-note">The live weather service was unavailable. This outlook uses its forecast retrieved on {new Date(r.checkedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC for these same seven dates.</p>}
+        {r.forecastMode==='verified copy'&&<p className="muted-note">This outlook uses the provider’s forecast retrieved on {new Date(r.checkedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC. It covers all seven dates shown.</p>}
         <h4>Why this outlook?</h4>
         <p>A day counts as unusually warm here when its high exceeds about nine out of ten local highs for this time of year. This week that line falls between {degrees(Math.min(...warmThresholds))} and {degrees(Math.max(...warmThresholds))}. The longest stretch above it is {european} {european===1?'day':'days'} in the European model and {american} in the US model.</p>
         <p>{r.disagreementDays>=2?'Treat the heat signal as uncertain. ':''}The models disagree about crossing the line on {r.disagreementDays} of seven days{r.disagreementDays>=2?', more than a quarter of the outlook':''}. Their largest difference on a single day is {degrees(spread)}. Both can miss in the same direction. The app has yet to measure the chance that this outlook will come true.</p>
@@ -45,7 +45,7 @@ export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus})
                 <tbody>{r.days.map(day=><tr key={day.date}><th scope="row">{prettyDate(day.date)}</th><td>{degrees(day.european)}</td><td>{degrees(day.american)}</td><td>{degrees(day.threshold)}</td></tr>)}</tbody>
             </table></div>
             <p>Forecast and reanalysis data from Open-Meteo, ECMWF/Copernicus and NOAA. Checked {r.checkedAt.slice(0,10)} UTC.</p>
-            <p><a href={r.forecastUrl} target="_blank" rel="noopener noreferrer">Seven-day model readings</a> · <a href={r.archiveUrl} target="_blank" rel="noopener noreferrer">Local climate history</a> · <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener noreferrer">About the historical data</a></p>
+            <p><a href={r.forecastUrl} target="_blank" rel="noopener noreferrer">Source model readings</a> · <a href={r.archiveUrl} target="_blank" rel="noopener noreferrer">Local climate history</a> · <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener noreferrer">About the historical data</a></p>
         </details>
     </div>;
 }

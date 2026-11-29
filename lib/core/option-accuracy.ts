@@ -1,7 +1,7 @@
-import current from '../../public/validation/market-accuracy-v5.json' with { type: 'json' };
+import current from '../../public/validation/market-accuracy-2026-11-29.json' with { type: 'json' };
 import archive from '../../public/validation/option-accuracy.json' with { type: 'json' };
 
-type Liquidity = { medianDailyNotionalUSD:number; minimumUSD:number };
+type Liquidity = { medianDailyNotionalUSD:number; minimumUSD:number; checkedOn?:string; provider?:string };
 type Measurement =
     | {metric:'range-coverage';hits:number;cases:number;through?:string;liquidity?:Liquidity}
     | {metric:'unavailable';reason:string;liquidity?:Liquidity}
@@ -24,12 +24,19 @@ export function getOptionAccuracy(id:string):string {
     }
     return 'No historical score available.';
 }
-/** Retain dated liquidity verification for markets not included in a subsequent partial check. */
+/** A published exchange turnover observation is separate from a forecast score. */
+export function publishedTurnover(id:string) {
+    for(const snapshot of [current,archive]){
+        const measured=measurement(snapshot,id);
+        if(!measured||measured.metric==='weekly-count-mae'||!measured.liquidity)continue;
+        const {medianDailyNotionalUSD,minimumUSD,checkedOn,provider}=measured.liquidity;
+        if(!Number.isFinite(medianDailyNotionalUSD)||medianDailyNotionalUSD<0||!Number.isFinite(minimumUSD)||minimumUSD<=0)continue;
+        return {medianDailyNotionalUSD,minimumUSD,checkedOn:checkedOn??snapshot.checkedOn,provider,
+            meetsMinimum:medianDailyNotionalUSD>=minimumUSD};
+    }
+}
 export function meetsPublishedLiquidityCheck(id:string):boolean {
-    const measured=measurement(current,id)??measurement(archive,id);
-    if(measured?.metric!=='range-coverage'||!measured.liquidity)return false;
-    const {medianDailyNotionalUSD,minimumUSD}=measured.liquidity;
-    return Number.isFinite(medianDailyNotionalUSD)&&minimumUSD>0&&medianDailyNotionalUSD>=minimumUSD;
+    return publishedTurnover(id)?.meetsMinimum??false;
 }
 /** Deterministic missing-history gates stay visible until the next published check. */
 export function marketForecastUnavailable(id:string):boolean {

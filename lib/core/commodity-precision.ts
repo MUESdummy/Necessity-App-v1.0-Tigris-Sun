@@ -6,6 +6,7 @@ import {monthlyCoherence, type MonthlyPath} from './monthly-coherence.ts';
 
 // Set before replay. A fixed percentage puts an expensive ounce today and a cheaper
 // historical ounce on the same footing. No width search or hit-rate optimization.
+export const commodityPrecisionModel = 'commodity-ent-threshold-band-v1';
 const WIDTH = .09;
 const HORIZON = 2;
 const TRAIN = 120;
@@ -179,10 +180,10 @@ export function precisionForecast(rows:MonthRow[], id:Commodity, now:number, mac
     }
 
     const {lower,upper}=bounds(estimate,last.values[id],id);
-    const mape=(key:'estimate'|'reference'|'prior')=>100*mean(cases.map(c=>Math.abs(c[key]-c.actual)/c.actual));
+    const mape=(key:'estimate'|'reference'|'prior'|'noStructure')=>100*mean(cases.map(c=>Math.abs(c[key]-c.actual)/c.actual));
     if(!cases.length)throw new Error('Too little matching completed history to test the proposed price band.');
     const recent=cases.slice(-12), above=cases.filter(c=>c.aboveThreshold);
-    return {model:'commodity-ent-threshold-band-v1',entDynamics:current.entDynamics,
+    return {model:commodityPrecisionModel,entDynamics:current.entDynamics,
         noStructureEstimate:applyBridge(current.noStructure,last.values[id],bridgeReturn(end)),estimate,lower,upper,width:upper-lower,widthPercent:WIDTH*100,
         aboveCount:above.length,aboveHits:above.filter(c=>c.hit).length,aboveNoStructureHits:above.filter(c=>c.noStructureHit).length,
         historicalFrom:cases[0].target,historicalTo:cases.at(-1)!.target,candidateCases,
@@ -191,7 +192,7 @@ export function precisionForecast(rows:MonthRow[], id:Commodity, now:number, mac
         noMacroHits:cases.filter(c=>c.noMacroHit).length,recentHits:recent.filter(c=>c.hit).length,recentCount:recent.length,
         noBridgeHits:cases.filter(c=>c.noBridgeHit).length,bridgeOnlyHits:usesBridge?cases.filter(c=>c.bridgeOnlyHit).length:null,
         bridgeDate:usesBridge?bridge!.latest:null,bridgeForecast:usesBridge?last.values[id]*Math.exp(bridgeReturn(end)!):null,
-        ...coverageBounds(cases.map(c=>c.hit)),mape:mape('estimate'),baselineMape:mape('reference'),priorModelMape:mape('prior'),
+        ...coverageBounds(cases.map(c=>c.hit)),mape:mape('estimate'),baselineMape:mape('reference'),noStructureMape:mape('noStructure'),priorModelMape:mape('prior'),
         driverLabels:peers.map(k=>commodityTargets[k].label),
         macroDrivers:usesMacro&&macroPanel?macroPanel.drivers.map(({id,label,sourceUrl})=>({id,label,sourceUrl})):[],
         macroReferenceMonth:usesMacro?monthLabel(last.month-macroPanel!.lagMonths):null,macroAnalogs:usesMacro?current.macroAnalogs:0,cases};

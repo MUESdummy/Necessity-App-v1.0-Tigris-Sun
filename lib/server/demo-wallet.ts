@@ -4,7 +4,7 @@ import { isMarket, type Market } from '../core/forecast-markets';
 import { outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
 import { DAY } from '../core/trial';
 import { getJSON } from './ent-data';
-import { computeEntForecast } from './ent-trial';
+import { gatherCopperPanel } from './ent-trial';
 import { db } from './db';
 import { HttpError,rateLimit } from './http';
 import { emailOwnerKey, legacyEmailOwnerKey, normalizedEmail, accountEmail, findEmailAccount, prepareAccountEmail } from './email-session';
@@ -101,7 +101,7 @@ export async function quote(v:Visitor,instrument:unknown) {
     const totals=await walletTotalsStatement(v.userId).first<WalletTotals>();
     if(!totals||balance(totals).available<1)throw new HttpError(409,'No copper is available to reserve.');
     await rateLimit(v.userId); // Shares the private key erased by account deletion.
-    const f=await computeEntForecast(instrument,async()=>{});
+    const panel=await gatherCopperPanel(instrument),f=panel.receipt;
     if(!outcomeVenue(f))throw new HttpError(503,'The original settlement venue could not be verified. No copper was used.');
     const g=researchEvidenceGate(f.backtest),expiresAt=Math.min(f.issuedAt+10*60*1000,(Math.floor(f.issuedAt/DAY)+1)*DAY,f.maturesAt);
     if(expiresAt<=Date.now())throw new HttpError(409,'The daily cutoff changed. Please calculate again.');
@@ -112,12 +112,14 @@ export async function quote(v:Visitor,instrument:unknown) {
     // No pre-confirmation client access to the predicted price or signed snapshot.
     const review={id:f.id,instrument,...g,expiresAt,policyVersion:COPPER_RESEARCH_POLICY,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
     if(!g.eligible)return review;
+    const packed=JSON.stringify(panel);
+    if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');
     const d=db();
     const [,saved]=await d.batch([
         d.prepare('DELETE FROM demo_pending_quotes WHERE id IN (SELECT id FROM demo_pending_quotes WHERE expires_at<=? ORDER BY expires_at LIMIT 100)').bind(Date.now()),
         d.prepare(`INSERT INTO demo_pending_quotes(id,user_id,instrument,matures_at,expires_at,eligible,policy,payload)
             SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM demo_pending_quotes WHERE user_id=? AND expires_at>?)<8`)
-            .bind(f.id,v.userId,instrument,f.maturesAt,expiresAt,Number(g.eligible),COPPER_RESEARCH_POLICY,JSON.stringify(f),v.userId,Date.now()),
+            .bind(f.id,v.userId,instrument,f.maturesAt,expiresAt,Number(g.eligible),COPPER_RESEARCH_POLICY,packed,v.userId,Date.now()),
     ]);
     if(!saved.meta.changes)throw new HttpError(429,'You already have eight open quotes. Confirm one or let it expire before requesting another.');
     return review;
@@ -134,9 +136,11 @@ export async function confirm(v:Visitor,id:unknown,delivery:unknown) {
         throw new HttpError(503,'Email delivery is unavailable. Choose wallet only to continue. No copper was locked.');
     await d.batch([
         d.prepare(issueSQL).bind(now,delivery,v.userId,id,COPPER_RESEARCH_POLICY,now,now),
-        d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at)
-            SELECT id,user_id,instrument,CAST(json_extract(payload,'$.referenceAt') AS INTEGER),matures_at,?,confirmed_at FROM demo_forecasts
-            WHERE id=? AND user_id=? AND policy=? AND status='held'`).bind(delivery,id,v.userId,COPPER_RESEARCH_POLICY+'/'+delivery),
+        d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at,inputs)
+            SELECT f.id,f.user_id,f.instrument,CAST(json_extract(f.payload,'$.referenceAt') AS INTEGER),f.matures_at,?,f.confirmed_at,
+                CASE WHEN json_type(q.payload,'$.rows')='array' THEN q.payload END
+            FROM demo_forecasts f LEFT JOIN demo_pending_quotes q ON q.id=f.id AND q.user_id=f.user_id
+            WHERE f.id=? AND f.user_id=? AND f.policy=? AND f.status='held'`).bind(delivery,id,v.userId,COPPER_RESEARCH_POLICY+'/'+delivery),
         d.prepare('DELETE FROM demo_pending_quotes WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM demo_research_jobs WHERE id=? AND user_id=?)').bind(id,v.userId,id,v.userId),
     ]);
     if(!await owned())throw new HttpError(409,'This quote expired, did not meet the 70% historical requirement, was already issued for this target, or has no copper available. No additional copper was locked.');

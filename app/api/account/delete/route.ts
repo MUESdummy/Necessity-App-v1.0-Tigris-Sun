@@ -1,7 +1,7 @@
 import { identity, body, json, failure, HttpError } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
 import { sendMail, codeHash, deletionReady } from '@/lib/server/mail';
-import { emailOwnerKey, normalizedEmail, VIEW_COOKIE, SESSION_COOKIE, CHALLENGE_COOKIE, setSecretCookie } from '@/lib/server/email-session';
+import { emailOwnerKey, legacyEmailOwnerKey, normalizedEmail, VIEW_COOKIE, SESSION_COOKIE, CHALLENGE_COOKIE, setSecretCookie } from '@/lib/server/email-session';
 
 async function sessionHash(userId: string, id: string, token: string) {
     const bytes = new TextEncoder().encode(JSON.stringify(['delete-wallet', userId, id, token]));
@@ -53,10 +53,13 @@ export async function POST(request: Request) {
         if (hash !== c.code_hash) throw new HttpError(400, 'The confirmation did not match. Start again if it has expired.');
 
         const predicate = 'EXISTS (SELECT 1 FROM deletion_challenges WHERE user_id=? AND challenge_id=? AND code_hash=? AND expires_at>?)';
+        const email = normalizedEmail(user.email)!;
+        const [addressKey, legacyKey] = await Promise.all([emailOwnerKey(email), legacyEmailOwnerKey(email)]);
         const args = [user.userId, c.challenge_id, hash, Date.now()];
         const result = await database.batch([
             database.prepare(`INSERT OR IGNORE INTO closed_accounts (user_id,closed_at) SELECT ?,? WHERE ${predicate}`).bind(user.userId, now, ...args),
-            database.prepare(`INSERT OR IGNORE INTO closed_accounts (user_id,closed_at) SELECT ?,? WHERE ${predicate}`).bind(await emailOwnerKey(normalizedEmail(user.email)!), now, ...args),
+            database.prepare(`INSERT OR IGNORE INTO closed_accounts (user_id,closed_at) SELECT ?,? WHERE ${predicate}`).bind(addressKey, now, ...args),
+            database.prepare(`DELETE FROM email_challenges WHERE address_key IN (?,?,?) AND ${predicate}`).bind(addressKey, legacyKey, 'sending/'+addressKey, ...args),
             database.prepare(`DELETE FROM demo_previews WHERE user_id=? AND ${predicate}`).bind(user.userId,...args),
             database.prepare(`DELETE FROM email_sessions WHERE user_id=? AND ${predicate}`).bind(user.userId,...args),
             database.prepare(`DELETE FROM research WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),

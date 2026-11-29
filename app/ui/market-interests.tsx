@@ -11,7 +11,7 @@ export const interests = {
 export const branches = {
     commodities: { field:'markets', title:'Commodities', detail:'Gold, silver, copper and other benchmarks' },
     equities: { field:'markets', title:'Stocks', detail:'Individual listed companies' },
-    crypto: { field:'markets', title:'Liquid crypto', detail:'USD pairs with sufficient trading activity' },
+    crypto: { field:'markets', title:'Cryptocurrency', detail:'USD trading pairs and their latest published turnover checks' },
     etfs: { field:'markets', title:'Exchange-traded funds (ETFs)', detail:'Compare funds listed on different exchanges' },
     weather: { field:'events', title:'Weather and heat', detail:'Explore regional conditions in both hemispheres' },
     sky: { field:'events', title:'Sun and sky', detail:'Explore solar activity and astronomical events' },

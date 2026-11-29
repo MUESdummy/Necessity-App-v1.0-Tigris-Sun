@@ -51,6 +51,20 @@ test('a secondary radio outage still produces a measured sunspot result and is d
     await assert.rejects(runSky('sunspots',now,async()=>new Response('',{status:503})),/Observatory unavailable/);
 });
 
+test('a blend selected during a radio outage is identified by the inputs that produced it',()=>{
+    let seed=1000, level=50;
+    const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)-.5;
+    const missing=series.map(r=>{level+=noise();return {...r,spots:level+noise(),flux:null};});
+    const report=forecastSunspots(missing,now);
+    const latest=missing.at(-1).spots;
+    const average=missing.slice(-6).reduce((sum,m)=>sum+m.spots,0)/6;
+    assert.equal(report.estimate,(latest+average)/2);
+    assert.equal(report.method,'Blend of latest reading and six-month average');
+    assert.equal(report.radioComparableMonths,0);
+    assert.equal(report.hasRadioComparison,false);
+    assert.equal(report.selectedRule,'Radio-confirmed change');
+});
+
 test('removing the solar consistency threshold preserves the radio requirement and fallback',()=>{
     const withoutRadio=series.map((row,i)=>({...row,spots:40+i%19,flux:null}));
     const noFlux=forecastSunspots(withoutRadio,now);
@@ -58,6 +72,8 @@ test('removing the solar consistency threshold preserves the radio requirement a
     assert.equal(noFlux.thresholdError,noFlux.radioOnlyError);
     const changing=series.map((row,i)=>({...row,spots:40+i%11+(i%2)*20,flux:60+i%11+(i%2)*20}));
     const tested=forecastSunspots(changing,now);
+    assert.equal(tested.radioComparableMonths,tested.tests);
+    assert.equal(tested.hasRadioComparison,true);
     assert.ok(tested.thresholdComparison.ties<240);
     assert.ok(Math.abs(tested.radioOnlyError-tested.thresholdError-tested.thresholdComparison.meanGain)<1e-10);
 });

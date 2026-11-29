@@ -14,7 +14,7 @@ OUTPUT = ROOT / "public/source/necessity-source.zip"
 BUNDLE = OUTPUT.with_suffix(".bundle")
 DIRECTORIES = {"app", "build", "components", "db", "docs", "drizzle", "hooks", "lib", "public", "scripts", "tests", "vendor"}
 ROOT_FILES = {
-    ".env.example", ".gitignore", ".npmrc", "LICENSE", "README.md", "cloudflare-env.d.ts", "components.json",
+    ".github/workflows/checks.yml", ".env.example", ".gitignore", ".npmrc", "LICENSE", "README.md", "cloudflare-env.d.ts", "components.json",
     "drizzle.config.ts", "eslint.config.mjs", "next.config.ts", "package.json", "pnpm-lock.yaml",
     "pnpm-workspace.yaml", "postcss.config.mjs", "tsconfig.json", "vite.config.ts",
 }

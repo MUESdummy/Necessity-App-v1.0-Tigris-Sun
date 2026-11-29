@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = resolve(process.argv[2] ?? root+'public/validation/market-accuracy-v5.json');
+const output = resolve(process.argv[2] ?? root+'public/validation/market-accuracy-'+new Date().toISOString().slice(0,10)+'.json');
 const day = time => new Date(time).toISOString().slice(0,10);
 const database = new DatabaseSync(':memory:');
 database.exec('CREATE TABLE feed_cache(key TEXT PRIMARY KEY, payload TEXT, fetched_at INTEGER NOT NULL, lease_until INTEGER NOT NULL)');
@@ -56,7 +56,7 @@ const financeFiles=[
     'lib/core/analysis.ts','lib/core/transmission.ts','lib/core/ent-bundle.ts','lib/core/context-feeds.ts','lib/core/market-context.ts',
     'lib/server/market-context.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
     'lib/core/ent-forecast.ts','lib/core/forecast-evidence.ts','lib/core/forecast-markets.ts','lib/core/market-sources.ts',
-    'lib/core/price-tape.ts','lib/core/us-equity-tape.ts','lib/core/us-sessions.ts','lib/core/listing-sessions.ts','lib/core/listing-closures.json','lib/core/liquidity.ts',
+    'lib/core/price-tape.ts','lib/core/us-equity-tape.ts','lib/core/hk-market-history.ts','lib/core/us-sessions.ts','lib/core/listing-sessions.ts','lib/core/listing-closures.json','lib/core/liquidity.ts',
     'lib/core/forecast-outcome.ts','lib/core/predictions.ts','lib/core/token-policy.ts','lib/core/trial.ts','lib/core/gpr.ts','lib/core/eu-survey.ts','lib/server/ent-data.ts','lib/server/ent-trial.ts'
 ];
 const started=Date.now();

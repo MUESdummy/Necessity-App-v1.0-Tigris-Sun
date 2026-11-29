@@ -88,6 +88,11 @@ export function publicReplay(folder) {
             assert.ok(visitor.email.endsWith('@example.invalid'));
             const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(message.text)?.[1];
             assert.ok(code);visitor.inbox=code;
+            const link=new URL(message.text.split('\n').find(line=>line.startsWith('https://')));
+            assert.equal(link.origin,context.getStore().headers.get('origin'));
+            assert.equal(link.pathname,'/sign-in');assert.equal(link.search,'');
+            assert.match(link.hash,/^#confirm=[a-f0-9]{64}$/);
+            visitor.confirmationLink=link;
             return Response.json({id:crypto.randomUUID()});
         }
         assert.equal(method,'GET');

@@ -1,5 +1,6 @@
 import { HISTORY_DAYS, type MarketDay } from './forecast-evidence.ts';
 import { listing, marketField, type ListedMarket } from './forecast-markets.ts';
+import { historicalHongKongBars } from './hk-market-history.ts';
 import { DAY } from './trial.ts';
 import { listingReference, listingSession, shiftListingSession } from './listing-sessions.ts';
 export { lastUSReference, usMaturity } from './us-sessions.ts';
@@ -41,6 +42,7 @@ function bars(raw:unknown,symbol:ListedMarket,start:number,end:number,skipUnveri
     const fields=['open','high','low','close','volume'] as const;
     if(fields.some(f=>!Array.isArray(quote[f]) || quote[f]!.length!==timestamps.length)) throw new Error('Incomplete OHLCV fields.');
     const days=new Map<number,MarketDay>();
+    const openingPrices=new Map<number,number>();
     timestamps.forEach((epoch,i)=>{
         if(!Number.isSafeInteger(epoch))throw new Error('Invalid session timestamp.');
         const {calendar,zone}=listing(symbol),at=sessionDate(epoch,zone);
@@ -51,12 +53,18 @@ function bars(raw:unknown,symbol:ListedMarket,start:number,end:number,skipUnveri
             throw new Error('Invalid completed session price or volume.');
         }
         const [open,high,low,close,volume]=values as number[];
-        if(days.has(at))throw new Error('Ambiguous duplicate exchange session.');
+        const previous=days.get(at);
+        if(previous){
+            if(openingPrices.get(at)!==open || previous.high!==high || previous.low!==low || previous.close!==close || previous.volume!==volume)
+                throw new Error('Conflicting duplicate exchange session.');
+            return;
+        }
         if(high<Math.max(open,close,low)||low>Math.min(open,close)||!listingSession(calendar,at)){
             if(skipUnverified)return;
             throw new Error('Trading date, uniqueness or price range failed verification.');
         }
         days.set(at,{at,high,low,close,volume});
+        openingPrices.set(at,open);
     });
     return days;
 }
@@ -65,6 +73,18 @@ export async function usPriceTape(symbol:ListedMarket,anchor:number,fetchJSON:JS
     const calendar=listing(symbol).calendar;
     const last=listingReference(symbol,anchor)-DAY, first=shiftListingSession(calendar,last,1-count);
     const data=bars(await fetchJSON(url),symbol,first,last+DAY,skipUnverified);
+    let urls=[url], supplementalCount=0;
+    if(skipUnverified&&(symbol==='2800.HK'||symbol==='2828.HK')&&data.has(last)&&data.size<count) {
+        try {
+            const history=await historicalHongKongBars(symbol,first,last,data,fetchJSON);
+            for(const [at,bar] of history.supplement) {
+                if(!listingSession(calendar,at))continue;
+                data.set(at,bar);
+                supplementalCount++;
+            }
+            if(supplementalCount)urls=[url,...history.urls];
+        } catch { /* Incomplete secondary feeds leave only the original observed sessions. */ }
+    }
     const prices:MarketDay[]=[];
     for(let at=first;at<=last;at+=DAY){
         if(!listingSession(calendar,at))continue;
@@ -75,7 +95,7 @@ export async function usPriceTape(symbol:ListedMarket,anchor:number,fetchJSON:JS
         }
         prices.push(bar);
     }
-    return {prices,urls:[url],provider:'Yahoo Finance' as const};
+    return {prices,urls,provider:'Yahoo Finance' as const,supplementalCount};
 }
 
 export async function usClosingPrice(symbol:ListedMarket,closesAt:number,now:number,fetchJSON:JSONReader) {
