@@ -1,0 +1,1019 @@
+{
+  "schema": 1,
+  "sourceDate": "2026-11-29",
+  "financeModel": "ent-market-regimes-v5",
+  "financeCodeHash": "7451543e8f0fbd2feb5e666ca01ac87722a991268310b658bb6cd3ec5b748cec",
+  "sourceReport": "market-accuracy-2026-11-29-expanded.json",
+  "sourceReportSha256": "b3bf7d75cc2b0cbb9302289ec4b5d81106dda59102c5272fbdb202bc16d22301",
+  "theoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "sealedReportSourceCaptureThrough": "2026-11-29T18:31:21.135Z",
+  "caseEvidence": "market-intervals-2026-11-29-cases.json",
+  "caseEvidenceSha256": "2090279c0dccc29a96e4352627e0a2ebe23d9de83744dc0728f9b47f9b2ca501",
+  "nominalCoveragePercent": 80,
+  "method": "Each case records one instrument and resolved target date. Each model triple contains interval width divided by the reference price, distance of the outcome outside the interval divided by the same reference price (zero for a hit), and absolute point error divided by the realized price. The 80% interval score is width plus 10 times the miss distance in those normalized units. Lower scores are better.",
+  "controls": {
+    "standard": "Regression with the ENT terms removed",
+    "noChange": "Unchanged reference close"
+  },
+  "aggregation": "Average within each instrument first, then weight instruments equally. Counts of wins and ties compare unrounded scores. The best-of-both comparison uses the lower loss of the two controls for each instrument.",
+  "limitation": "These are retrospective replays. Instruments share closing dates and market shocks. Neither instrument-windows nor distinct closing dates can be assumed independent.",
+  "offered": 75,
+  "scored": 35,
+  "pairedInstrumentWindows": 734,
+  "distinctClosingDates": 100,
+  "averages": {
+    "ent": {
+      "pooledHits": 520,
+      "coveragePercent": 70.67321349,
+      "meanWidthPercent": 22.99335813,
+      "intervalScore": 0.46080796,
+      "pointMapePercent": 7.6932323
+    },
+    "standard": {
+      "pooledHits": 517,
+      "coveragePercent": 70.27688104,
+      "meanWidthPercent": 23.04554948,
+      "intervalScore": 0.45992949,
+      "pointMapePercent": 7.68565512
+    },
+    "noChange": {
+      "pooledHits": 501,
+      "coveragePercent": 67.89357179,
+      "meanWidthPercent": 18.48294468,
+      "intervalScore": 0.42505627,
+      "pointMapePercent": 6.56615789
+    }
+  },
+  "intervalComparisons": {
+    "matched": {
+      "lower": 16,
+      "tied": 0,
+      "higher": 19
+    },
+    "unchanged": {
+      "lower": 6,
+      "tied": 0,
+      "higher": 29
+    },
+    "bestOfBoth": {
+      "lower": 3,
+      "tied": 0,
+      "higher": 32
+    }
+  },
+  "lowerIntervalScoreThanBoth": [
+    "DOGE",
+    "GLD",
+    "QNT"
+  ],
+  "lowerPointAndIntervalLossThanBoth": [
+    "DOGE"
+  ],
+  "instruments": [
+    {
+      "instrument": "1306.T",
+      "cases": 13,
+      "firstTarget": "2025-11-20",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 8,
+        "coveragePercent": 61.53846154,
+        "meanWidthPercent": 10.24085732,
+        "intervalScore": 0.20808266,
+        "pointMapePercent": 3.99939901
+      },
+      "standard": {
+        "hits": 8,
+        "coveragePercent": 61.53846154,
+        "meanWidthPercent": 10.31586761,
+        "intervalScore": 0.21333209,
+        "pointMapePercent": 4.10620285
+      },
+      "noChange": {
+        "hits": 8,
+        "coveragePercent": 61.53846154,
+        "meanWidthPercent": 10.70994476,
+        "intervalScore": 0.18120269,
+        "pointMapePercent": 3.47527754
+      }
+    },
+    {
+      "instrument": "2800.HK",
+      "cases": 19,
+      "firstTarget": "2026-01-14",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 15,
+        "coveragePercent": 78.94736842,
+        "meanWidthPercent": 10.53145186,
+        "intervalScore": 0.15528203,
+        "pointMapePercent": 3.94930725
+      },
+      "standard": {
+        "hits": 15,
+        "coveragePercent": 78.94736842,
+        "meanWidthPercent": 10.68403149,
+        "intervalScore": 0.15270715,
+        "pointMapePercent": 3.92775744
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 73.68421053,
+        "meanWidthPercent": 10.39733892,
+        "intervalScore": 0.13489616,
+        "pointMapePercent": 3.24115869
+      }
+    },
+    {
+      "instrument": "2828.HK",
+      "cases": 14,
+      "firstTarget": "2025-11-22",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 10,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 8.15596583,
+        "intervalScore": 0.1825052,
+        "pointMapePercent": 4.66611463
+      },
+      "standard": {
+        "hits": 10,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 8.08774054,
+        "intervalScore": 0.18178327,
+        "pointMapePercent": 4.70514759
+      },
+      "noChange": {
+        "hits": 9,
+        "coveragePercent": 64.28571429,
+        "meanWidthPercent": 9.21493974,
+        "intervalScore": 0.16727033,
+        "pointMapePercent": 3.9817788
+      }
+    },
+    {
+      "instrument": "AAPL",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 18.41035271,
+        "intervalScore": 0.30643121,
+        "pointMapePercent": 5.51501472
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 18.50369339,
+        "intervalScore": 0.30971886,
+        "pointMapePercent": 5.54679101
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 14.29742292,
+        "intervalScore": 0.25505903,
+        "pointMapePercent": 5.0279015
+      }
+    },
+    {
+      "instrument": "AAVE",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 42.21224887,
+        "intervalScore": 0.81030638,
+        "pointMapePercent": 13.66044512
+      },
+      "standard": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 42.02804448,
+        "intervalScore": 0.79350213,
+        "pointMapePercent": 13.60523697
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 28.99142478,
+        "intervalScore": 0.69875303,
+        "pointMapePercent": 11.1758907
+      }
+    },
+    {
+      "instrument": "ADA",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 29.67737353,
+        "intervalScore": 0.62032762,
+        "pointMapePercent": 12.05401734
+      },
+      "standard": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 29.6450802,
+        "intervalScore": 0.61694483,
+        "pointMapePercent": 11.96275251
+      },
+      "noChange": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 25.66433567,
+        "intervalScore": 0.56122295,
+        "pointMapePercent": 11.03095569
+      }
+    },
+    {
+      "instrument": "AVAX",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 25.8709103,
+        "intervalScore": 0.70789914,
+        "pointMapePercent": 9.94850821
+      },
+      "standard": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 25.892918,
+        "intervalScore": 0.68922893,
+        "pointMapePercent": 9.95741321
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 21.70538857,
+        "intervalScore": 0.62676983,
+        "pointMapePercent": 9.2224034
+      }
+    },
+    {
+      "instrument": "BTC",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 18,
+        "coveragePercent": 85.71428571,
+        "meanWidthPercent": 23.48276556,
+        "intervalScore": 0.39626998,
+        "pointMapePercent": 7.36787622
+      },
+      "standard": {
+        "hits": 18,
+        "coveragePercent": 85.71428571,
+        "meanWidthPercent": 23.70272157,
+        "intervalScore": 0.39916152,
+        "pointMapePercent": 7.37593933
+      },
+      "noChange": {
+        "hits": 17,
+        "coveragePercent": 80.95238095,
+        "meanWidthPercent": 19.01048629,
+        "intervalScore": 0.38375725,
+        "pointMapePercent": 6.39836436
+      }
+    },
+    {
+      "instrument": "CSPX.L",
+      "cases": 13,
+      "firstTarget": "2026-02-28",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 8,
+        "coveragePercent": 61.53846154,
+        "meanWidthPercent": 4.69542987,
+        "intervalScore": 0.13049208,
+        "pointMapePercent": 2.28640737
+      },
+      "standard": {
+        "hits": 8,
+        "coveragePercent": 61.53846154,
+        "meanWidthPercent": 4.68742984,
+        "intervalScore": 0.13297253,
+        "pointMapePercent": 2.31947783
+      },
+      "noChange": {
+        "hits": 7,
+        "coveragePercent": 53.84615385,
+        "meanWidthPercent": 3.52225784,
+        "intervalScore": 0.0875766,
+        "pointMapePercent": 1.71595283
+      }
+    },
+    {
+      "instrument": "DOGE",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 23.41865832,
+        "intervalScore": 0.4525546,
+        "pointMapePercent": 7.78066605
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 80.95238095,
+        "meanWidthPercent": 23.7500779,
+        "intervalScore": 0.45450371,
+        "pointMapePercent": 7.84008544
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 20.35484526,
+        "intervalScore": 0.47061698,
+        "pointMapePercent": 8.05024211
+      }
+    },
+    {
+      "instrument": "EIMI.L",
+      "cases": 17,
+      "firstTarget": "2026-02-26",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 11,
+        "coveragePercent": 64.70588235,
+        "meanWidthPercent": 14.47848182,
+        "intervalScore": 0.29417025,
+        "pointMapePercent": 6.15743206
+      },
+      "standard": {
+        "hits": 11,
+        "coveragePercent": 64.70588235,
+        "meanWidthPercent": 13.56854924,
+        "intervalScore": 0.29394496,
+        "pointMapePercent": 6.10140378
+      },
+      "noChange": {
+        "hits": 9,
+        "coveragePercent": 52.94117647,
+        "meanWidthPercent": 13.31684964,
+        "intervalScore": 0.29401091,
+        "pointMapePercent": 4.38025529
+      }
+    },
+    {
+      "instrument": "ETH",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 30.10330901,
+        "intervalScore": 0.54155672,
+        "pointMapePercent": 10.95330752
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 29.99411537,
+        "intervalScore": 0.54506753,
+        "pointMapePercent": 10.97586452
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 21.4487381,
+        "intervalScore": 0.51412562,
+        "pointMapePercent": 8.04697375
+      }
+    },
+    {
+      "instrument": "GLD",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 17.63648359,
+        "intervalScore": 0.23604118,
+        "pointMapePercent": 5.99202346
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 17.4552987,
+        "intervalScore": 0.23729984,
+        "pointMapePercent": 5.98846947
+      },
+      "noChange": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 15.03114288,
+        "intervalScore": 0.26757986,
+        "pointMapePercent": 4.21276564
+      }
+    },
+    {
+      "instrument": "IEF",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 2.96008538,
+        "intervalScore": 0.0512115,
+        "pointMapePercent": 1.12073437
+      },
+      "standard": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 2.96978812,
+        "intervalScore": 0.05102878,
+        "pointMapePercent": 1.1287698
+      },
+      "noChange": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 2.46976119,
+        "intervalScore": 0.04113335,
+        "pointMapePercent": 0.90835014
+      }
+    },
+    {
+      "instrument": "IOZ.AX",
+      "cases": 21,
+      "firstTarget": "2025-10-24",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 18,
+        "coveragePercent": 85.71428571,
+        "meanWidthPercent": 6.48362151,
+        "intervalScore": 0.08949338,
+        "pointMapePercent": 2.09986646
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 6.3577952,
+        "intervalScore": 0.09068784,
+        "pointMapePercent": 2.09685066
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 4.78054248,
+        "intervalScore": 0.08236549,
+        "pointMapePercent": 1.73859944
+      }
+    },
+    {
+      "instrument": "IWM",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 10.28396088,
+        "intervalScore": 0.14653352,
+        "pointMapePercent": 3.52428125
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 10.28905289,
+        "intervalScore": 0.14557529,
+        "pointMapePercent": 3.50567928
+      },
+      "noChange": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 7.82700068,
+        "intervalScore": 0.15672505,
+        "pointMapePercent": 3.10553879
+      }
+    },
+    {
+      "instrument": "JPM",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 11.32968961,
+        "intervalScore": 0.14606854,
+        "pointMapePercent": 3.43333955
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 11.27498135,
+        "intervalScore": 0.14546232,
+        "pointMapePercent": 3.42094097
+      },
+      "noChange": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 11.68110864,
+        "intervalScore": 0.16536056,
+        "pointMapePercent": 3.56957677
+      }
+    },
+    {
+      "instrument": "LINK",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 28.98749125,
+        "intervalScore": 0.60281223,
+        "pointMapePercent": 10.52935628
+      },
+      "standard": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 29.28775362,
+        "intervalScore": 0.60155224,
+        "pointMapePercent": 10.53062434
+      },
+      "noChange": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 21.51457214,
+        "intervalScore": 0.50585358,
+        "pointMapePercent": 8.98114389
+      }
+    },
+    {
+      "instrument": "LTC",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 22.4678255,
+        "intervalScore": 0.44087086,
+        "pointMapePercent": 7.8413448
+      },
+      "standard": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 21.99739611,
+        "intervalScore": 0.44760022,
+        "pointMapePercent": 7.78799502
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 19.94634164,
+        "intervalScore": 0.41506947,
+        "pointMapePercent": 7.59768077
+      }
+    },
+    {
+      "instrument": "MSFT",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 19.53371809,
+        "intervalScore": 0.40681009,
+        "pointMapePercent": 7.09142039
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 19.38612067,
+        "intervalScore": 0.39708628,
+        "pointMapePercent": 7.10769272
+      },
+      "noChange": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 16.13967994,
+        "intervalScore": 0.34080642,
+        "pointMapePercent": 5.86603849
+      }
+    },
+    {
+      "instrument": "NEAR",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 15,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 66.74807805,
+        "intervalScore": 1.02554725,
+        "pointMapePercent": 17.9449614
+      },
+      "standard": {
+        "hits": 15,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 67.57840783,
+        "intervalScore": 1.03690627,
+        "pointMapePercent": 18.14285467
+      },
+      "noChange": {
+        "hits": 12,
+        "coveragePercent": 57.14285714,
+        "meanWidthPercent": 53.84199263,
+        "intervalScore": 0.96529962,
+        "pointMapePercent": 15.8804081
+      }
+    },
+    {
+      "instrument": "NVDA",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 23.73690274,
+        "intervalScore": 0.44062303,
+        "pointMapePercent": 8.98819653
+      },
+      "standard": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 23.73270529,
+        "intervalScore": 0.43794037,
+        "pointMapePercent": 8.99175371
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 19.21770633,
+        "intervalScore": 0.37618753,
+        "pointMapePercent": 7.81883396
+      }
+    },
+    {
+      "instrument": "QNT",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 39.7901414,
+        "intervalScore": 2.07280006,
+        "pointMapePercent": 11.09585117
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 40.19194623,
+        "intervalScore": 2.07611151,
+        "pointMapePercent": 10.77944077
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 48.24848992,
+        "intervalScore": 2.18516526,
+        "pointMapePercent": 11.03411233
+      }
+    },
+    {
+      "instrument": "QQQ",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 14,
+        "coveragePercent": 60.86956522,
+        "meanWidthPercent": 11.16874911,
+        "intervalScore": 0.18622606,
+        "pointMapePercent": 5.11261331
+      },
+      "standard": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 11.44680535,
+        "intervalScore": 0.18845031,
+        "pointMapePercent": 5.01315158
+      },
+      "noChange": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 8.2107699,
+        "intervalScore": 0.1794121,
+        "pointMapePercent": 3.30408474
+      }
+    },
+    {
+      "instrument": "SOL",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 26.5870599,
+        "intervalScore": 0.608343,
+        "pointMapePercent": 9.60664011
+      },
+      "standard": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 26.64138391,
+        "intervalScore": 0.59874957,
+        "pointMapePercent": 9.56646296
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 21.33900867,
+        "intervalScore": 0.54349755,
+        "pointMapePercent": 9.07268785
+      }
+    },
+    {
+      "instrument": "SPY",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 6.8515834,
+        "intervalScore": 0.12593869,
+        "pointMapePercent": 2.65582932
+      },
+      "standard": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 6.83578719,
+        "intervalScore": 0.12588017,
+        "pointMapePercent": 2.62621964
+      },
+      "noChange": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 4.02719752,
+        "intervalScore": 0.11512582,
+        "pointMapePercent": 1.99341894
+      }
+    },
+    {
+      "instrument": "SUI",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 15,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 29.16945164,
+        "intervalScore": 0.64471223,
+        "pointMapePercent": 9.72700877
+      },
+      "standard": {
+        "hits": 15,
+        "coveragePercent": 71.42857143,
+        "meanWidthPercent": 29.3004312,
+        "intervalScore": 0.64863769,
+        "pointMapePercent": 9.77601425
+      },
+      "noChange": {
+        "hits": 17,
+        "coveragePercent": 80.95238095,
+        "meanWidthPercent": 28.47011267,
+        "intervalScore": 0.60480267,
+        "pointMapePercent": 10.42823731
+      }
+    },
+    {
+      "instrument": "TLT",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 5.83524785,
+        "intervalScore": 0.11495146,
+        "pointMapePercent": 2.16928897
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 5.87544209,
+        "intervalScore": 0.11608479,
+        "pointMapePercent": 2.16184403
+      },
+      "noChange": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 5.54248753,
+        "intervalScore": 0.11206266,
+        "pointMapePercent": 1.85110449
+      }
+    },
+    {
+      "instrument": "UNI",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 17,
+        "coveragePercent": 80.95238095,
+        "meanWidthPercent": 45.76751907,
+        "intervalScore": 0.88530399,
+        "pointMapePercent": 15.33551391
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 45.66012556,
+        "intervalScore": 0.88849047,
+        "pointMapePercent": 15.38295993
+      },
+      "noChange": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 39.41557369,
+        "intervalScore": 0.81890529,
+        "pointMapePercent": 14.7232665
+      }
+    },
+    {
+      "instrument": "XIU.TO",
+      "cases": 23,
+      "firstTarget": "2025-11-11",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 6.7440524,
+        "intervalScore": 0.09927749,
+        "pointMapePercent": 2.33601392
+      },
+      "standard": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 6.76828873,
+        "intervalScore": 0.09876015,
+        "pointMapePercent": 2.3420976
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 6.53958886,
+        "intervalScore": 0.09524419,
+        "pointMapePercent": 2.08548141
+      }
+    },
+    {
+      "instrument": "XLE",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 13.65498197,
+        "intervalScore": 0.21393298,
+        "pointMapePercent": 4.9669381
+      },
+      "standard": {
+        "hits": 15,
+        "coveragePercent": 65.2173913,
+        "meanWidthPercent": 13.25770444,
+        "intervalScore": 0.21239029,
+        "pointMapePercent": 4.8460042
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 11.44829278,
+        "intervalScore": 0.23039443,
+        "pointMapePercent": 4.7347305
+      }
+    },
+    {
+      "instrument": "XLM",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 57.20782207,
+        "intervalScore": 0.96749394,
+        "pointMapePercent": 14.75787286
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 56.49983501,
+        "intervalScore": 0.96186242,
+        "pointMapePercent": 14.65993929
+      },
+      "noChange": {
+        "hits": 14,
+        "coveragePercent": 66.66666667,
+        "meanWidthPercent": 29.37572448,
+        "intervalScore": 0.74562099,
+        "pointMapePercent": 11.21591502
+      }
+    },
+    {
+      "instrument": "XLP",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 13,
+        "coveragePercent": 56.52173913,
+        "meanWidthPercent": 7.72243731,
+        "intervalScore": 0.178208,
+        "pointMapePercent": 2.93904644
+      },
+      "standard": {
+        "hits": 13,
+        "coveragePercent": 56.52173913,
+        "meanWidthPercent": 7.66452996,
+        "intervalScore": 0.17864978,
+        "pointMapePercent": 2.93415881
+      },
+      "noChange": {
+        "hits": 17,
+        "coveragePercent": 73.91304348,
+        "meanWidthPercent": 8.0832821,
+        "intervalScore": 0.14610902,
+        "pointMapePercent": 2.79884232
+      }
+    },
+    {
+      "instrument": "XLV",
+      "cases": 23,
+      "firstTarget": "2025-11-08",
+      "lastTarget": "2026-11-28",
+      "ent": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 8.6555122,
+        "intervalScore": 0.15336806,
+        "pointMapePercent": 2.63857546
+      },
+      "standard": {
+        "hits": 18,
+        "coveragePercent": 78.26086957,
+        "meanWidthPercent": 8.69728531,
+        "intervalScore": 0.15267335,
+        "pointMapePercent": 2.6259926
+      },
+      "noChange": {
+        "hits": 16,
+        "coveragePercent": 69.56521739,
+        "meanWidthPercent": 6.83786902,
+        "intervalScore": 0.14557358,
+        "pointMapePercent": 2.63059763
+      }
+    },
+    {
+      "instrument": "ZEC",
+      "cases": 21,
+      "firstTarget": "2026-04-03",
+      "lastTarget": "2026-11-29",
+      "ent": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 94.16731453,
+        "intervalScore": 1.4858332,
+        "pointMapePercent": 29.01791804
+      },
+      "standard": {
+        "hits": 16,
+        "coveragePercent": 76.19047619,
+        "meanWidthPercent": 96.56509758,
+        "intervalScore": 1.47678454,
+        "pointMapePercent": 29.15794029
+      },
+      "noChange": {
+        "hits": 13,
+        "coveragePercent": 61.9047619,
+        "meanWidthPercent": 58.28084572,
+        "intervalScore": 1.26341356,
+        "pointMapePercent": 18.51695648
+      }
+    }
+  ]
+}

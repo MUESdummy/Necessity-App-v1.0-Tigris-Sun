@@ -25,10 +25,14 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Check types, route contracts, model replays and storage
         run: npm run check
+      - name: Verify paired market interval scores from the frozen cases
+        run: node scripts/qa/check-market-intervals.mjs verify public/validation/market-accuracy-2026-11-29-expanded.json
       - name: Verify 400 concurrent synthetic email signups
         run: node scripts/simulate-users.mjs --signup-burst-only
       - name: Verify 400 varied offline account journeys
         run: node scripts/qa/check-400-accounts.mjs
+      - name: Verify overlapping actions across 400 synthetic wallets
+        run: node scripts/qa/check-400-concurrent.mjs
   browser-journeys:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
