@@ -33,7 +33,7 @@ A separate burst test requested 300 signups simultaneously. The service accepted
 
 The first published release for this review passed TypeScript, 286 Node checks and 13 database tests. GitHub then installed the locked dependencies in a fresh runner and passed the checks and signup burst there. [GitHub run](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/actions/runs/46232250595)
 
-The beta grants starter copper per verified email account. It does not enforce a permanent one-account-per-IP limit. Unattended jobs have a 72-hour deadline. At the time of this review, the Friday/Sunday processing schedule left a five-day gap for a visitor who closed the app. [Operational details](DEMO_OPERATIONS.md)
+The beta grants starter copper per verified email account. It does not enforce a permanent one-account-per-IP limit. Unattended jobs have a 72-hour deadline. The original Friday/Sunday schedule left a five-day gap. The follow-up changed processing to daily at 19:56 Riyadh time so an unattended job gets a check within its deadline. Capacity for a sustained queue of paid jobs remains unmeasured. [Operational details](DEMO_OPERATIONS.md)
 
 A separate GLD copper reservation ran on an unmodified clock. It performed 3,756 historical refits and issued after 600.741 seconds of measured research (601.630 seconds elapsed). The original reference, closing date and reserved token were preserved. This verifies a single job in isolation. Throughput for hundreds of simultaneous paid jobs and its future closing-price accuracy remain unmeasured. [Clock check](../scripts/qa/check-copper-clock.mjs)
 
@@ -60,6 +60,14 @@ The isolated follow-up exercised 400 verified email accounts sharing one simulat
 | Simultaneous arrivals | A separate test submitted 400 new addresses at once. The temporary service limit allowed 60 immediately. All 400 eventually verified in seven simulated waves. There is no permanent account limit per IP. |
 
 Run `node scripts/qa/check-400-accounts.mjs` for the varied journeys and `node scripts/simulate-users.mjs --signup-burst-only` for the separate arrival burst. The simulated users exercise different interaction paths. Measuring comprehension requires testing with people. The screenshot confirms delivery for the owner's earlier message. These simulations cannot establish deliverability to other mailboxes.
+
+### Mobile and data checks
+
+Chromium exercised account sign-in, switching, deletion and replay against the app’s real HTTPS handlers with captured email. The copper suite passed ten reservation scenarios, including Back during a pending check, repeated confirmation, a lost response, and an expired quote. At 320 × 568 the first copper action and the dialog controls fit on screen. Guest and signed-in flows passed at 320, 375 and 1280 pixels, including two tabs sharing a session. All ten Explore branches displayed their prediction window before submission.
+
+All 12 published city records passed their integrity and timestamp checks. For Riyadh, both the live sources and the archived fallback produced seven dates from 30 November through 6 December. A later feed revision changed one model’s first-day high from 27.5 °C to 26.9 °C. Preserving the source timestamp matters when comparing results. Publicly reported comparison data matched the repository copies byte for byte.
+
+The scheduled service now wakes once daily at 19:56 in Riyadh. Its 20-minute processing budget is shared across pending jobs. The 400-account tests establish how accounts and reservations behave. Throughput for 400 simultaneous, fully researched copper forecasts is still unmeasured.
 
 ## Reproduce
 

@@ -92,7 +92,7 @@ export default function SignIn() {
                 step==='link'?(currentEmail?<>This browser is signed in as <strong>{currentEmail}</strong>. This link opens <strong>{email}</strong>. Switching signs out the current account on this browser. Both wallets keep their forecasts and copper.</>:<>Sign in to this browser as <strong>{email}</strong>.</>):
                 step==='sent'?<>Open <strong>Your Necessity sign-in link</strong> in the inbox for <strong>{email}</strong>. Follow the link and confirm the address. The link expires in ten minutes.</>:
                 step==='inspecting'?'Looking up the account for this sign-in link.':
-                'New here? Verify your email to get two copper tokens. Returning? Use the same email to open your wallet and previous predictions.'}</p>
+                'New here? Verify your email for two copper tokens. Returning? Use the same email to reopen your wallet. Sharing Wi-Fi? Each person can use their own email.'}</p>
             {guestCopy?<div className={styles.form}>
                 <Button variant="outline" onClick={async()=>{const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(guestCopy,null,2),'necessity-browser-forecast.json','application/json');}}>Download browser forecast</Button>
                 <Button asChild><a href={returnPath}>Continue to my account <ArrowRight size={17}/></a></Button>

@@ -186,3 +186,11 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
 
 .price-outlook .price-outlook-period { color: #93400c; }
 .dark .price-outlook .price-outlook-period { color: #ffad65; }
+@media (max-width: 520px) and (max-height: 620px) {
+    .trial-app:has(.copper-primary) .topbar { height: 60px; }
+    .trial-app:has(.copper-primary) .main-nav { height: 48px; }
+    .trial-app:has(.copper-primary) .main-nav [data-slot=tabs-trigger]::after { bottom: -4px; }
+    .trial-workspace:has(.copper-primary) { padding-top: .5rem; }
+    .trial-workspace:has(.copper-primary) .trial-intro .eyebrow { display: none; }
+    .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .4rem; }
+}

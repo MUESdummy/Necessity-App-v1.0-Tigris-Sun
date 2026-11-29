@@ -40,15 +40,21 @@ jobs:
         with:
           node-version: '24'
       - name: Install application and isolated browser test dependencies
+        id: browsers
         run: |
           corepack enable
           pnpm install --frozen-lockfile
           npm install --prefix "$RUNNER_TEMP/browser-tests" --no-save --no-audit --no-fund --ignore-scripts playwright@1.56.1
           node "$RUNNER_TEMP/browser-tests/node_modules/playwright/cli.js" install --with-deps chromium
-      - name: Verify email links, account access and copper confirmation
-        run: |
-          export NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules"
-          node --experimental-strip-types scripts/qa/account-links-browser.mjs
-          node scripts/qa/wallet-tab-restore.cjs
-          node scripts/qa/check-forecast-windows.cjs
-          node scripts/qa/guest-member.cjs
+      - name: Sign-in links, account switching and deletion
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node --experimental-strip-types scripts/qa/account-links-browser.mjs
+      - name: Copper confirmation and mobile wallet
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/wallet-tab-restore.cjs
+      - name: Forecast dates for each field
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/check-forecast-windows.cjs
+      - name: Guest and signed-in navigation
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/guest-member.cjs

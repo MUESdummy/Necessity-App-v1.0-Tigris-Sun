@@ -180,20 +180,37 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const recordUsed=useCallback((readable:boolean)=>{
         previewRevision.current++;
         setPreview({used:true,canOpenPrevious:readable});
+        try{localStorage.setItem('necessity-preview-changed',crypto.randomUUID());}catch{/* Other tabs also recheck on focus. */}
         if(!document.hidden)requestAnimationFrame(()=>previewNotice.current?.focus());
     },[]);
     useEffect(()=>{
         if(session!=='anonymous'&&session!=='verified')return;
-        let active=true;
-        function check(){
+        let active=true,pending=false,changedDuringCheck=false;
+        function check(changed=false){
+            if(pending){if(changed)changedDuringCheck=true;return;}
             if(document.hidden)return;
+            pending=true;
             const current=++previewRevision.current;
             api('/api/demo/preview?status=1').then((next:PreviewStatus)=>{
                 if(active&&current===previewRevision.current){setPreview(next);setPreviewCheckFailed(false);}
-            }).catch(()=>{if(active&&current===previewRevision.current)setPreviewCheckFailed(true);});
+            }).catch(()=>{if(active&&current===previewRevision.current)setPreviewCheckFailed(true);})
+            .finally(()=>{
+                pending=false;
+                if(active&&changedDuringCheck){changedDuringCheck=false;check();}
+            });
         }
-        check();window.addEventListener('focus',check);
-        return()=>{active=false;window.removeEventListener('focus',check);};
+        const resume=()=>check(document.hidden);
+        function onStorage(event:StorageEvent){if(event.key==='necessity-preview-changed')check(true);}
+        check();
+        window.addEventListener('focus',resume);
+        document.addEventListener('visibilitychange',resume);
+        window.addEventListener('storage',onStorage);
+        return()=>{
+            active=false;
+            window.removeEventListener('focus',resume);
+            document.removeEventListener('visibilitychange',resume);
+            window.removeEventListener('storage',onStorage);
+        };
     },[session,previewAttempt]);
     const canRequestPreview=(session==='anonymous'||session==='verified')&&preview?.used===false;
     const guest=session==='anonymous';
@@ -433,8 +450,9 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         {activity!.jobs?.length>0&&<div className="prediction-list">{activity!.jobs.map(job=><CopperJobCard key={job.id} job={job}/>)}</div>}
         {progressError&&<p className="muted-note" role="status">{progressError}</p>}
         {activity!.forecasts.length?<div className="prediction-list">{activity!.forecasts.map(r=><article key={r.id} className="prediction-card"><div className="section-label"><span>{r.instrument} · {horizonLabel(r.instrument)}</span><span className="status-pill">{r.status==='held'?'Forecast ready · copper held':copperState[r.status]}</span></div>{isForecast(r.forecast)?<button className="record-question" onClick={()=>open(r.forecast)}>{MARKETS[r.instrument]} forecast</button>:<p>{MARKETS[r.instrument]} · archived settlement record</p>}<p>Target close: {closeLabel(r.instrument,r.maturesAt??r.forecast.maturesAt)}</p>{r.status==='held'&&<ClosingCountdown cutoff={r.maturesAt??r.forecast.maturesAt}/>} {r.realizedScore&&<p>Realized price accuracy: {r.realizedScore.label}</p>}</article>)}</div>:!activity!.jobs?.length&&<p className="completed-trial-note">Your wallet has no saved forecasts yet. Choose a market in Explore and select Use 1 copper to review its eligibility.</p>}</>:
+        session==='anonymous'&&preview?.used?<div role="status"><GuestCompletion canOpenPrevious={false} onHistory={()=>setView('previous')}/></div>:
         session==='anonymous'?<><p>Verify your email to get two copper tokens. If you already have a wallet, use the same email to see your balance and forecasts.</p>{signIn}</>:session==='loading'?<p role="status">Checking sign-in…</p>:session==='error'?<><p role="alert">{accountError}</p><Button onClick={()=>void refresh()}>Retry sign-in check</Button></>:wallet?walletPanel:null}
-    {(guest||session==='verified')&&<DemoPreviewHistory member={!guest} onMethod={forecast=>open(forecast,'method')}/>}
+    {(guest||session==='verified')&&<DemoPreviewHistory status={preview} statusFailed={previewCheckFailed} member={!guest} onMethod={forecast=>open(forecast,'method')}/>}
     {records.length>0&&<details className="research-detail"><summary>Earlier saved records</summary><PreviousPredictions records={records} open={openRecord} loadError={recordError}/></details>}
     {recordError&&<p role="alert" className="error">{recordError}</p>}</div></TabsContent>
     <TabsContent value="method"><Method forecast={review} field={field} branch={branch} market={asset} onExplore={()=>setView('predict')}/></TabsContent>

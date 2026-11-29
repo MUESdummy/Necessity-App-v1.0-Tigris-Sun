@@ -1,6 +1,7 @@
 'use client';
 import { useEffect,useState } from 'react';
 import { api } from './settings';
+import type {PreviewStatus} from './preview-access';
 import { EntResult } from './ent-result';
 import { EconomicResult } from './economic-desk';
 import { SkyOutcome } from './sky-desk';
@@ -37,7 +38,14 @@ function SavedResult({preview:p,onMethod}:{preview:SavedPreview;onMethod:(foreca
         default:return <p>Your research result is available in the saved record below.</p>;
     }
 }
-export function DemoPreviewHistory({onMethod,member=false}:{member?:boolean;onMethod:(forecast:Forecast)=>void}){
+type HistoryProps={member:boolean;onMethod:(forecast:Forecast)=>void};
+export function DemoPreviewHistory({status,statusFailed,...props}:HistoryProps&{status:PreviewStatus|null;statusFailed:boolean}){
+    if(status?.used===false)return props.member?null:<p>Your free forecast will appear here after you run it.</p>;
+    if(!status&&!statusFailed)return <p role="status">Checking saved forecasts…</p>;
+    // Refresh only when receipt access changes; identity changes remount the workspace.
+    return <SavedHistory key={status?.canOpenPrevious?'readable':'unavailable'} {...props}/>;
+}
+function SavedHistory({onMethod,member}:HistoryProps){
     const [preview,setPreview]=useState<SavedPreview|null>(null),[error,setError]=useState(''),[ready,setReady]=useState(false);
     const [unavailableReason,setUnavailableReason]=useState('');
     useEffect(()=>{let active=true;

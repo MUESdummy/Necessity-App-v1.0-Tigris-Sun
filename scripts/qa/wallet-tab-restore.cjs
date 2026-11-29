@@ -135,7 +135,7 @@ async function exercise(browser, bundle, css, scenario) {
         }
         await page.locator('#market-selector').selectOption('ETH');
         await page.evaluate(()=>window.scrollTo(0,0));
-        assert.ok(await inViewport(paidAction),'Paid action must be visible at the top of Explore');
+        assert.ok(await inViewport(paidAction),'Paid action must be visible at the top of Explore: '+JSON.stringify({bounds:await paidAction.boundingBox(),viewport:page.viewportSize()}));
         await paidAction.click();
         await expect(dialog).toContainText('Checking this market');
         await expect(confirmAction).toBeDisabled();

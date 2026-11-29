@@ -16,35 +16,74 @@ function luminance(cssColor) {
 }
 
 async function exercise(browser, bundle, css, width) {
-    const page = await browser.newPage({viewport:{width,height:667}});
+    const context=await browser.newContext({viewport:{width,height:667}});
+    if(width===375)await context.addInitScript(()=>{
+        const original=Storage.prototype.setItem;
+        Storage.prototype.setItem=function(key,value){
+            if(key==='necessity-preview-changed')throw new DOMException('Storage unavailable','SecurityError');
+            return original.call(this,key,value);
+        };
+    });
+    const page=await context.newPage();
     let member=false, used=false, saved=true, issues=0, guestView='first-view';
-    const errors=[];
+    const errors=[], historyReads=new Map();
+    const started=Promise.withResolvers(), release=Promise.withResolvers();
     page.on('pageerror',error=>errors.push(error.message));
     const phases=['New Moon','First Quarter','Full Moon','Last Quarter'].map((phase,index)=>({
         phase,at:new Date(Date.now()+(index+1)*7*86400000).toISOString(),
     }));
     const result={kind:'moon',phases};
     const wallet={email:'alpha@example.test',enrolled:true,granted:2,available:2,held:0,consumed:0,returned:0,returnedBeforeIssue:0,jobs:[],forecasts:[]};
-    await page.route('**/*',route=>{
+    await page.context().route('**/*',async route=>{
         const url=new URL(route.request().url());
         switch(url.pathname){
             case '/':return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en" class="dark"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/app.js"></script></html>'});
             case '/app.css':return route.fulfill({contentType:'text/css',body:css});
             case '/app.js':return route.fulfill({contentType:'application/javascript',body:bundle});
             case '/api/demo':return route.fulfill({status:member?200:401,json:member?wallet:{error:'Sign in.',guestView}});
-            case '/api/demo/preview':return route.fulfill({json:url.searchParams.has('status')?{used,canOpenPrevious:used&&saved}:
-                {preview:used&&saved?{selection:'/api/sky?moon',issuedAt:Date.now(),result}:null}});
+            case '/api/demo/preview': {
+                if(url.searchParams.has('status'))return route.fulfill({json:{used,canOpenPrevious:used&&saved}});
+                const reader=route.request().frame().page();
+                historyReads.set(reader,1+(historyReads.get(reader)??0));
+                return route.fulfill({json:{preview:used&&saved?{selection:'/api/sky?moon',issuedAt:Date.now(),result}:null}});
+            }
             case '/api/research':return route.fulfill({json:{research:[]}});
             case '/api/sky':
                 if(route.request().method()==='GET')return route.fulfill({json:{refreshAt:Date.parse(phases[0].at),endsAt:Date.parse(phases[3].at)}});
-                issues++;used=true;return route.fulfill({json:result});
+                issues++;
+                if(width<500&&issues===1){started.resolve();await release.promise;}
+                used=true;return route.fulfill({json:result});
             default:return route.fulfill({status:404,json:{error:'Unsupported fixture request'}});
         }
     });
     try {
-        await page.goto('http://test.invalid/');
+        await page.goto('https://test.invalid/');
         await page.locator('#sky-target').selectOption('moon');
-        await page.getByRole('button',{name:'Check the lunar calendar'}).click();
+        if(width<500){
+            const second=await page.context().newPage();
+            try{
+                await second.goto('https://test.invalid/');
+                await second.getByRole('tab',{name:'Previous predictions'}).click();
+                await expect(second.getByText('Your free forecast will appear here after you run it.')).toBeVisible();
+                await page.getByRole('button',{name:'Check the lunar calendar'}).click();
+                await started.promise;
+                await page.getByRole('tab',{name:'Previous predictions'}).click();
+                await expect(page.getByText('Your free forecast will appear here after you run it.')).toBeVisible();
+                release.resolve();
+                for(const reader of [page,second]){
+                    await reader.bringToFront();
+                    if(width===375&&reader===second)await reader.evaluate(()=>window.dispatchEvent(new Event('focus')));
+                    await expect(reader.getByRole('heading',{name:'Your saved forecast'})).toBeVisible();
+                    await expect(reader.getByRole('heading',{name:'The next four Moon phases'})).toBeVisible();
+                    assert.equal(historyReads.get(reader),1);
+                    const checked=reader.waitForResponse(response=>response.url().includes('/api/demo/preview?status=1'));
+                    await reader.evaluate(()=>window.dispatchEvent(new Event('focus')));
+                    await checked;
+                    assert.equal(historyReads.get(reader),1);
+                }
+            } finally {release.resolve();await second.close();}
+            await page.getByRole('tab',{name:'Explore'}).click();
+        }else await page.getByRole('button',{name:'Check the lunar calendar'}).click();
         const notice=page.getByText('Free demo used',{exact:true});
         await expect(notice).toBeInViewport();
         await expect(page.getByRole('link',{name:'Sign up with email for two copper tokens'})).toHaveAttribute('href','/sign-in');
@@ -106,7 +145,7 @@ async function exercise(browser, bundle, css, width) {
         await expect(page.getByText('Signed in as alpha@example.test')).toHaveCount(0);
         assert.equal(issues,2);
         assert.deepEqual(errors,[]);
-    } finally {await page.close();}
+    } finally {await context.close();}
 }
 
 async function main(){
