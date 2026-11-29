@@ -45,6 +45,22 @@ The ENT features reduced historical point error against the same model with thos
 
 The application identifies where it fits a support-to-disruption threshold and decaying memory, where it tests a narrower persistence rule, and where it displays an external prediction or timetable. The lunar calendar comes from NASA. Weather compares independent model runs against local climatology, with shared inputs limiting their independence as evidence. [Field-by-field methods and links to the ENT papers](ENT_DOMAIN_METHODS.md)
 
+## Link-only account and wallet follow-up
+
+The owner supplied a screenshot of a delivered sign-in email. The old link required a cookie from the original browser and could strand someone opening the message from a mail app. The revised message opens a single-use link. The page names the account and asks for confirmation. A different open wallet can be kept or explicitly switched. Settings offers deletion as a separate, email-confirmed action. People using the same Wi-Fi can keep separate accounts.
+
+The isolated follow-up exercised 400 verified email accounts sharing one simulated IP across 15,724 application requests. All 400 recovered their own wallets. The test used production route handlers, temporary databases, captured mail and synthetic market inputs.
+
+| Journey | Observations |
+|---|---|
+| Email and account switching | 200 new users verified in a fresh browser. The test also exercised 50 partial links, 50 superseded links, 50 expired links and 50 deliberate account switches. |
+| First forecast | 240 guest results and 160 included member forecasts. Of the guest results, 80 were transferred with consent in the original browser, 40 stayed private after a declined transfer and 120 remained in that browser following cross-browser sign-in. |
+| Copper | 100 ineligible checks, 100 abandoned reviews, 200 requests without acceptance, 100 duplicate confirmation cases and 50 tests reaching zero available copper. Duplicate confirmations held exactly one copper each. |
+| Account deletion | 50 owners confirmed deletion through an email link in a fresh browser. Both existing sessions were revoked in every case. |
+| Simultaneous arrivals | A separate test submitted 400 new addresses at once. The temporary service limit allowed 60 immediately. All 400 eventually verified in seven simulated waves. There is no permanent account limit per IP. |
+
+Run `node scripts/qa/check-400-accounts.mjs` for the varied journeys and `node scripts/simulate-users.mjs --signup-burst-only` for the separate arrival burst. The simulated users exercise different interaction paths. Measuring comprehension requires testing with people. The screenshot confirms delivery for the owner's earlier message. These simulations cannot establish deliverability to other mailboxes.
+
 ## Reproduce
 
 Run `npm run check` for the offline types, model, API and database tests. Run `node --use-env-proxy scripts/simulate-users.mjs /tmp/necessity-public-recordings --all-options` with current public-provider access for the catalog and signup campaign. The directory holds public feed recordings. Test identities and mail stay isolated. Provider revisions and measured turnover can change the counts in a later run.

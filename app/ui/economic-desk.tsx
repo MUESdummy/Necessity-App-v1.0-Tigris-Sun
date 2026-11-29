@@ -1,4 +1,5 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
@@ -8,6 +9,7 @@ import {ENT_BUNDLE} from '@/lib/core/ent-bundle';
 import {economicIndicators} from '@/lib/core/economic-outlook';
 import {trackRecord} from '@/lib/core/track-record';
 import type {EconomicReport} from '@/lib/server/economic-source';
+import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {PlainReading} from './plain-reading';
 import {annualChannels,economicModelNames} from '@/lib/core/economic-evidence';
@@ -71,6 +73,7 @@ export function EconomicResult({report}:{report:EconomicReport}){
 }
 
 export function EconomicDesk(){
+    const {available,recordUsed}=usePreviewAccess();
     const [code,setCode]=useState(''),[report,setReport]=useState<EconomicReport|null>(null);
     const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const active=useRef<AbortController|null>(null);
@@ -85,7 +88,7 @@ export function EconomicDesk(){
             const result=await readForecastResponse<EconomicReport>(response,'The outlook could not be calculated. Please try again.');
             if(result.code!==code||!Number.isFinite(result.outlook?.lower)||!Array.isArray(result.outlook.replay)||
                 !Array.isArray(result.sources))throw new Error('The response did not match your economy.');
-            if(!controller.signal.aborted)setReport(result);
+            if(!controller.signal.aborted){setReport(result);recordUsed(true);}
         }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e:'The outlook could not be loaded.');}
         finally{if(!controller.signal.aborted)setBusy(false);}
     }
@@ -96,8 +99,9 @@ export function EconomicDesk(){
         <select id="economic-country" className="market-selector" value={code} disabled={busy} onChange={e=>{setCode(e.target.value);setReport(null);setError('');}}>
             <option value="">Choose an economy</option>{menu.options.map(x=><option value={x.code} key={x.code}>{x.name} · {x.hits}/{x.cases} in range</option>)}
         </select>
+        <ForecastCutoff kind="economic" through={report?report.outlook.targetYear+"-12-31":undefined}/>
         {choice&&<p className="muted-note">The range included {choice.hits} of {choice.cases} earlier outcomes through {choice.lastTest}. This score uses the edition checked through {menu.externalChecked.slice(0,10)}. New runs check publication dates.</p>}
-        <Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run the cost-of-living outlook'}</Button>
+        {available&&<Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run the cost-of-living outlook'}</Button>}
         <ForecastErrorMessage error={error}/>{report&&<EconomicResult report={report}/>}
     </section>;
 }

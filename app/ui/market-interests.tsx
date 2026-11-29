@@ -1,5 +1,5 @@
 import { ChartNoAxesCombined, Globe2 } from 'lucide-react';
-import { meccaTime } from '@/lib/core/predictions';
+import {fullTime,fullDate} from '@/lib/core/forecast-window';
 import { marketField, type Market } from '@/lib/core/forecast-markets';
 
 export const appRepository = 'https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun';
@@ -39,9 +39,9 @@ export function horizonLabel(asset:Market) {
 }
 
 export function closeLabel(asset:Market, cutoff:number) {
-    if(marketField(asset)==='crypto')return meccaTime(cutoff);
+    if(marketField(asset)==='crypto')return fullTime(cutoff,'Asia/Riyadh');
     const session=new Date(cutoff-86400000).toISOString().slice(0,10);
-    return session+' trading session · verification cutoff '+meccaTime(cutoff);
+    return fullDate(session)+' trading session · verification cutoff '+fullTime(cutoff,'Asia/Riyadh');
 }
 
 export function MarketInterests({onSelect}:{onSelect:(field:Interest)=>void}){

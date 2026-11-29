@@ -51,7 +51,7 @@ registerHooks({
             return {url:pathToFileURL(root+name.slice(2)+(json?'':'.ts')).href,shortCircuit:true,
                 ...(json?{importAttributes:{type:'json'}}:{})};
         }
-        if (name.startsWith('.') && !extname(name) && caller.parentURL?.startsWith('file:')) {
+        if (name.startsWith('.') && !extname(name) && caller.parentURL?.startsWith(pathToFileURL(root).href) && !caller.parentURL.includes('/node_modules/')) {
             return {url:new URL(name+'.ts',caller.parentURL).href,shortCircuit:true};
         }
         return next(name,caller);
@@ -64,7 +64,55 @@ registerHooks({
     },
 });
 const realNow = Date.now.bind(Date);
-Date.now = () => realNow() + (context.getStore()?.offset ?? 0);
+Date.now = () => context.getStore()?.now ?? (realNow() + (context.getStore()?.offset ?? 0));
+
+const origin='https://simulation.invalid';
+export const browser = (id,email='visitor-'+id+'@example.invalid') => ({id,email,jar:new Map(),persistent:new Set()});
+export async function requestRoute(routes,visitor,path,{body,mail=false,mailTo=visitor.email,offline=false,offset=0,now,ip}={}) {
+    const method=body===undefined?'GET':'POST';
+    const headers=new Headers({'Content-Type':'application/json',Origin:origin,Cookie:[...visitor.jar].map(e=>e.join('=')).join('; ')});
+    if(ip)headers.set('CF-Connecting-IP',ip);
+    const request=new Request(origin+'/api/'+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
+    const route=routes[path.split('?')[0]];
+    const response=await context.run({visitor,headers,mail,mailTo,offline,offset,now},()=>route[method](request));
+    for(const cookie of response.headers.getSetCookie()){
+        assert.ok(cookie.includes('HttpOnly')&&cookie.includes('Secure'));
+        const pair=cookie.split(';')[0],sep=pair.indexOf('=');
+        const name=pair.slice(0,sep);
+        if(cookie.includes('Max-Age=0')){visitor.jar.delete(name);visitor.persistent.delete(name);}
+        else {
+            visitor.jar.set(name,pair.slice(sep+1));
+            if(cookie.includes('Max-Age='))visitor.persistent.add(name);else visitor.persistent.delete(name);
+        }
+    }
+    return {status:response.status,data:await response.json()};
+}
+
+// Intercept the provider call before any network transport. Only synthetic recipients
+// are accepted; a mailbox belongs to the request context and supports account switches.
+export function captureMail(input,options={}) {
+    const url=new URL(input instanceof Request?input.url:input);
+    if(url.href!=='https://api.resend.com/emails')return null;
+    const {visitor,mail,mailTo,headers}=context.getStore()??{};
+    assert.ok(visitor && mail);
+    assert.equal(options.method,'POST');
+    const message=JSON.parse(options.body);
+    assert.deepEqual(message.to,[mailTo]);
+    assert.ok(mailTo.endsWith('@example.invalid'));
+    const deleting=message.subject==='Confirm deletion of your Necessity wallet';
+    if(!deleting)assert.equal(message.subject,'Your Necessity sign-in link');
+    const links=message.text.split(/\s+/).filter(word=>word.startsWith('https://'));
+    assert.equal(links.length,1);
+    const link=new URL(links[0]);
+    assert.equal(link.origin,headers.get('origin'));
+    assert.equal(link.pathname,deleting?'/delete-account':'/sign-in');
+    assert.match(link.hash,/^#confirm=[a-f0-9]{64}$/);
+    assert.ok(message.html.includes('href="'+link.href.replaceAll('&','&amp;')+'"'));
+    assert.doesNotMatch(message.text,/six-digit|five-character|sign-in code|deletion code/i);
+    visitor[deleting?'deletionLink':'confirmationLink']=link;
+    return Response.json({id:crypto.randomUUID()});
+}
+
 
 // Capture only public GET responses needed for a small preflight. Simulated
 // users can subsequently read these observations or trigger an explicit outage.
@@ -78,23 +126,8 @@ export function publicReplay(folder) {
     globalThis.fetch = async (input, options={}) => {
         const url = new URL(input instanceof Request ? input.url : input);
         const method = options.method ?? (input instanceof Request ? input.method : 'GET');
-        // The email transport ends here. Only the simulated visitor can see their own code.
-        const visitor=context.getStore()?.visitor;
-        if(url.href==='https://api.resend.com/emails' && method==='POST') {
-            assert.ok(visitor && context.getStore()?.mail);
-            const message=JSON.parse(options.body);
-            assert.equal(message.subject,'Your Necessity sign-in code');
-            assert.deepEqual(message.to,[visitor.email]);
-            assert.ok(visitor.email.endsWith('@example.invalid'));
-            const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(message.text)?.[1];
-            assert.ok(code);visitor.inbox=code;
-            const link=new URL(message.text.split('\n').find(line=>line.startsWith('https://')));
-            assert.equal(link.origin,context.getStore().headers.get('origin'));
-            assert.equal(link.pathname,'/sign-in');assert.equal(link.search,'');
-            assert.match(link.hash,/^#confirm=[a-f0-9]{64}$/);
-            visitor.confirmationLink=link;
-            return Response.json({id:crypto.randomUUID()});
-        }
+        const message=captureMail(input,options);
+        if(message)return message;
         assert.equal(method,'GET');
         assert.equal(url.protocol,'https:');
         assert.ok(!url.username && !url.password && !url.hostname.endsWith('.chatgpt.site'));

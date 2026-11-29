@@ -1,14 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mail, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-export async function api(path: string, value?: unknown) {
-    const r=await fetch(path,value===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+export async function api(path: string, value?: unknown, signal?: AbortSignal) {
+    const r=await fetch(path,value===undefined?{cache:'no-store',signal}:{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
     const data: any=await r.json().catch(()=>null);
-    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status,canOpenPrevious:data?.code==='DEMO_USED'&&data?.canOpenPrevious===true});
+    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status,code:data?.code,canOpenPrevious:data?.code==='DEMO_USED'&&data?.canOpenPrevious===true});
     return data;
 }
 export type Theme = 'light' | 'dark' | 'system';
@@ -18,40 +17,47 @@ export function applyTheme(theme: Theme) {
     root.classList.toggle('dark',theme==='dark'||(theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));
     try { localStorage.setItem('necessity-theme',theme); } catch { /* Keep the choice for this visit. */ }
 }
-export function Settings({ onboarded, balance, mailReady, emailAddress, onDeleted, theme, setTheme }: {
-    onboarded:boolean;balance:number;mailReady:boolean;emailAddress:string;onDeleted:()=>void;theme:Theme;setTheme:(t:Theme)=>void;
+export function Settings({ balance, mailReady, emailAddress, theme, setTheme }: {
+    balance:number;mailReady:boolean;emailAddress:string;theme:Theme;setTheme:(t:Theme)=>void;
 }) {
-    const [deleteReady,setDeleteReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
-    const [challenge,setChallenge]=useState(''),[typedEmail,setTypedEmail]=useState(''),[phrase,setPhrase]=useState('');
-    const [dialog,setDialog]=useState(false),[understood,setUnderstood]=useState(false),[sent,setSent]=useState(false),[code,setCode]=useState('');
-    useEffect(()=>{if(!emailAddress)return;let active=true;api('/api/settings').then(d=>{if(active)setDeleteReady(d.deletionConnected);}).catch(()=>{});return()=>{active=false;};},[emailAddress]);
-    async function signOut(){setBusy(true);setError('');try{await api('/api/auth/email',{action:'logout'});window.location.replace('/');}
-        catch(e){setError(e instanceof Error?e.message:'Sign-out did not finish. Please try again.');setBusy(false);}}
-    async function deletion() { setBusy(true); setError(''); try {
-        const d = await api('/api/account/delete', { action: sent || challenge ? 'confirm' : 'request', understood, code, challenge, email:typedEmail, phrase });
-        if (d.deleted) {
-            setDialog(false);
-            try { localStorage.removeItem('necessity-theme'); } catch { /* Device storage may be disabled. */ }
-            onDeleted();
-        }
-        else if (d.mode==='session') setChallenge(d.challenge);
-        else if (d.sent)
+    const [busy,setBusy]=useState(false),[error,setError]=useState('');
+    const [dialog,setDialog]=useState(false),[sent,setSent]=useState(false);
+    const lock=useRef(false);
+    async function signOut(){
+        setBusy(true);setError('');
+        try { await api('/api/auth/email',{action:'logout'});window.location.replace('/'); }
+        catch(e){setError(e instanceof Error?e.message:'Sign-out did not finish. Please try again.');setBusy(false);}
+    }
+    async function requestDeletion(){
+        if(lock.current)return;
+        lock.current=true;setBusy(true);setError('');
+        try {
+            const reply=await api('/api/account/delete',{action:'request',understood:true});
+            if(!reply.sent)throw Error('Delivery is unconfirmed. Please try again.');
             setSent(true);
+        } catch(e){setError(e instanceof Error?e.message:'The email could not be sent. Please try again.');}
+        finally {lock.current=false;setBusy(false);}
     }
-    catch (e) {
-        setError((e as Error).message);
-    }
-    finally {
-        setBusy(false);
-    } }
-    return <section><div className="page-title"><span className="eyebrow">MADE FOR YOU</span><h1>Settings</h1><p>A few choices. You stay in control.</p></div>
- <div className="settings-group"><h2>Appearance</h2><div className="setting-row"><div><strong>Theme</strong><p>Dark is the default. Choose System to follow your device.</p></div><Select value={theme} onValueChange={v => setTheme(v as Theme)}><SelectTrigger aria-label="Theme"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dark">Dark</SelectItem><SelectItem value="system">System</SelectItem><SelectItem value="light">Light</SelectItem></SelectContent></Select></div></div>
- <div className="settings-group"><h2>Account and email</h2>{emailAddress?<><div className="setting-row"><div><strong><Mail size={16}/>Verified email</strong><p>{emailAddress}</p><p>{mailReady?'You can choose forecast-ready, reminder and outcome emails when you start copper research.':'Email updates are unavailable. Your copper forecasts and outcomes are saved in Previous predictions.'}</p></div></div><Button variant="outline" disabled={busy} onClick={signOut}>Sign out</Button></>:<Button asChild variant="outline"><a href="/sign-in">Sign up or sign in by email</a></Button>}{error&&!dialog&&<p role="alert">{error}</p>}</div>
- <div className="settings-group danger-zone"><h2>Delete account</h2><p>Your private prediction history, settings and unused trial credits will be deleted. Export your records first.</p><p className="muted-note">A closed-account record prevents anyone from claiming the two copper tokens again with the same email.</p><Button variant="outline" disabled={!emailAddress} onClick={() => { setDialog(true); setError(''); setSent(false); setCode(''); setUnderstood(false); setPhrase(''); setTypedEmail(''); setChallenge(''); }}><Trash2 />Delete Necessity account</Button></div>
- <AlertDialog open={dialog} onOpenChange={setDialog}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete your Necessity account?</AlertDialogTitle><AlertDialogDescription>This removes your private prediction history and settings. Your wallet holds {balance} trial copper; all balances will be lost. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader><label className="accept-line"><input type="checkbox" checked={understood} onChange={e=>setUnderstood(e.target.checked)} disabled={busy}/><span>I understand my wallet and every remaining credit will be destroyed.</span></label>
- {!sent&&!challenge&&<p className="muted-note">{deleteReady?'Continue to receive a one-time code at your verified email.':'Continue to confirm deletion in this signed-in session.'}</p>}
- {challenge&&<><p>For this wallet only, type your verified email and the word DELETE. This confirmation expires in five minutes.</p>
- <label>Verified sign-in email<input type="email" value={typedEmail} onChange={e=>setTypedEmail(e.target.value)} autoComplete="off" /></label>
- <label>Type DELETE<input value={phrase} onChange={e=>setPhrase(e.target.value)} autoComplete="off" spellCheck={false} /></label></>}{sent && <><p className="muted-note">Enter the code sent to {emailAddress}. It expires in 10 minutes.</p><InputOTP maxLength={6} pattern="[0-9]*" value={code} onChange={setCode} aria-label="Email deletion confirmation code"><InputOTPGroup>{Array.from({ length: 6 }, (_, i) => <InputOTPSlot key={i} index={i}/>)}</InputOTPGroup></InputOTP></>}{error && <p className="error" role="alert">{error}</p>}<AlertDialogFooter><AlertDialogCancel disabled={busy}>Keep my account</AlertDialogCancel><Button variant="destructive" disabled={busy || !understood || (sent && code.length !== 6) || (!!challenge && (phrase!=='DELETE'||typedEmail.trim().toLowerCase()!==emailAddress.trim().toLowerCase()))} onClick={deletion}>{busy ? 'Please wait…' : (sent || challenge) ? 'Permanently delete' : 'Continue to confirmation'}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
- </section>;
+    return <section>
+        <div className="page-title"><span className="eyebrow">MADE FOR YOU</span><h1>Settings</h1><p>A few choices. You stay in control.</p></div>
+        <div className="settings-group"><h2>Appearance</h2><div className="setting-row"><div><strong>Theme</strong><p>Dark is the default. Choose System to follow your device.</p></div><Select value={theme} onValueChange={v => setTheme(v as Theme)}><SelectTrigger aria-label="Theme"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dark">Dark</SelectItem><SelectItem value="system">System</SelectItem><SelectItem value="light">Light</SelectItem></SelectContent></Select></div></div>
+        <div className="settings-group"><h2>Account and email</h2>{emailAddress?<><div className="setting-row"><div className="min-w-0"><strong><Mail size={16}/><span className="[overflow-wrap:anywhere]">Signed in as {emailAddress}</span></strong><p>{mailReady?'You can choose forecast-ready, reminder and outcome emails when you start copper research.':'Email updates are unavailable. Your copper forecasts and outcomes are saved in Previous predictions.'}</p></div></div>
+            <p>To switch accounts on this device, verify the other email. People sharing your Wi-Fi have separate wallets and private predictions.</p>
+            <div className="flex flex-wrap gap-2"><Button variant="outline" asChild><a href="/sign-in?view=settings">Switch account</a></Button>
+            <Button variant="outline" disabled={busy} onClick={signOut}>Sign out</Button></div></>:<Button asChild variant="outline"><a href="/sign-in?view=settings">Sign up or sign in by email</a></Button>}{error&&!dialog&&<p role="alert">{error}</p>}</div>
+        <div className="settings-group danger-zone"><h2>Delete account</h2>
+            <p>Deletion permanently removes your private predictions, account settings and remaining copper. You can export your records first.</p>
+            <p className="muted-note">A closed-account record prevents the same email from claiming the welcome copper again. Other accounts on this network keep their access.</p>
+            {emailAddress?<AlertDialog open={dialog} onOpenChange={open=>{if(!busy){setDialog(open);setError('');if(open)setSent(false);}}}>
+                <AlertDialogTrigger asChild><Button variant="outline"><Trash2/>Delete Necessity account</Button></AlertDialogTrigger>
+                <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{sent?'Check your email':'Are you sure?'}</AlertDialogTitle>
+                    <AlertDialogDescription>{sent?<>We sent a deletion link to <strong>{emailAddress}</strong>. Open it within ten minutes and choose whether to permanently delete your account. To keep your account, ignore the email.</>:<>Request a deletion link for <strong>{emailAddress}</strong>? Confirming on the linked page permanently deletes your history and the {balance} available trial copper in this account.</>}</AlertDialogDescription></AlertDialogHeader>
+                    {error&&<p role="alert" className="error">{error}</p>}
+                    <AlertDialogFooter><AlertDialogCancel disabled={busy}>{sent?'Done':'Cancel'}</AlertDialogCancel>
+                        {!sent&&<Button disabled={busy} onClick={requestDeletion}>{busy?'Sending…':'Send deletion email'}</Button>}
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>:<Button variant="outline" asChild><a href="/sign-in?view=settings">Sign in to delete your account</a></Button>}
+        </div>
+    </section>;
 }

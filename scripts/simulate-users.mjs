@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {context,noticeCount,publicReplay} from './qa/isolated-runtime.mjs';
+import {browser,requestRoute,noticeCount,publicReplay} from './qa/isolated-runtime.mjs';
 import {DEMO_POLICY} from '../lib/core/demo-policy.ts';
 import {sha256} from '../lib/core/analysis.ts';
 
@@ -17,25 +17,15 @@ const burstOnly=process.argv.includes('--signup-burst-only');
 const recordingDirectory=process.argv.slice(2).find(arg=>!arg.startsWith('--'));
 const folder=recordingDirectory?join(recordingDirectory,new Date().toISOString().slice(0,10)):mkdtempSync(join(tmpdir(),'necessity-public-replay-'));
 const feeds=publicReplay(folder);
-const visitor=n=>({id:n,jar:new Map(),persistent:new Set(),email:'visitor-'+n+'@example.invalid'});
+const visitor=browser;
 const registered=new Map();
 const counters={preferenceRestores:0,ownerExports:0,deletedWallets:0,revokedSessions:0,requests:0,users:0,freeResults:0,restoredAfterSignIn:0,declinedPreviewSave:0,freshAfterClose:0,replays:0,blockedSecondResults:0,
     invalidChoices:0,recoveredOutages:0,sourceAbstentions:0,concurrentChoices:0,declinedTerms:0,verifiedWallets:0,eligibleQuotes:0,
     ineligibleQuotes:0,expiredQuotes:0,confirmed:0,duplicateConfirms:0,ownershipChecks:0,emailOptIns:0,restoredJobs:0,independentPreviews:0,secondReservations:0,doubleSpendBlocks:0,previewTransfersWithTwoCredits:0};
 
-async function call(v,path,{body,mail=false,offline=false,offset=0}={}) {
-    const method=body===undefined?'GET':'POST',target=path.split('?')[0];
-    const headers=new Headers({'Content-Type':'application/json',Origin:origin,Cookie:[...v.jar].map(e=>e.join('=')).join('; ')});
-    const req=new Request(origin+'/api/'+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
-    const res=await context.run({visitor:v,headers,mail,offline,offset},()=>routes[target][method](req));
-    for(const cookie of res.headers.getSetCookie()){
-        assert.ok(cookie.includes('HttpOnly')&&cookie.includes('Secure'));
-        const pair=cookie.split(';')[0],sep=pair.indexOf('=');
-        const name=pair.slice(0,sep);
-        if(cookie.includes('Max-Age=0')){v.jar.delete(name);v.persistent.delete(name);}
-        else {v.jar.set(name,pair.slice(sep+1));if(cookie.includes('Max-Age='))v.persistent.add(name);else v.persistent.delete(name);}
-    }
-    counters.requests++;return {status:res.status,data:await res.json()};
+async function call(v,path,options){
+    counters.requests++;
+    return requestRoute(routes,v,path,{ip:'192.0.2.30',...options});
 }
 function expect(res,status){assert.equal(res.status,status,'Expected HTTP '+status+', received '+res.status+' '+(res.data?.error??''));return res.data;}
 const preview=async v=>expect(await call(v,'demo/preview'),200).preview;
@@ -43,58 +33,54 @@ async function start(v){assert.equal(await preview(v),null);assert.ok(v.jar.size
 async function signIn(v,{wrong=false,savePreview=false}={}) {
     expect(await call(v,'auth/email',{body:{action:'request',email:v.email,savePreview},mail:true}),200);
     const firstSignup=Number.isInteger(v.id)&&!registered.has(v.id);
-    const method=Number.isInteger(v.id)&&v.id%2===1?'link':'code';
     if(firstSignup)expect(await call(v,'demo'),401);
-    const token=await verifyFromMailbox(v,method,{firstSignup,wrong,savePreview});
+    const token=await verifyFromMailbox(v,{firstSignup,wrong});
     const wallet=expect(await call(v,'demo'),200);
     assert.equal(wallet.email,v.email);
     if(firstSignup){
         assert.deepEqual([wallet.available,wallet.held,wallet.consumed],[2,0,0]);
-        registered.set(v.id,method);
+        registered.set(v.id,'link');
         expect(await call(v,'auth/email',{body:{action:'confirm-link',token}}),400);
     }
 }
-async function verifyFromMailbox(v,method,{firstSignup=false,wrong=false,savePreview=false,offset=0}={}){
-    const submit=body=>call(v,'auth/email',{body,offset});
-    const code=v.inbox,link=v.confirmationLink;assert.ok(code&&link);delete v.inbox;delete v.confirmationLink;
-    if(wrong)expect(await submit({action:'verify',email:v.email,savePreview,code:code==='A2345'?'B2345':'A2345'}),400);
-    const token=new URLSearchParams(link.hash.slice(1)).get('confirm');
-    if(method==='link'){
-        const inspected=expect(await submit({action:'inspect-link',token}),200);
-        assert.equal(inspected.email,v.email);
-        if(firstSignup)expect(await call(v,'demo',{offset}),401);
-        expect(await submit({action:'confirm-link',token}),200);
-    }else{
-        expect(await submit({action:'verify',email:v.email,savePreview,code}),200);
-    }
+async function verifyFromMailbox(v,{firstSignup=false,wrong=false,offset=0,receiving=v}={}){
+    const token=v.confirmationLink.hash.slice('#confirm='.length);
+    delete v.confirmationLink;
+    const submit=body=>call(receiving,'auth/email',{body,offset});
+    if(wrong)expect(await submit({action:'inspect-link',token:token.slice(0,-1)}),400);
+    const inspected=expect(await submit({action:'inspect-link',token}),200);
+    assert.equal(inspected.email,v.email);
+    if(firstSignup)expect(await call(receiving,'demo',{offset}),401);
+    expect(await submit({action:'confirm-link',token}),200);
     return token;
 }
 
 // Every pending visitor submits before the first one confirms. The simulated
 // retry interval follows the sign-in page; all challenge and wallet handling is real.
 async function signupBurst(){
-    let pending=Array.from({length:300},(_,i)=>visitor('burst-'+i));
+    let pending=Array.from({length:400},(_,i)=>visitor('burst-'+i));
     const waves=[],verifiedEmails=new Set();
     for(let offset=0;pending.length;offset+=60_001){
         const responses=await Promise.all(pending.map(v=>call(v,'auth/email',{body:{action:'request',email:v.email},mail:true,offset})));
         const issued=[],retry=[];
         for(let i=0;i<pending.length;i++){
             const v=pending[i],r=responses[i];
-            if(r.status===429){assert.ok(r.data.error);assert.equal(v.inbox,undefined);retry.push(v);}
+            if(r.status===429){assert.ok(r.data.error);assert.equal(v.confirmationLink,undefined);retry.push(v);}
             else{expect(r,200);issued.push(v);}
         }
         assert.equal(issued.length,Math.min(60,pending.length));
         waves.push({attempted:pending.length,accepted:issued.length,throttled:retry.length});
         await Promise.all(issued.map(async(v,i)=>{
-            await verifyFromMailbox(v,i%2===0?'code':'link',{firstSignup:true,offset});
-            const wallet=expect(await call(v,'demo',{offset}),200);
+            const receiving=i%2===0?v:visitor(v.id);
+            await verifyFromMailbox(v,{firstSignup:true,offset,receiving});
+            const wallet=expect(await call(receiving,'demo',{offset}),200);
             assert.equal(wallet.email,v.email);assert.deepEqual([wallet.available,wallet.held,wallet.consumed],[2,0,0]);
             verifiedEmails.add(wallet.email);
         }));
         pending=retry;
     }
-    assert.equal(verifiedEmails.size,300);assert.equal(waves.length,5);
-    return {concurrentFirstRequests:300,distinctVerifiedAfterRetry:verifiedEmails.size,simulatedRetrySeconds:60,waves,realEmailsSent:0};
+    assert.equal(verifiedEmails.size,400);assert.equal(waves.length,7);
+    return {concurrentFirstRequests:400,sharedNetworkAddresses:1,distinctVerifiedAfterRetry:verifiedEmails.size,simulatedRetrySeconds:60,waves,realEmailsSent:0};
 }
 const market=symbol=>({name:symbol,path:'trial/explore',body:{instrument:symbol},type:'market'});
 const topic=(name,path,type)=>({name,path,type,body:{}});
@@ -329,12 +315,14 @@ async function returningAccountJourney(v,c,i,deleteAccount){
     assert.equal(expect(await call(returning,'demo/preferences',{body:{kind,enabled:false},mail:true}),200)[kind],false);
     counters.preferenceRestores++;
     if(deleteAccount){
-        const options=expect(await call(returning,'account/delete',{body:{action:'request',understood:true}}),200);
-        assert.equal(options.mode,'session');
-        const input={action:'confirm',understood:true,email:returning.email,phrase:'DELETE',challenge:options.challenge};
-        expect(await call(returning,'account/delete',{body:{...input,phrase:'KEEP'}}),400);
+        const options=expect(await call(returning,'account/delete',{body:{action:'request',understood:true},mail:true}),200);
+        assert.equal(options.sent,true);
+        const token=returning.deletionLink.hash.slice('#confirm='.length);
         const other=visitor(i);await start(other);await signIn(other);
-        assert.equal(expect(await call(returning,'account/delete',{body:input}),200).deleted,true);
+        const receiver=visitor(i);
+        assert.equal(expect(await call(receiver,'account/delete',{body:{action:'inspect-link',token}}),200).email,returning.email);
+        expect(await call(receiver,'account/delete',{body:{action:'confirm-link',token,understood:false}}),400);
+        assert.equal(expect(await call(receiver,'account/delete',{body:{action:'confirm-link',token,understood:true}}),200).deleted,true);
         expect(await call(other,'demo'),401);expect(await call(other,'export'),401);
         counters.deletedWallets++;counters.revokedSessions++;
     }
@@ -452,12 +440,12 @@ async function runJourneys(){
         for(let i=50*k;i<50*(k+1);i+=5)await Promise.all(Array.from({length:5},(_,j)=>journey(i+j)));
         cohorts.push({users:50,requests:counters.requests-n});console.log(JSON.stringify({cohort:k+1,...cohorts.at(-1)}));
     }
-    const signupProofs={code:0,link:0};
+    const signupProofs={link:0};
     for(let i=0;i<300;i++){
         assert.ok(registered.has(i),'Missing verified participant '+i);
         signupProofs[registered.get(i)]++;
     }
-    assert.deepEqual(signupProofs,{code:150,link:150});assert.equal(registered.size,300);
+    assert.deepEqual(signupProofs,{link:300});assert.equal(registered.size,300);
     assert.equal(counters.users,300);assert.equal(counters.freeResults,250);
     assert.equal(counters.preferenceRestores,100);assert.equal(counters.ownerExports,100);
     assert.equal(counters.revokedSessions,50);assert.equal(counters.deletedWallets,50);
@@ -470,6 +458,11 @@ async function runJourneys(){
     console.log(JSON.stringify({result:'passed',distinctVerifiedSignups:registered.size,signupProofs,...counters,cohorts,fieldRuns,threeWayReservation,unavailable,realEmailsSent:0,...feeds.stats()}));
 }
 try{
-    if(burstOnly)console.log(JSON.stringify({signupBurst:await signupBurst()}));
+    if(burstOnly){
+        feeds.seal();
+        const result=await signupBurst();
+        assert.equal(feeds.stats().attemptsOutsideRecording,0);
+        console.log(JSON.stringify({signupBurst:result}));
+    }
     else await runJourneys();
 } finally {if(!recordingDirectory)rmSync(folder,{recursive:true,force:true});}

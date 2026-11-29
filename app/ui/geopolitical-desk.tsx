@@ -1,4 +1,6 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
+import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
@@ -18,6 +20,7 @@ const connections:Record<ShippingRoute,string>={
     malacca:'This passage connects the Indian Ocean and the western Pacific. Unexpected changes in commercial traffic could affect delivery schedules. Freight rates also depend on spare capacity and demand.',
 };
 export function GeopoliticalDesk() {
+    const {available,recordUsed}=usePreviewAccess();
     const [route,select]=useState<ShippingRoute|''>('');
     const [report,setReport]=useState<ShippingReport|null>(null),[error,setError]=useState<string|Error>(''),[busy,setBusy]=useState(false);
     const active=useRef<AbortController|null>(null);
@@ -32,7 +35,7 @@ export function GeopoliticalDesk() {
                 body:'{}',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(53_000)]),cache:'no-store'});
             const payload=await readForecastResponse<ShippingReport>(response,'Shipping records are temporarily unavailable. Please try again.');
             if(payload.shipping?.route!==route || !Number.isFinite(payload.shipping.estimate)||!Array.isArray(payload.context))throw new Error('This forecast did not match the route.');
-            if(!ctrl.signal.aborted)setReport(payload);
+            if(!ctrl.signal.aborted){setReport(payload);recordUsed(true);}
         }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e:'The forecast is unavailable.');}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
@@ -43,7 +46,8 @@ export function GeopoliticalDesk() {
             <option value="">Choose a route</option>
             {(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}
         </select>
-        <Button className="calculate-button" type="button" disabled={!route||busy} onClick={run}>{busy?'Checking shipping records…':'Estimate next week’s crossings'}</Button>
+        <ForecastCutoff kind="shipping" through={report?.shipping.targetEnd}/>
+        {available&&<Button className="calculate-button" type="button" disabled={!route||busy} onClick={run}>{busy?'Checking shipping records…':'Estimate next week’s crossings'}</Button>}
         <ForecastErrorMessage error={error}/>
         {report&&<ShippingResult report={report}/>}
     </section>;

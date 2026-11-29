@@ -6,7 +6,10 @@ import { ensureBrowserCookie } from '@/lib/server/demo-preview';
 
 export async function GET(request:Request){
     let response:Response;
-    try{response=json(await wallet(await identity(),Number(new URL(request.url).searchParams.get('page')??0)));}catch(e){response=failure(e);}
+    try{
+        const user=await identity(),params=new URL(request.url).searchParams;
+        response=json(params.get('identity')==='1'?{email:user.email}:await wallet(user,Number(params.get('page')??0)));
+    }catch(e){response=failure(e);}
     return ensureBrowserCookie(request,response);
 }
 export async function POST(req:Request){

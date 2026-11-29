@@ -25,5 +25,30 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Check types, route contracts, model replays and storage
         run: npm run check
-      - name: Verify 300 concurrent synthetic email signups
+      - name: Verify 400 concurrent synthetic email signups
         run: node scripts/simulate-users.mjs --signup-burst-only
+      - name: Verify 400 varied offline account journeys
+        run: node scripts/qa/check-400-accounts.mjs
+  browser-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install application and isolated browser test dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          npm install --prefix "$RUNNER_TEMP/browser-tests" --no-save --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/browser-tests/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify email links, account access and copper confirmation
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules"
+          node --experimental-strip-types scripts/qa/account-links-browser.mjs
+          node scripts/qa/wallet-tab-restore.cjs
+          node scripts/qa/check-forecast-windows.cjs
+          node scripts/qa/guest-member.cjs

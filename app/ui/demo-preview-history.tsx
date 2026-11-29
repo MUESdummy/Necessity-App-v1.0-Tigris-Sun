@@ -37,7 +37,7 @@ function SavedResult({preview:p,onMethod}:{preview:SavedPreview;onMethod:(foreca
         default:return <p>Your research result is available in the saved record below.</p>;
     }
 }
-export function DemoPreviewHistory({onMethod}:{onMethod:(forecast:Forecast)=>void}){
+export function DemoPreviewHistory({onMethod,member=false}:{member?:boolean;onMethod:(forecast:Forecast)=>void}){
     const [preview,setPreview]=useState<SavedPreview|null>(null),[error,setError]=useState(''),[ready,setReady]=useState(false);
     const [unavailableReason,setUnavailableReason]=useState('');
     useEffect(()=>{let active=true;
@@ -50,9 +50,9 @@ export function DemoPreviewHistory({onMethod}:{onMethod:(forecast:Forecast)=>voi
         downloadBlob(JSON.stringify(preview,null,2),'necessity-saved-forecast.json','application/json');
     }
     if(error)return <p role="alert">{error}</p>;
-    if(!ready)return <p role="status">Looking for your demo forecast…</p>;
-    if(!preview)return <p>{unavailableReason||'Your free forecast will appear here after you run it.'}</p>;
-    return <section className="trial-result"><h2>Your saved demo forecast</h2>
+    if(!ready)return <p role="status">Checking saved forecasts…</p>;
+    if(!preview)return member&&!unavailableReason?null:<p>{unavailableReason||'Your free forecast will appear here after you run it.'}</p>;
+    return <section className="trial-result"><h2>Your saved forecast</h2>
         <SavedResult preview={preview} onMethod={onMethod}/>
         <p>Issued {new Date(preview.issuedAt).toLocaleString()}.</p>
         <button type="button" className="text-action" onClick={download}>Download the original forecast data</button>

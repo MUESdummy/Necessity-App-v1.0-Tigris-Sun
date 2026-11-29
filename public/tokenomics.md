@@ -148,7 +148,7 @@ One atomic commit must verify owner, consent version, eligibility, offer expiry,
 
 Resolve idempotently against the original target at maturity; preserve evidence, perform exactly one movement, then notify. Updates never overwrite the locked forecast. A temporary drop below threshold during the horizon is not early settlement unless the target was explicitly path-dependent. Model invalidation or service failure should void/refund under pre-agreed rules. Disputes pause consumption with a bounded review period; indefinite locks are unacceptable.
 
-Account deletion destroys the app wallet and access to credits; proposed production forfeitures would return to the reserve rather than create untracked supply changes. Do not override mandatory refund/cancellation rights. The current deletion feature concerns trial credit only and requires an emailed code.
+Account deletion destroys the app wallet and access to credits; proposed production forfeitures would return to the reserve rather than create untracked supply changes. Do not override mandatory refund/cancellation rights. The current deletion feature concerns trial credit only and requires confirmation through an emailed link.
 
 ## 9. Lessons from established mechanisms
 

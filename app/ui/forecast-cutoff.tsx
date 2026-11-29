@@ -1,0 +1,108 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {publishedPhases} from '@/lib/core/lunar-calendar';
+import {annualTarget} from '@/lib/core/forecast-period';
+import {calendarBoundary,calendarWindow,fullDate,fullTime,monthlyTarget,nextWeek,priceWindow,projectedPriceMaturity} from '@/lib/core/forecast-window';
+import {localWeatherDate} from '@/lib/core/weather';
+import type {Market} from '@/lib/core/forecast-markets';
+import styles from './forecast-cutoff.module.css';
+
+type CutoffProps =
+    | {kind:'market';symbol:Market;cutoff?:number}
+    | {kind:'events'|'shipping'|'commodity'|'sunspots'|'economic';through?:string}
+    | {kind:'weather';timeZone:string;through?:string};
+
+function useCalendarClock(timeZone:string) {
+    const [now,setNow]=useState<number|null>(null);
+    useEffect(()=>{
+        let timer:ReturnType<typeof setTimeout>;
+        function update(){
+            const time=Date.now(),today=localWeatherDate(time,timeZone);
+            setNow(time);
+            const nextDay=Math.min(calendarBoundary(today,timeZone),calendarBoundary(localWeatherDate(time,'UTC'),'UTC'));
+            clearTimeout(timer);
+            timer=setTimeout(update,Math.max(1,nextDay-time+10));
+        }
+        update();
+        window.addEventListener('pageshow',update);
+        document.addEventListener('visibilitychange',update);
+        return ()=>{clearTimeout(timer);window.removeEventListener('pageshow',update);document.removeEventListener('visibilitychange',update);};
+    },[timeZone]);
+    return now;
+}
+
+type WindowReading={label:string;at:number;time:string;detail:string};
+function CutoffPanel({reading,message}:{reading?:WindowReading;message?:string}){
+    return <div className={styles.panel} role="status" aria-atomic="true">
+        <span className={styles.label}>{reading?.label??'Forecast window'}</span>
+        {reading?<><time className={styles.time} dateTime={new Date(reading.at).toISOString()}>{reading.time}</time>
+            <span className={styles.detail}>{reading.detail}</span></>:<span className={styles.detail}>{message}</span>}
+    </div>;
+}
+
+export function ForecastCutoff(props:CutoffProps){
+    const zone=props.kind==='weather'?props.timeZone:'UTC';
+    const now=useCalendarClock(zone);
+    if(now===null)return <CutoffPanel message="Checking the forecast dates…"/>;
+    if(props.kind==='market'){
+        try{
+            const window=priceWindow(props.symbol,props.cutoff??projectedPriceMaturity(props.symbol,now));
+            return <CutoffPanel reading={{...window,label:(props.cutoff?'Quoted ':'Expected ')+window.label.toLowerCase()}}/>;
+        }
+        catch{return <CutoffPanel message="The exchange calendar does not yet cover this forecast date."/>;}
+    }
+    const monthly=props.kind==='sunspots'||props.kind==='commodity',annual=props.kind==='economic';
+    const through=props.through??(annual?annualTarget(new Date(now).getUTCFullYear())+'-12-31':
+        monthly?monthlyTarget(now).end:nextWeek(now,zone).end);
+    const window=calendarWindow(through,zone);
+    let detail='Includes observations through '+fullDate(through)+'.';
+    if(annual||monthly)detail='The '+(annual?'annual figure':'monthly average')+' covers dates through '+fullDate(through)+'. The publisher releases the figure later on its own schedule.';
+    else if(props.kind==='shipping'||props.kind==='events')detail+=' The final count can be published or revised later.';
+    else if(props.kind==='weather'&&!props.through&&zone!=='UTC'&&zone!=='GMT'){
+        const utc=calendarWindow(nextWeek(now).end,'UTC');
+        detail+=' If only the UTC weather feed is available, its window ends '+utc.time+'.';
+    }
+    return <CutoffPanel reading={{...window,label:annual||monthly?'Forecast calendar period ends':'Forecast window ends',detail}}/>;
+}
+
+type LunarWindow={endsAt:number;refreshAt:number};
+export function LunarCutoff({issuedAt}:{issuedAt?:string}){
+    const [windowData,setWindowData]=useState<LunarWindow|null>(null),[failed,setFailed]=useState(false);
+    const [attempt,retry]=useState(0);
+    useEffect(()=>{
+        if(issuedAt)return;
+        const controller=new AbortController();
+        let timer:ReturnType<typeof setTimeout>;
+        let loading=false;
+        async function refresh(){
+            if(loading||controller.signal.aborted)return;
+            loading=true;setWindowData(null);setFailed(false);
+            try{
+                const archived=publishedPhases(new Date());
+                let data:LunarWindow;
+                if(archived)data={endsAt:Date.parse(archived[3].at),refreshAt:Date.parse(archived[0].at)};
+                else{
+                    const res=await fetch('/api/sky?window=moon',{cache:'no-store',signal:controller.signal});
+                    if(!res.ok)throw Error();
+                    data=await res.json();
+                }
+                const now=Date.now();
+                if(!Number.isSafeInteger(data.endsAt)||!Number.isSafeInteger(data.refreshAt)||
+                    data.refreshAt<=now||data.endsAt<=data.refreshAt)throw Error();
+                if(controller.signal.aborted)return;
+                setWindowData(data);
+                clearTimeout(timer);
+                timer=setTimeout(refresh,data.refreshAt-now+20);
+            }catch{if(!controller.signal.aborted)setFailed(true);}
+            finally{loading=false;}
+        }
+        function resume(){if(document.visibilityState==='visible')void refresh();}
+        void refresh();
+        window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
+        return ()=>{controller.abort();clearTimeout(timer);window.removeEventListener('online',resume);document.removeEventListener('visibilitychange',resume);};
+    },[attempt,issuedAt]);
+    const at=issuedAt?Date.parse(issuedAt):windowData?.endsAt;
+    if(at!==undefined&&Number.isFinite(at))return <CutoffPanel reading={{at,time:fullTime(at),label:'Fourth Moon phase occurs',detail:'This is the final event in the four-phase NASA calendar. Times are given to the nearest minute.'}}/>;
+    return <><CutoffPanel message={failed?'The NASA calendar is unavailable. The fourth phase time could not be verified.':'Checking the fourth phase in NASA’s calendar…'}/>
+        {failed&&<button type="button" className="text-action" onClick={()=>retry(n=>n+1)}>Retry calendar</button>}</>;
+}

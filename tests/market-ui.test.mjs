@@ -38,7 +38,7 @@ after(()=>hooks.deregister());
 
 const {MarketInterests,BranchPicker,interestSelection}=await import('../app/ui/market-interests.tsx');
 const {default:SignIn}=await import('../app/sign-in/page.tsx');
-const {QuoteReview,CopperJobCard,CopperEvidence,ReceiptStatus,CopperTerms,WalletOverview}=await import('../app/ui/copper-wallet.tsx');
+const {QuoteReview,CopperReserved,CopperJobCard,CopperEvidence,ReceiptStatus,CopperTerms,WalletOverview}=await import('../app/ui/copper-wallet.tsx');
 const {Method}=await import('../app/ui/method.tsx');
 const {ENT_BUNDLE}=await import('../lib/core/ent-bundle.ts');
 const {marketLenses}=await import('../lib/core/market-sources.ts');
@@ -145,7 +145,7 @@ test('registration and wallet terms explain the one-time grant and independent p
     assert.match(signup,/type="email"/);
     const terms=render(CopperTerms,{});
     assert.match(terms,/two copper tokens/i);
-    assert.match(terms,/free preview uses no copper/i);
+    assert.doesNotMatch(terms,/free preview/i);
     assert.match(terms,/if the research cannot issue a qualifying forecast/i);
 });
 test('wallet totals include released research even when the recent receipt list is empty',()=>{
@@ -160,48 +160,46 @@ test('wallet totals include released research even when the recent receipt list 
     assert.match(html,/test whether that improves accuracy/);
     assert.match(html,/5 returns so far\.<\/strong> 4 before a forecast was issued and 1 after the market closed/);
     assert.match(html,/at least 10 minutes/i);
-    assert.match(html,/free preview uses no copper/i);
+    assert.doesNotMatch(html,/free preview/i);
 });
-test('the confirmation previews the next available balance and handles an emptied wallet',()=>{
-    const modal=available=>render(QuoteReview,{quote,wallet:{...wallet,available},busy:false,onConfirm(){},onReset(){}});
-    assert.match(modal(2),/Available copper will go from <strong>2<\/strong> to <strong>1<\/strong>/);
-    assert.match(modal(0),/You have no copper available to reserve/);
+function renderReview(overrides={}){
+    return render(QuoteReview,{quote,instrument:'SPY',wallet,busy:false,onConfirm(){},onReset(){},...overrides});
+}
+function confirmButton(html){
+    return [...html.matchAll(/<button\b[^>]*>Confirm<\/button>/g)][0]?.[0];
+}
+test('paid review opens on a single explicit decision with price window, timezone and settlement terms',()=>{
+    const html=renderReview();
+    assert.match(html,/<dialog[^>]*aria-labelledby="copper-dialog-title"/);
+    assert.match(html,/>Back<\/button>/);
+    assert.doesNotMatch(confirmButton(html),/ disabled=""/);
+    const text=html.replace(/<[^>]+>/g,'');
+    for(const information of ['12 trading sessions','Forecast starts at the reference close','Target close','UTC','1 copper','from 1 to 0','at least 10 minutes','cannot undo','70% or higher uses','Below 70%, it returns','close is unavailable','14 of 20 past closes'])assert.ok(text.includes(information),information);
+    assert.doesNotMatch(html,/type="radio"|type="checkbox"/);
+    assert.match(renderReview({quote:{...quote,instrument:'ETH'}}),/12 calendar days/);
 });
-test('a qualifying quote can be agreed to even if email delivery is unavailable',()=>{
-    const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
-    assert.match(html,/Available copper will go from <strong>1<\/strong> to <strong>0<\/strong>/);
-    const consent=html.match(/<input[^>]*id="copper-agreement"[^>]*>/)?.[0];
-    assert.match(consent,/type="checkbox"/);
-    assert.match(consent,/required/);
-    assert.doesNotMatch(consent,/disabled|checked/);
-    assert.match(html,/type="radio"[^>]*value="wallet"/);
-    assert.doesNotMatch(html,/type="radio"[^>]*value="email"/);
-    assert.match(html,/12 trading sessions/);
-    assert.match(html,/<dialog[^>]*aria-labelledby="copper-confirm-title"/);
-    assert.match(html,/at least 12 days\?/);
-    assert.match(html,/>Cancel<\/button>/);
-    assert.match(html,/>Confirm<\/button>/);
+test('a pending, stale, incomplete or failing market check and an empty wallet cannot be confirmed',()=>{
+    for(const patch of [{quote:null},{quote:{...quote,eligible:false}},{quote:{...quote,jointHits:undefined}},{quote:{...quote,jointHits:13}},{quote:{...quote,cases:0,jointHits:0}},{quote:{...quote,expiresAt:Date.now()-1000}},{wallet:{...wallet,available:0}}]){
+        assert.match(confirmButton(renderReview(patch)),/ disabled=""/);
+    }
+    assert.match(renderReview({quote:null}),/Checking this market/);
+    assert.match(renderReview({wallet:{...wallet,available:0}}),/no copper available/);
 });
-test('email is offered only on a configured wallet and does not start selected',()=>{
-    const html=render(QuoteReview,{quote,wallet:{...wallet,mailReady:true,email:'qa@example.org'},busy:false,onConfirm(){},onReset(){}});
+test('email remains opt-in when available',()=>{
+    const html=renderReview({wallet:{...wallet,mailReady:true}});
+    assert.match(html,/<input[^>]*checked=""[^>]*value="wallet"/);
     const email=html.match(/<input[^>]*value="email"[^>]*>/)?.[0];
     assert.ok(email);
     assert.doesNotMatch(email,/checked/);
 });
-test('stale or under-threshold quotes have no consent or commitment control',()=>{
-    for(const patch of [{eligible:false},{jointHits:undefined},{expiresAt:Date.now()-60000}]){
-        const html=render(QuoteReview,{quote:{...quote,...patch},wallet,busy:false,onConfirm(){},onReset(){}});
-        assert.doesNotMatch(html,/id="copper-agreement"|Confirm and lock one copper/);
-    }
+test('the transaction receipt uses the updated wallet balance and actual job state',()=>{
+    const item={id:'job',instrument:'ETH',status:'researching',startedAt:quote.referenceAt,maturesAt:quote.maturesAt};
+    const receipt=(status,available)=>render(CopperReserved,{item:{...item,status},wallet:{...wallet,available},onDone(){}}).replace(/<[^>]+>/g,'');
+    assert.match(receipt('researching',0),/1 copper reserved for this prediction · 0 available/);
+    assert.match(receipt('researching',1),/Research started.*Target close.*Previous predictions/);
+    assert.match(receipt('released',2),/1 copper returned · 2 available/);
 });
 
-test('copper explains the time commitment and return rule before consent',()=>{
-    const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
-    assert.match(html,/<strong>[^<]*at least 10 minutes/i);
-    assert.match(html,/14 of 20 past closes met both conditions at once/);
-    assert.match(html,/score of 70% or higher uses the reserved copper/i);
-    assert.match(html,/Previous predictions/);
-});
 test('pending research reports measured work and never renders its price',()=>{
     const job={id:'test',instrument:'SPY',startedAt:Date.now(),maturesAt:quote.maturesAt,
         minimumResearchMs:600000,activeResearchMs:73000,completedChecks:2,status:'researching',delivery:'wallet'};

@@ -30,7 +30,7 @@ const anonymousStatus = {
     preview: {GET:410, POST:410},
     research: {GET:401, POST:410},
     settings: {GET:401, POST:410},
-    sky: {POST:400},
+    sky: {GET:400, POST:400},
     societal: {GET:410},
     trial: {GET:200, POST:410},
     'trial/closing-price': {GET:400},

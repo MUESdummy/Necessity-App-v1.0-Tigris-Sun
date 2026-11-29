@@ -1,4 +1,6 @@
 'use client';
+import { usePreviewAccess } from './preview-access';
+import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
@@ -51,10 +53,12 @@ export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus})
 }
 
 export function WeatherDesk() {
+    const {available,recordUsed}=usePreviewAccess();
     const [target,setTarget]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState('');
     const [result,setResult]=useState<WeatherReading|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
     useEffect(()=>()=>controller.current?.abort(),[]);
+    const place=weatherLocation(target,lat,lon);
     const clear=()=>{setResult(null);setError('');};
     async function run() {
         if(!weatherLocation(target,lat,lon)||busy)return;
@@ -66,7 +70,7 @@ export function WeatherDesk() {
             const res=await fetch('/api/weather?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const data=await readForecastResponse<WeatherReading>(res,'The weather sources are unavailable. Please try again.');
             if(!Array.isArray(data.days)||data.days.length!==7||!data.location||('kind' in data?data.kind!=='met':!data.runs))throw new Error('The seven-day outlook is incomplete.');
-            if(!current.signal.aborted)setResult(data);
+            if(!current.signal.aborted){setResult(data);recordUsed(true);}
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'Could not fetch temperatures.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }
@@ -83,8 +87,9 @@ export function WeatherDesk() {
             <label htmlFor="weather-lon">Longitude (−180 to 180)</label><input id="weather-lon" type="number" min="-180" max="180" step="any" value={lon} onChange={e=>{setLon(e.target.value);clear();}}/>
             <p>Use up to five decimal places. Coordinate searches use UTC days.</p>
         </fieldset>}
+        {place&&<ForecastCutoff kind="weather" timeZone={result&&'kind' in result?'UTC':place.timezone} through={result?.days.at(-1)?.date}/>}
         <p className="muted-note">If only one forecast is available, you’ll see its temperatures and rainfall. A local warm-spell assessment needs both models and local history.</p>
-        <Button className="calculate-button" onClick={run} disabled={busy||!weatherLocation(target,lat,lon)}>{busy?'Checking both models and the climate record…':'Check the next seven days'}</Button>
+        {available&&<Button className="calculate-button" onClick={run} disabled={busy||!weatherLocation(target,lat,lon)}>{busy?'Checking both models and the climate record…':'Check the next seven days'}</Button>}
         <ForecastErrorMessage error={error}/>
         {result&&<WeatherOutlook result={result}/>}
     </section>;

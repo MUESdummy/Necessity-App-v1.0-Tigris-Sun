@@ -148,26 +148,64 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
     }finally{harness.clock=null;Date.now=dateNow;}
 });
 
-test('wallet deletion binds a short-lived confirmation to the signed-in wallet without mail',async()=>{
+test('only a deliberate confirmation of an emailed link can delete its wallet',async t=>{
     const deletion=await import('../app/api/account/delete/route.ts');
     const remove=async input=>{
         const response=await deletion.POST(req({understood:true,...input}));
         return [response.status,await response.json()];
     };
     const alice={userId:'first',email:'trial@example.org'},bob={userId:'other',email:'other@example.org'};
+    let token;
+    const mail=t.mock.method(globalThis,'fetch',async(url,options)=>{
+        assert.equal(url,'https://api.resend.com/emails');
+        const message=JSON.parse(options.body);
+        assert.deepEqual(message.to,[alice.email]);
+        const link=new URL(message.text.split('\n').find(line=>line.startsWith('https://')));
+        assert.equal(link.pathname,'/delete-account');assert.equal(link.search,'');
+        assert.ok(message.html.includes('href="'+link.href+'"'));
+        token=link.hash.slice('#confirm='.length);assert.match(token,/^[a-f0-9]{64}$/);
+        return Response.json({id:crypto.randomUUID()});
+    });
     harness.user=alice;
-    const [status,settings]=await remove({action:'request'});assert.equal(status,200);
-    assert.equal(settings.mode,'session');
-    const confirmation={action:'confirm',email:alice.email,phrase:'DELETE',challenge:settings.challenge};
+    delete harness.env.RESEND_API_KEY;
+    assert.equal((await remove({action:'request'}))[0],503);
+    assert.equal(mail.mock.callCount(),0);
+    enableMail();
+    assert.equal((await remove({action:'request',understood:false}))[0],400);
+    assert.deepEqual(await remove({action:'request',userId:bob.userId,email:bob.email}),[200,{sent:true,expiresInSeconds:600}]);
+    assert.equal(mail.mock.callCount(),1);
+    const issued=token, confirmation={action:'confirm-link',token};
+    assert.equal((await remove({action:'request'}))[0],429);
+    assert.equal((await remove({...confirmation,understood:false}))[0],400);
+    assert.equal((await remove({...confirmation,token:'0'.repeat(64)}))[0],400);
+    assert.deepEqual(await remove({action:'inspect-link',token}),[200,{email:alice.email}]);
     harness.user=bob;
-    assert.equal((await remove({...confirmation,email:bob.email}))[0],400);
+    assert.equal((await remove(confirmation))[0],409);
     harness.user=alice;
-    assert.equal((await remove({...confirmation,challenge:'0'.repeat(72)}))[0],400);
-    assert.equal((await remove({...confirmation,email:bob.email}))[0],400);
-    assert.equal((await remove({...confirmation,phrase:''}))[0],400);
     assert.equal((await (await readWallet()).json()).forecasts.length,2);
-    assert.equal((await remove(confirmation))[1].deleted,true);
-    assert.equal((await remove(confirmation))[0],404);
+    // Failed resend preserves the first link and frees the reservation for a retry.
+    const now=dateNow();
+    try {
+        Date.now=()=>now+60001;
+        mail.mock.mockImplementationOnce(async()=>new Response('',{status:502}));
+        assert.equal((await remove({action:'request'}))[0],503);
+        assert.equal((await remove({action:'inspect-link',token:issued}))[0],200);
+        assert.equal((await remove({action:'request'}))[0],200);
+        assert.notEqual(token,issued);
+        assert.equal((await remove(confirmation))[0],400);
+        Date.now=()=>now+660002;
+        assert.equal((await remove({action:'confirm-link',token}))[0],400);
+        assert.equal((await (await readWallet()).json()).forecasts.length,2);
+        assert.equal((await remove({action:'request'}))[0],200);
+        harness.user=null;
+        delete harness.env.RESEND_API_KEY; // An accepted link still works during a subsequent delivery outage.
+        assert.equal((await remove({action:'request'}))[0],401);
+        const results=await Promise.all([remove({action:'confirm-link',token}),remove({action:'confirm-link',token})]);
+        assert.deepEqual(results.map(x=>x[0]).sort(),[200,400]);
+        assert.deepEqual(results.find(x=>x[0]===200)[1],{deleted:true});
+        assert.equal((await remove({action:'inspect-link',token}))[0],400);
+    } finally {Date.now=dateNow;}
+    harness.user=alice;
     assert.equal((await post({action:'enroll',...accept}))[0],409);
     assert.equal(db.prepare("select count(*) n from demo_mail").get().n,0);
     harness.user=bob;
@@ -188,13 +226,15 @@ test('a carried-over guest cookie cannot open another visitor’s receipts',asyn
 });
 
 test('one anonymous forecast survives retry and concurrent submissions; session-only receipt access',async()=>{
-    const {withDemoPrediction,previousPreview}=await import('../lib/server/demo-preview.ts');
+    const {withDemoPrediction,previousPreview,previewStatus}=await import('../lib/server/demo-preview.ts');
     const bootstrap=await readWallet();
     const cookies=bootstrap.headers.getSetCookie().map(x=>x.split(';')[0]);
     assert.equal(cookies.length,2);
     assert.ok(!bootstrap.headers.getSetCookie().find(x=>x.startsWith('__Host-necessity-receipt=')).includes('Max-Age'));
     const request=(cookie=cookies.join('; '))=>new Request('https://site.test/api/events',{method:'POST',headers:{origin:'https://site.test','Content-Type':'application/json',cookie},body:'{}'});
+    assert.deepEqual(await previewStatus(request()),{used:false,canOpenPrevious:false});
     await assert.rejects(withDemoPrediction(request(),async()=>{throw Error('source offline')},'japan-m50'),/source offline/);
+    assert.deepEqual(await previewStatus(request()),{used:false,canOpenPrevious:false});
     let release,started;
     const ready=new Promise(r=>started=r), hold=new Promise(r=>release=r);
     const one=withDemoPrediction(request(),async()=>{started();await hold;return {estimate:2};},'japan-m50');
@@ -206,21 +246,30 @@ test('one anonymous forecast survives retry and concurrent submissions; session-
     assert.equal((await (await withDemoPrediction(request(),async()=>({estimate:9}),'world-m55')).json()).code,'DEMO_USED');
     assert.deepEqual((await previousPreview(request())).result,{estimate:2});
     const otherSession=cookies[0]+'; __Host-necessity-receipt='+'f'.repeat(64);
+    assert.deepEqual(await previewStatus(request()),{used:true,canOpenPrevious:true});
+    assert.deepEqual(await previewStatus(request(otherSession)),{used:true,canOpenPrevious:false});
     assert.equal(await previousPreview(request(otherSession)),null);
     assert.equal((await withDemoPrediction(request(otherSession),async()=>{throw Error('must not compute');},'japan-m50')).status,409);
 });
 
-test('email codes bind the requester, save consent and account; prior balances and other visits stay separate',async()=>{
+test('email links bind saved-preview consent and recover the same account across visits',async()=>{
     const login=await import('../app/api/auth/email/route.ts');
     const {emailUser,emailOwnerKey}=await import('../lib/server/email-session.ts');
-    const {withDemoPrediction,previousPreview}=await import('../lib/server/demo-preview.ts');
+    const {withDemoPrediction,previousPreview,previewStatus}=await import('../lib/server/demo-preview.ts');
     const {enroll,wallet,quote,confirm}=await import('../lib/server/demo-wallet.ts');
     const original=globalThis.fetch;
     const transport=new Map();
     globalThis.fetch=async(url,opts)=>{
         assert.equal(String(url),'https://api.resend.com/emails');
         const msg=JSON.parse(opts.body);assert.ok(msg.to[0].endsWith('@example.invalid'));
-        transport.set(msg.to[0],/Enter ([A-Z2-9]{5})/.exec(msg.text)[1]);
+        const linked=new URL(msg.text.split('\n').find(line=>line.startsWith('https://')));
+        const fragment=new URLSearchParams(linked.hash.slice(1));
+        if(msg.subject==='Confirm deletion of your Necessity wallet'){
+            transport.set(msg.to[0],fragment.values().next().value);
+        }else{
+            assert.equal(msg.subject,'Your Necessity sign-in link');
+            transport.set(msg.to[0],fragment.get('confirm'));
+        }
         return Response.json({id:crypto.randomUUID()});
     };
     const path='https://site.test/api/auth/email';
@@ -232,7 +281,7 @@ test('email codes bind the requester, save consent and account; prior balances a
     const prepare=async(email,cookie,savePreview=false)=>{
         const start=await call({action:'request',email,savePreview},cookie);
         assert.equal(start.status,200);assert.deepEqual(await start.json(),{sent:true});
-        return {input:{action:'verify',email,code:transport.get(email),savePreview},proof:cookieJoin(cookie,set(start))};
+        return {input:{action:'confirm-link',token:transport.get(email)},proof:cookieJoin(cookie,set(start))};
     };
     function simulateRequest(cookie){return make({},cookie);}
     try{
@@ -246,10 +295,10 @@ test('email codes bind the requester, save consent and account; prior balances a
         const countWallet=async email=>db.prepare('SELECT count(*) n FROM demo_accounts WHERE email=?').get(await emailOwnerKey(email)).n;
         const a=await prepare(first,g1,true);
         assert.equal(await countWallet(first),0);
-        assert.equal((await call(a.input,await guest())).status,400);
-        assert.equal((await call({...a.input,savePreview:false},a.proof)).status,400);
+        assert.deepEqual(await (await call({action:'inspect-link',token:a.input.token},await guest())).json(),{email:first});
+        assert.equal((await call({...a.input,token:'f'.repeat(64)},a.proof)).status,400);
         assert.equal(await countWallet(first),0);
-        const valid=await call(a.input,a.proof);assert.equal(valid.status,200);
+        const valid=await call({...a.input,savePreview:false},a.proof);assert.equal(valid.status,200);
         assert.equal((await call(a.input,a.proof)).status,400);
         const session=set(valid), user=await emailUser(session);assert.equal(user.email,first);
         assert.deepEqual((await previousPreview(simulateRequest(session))).result,{estimate:42});
@@ -278,13 +327,33 @@ test('email codes bind the requester, save consent and account; prior balances a
         const replays=await Promise.allSettled(Array.from({length:4},()=>confirm(secondUser,locked.jobs[0].id,'wallet')));
         assert.ok(replays.every(r=>r.status==='fulfilled'));assert.equal((await wallet(secondUser)).held,2);
         const afterPaid=await withDemoPrediction(simulateRequest(set(other)),async()=>({estimate:7}),'BTC');
-        assert.equal(afterPaid.status,200);assert.equal((await afterPaid.json()).estimate,7);
+        assert.deepEqual(await previewStatus(simulateRequest(set(other))),{used:true,canOpenPrevious:false});
+        assert.deepEqual(await previewStatus(simulateRequest(g2)),{used:true,canOpenPrevious:true});
+        assert.equal(afterPaid.status,409);assert.equal((await afterPaid.json()).canOpenPrevious,false);
+        assert.equal(await previousPreview(simulateRequest(set(other))),null);
+        assert.deepEqual((await previousPreview(simulateRequest(g2))).result,{estimate:13});
         assert.equal((await wallet(secondUser)).held,2);
+        const pendingGuest=await guest();
+        const raceEmail='in-progress-signup@example.invalid';
+        const raceLink=await prepare(raceEmail,pendingGuest);
+        let startGuest,finishGuest;
+        const guestStarted=new Promise(resolve=>{startGuest=resolve;});
+        const inputReady=new Promise(resolve=>{finishGuest=resolve;});
+        const pending=withDemoPrediction(simulateRequest(pendingGuest),async()=>{
+            startGuest();await inputReady;return {estimate:99};
+        },'ETH');
+        await guestStarted;
+        const member=await call(raceLink.input,raceLink.proof);
+        finishGuest();
+        await assert.rejects(pending,/session changed/i);
+        assert.equal(member.status,200);
+        assert.deepEqual(await previewStatus(simulateRequest(set(member))),{used:false,canOpenPrevious:false});
+        assert.equal((await withDemoPrediction(simulateRequest(set(member)),async()=>({estimate:11}),'ETH')).status,200);
         const deletion=await import('../app/api/account/delete/route.ts');
         harness.user=secondUser;
         const del=await deletion.POST(req({action:'request',understood:true}));assert.equal(del.status,200);
-        const {challenge}=await del.json();
-        const gone=await deletion.POST(req({action:'confirm',understood:true,email:second,phrase:'DELETE',challenge}));
+        assert.equal((await del.json()).sent,true);
+        const gone=await deletion.POST(req({action:'confirm-link',understood:true,token:transport.get(second)}));
         assert.equal(gone.status,200);assert.equal(await countWallet(second),0);
         const retrySignup=await prepare(second,await guest());
         assert.equal((await call(retrySignup.input,retrySignup.proof)).status,403);

@@ -11,17 +11,16 @@ const demo=await import('../app/api/demo/route.ts');
 const {environment}=globalThis.__necessitySimulation;
 const d=environment.DB;
 const originalFetch=globalThis.fetch;
-const mailbox=new Map(), links=new Map();
+const links=new Map(),destinations=new Map();
 globalThis.fetch=async(url, options)=>{
     assert.equal(url,'https://api.resend.com/emails');
-    const {to,text,html}=JSON.parse(options.body);
+    const {to,text,html,subject}=JSON.parse(options.body);
     assert.match(to[0],/@example\.invalid$/);
-    const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(text)?.[1];
-    assert.match(code,/[A-Z]/);assert.match(code,/[2-9]/);
-    assert.ok(html.includes('>'+code+'</strong>'));
-    mailbox.set(to[0],code);
-    const link=new URL(text.match(/https:\/\/site\.test\/sign-in#confirm=[0-9a-f]{64}/)[0]);
-    assert.equal(link.search,'');assert.ok(html.includes('href="'+link.href+'"'));
+    assert.equal(subject,'Your Necessity sign-in link');
+    assert.doesNotMatch(text+html,/code|one.time.password/i);
+    const link=new URL(text.split('\n').find(line=>line.startsWith('https://')));
+    assert.equal(link.origin,'https://site.test');assert.equal(link.pathname,'/sign-in');assert.match(link.hash,/^#confirm=[0-9a-f]{64}$/);
+    assert.ok(html.includes('href="'+link.href+'"'));destinations.set(to[0],link.search);
     links.set(to[0],link.hash.slice('#confirm='.length));
     return Response.json({id:crypto.randomUUID()});
 };
@@ -29,7 +28,7 @@ after(()=>{globalThis.fetch=originalFetch;});
 
 function request(action, cookie='', path='auth/email') {
     return new Request('https://site.test/api/'+path,{method:action?'POST':'GET',headers:{
-        cookie,origin:'https://site.test','content-type':'application/json',
+        cookie,origin:'https://site.test','content-type':'application/json','cf-connecting-ip':'192.0.2.20',
     },...(action?{body:JSON.stringify(action)}:{})});
 }
 function call(action,cookie='',offset=0,mail=true) {
@@ -44,11 +43,11 @@ function cookieOf(res,name) {
 async function start(email) {
     const res=await call({action:'request',email});
     assert.equal(res.status,200);const cookie=cookieOf(res,session.CHALLENGE_COOKIE);
-    return {cookie,code:mailbox.get(email)};
+    return {cookie,token:links.get(email)};
 }
 async function verify(email,challenge) {
-    const result=await call({action:'verify',email,code:challenge.code.toLowerCase()},challenge.cookie);
-    assert.equal(result.status,200);
+    const result=await call({action:'confirm-link',token:challenge.token});
+    assert.equal(result.status,200);assert.equal((await result.json()).email,email);
     return cookieOf(result,session.SESSION_COOKIE);
 }
 const wallet=async(cookie)=>{
@@ -58,7 +57,7 @@ const wallet=async(cookie)=>{
 };
 const total=async(table)=> (await d.prepare('SELECT count(*) n FROM '+table).first()).n;
 
-test('three batches of 50 new wallets retain distinct accounts and one grant across 150 return visits',async()=>{
+test('150 wallets on one shared IP retain distinct accounts and one grant across 150 return visits',async()=>{
     const owners=new Set();
     for(let pass=0;pass<3;pass++) {
         for(let page=0;page<5;page++) {
@@ -86,20 +85,24 @@ test('three batches of 50 new wallets retain distinct accounts and one grant acr
         assert.doesNotMatch(JSON.stringify((await d.prepare('SELECT * FROM '+table).all()).results),/@example\.invalid/i);
 });
 
-test('codes expire, bind browser and consent, survive provider outage, and permit a single successful use',async()=>{
-    const email='verification@example.invalid',{cookie,code}=await start(email);
+test('account settings links preserve their destination across browsers and ignore arbitrary redirect values',async()=>{
+    for(const [view,expected] of [['settings','?view=settings'],['https://other.invalid/','']]){
+        const email='destination-'+(expected?'settings':'default')+'@example.invalid';
+        const requested=await call({action:'request',email,view});
+        assert.equal(requested.status,200);assert.equal(destinations.get(email),expected);
+        await verify(email,{token:links.get(email)});
+    }
+});
+
+test('fresh links expire, survive mail outages, and permit one successful confirmation across browsers',async()=>{
+    const email='verification@example.invalid',{cookie,token}=await start(email);
     assert.equal((await call({action:'request',email})).status,429);
     assert.deepEqual(await (await call(null,cookie)).json(),{configured:true,pending:true});
-    assert.equal((await call({action:'verify',email,code},'')).status,400);
-    assert.equal((await call({action:'verify',email,code,savePreview:true},cookie)).status,400);
-    assert.equal((await call({action:'verify',email,code},cookie,601000)).status,400);
-    const results=await Promise.all([0,1].map(()=>call({action:'verify',email,code},cookie,0,false)));
+    assert.equal((await call({action:'confirm-link',token},'',601000)).status,400);
+    for(let i=0;i<6;i++)assert.equal((await call({action:'verify',email,code:'A2345'},cookie)).status,400);
+    const results=await Promise.all([0,1].map(()=>call({action:'confirm-link',token},'',0,false)));
     assert.deepEqual(results.map(x=>x.status).sort(),[200,400]);
-    assert.equal((await call({action:'verify',email,code},cookie)).status,400);
-
-    const exhausted=await start(email),wrong=exhausted.code==='A2345'?'B2345':'A2345';
-    for(let i=0;i<5;i++)assert.equal((await call({action:'verify',email,code:wrong},exhausted.cookie)).status,400);
-    assert.equal((await call({action:'verify',email,code:exhausted.code},exhausted.cookie)).status,400);
+    assert.equal((await call({action:'confirm-link',token})).status,400);
 });
 
 test('a send requires a provider receipt before issuing a browser challenge',async t=>{
@@ -124,11 +127,9 @@ test('a send requires a provider receipt before issuing a browser challenge',asy
     await verify(email,issued);
 });
 
-test('a failed resend preserves the original code, link, expiry and remaining attempts',async t=>{
+test('a failed resend preserves the original link and expiry',async t=>{
     const email='resend-outage@example.invalid', original=await start(email),token=links.get(email);
     const key=await session.emailOwnerKey(email);
-    const wrong=original.code==='A2345'?'B2345':'A2345';
-    assert.equal((await call({action:'verify',email,code:wrong},original.cookie)).status,400);
     const saved=()=>d.prepare('SELECT * FROM email_challenges WHERE address_key=?').bind(key).first();
     const before=await saved();
     const stub=t.mock.method(globalThis,'fetch');
@@ -141,7 +142,7 @@ test('a failed resend preserves the original code, link, expiry and remaining at
     await verify(email,original);
 });
 
-test('an in-flight resend keeps the prior code usable and a late failure cannot revive it',async t=>{
+test('an in-flight resend keeps the prior link usable and a late failure cannot revive it',async t=>{
     const email='resend-in-flight@example.invalid',original=await start(email);
     const reached=Promise.withResolvers(),delivery=Promise.withResolvers();
     t.mock.method(globalThis,'fetch').mock.mockImplementationOnce(()=>{
@@ -156,7 +157,7 @@ test('an in-flight resend keeps the prior code usable and a late failure cannot 
         delivery.resolve(new Response(null,{status:503}));
         assert.equal((await sending).status,503);
     }
-    assert.equal((await call({action:'verify',email,code:original.code},original.cookie)).status,400);
+    assert.equal((await call({action:'confirm-link',token:original.token})).status,400);
 });
 
 test('an expired send reservation cannot replace or clear a newer challenge',async t=>{
@@ -176,17 +177,17 @@ test('an expired send reservation cannot replace or clear a newer challenge',asy
             const stale=await older;
             assert.equal(stale.status,lateSuccess?409:503);assert.equal(stale.headers.getSetCookie().length,0);
         }
-        await verify(email,{cookie:cookieOf(newer,session.CHALLENGE_COOKIE),code:mailbox.get(email)});
+        await verify(email,{cookie:cookieOf(newer,session.CHALLENGE_COOKIE),token:links.get(email)});
     }
 });
 
-test('acknowledged resends replace both the old link and code',async()=>{
+test('acknowledged resends replace the old link',async()=>{
     const email='resend-accepted@example.invalid',original=await start(email),token=links.get(email);
     const sent=await call({action:'request',email},original.cookie,61000);
     assert.equal(sent.status,200);
     assert.equal((await call({action:'inspect-link',token},original.cookie,61000)).status,400);
-    assert.equal((await call({action:'verify',email,code:original.code},original.cookie,61000)).status,400);
-    await verify(email,{cookie:cookieOf(sent,session.CHALLENGE_COOKIE),code:mailbox.get(email)});
+    assert.equal((await call({action:'confirm-link',token:original.token},'',61000)).status,400);
+    await verify(email,{cookie:cookieOf(sent,session.CHALLENGE_COOKIE),token:links.get(email)});
 });
 
 test('legacy sessions and eight-digit codes keep original wallet IDs, grants and closed-account markers',async()=>{
@@ -210,10 +211,31 @@ test('legacy sessions and eight-digit codes keep original wallet IDs, grants and
     const closed='previously-closed@example.invalid';
     await d.prepare('INSERT INTO closed_accounts VALUES(?,?)').bind(await session.legacyEmailOwnerKey(closed),now).run();
     const pending=await start(closed);
-    const rejected=await call({action:'verify',email:closed,code:pending.code},verified+'; '+pending.cookie);
-    assert.equal(rejected.status,403);
+    const rejected=await call({action:'confirm-link',token:pending.token,switchFrom:email},verified);
+    assert.equal(rejected.status,403);assert.match((await rejected.json()).error,/different verified email.*same network/);
     assert.deepEqual(await session.emailUser(verified),{userId:owner,email});
     assert.equal(await session.findEmailAccount(closed),null);
+});
+
+test('pending five-character codes and the links in those older messages keep their original single-use validity',async()=>{
+    const nonce='2'.repeat(64),cookie=session.CHALLENGE_COOKIE+'='+nonce;
+    const browser=await session.digest('challenge/'+nonce),now=Date.now(),code='A2F4P';
+    for(const path of ['code','link','exhausted']){
+        const email='old-'+path+'@example.invalid',address=await session.emailOwnerKey(email),token=session.randomSecret();
+        const proof=JSON.stringify({code:await session.digest(JSON.stringify([nonce,address,code,false])),
+            link:await session.digest('sign-in-link/'+token),contact:await encryptEmail(email,'challenge/'+browser),
+            savePreview:false,guest:null,view:null});
+        await d.prepare('INSERT INTO email_challenges VALUES (?,?,?,?,?,0)').bind(address,browser,proof,now,now+600000).run();
+        const fromCode={action:'verify',email,code},fromLink={action:'confirm-link',token};
+        assert.equal((await call(fromCode)).status,400);
+        if(path==='exhausted'){
+            for(let i=0;i<5;i++)assert.equal((await call({...fromCode,code:'WRONG'},cookie)).status,400);
+        }else{
+            const result=path==='link'?await call(fromLink):await call(fromCode,cookie);
+            assert.equal(result.status,200);assert.equal((await wallet(cookieOf(result,session.SESSION_COOKIE))).email,email);
+        }
+        assert.equal((await call(fromCode,cookie)).status,400);assert.equal((await call(fromLink)).status,400);
+    }
 });
 
 test('bounded maintenance encrypts dormant addresses and scrubs old sessions without changing ownership',async()=>{
@@ -247,35 +269,31 @@ test('encryption binds the owner, rotates the IV, and rejects missing or incorre
     assert.equal(await session.accountEmail(owner),email);
 });
 
-test('link inspection and GET previews do not sign in; one of link or code can open the wallet',async()=>{
-    const email='cta@example.invalid', {cookie,code}=await start(email), token=links.get(email);
+test('scanner GET and inspection cannot grant a session; switching wallets requires explicit matching consent',async()=>{
+    const email='cta@example.invalid', {cookie,token}=await start(email);
     const before=await total('email_sessions'), stored=(await d.prepare('SELECT * FROM email_challenges').all()).results;
     assert.ok(!JSON.stringify(stored).includes(token));assert.ok(!JSON.stringify(stored).includes(email));
     const scanned=await auth.GET(new Request('https://site.test/api/auth/email?confirm='+token));
     assert.equal(scanned.status,200);assert.equal(scanned.headers.getSetCookie().length,0);
-    assert.equal((await call({action:'inspect-link',token})).status,400);
-    assert.equal((await call({action:'confirm-link',token})).status,400);
-    assert.equal((await call({action:'confirm-link',token},cookie,601000)).status,400);
-    for(let i=0;i<3;i++){
-        const inspected=await call({action:'inspect-link',token},cookie);
+    for(const header of ['',cookie,'']){
+        const inspected=await call({action:'inspect-link',token},header);
         assert.deepEqual(await inspected.json(),{email});assert.equal(inspected.headers.getSetCookie().length,0);
     }
+    assert.equal(await session.findEmailAccount(email),null);
     assert.equal(await total('email_sessions'),before);
-    const confirmed=await Promise.all([call({action:'verify',email,code},cookie),call({action:'confirm-link',token},cookie)]);
-    assert.deepEqual(confirmed.map(r=>r.status).sort(),[200,400]);
-    const active=cookieOf(confirmed.find(r=>r.status===200),session.SESSION_COOKIE);
-    assert.equal((await wallet(active)).email,email);
-    assert.equal((await call({action:'confirm-link',token},cookie)).status,400);
-    assert.equal((await call({action:'verify',email,code},cookie)).status,400);
-
-    const next=await start(email),ownToken=links.get(email);
     const otherEmail='other-wallet@example.invalid',other=await verify(otherEmail,await start(otherEmail));
-    const conflict=await call({action:'confirm-link',token:ownToken},next.cookie+'; '+other);
-    assert.equal(conflict.status,409);
-    assert.equal((await session.emailUser(other)).email,otherEmail);
-    const accepted=await call({action:'confirm-link',token:ownToken},next.cookie);
+    const otherDevice=await verify(otherEmail,await start(otherEmail));
+    assert.deepEqual(await (await call({action:'inspect-link',token},other)).json(),{email,currentEmail:otherEmail});
+    for(const switchFrom of [undefined,'unknown@example.invalid',true]){
+        const rejected=await call({action:'confirm-link',token,switchFrom},other);
+        assert.equal(rejected.status,409);assert.equal(rejected.headers.getSetCookie().length,0);
+        assert.equal((await session.emailUser(other)).email,otherEmail);
+    }
+    assert.equal(await session.findEmailAccount(email),null);
+    const accepted=await call({action:'confirm-link',token,switchFrom:otherEmail},other);
     assert.equal(accepted.status,200);assert.equal((await wallet(cookieOf(accepted,session.SESSION_COOKIE))).email,email);
-    assert.equal((await call({action:'verify',email,code:next.code},next.cookie)).status,400);
+    assert.equal(await session.emailUser(other),null);assert.equal((await wallet(otherDevice)).email,otherEmail);
+    assert.equal((await call({action:'confirm-link',token})).status,400);
 });
 
 test('a confirmation link cannot attach a guest receipt from another browser identity',async()=>{
@@ -310,28 +328,28 @@ test('closing a verified wallet revokes its pending sign-ins, in-flight resend a
     assert.deepEqual((await (await records(active)).json()).records.map(r=>r.id),['closing-receipt']);
     assert.deepEqual((await (await records(other)).json()).records.map(r=>r.id),['retained-receipt']);
 
-    const close=async action=>{
-        const req=request({...action,understood:true},active,'account/delete');
+    const close=async (action,cookie=active)=>{
+        const req=request({...action,understood:true},cookie,'account/delete');
         return context.run({headers:req.headers,mail:true},()=>deletion.POST(req));
     };
-    let deletionCode;
+    let deletionToken;
     t.mock.method(globalThis,'fetch').mock.mockImplementationOnce(async(url,options)=>{
         const message=JSON.parse(options.body);
         assert.equal(message.subject,'Confirm deletion of your Necessity wallet');
         assert.deepEqual(message.to,[email]);
-        deletionCode=/deletion code is (\d{6})/.exec(message.text)[1];
+        deletionToken=message.text.match(/https:\/\/site\.test\/delete-account#confirm=([0-9a-f]{64})/)[1];
         return Response.json({id:crypto.randomUUID()});
     });
-    environment.DELETE_CODE_SECRET='s'.repeat(32);
-    t.after(()=>{delete environment.DELETE_CODE_SECRET;});
     const requested=await close({action:'request'});
-    assert.equal(requested.status,200);assert.equal((await requested.json()).mode,'email');
+    assert.equal(requested.status,200);assert.equal((await requested.json()).sent,true);
+    assert.deepEqual(await (await close({action:'inspect-link',token:deletionToken},'')).json(),{email});
+    assert.equal((await records(active)).status,200);
     const reached=Promise.withResolvers(),delivery=Promise.withResolvers();
     globalThis.fetch.mock.mockImplementationOnce(()=>{reached.resolve();return delivery.promise;});
     const resend=call({action:'request',email},pending.cookie,61000);
     await reached.promise;
     try{
-        const closed=await close({action:'confirm',code:deletionCode});
+        const closed=await close({action:'confirm-link',token:deletionToken},'');
         assert.equal(closed.status,200);assert.deepEqual(await closed.json(),{deleted:true});
         assert.equal((await records(active)).status,401);
         assert.equal(await session.findEmailAccount(email),null);
