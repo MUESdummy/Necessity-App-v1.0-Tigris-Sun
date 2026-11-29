@@ -65,7 +65,10 @@ test('every field opens a genuine destination before client hydration',()=>{
 });
 test('the shared logo links to the home route before hydration',async()=>{
     const {Brand}=await import('../app/ui/brand.tsx');
-    for(const html of [render(Brand,{}),render(SignIn,{})])assert.match(html,/<a class="brand" href="\/" aria-label="Necessity home">/);
+    for(const html of [render(Brand,{}),render(SignIn,{})]){
+        assert.match(html,/<a class="brand" href="\/">/);
+        assert.match(html,/<span>necessity<span class="brand-period">\.<\/span><span class="sr-only"> home<\/span><\/span>/);
+    }
 });
 test('the home footer identifies the early beta and release name',async()=>{
     const {default:Workspace}=await import('../app/workspace.tsx');
