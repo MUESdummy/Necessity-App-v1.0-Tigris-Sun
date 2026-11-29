@@ -108,7 +108,8 @@ async function exercise(browser, bundle, css, width) {
 
         member=true;saved=true;
         await page.reload();
-        const header=page.getByRole('button',{name:'My wallet, 2 copper available'});
+        await expect(page.getByRole('link',{name:'necessity. home',exact:true})).toBeVisible();
+        const header=page.getByRole('button',{name:'My wallet 2 copper available',exact:true});
         await expect(header).toBeInViewport();
         await expect(page.getByRole('button',{name:'Signed in',exact:true})).toBeInViewport();
         await expect(notice).toHaveCount(0);

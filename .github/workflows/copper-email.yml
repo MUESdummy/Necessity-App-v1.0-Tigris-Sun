@@ -18,13 +18,14 @@ permissions:
   contents: read
   id-token: write
 concurrency:
-  group: copper-email-dispatch
+  # Read-only checks can run without displacing a pending scheduled dispatcher.
+  group: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.check_only)) && 'copper-email-check' || 'copper-email-dispatch' }}
   cancel-in-progress: false
 jobs:
   dispatch:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

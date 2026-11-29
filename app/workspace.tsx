@@ -393,7 +393,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     return <div className="app-shell trial-app"><header className="topbar"><Brand/><div className="top-right">
         {session==='verified'&&wallet?<div className="account-wallet">
             <button type="button" className="signed-in" onClick={()=>setView('settings')}>Signed in</button>
-            <button type="button" className="wallet-link" aria-label={wallet.enrolled?'My wallet, '+wallet.available+' copper available':'Open my wallet'} onClick={()=>setView('previous')}>{wallet.enrolled?<><span>My wallet</span><strong className="copper-available">{wallet.available} copper available</strong></>:'Open my wallet'}</button>
+            <button type="button" className="wallet-link" onClick={()=>setView('previous')}>{wallet.enrolled?<><span>My wallet</span>{' '}<strong className="copper-available">{wallet.available} copper available</strong></>:'Open my wallet'}</button>
         </div>:guest?<Button asChild variant="outline"><a href={signInDestination} aria-label="Sign up or sign in with email">Sign up or sign in</a></Button>:<span className="account-check" role="status">{session==='loading'?'Checking sign-in…':'Account unavailable'}</span>}
     </div></header>
     <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>

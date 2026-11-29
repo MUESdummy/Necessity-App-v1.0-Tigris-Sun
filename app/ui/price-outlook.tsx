@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 
 import {isListedMarket,listing,listingCurrency,type Market} from '@/lib/core/forecast-markets';
+import {historicalCoverageSummary} from '@/lib/core/track-record';
 import {horizonLabel} from './market-interests';
 import type {PublicConsensus} from '@/lib/core/public-consensus';
 import {ConsensusComparison} from './public-consensus';
@@ -30,9 +31,9 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
             </PlainReading>
             {marketContext}
             {coverage&&<div className="price-outlook-confidence">
-                <h4>How reliable is this range?</h4>
-                <p><strong>Under similar market conditions, about {coverage.low}% to {coverage.high}% of {outcome==='monthly average'?'monthly averages':'closing prices'} could land inside their forecast range.</strong></p>
-                <p>In {coverage.count} earlier tests, the range caught the {outcome} {coverage.hits} {coverage.hits===1?'time':'times'} and missed {coverage.count-coverage.hits} {coverage.count-coverage.hits===1?'time':'times'}. {coverage.recent&&<>In the latest {coverage.recent.count} tests, <strong>{coverage.recent.hits} landed inside</strong>. </>}{coverage.hits*2<coverage.count?'A price outside the range was more common in these tests. ':''}{coverage.high-coverage.low>25?'That leaves considerable uncertainty about how often it will work again.':'Unexpected market changes can still move the price outside the range.'}</p>
+                <h4>How often did earlier ranges include the actual price?</h4>
+                <p><strong>In {coverage.count} earlier tests, the range caught the {outcome} {coverage.hits} {coverage.hits===1?'time':'times'} and missed {coverage.count-coverage.hits} {coverage.count-coverage.hits===1?'time':'times'}.</strong>{coverage.recent&&<> In the latest {coverage.recent.count} tests, {coverage.recent.hits} landed inside.</>}{coverage.hits*2<coverage.count&&' A price outside the range was more common in these tests.'}</p>
+                <p>{historicalCoverageSummary(coverage.low, coverage.high)}</p>
             </div>}
             <ConsensusComparison value={publicConsensus}/>
             {comparison&&<p className="price-outlook-comparison">{comparison}</p>}

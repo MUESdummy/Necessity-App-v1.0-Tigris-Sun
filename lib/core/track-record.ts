@@ -1,3 +1,7 @@
+export function historicalCoverageSummary(low: number, high: number) {
+    return `The approximate 95% interval for the historical hit rate is ${low}% to ${high}%. Similar periods can make the uncertainty wider. The chance for this particular forecast remains unknown.`;
+}
+
 /** Approximate uncertainty in historical interval coverage. Correlated outcomes can widen it. */
 export function trackRecord(hits: number, total: number) {
     if (!Number.isSafeInteger(hits) || !Number.isSafeInteger(total) || total < 1 || hits < 0 || hits > total) return null;
@@ -12,6 +16,5 @@ export function trackRecord(hits: number, total: number) {
     const high = Math.ceil(top / 20) * 20;
     const width = top - bottom;
     return {low, high, percentLow: Math.floor(bottom), percentHigh: Math.ceil(top), width, wide: width > 25,
-        description: `Of ${total} earlier forecasts, ${hits} included what actually happened and ${total-hits} missed. In similar conditions, roughly ${low}–${high} out of 100 might land inside the range. Those limits are rounded out to the nearest 20. ` +
-            (width > 25 ? 'Even before rounding, the uncertainty spans more than 25 percentage points.' : 'If conditions change, the next forecasts could miss more often.')};
+        description: `Of ${total} earlier forecasts, ${hits} included what actually happened and ${total-hits} missed. ${historicalCoverageSummary(low, high)} The limits are rounded outward to the nearest 20 percentage points.`};
 }
