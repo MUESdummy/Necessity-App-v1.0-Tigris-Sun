@@ -15,8 +15,8 @@ const sourceUrl='https://www.worldbank.org/en/research/commodity-markets';
 const knownWorkbook='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx';
 async function currentPanel(now:number,signal:AbortSignal){
     async function download(downloadUrl:string):Promise<Panel>{
-        const response=await fetch(downloadUrl,{signal:AbortSignal.any([signal,AbortSignal.timeout(12_000)]),redirect:'error'});
-        if(!response.ok)throw new Error('Workbook unavailable');
+        const response=await fetch(downloadUrl,{signal:AbortSignal.any([signal,AbortSignal.timeout(12_000)]),redirect:'manual'});
+        if(response.status<200||response.status>=300)throw new Error('Workbook unavailable');
         const data=await boundedBytes(response,5_000_000);
         const verified=parsePinkSheet(data);
         if(verified.rows.at(-1)?.month!==monthKey(now)-1)throw new Error('Workbook does not contain the latest complete month');
@@ -27,8 +27,8 @@ async function currentPanel(now:number,signal:AbortSignal){
         try{return await download(knownWorkbook);}
         catch{
             signal.throwIfAborted();
-            const page=await fetch(sourceUrl,{headers:{Accept:'text/html'},signal:AbortSignal.any([signal,AbortSignal.timeout(6500)]),redirect:'error'});
-            if(!page.ok)throw new Error('Benchmark index unavailable.');
+            const page=await fetch(sourceUrl,{headers:{Accept:'text/html'},signal:AbortSignal.any([signal,AbortSignal.timeout(6500)]),redirect:'manual'});
+            if(page.status<200||page.status>=300)throw new Error('Benchmark index unavailable.');
             const current=discoverWorkbook(await boundedText(page,1_000_000));
             return download(current);
         }

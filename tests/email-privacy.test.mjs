@@ -105,7 +105,7 @@ test('fresh links expire, survive mail outages, and permit one successful confir
     assert.equal((await call({action:'confirm-link',token})).status,400);
 });
 
-test('a send requires a provider receipt before issuing a browser challenge',async t=>{
+test('a send requires a provider receipt and never follows redirects before issuing a browser challenge',async t=>{
     const email='unacknowledged@example.invalid';
     const replies=[
         ()=>new Response(null,{status:204}),
@@ -113,15 +113,22 @@ test('a send requires a provider receipt before issuing a browser challenge',asy
         ()=>Response.json({}),
         ()=>Response.json({id:'-'.repeat(36)}),
         ()=>new Response(null,{status:429}),
+        ...[301,302,303,307,308].map(status=>()=>Response.json({id:crypto.randomUUID()},
+            {status,headers:{Location:'https://redirect-target.example.invalid/inbox'}})),
         ()=>{throw new TypeError('network unavailable');},
     ];
     const stub=t.mock.method(globalThis,'fetch');
     for(const reply of replies){
+        const before=stub.mock.callCount();
         stub.mock.mockImplementationOnce(reply);
         const result=await call({action:'request',email});
         assert.equal(result.status,503);
         assert.deepEqual(await result.json(),{error:'Email delivery could not be confirmed. Please try again.'});
         assert.equal(result.headers.getSetCookie().length,0);
+        assert.equal(stub.mock.callCount(),before+1);
+        const [destination,options]=stub.mock.calls[before].arguments;
+        assert.equal(destination,'https://api.resend.com/emails');
+        assert.equal(options.redirect,'manual');
     }
     const issued=await start(email);
     await verify(email,issued);

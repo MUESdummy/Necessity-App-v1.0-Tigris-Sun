@@ -9,8 +9,8 @@ export async function loadGoldMarketBridge(now:number,signal:AbortSignal):Promis
     const url=goldTapeUrl(now);
     const deadline=AbortSignal.any([signal,AbortSignal.timeout(9000)]);
     const live=await cacheRead('gold-fund-bridge:v1:'+issueDate,6*3600000,async()=>{
-        const response=await fetch(url,{headers:{Accept:'application/json'},signal:deadline,redirect:'error'});
-        if(!response.ok || !response.headers.get('content-type')?.includes('json'))throw new Error('Fund history is unavailable.');
+        const response=await fetch(url,{headers:{Accept:'application/json'},signal:deadline,redirect:'manual'});
+        if(response.status<200||response.status>=300 || !response.headers.get('content-type')?.includes('json'))throw new Error('Fund history is unavailable.');
         const data=await boundedBytes(response,1800000);
         const hash=await crypto.subtle.digest('SHA-256',new Uint8Array(data));
         const fingerprint=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');

@@ -78,9 +78,9 @@ async function hashWeather(text:string) {
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function readRaw(url:URL,request:typeof fetch,signal:AbortSignal,seconds:number,forecastTime?:number){
-    const options={signal,redirect:'error' as const,headers:{accept:'application/json'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':seconds,'400-599':0}}};
+    const options={signal,redirect:'manual' as const,headers:{accept:'application/json'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':seconds,'400-599':0}}};
     const response=await request(url,options);
-    if(!response.ok)throw new Error('Weather provider HTTP '+response.status);
+    if(response.status<200||response.status>=300)throw new Error('Weather provider HTTP '+response.status);
     if(forecastTime!==undefined){
         const date=response.headers.get('date'),age=response.headers.get('age');
         const lag=date===null?0:forecastTime-Date.parse(date);
@@ -174,10 +174,10 @@ export async function validatedDailyReceipt(value:unknown,location:WeatherLocati
 async function readDailyCopy(key:string,location:WeatherLocation,now:number,request:typeof fetch,signal:AbortSignal){
     for(const endpoint of dailyEndpoints){
         try{
-            const response=await request(new URL(endpoint),{redirect:'error',
+            const response=await request(new URL(endpoint),{redirect:'manual',
                 signal:AbortSignal.any([signal,AbortSignal.timeout(3500)]),
                 headers:{accept:'application/vnd.github.raw+json','user-agent':'NecessityApp/1.0'}});
-            if(!response.ok)continue;
+            if(response.status<200||response.status>=300)continue;
             const feed=JSON.parse(await boundedText(response,300_000));
             if(feed?.schema!==1||!Object.hasOwn(feed.forecasts??{},key))continue;
             return await validatedDailyReceipt(feed.forecasts[key],location,now);

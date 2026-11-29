@@ -98,7 +98,7 @@ export async function economicExternal(issued:Date,signal:AbortSignal,code:strin
     const fresh=(channel:ExternalChannel)=>archived.some(p=>p.source.channel===channel&&p.source.through===monthLabel(current));
     const deadline=AbortSignal.any([signal,AbortSignal.timeout(6_000)]);
     const fetchChecked=async(url:string)=>{
-        const r=await fetch(url,{signal:deadline,redirect:'error'});if(!r.ok)throw Error('External release unavailable.');return r;
+        const r=await fetch(url,{signal:deadline,redirect:'manual'});if(r.status<200||r.status>=300)throw Error('External release unavailable.');return r;
     };
     const jobs:Promise<Panel[]>[]=[];
     if(!fresh('rates'))jobs.push((async()=>{
