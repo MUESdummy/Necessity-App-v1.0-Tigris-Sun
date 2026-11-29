@@ -15,7 +15,7 @@ async function dispatch(){
 }
 try{
     const deadline=Date.now()+290000;
-    let calls=0,accepted=0,retry=0;
+    let calls=0,accepted=0,retry=0,configured=false;
     while(calls++<80){
         const result=await dispatch();
         if(checkOnly){
@@ -23,13 +23,14 @@ try{
             console.log('Workflow authorized and sender configured.');
             break;
         }
+        configured=result.configured===true;
         accepted+=result.accepted;
         retry+=result.retry;
-        if(!result.configured || Date.now()>=deadline)break;
+        if(!configured || Date.now()>=deadline)break;
         // A preference can change after an empty poll. Stay available for new slots.
         const nextPoll=Number.isSafeInteger(result.nextWake)?Math.min(result.nextWake,Date.now()+30000):Date.now()+30000;
         await sleep(Math.max(1500,Math.min(nextPoll,deadline)-Date.now()));
     }
-    if(!checkOnly)console.log(JSON.stringify({accepted,retry}));
+    if(!checkOnly)console.log(JSON.stringify({configured,accepted,retry,...(!configured?{skipped:'sender-unconfigured'}:{})}));
     if(retry)process.exitCode=1;
 }catch(error){console.error(error instanceof Error?error.message:'Dispatch failed');process.exitCode=1;}
