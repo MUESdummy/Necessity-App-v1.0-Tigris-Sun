@@ -460,6 +460,15 @@ test('financial and economic results explain the issued value before the model d
         scenarios:[],sources:[],comparison:{standard:{estimate:101}},confidence:{status:'no-added-skill'}};
     const html=render(EntResult,{forecast,withWalletReceipt:true,onMethod(){},children:'Account settlement status'});
     assert.match(reading(html),/above its last recorded close/);
+    const cross={source:'Nasdaq',url:'https://api.nasdaq.com/api/quote/JPM/historical',sessions:10,from:'2026-11-12',through:'2026-11-25',maxDifferenceUsd:0};
+    const publicCopy={url:'https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-nasdaq.json',
+        capturedAt:'2026-11-29T18:56:20.636Z',sha256:'b'.repeat(64)};
+    const sourceHTML=c=>render(EntResult,{forecast:{...forecast,instrument:'JPM',priceCrossCheck:c},withWalletReceipt:true,onMethod(){}});
+    assert.doesNotMatch(sourceHTML(cross),/direct Nasdaq request was unavailable/);
+    const copied=sourceHTML({...cross,publicCopy});
+    assert.ok(copied.includes('href="'+publicCopy.url+'"'));
+    assert.ok(copied.includes('dateTime="'+publicCopy.capturedAt+'"'));
+    assert.match(copied,/direct Nasdaq request was unavailable/);
     assert.ok(html.indexOf('In plain language')<html.indexOf('Account settlement status'));
     const rows=Array.from({length:66},(_,i)=>({year:1960+i,prices:3,worldwide:2,production:4,currency:1.3}));
     const outlook=economicOutlook(rows,2026),report={name:'Saudi Arabia',code:'SAU',sources:[],checked:'2026-11-27',released:'2026-11-11'};

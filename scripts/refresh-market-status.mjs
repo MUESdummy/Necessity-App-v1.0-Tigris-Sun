@@ -4,6 +4,7 @@ import {LISTED_MARKETS,VERIFIED_MARKETS} from '../lib/core/forecast-markets.ts';
 import {checkedMarketFeed,marketFeedHash,validMeasurement} from '../lib/core/market-monitoring.ts';
 
 export async function buildMarketFeed(report,previous,{now=Date.now(),symbols=[...Object.keys(LISTED_MARKETS),...VERIFIED_MARKETS]}={}){
+    if(report?.replay)throw Error('An archival replay cannot be published as a current source check.');
     if(!report||report.checkedOn!==new Date(now).toISOString().slice(0,10)||!report.options||
         Object.keys(report.options).length!==symbols.length||!symbols.every(id=>Object.hasOwn(report.options,id)))
         throw Error('The option report must cover the entire catalog on this UTC date.');
@@ -23,8 +24,9 @@ export async function buildMarketFeed(report,previous,{now=Date.now(),symbols=[.
         const observation={instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory};
         const lastMeasured={financeCodeHash:feed.financeCodeHash,hits,cases,jointHits,copperEligible,through,tapeHash,receiptHash,observation};
         if(row.sourceConfirmation){
-            const {source,url,from,through,sessions,maxDifferenceUsd}=row.sourceConfirmation;
-            lastMeasured.sourceConfirmation={source,url,from,through,sessions,maxDifferenceUsd};
+            const {source,url,from,through,sessions,maxDifferenceUsd,publicCopy}=row.sourceConfirmation;
+            lastMeasured.sourceConfirmation={source,url,from,through,sessions,maxDifferenceUsd,
+                ...(publicCopy?{publicCopy:{url:publicCopy.url,capturedAt:publicCopy.capturedAt,sha256:publicCopy.sha256}}:{})};
         }
         if(!validMeasurement(id,lastMeasured,now)||now-checkedAt>=86400000)throw Error('Invalid or stale source observation: '+id);
         measured++;feed.markets[id]={status:'measured',lastMeasured};

@@ -1,4 +1,5 @@
-import {NasdaqHistoryError} from '../core/nasdaq-close-check.ts';
+import {isCheckedUSListing,NasdaqHistoryError} from '../core/nasdaq-close-check.ts';
+import {corroboratedUSTape} from './nasdaq-transport.ts';
 import {marketConsensus} from '../core/public-consensus.ts';
 import { withinResearchBudget } from './research-deadline';
 import { db } from './db';
@@ -40,13 +41,10 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
         if(isListedMarket(symbol)){
             try {
                 const referenceAt=listingReference(symbol,anchor);
-                let checkFailure:NasdaqHistoryError|undefined;
+                if(isCheckedUSListing(symbol))
+                    return await corroboratedUSTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),signal);
                 const tape=await cacheRead('listed-tape-1080:v3:'+symbol+':'+referenceAt,4*3_600_000,
-                    async()=>{
-                        try{return await usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),1080,undefined,true);}
-                        catch(error){if(error instanceof NasdaqHistoryError)checkFailure=error;throw error;}
-                    },signal);
-                if(!tape&&checkFailure)throw checkFailure;
+                    ()=>usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),1080,undefined,true),signal);
                 if(tape?.prices.at(-1)?.at!==referenceAt-DAY)throw new Error('Missing required session');
                 return tape;
             }

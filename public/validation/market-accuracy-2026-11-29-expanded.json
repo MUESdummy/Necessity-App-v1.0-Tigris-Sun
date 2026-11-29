@@ -2,7 +2,7 @@
   "checkedOn": "2026-11-29",
   "financeModel": "ent-market-regimes-v5",
   "theoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
-  "financeCodeHash": "d8be95b3af767db9f946d29167dc42d42ea3b1e10f059ee7c069181b5affd96b",
+  "financeCodeHash": "7451543e8f0fbd2feb5e666ca01ac87722a991268310b658bb6cd3ec5b748cec",
   "financeFiles": [
     "lib/core/forecast-diagnostics.ts",
     "lib/core/financial-evidence-review.ts",
@@ -14,6 +14,7 @@
     "lib/core/context-feeds.ts",
     "lib/core/market-context.ts",
     "lib/server/market-context.ts",
+    "lib/server/nasdaq-transport.ts",
     "lib/server/feeds.ts",
     "lib/server/feed-cache.ts",
     "lib/server/response-size.ts",
@@ -53,7 +54,7 @@
         "referencePrice": 401.3999938964844,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/1306.T?range=5y&interval=1d",
-        "checkedAt": 1795976998416,
+        "checkedAt": 1795978811253,
         "ratio": 0.6740960160513495,
         "threshold": 1.5365327795332362,
         "memory": -0.7199898079110214
@@ -67,7 +68,7 @@
       "matchedMapePercent": 4.106202848400271,
       "noChangeMapePercent": 3.4752775381068086,
       "tapeHash": "a0102bfeac7ddb61cc08f73f07fff242b14e6b796649e9449a0cfb686d89c8af",
-      "receiptHash": "e55a73a1ff700bcb1afc8ccf85052aae13c2cd4bc1aa3f288e772e94da29b7ca"
+      "receiptHash": "0dffd2839dbe1efb8cd3e2b5dc029b8ecd1de7af6730137ae45f98dfa90f513a"
     },
     "2800.HK": {
       "metric": "range-coverage",
@@ -82,7 +83,7 @@
         "referencePrice": 22.84000015258789,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?range=5y&interval=1d",
-        "checkedAt": 1795976860862,
+        "checkedAt": 1795978811079,
         "ratio": 0.37440651446205814,
         "threshold": 1.4365010708052905,
         "memory": -0.6853912392760951
@@ -96,7 +97,7 @@
       "matchedMapePercent": 3.927757444795823,
       "noChangeMapePercent": 3.241158688146848,
       "tapeHash": "91b89bbfa84b68298e6f983ca1003107ee2a6a7a6cf2ec3e2730bc667e3a5457",
-      "receiptHash": "2272d57d0d1af4fc058470751b65d6a9693711a121ff345261b104dbbcc4a5be"
+      "receiptHash": "859fdd9681d649c62f91dd95dfdf9ad5e5a6b793b922aec048b44d68a75428a0"
     },
     "2828.HK": {
       "metric": "range-coverage",
@@ -111,7 +112,7 @@
         "referencePrice": 78.45999908447266,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/2828.HK?range=5y&interval=1d",
-        "checkedAt": 1795976860952,
+        "checkedAt": 1795978811146,
         "ratio": 0.40805815515043276,
         "threshold": 1.379258829632549,
         "memory": -0.6280576964238108
@@ -125,7 +126,7 @@
       "matchedMapePercent": 4.705147593430518,
       "noChangeMapePercent": 3.981778800619241,
       "tapeHash": "484596be68d4981a17b0f91e8d199f8d919d9d7ebe3d17048e912aea03db5e8f",
-      "receiptHash": "c3efc2437cfc3558080302c1577626df29cc75cdf3d72867e059651f19b104fb"
+      "receiptHash": "4958cce76dbe77d138cd57165631ec9b25b64fcf6709dc4371145561c6bcc63a"
     },
     "AAPL": {
       "metric": "range-coverage",
@@ -140,7 +141,7 @@
         "referencePrice": 358.5400085449219,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5y&interval=1d",
-        "checkedAt": 1795976840264,
+        "checkedAt": 1795978810288,
         "ratio": 0.6210465181905014,
         "threshold": 1.4972822074306529,
         "memory": -0.6804387307332663
@@ -154,7 +155,7 @@
       "matchedMapePercent": 5.5467910133996075,
       "noChangeMapePercent": 5.027901495247936,
       "tapeHash": "3151913c0eb7c9fa86365a6858d37151792ddcb441572d2e736dc3cb786deb68",
-      "receiptHash": "e3cfdb2a4cca2720d088f7b4a682aa49fa72c55aca54226ec0aa84c41137c6e4"
+      "receiptHash": "2441a5bfaf2f4b4584b5e692d3b5434c36f3259377c132556639eaa9a09feffd"
     },
     "AAVE": {
       "metric": "range-coverage",
@@ -169,7 +170,7 @@
         "referencePrice": 92.04,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=AAVEUSD&interval=1440",
-        "checkedAt": 1795976971949,
+        "checkedAt": 1795978812870,
         "ratio": 0.5358116263942067,
         "threshold": 1.1304211422762522,
         "memory": -0.5663921570205754
@@ -183,7 +184,7 @@
       "matchedMapePercent": 13.605236967622899,
       "noChangeMapePercent": 11.175890702912548,
       "tapeHash": "871098361089c65fcf0388cba1544d3e79665bac98532a9ba74dbe16d88d18e3",
-      "receiptHash": "d18306ac1b4584c42ecf21b70dc1b3c2e07df6801a8308579c041683ff1a5e8e",
+      "receiptHash": "094720504178c84d874167a2e4a386287aff71930c904df0656a21cfbb46ac15",
       "liquidity": {
         "medianDailyNotionalUSD": 1832309.3143434753,
         "minimumUSD": 1000000,
@@ -205,7 +206,7 @@
         "referencePrice": 0.145578,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=ADAUSD&interval=1440",
-        "checkedAt": 1795976907058,
+        "checkedAt": 1795978812044,
         "ratio": 0.5637478858711575,
         "threshold": 1.2630300918748103,
         "memory": -0.6453340508711841
@@ -219,7 +220,7 @@
       "matchedMapePercent": 11.96275251122866,
       "noChangeMapePercent": 11.030955690732169,
       "tapeHash": "c2a29d87a67a415ecc16a932ff1a46360fd1e98c7bbfade768ed6c581508994c",
-      "receiptHash": "dac86c0aa8f969548cfa88f739afc07a43308ebe853848ff16cf34aaf5340814",
+      "receiptHash": "600b3d6fa628d7c543290138054f484269f340c0c70c8e9ce04dc6086e802e8f",
       "liquidity": {
         "medianDailyNotionalUSD": 4380618.065454351,
         "minimumUSD": 1000000,
@@ -318,7 +319,7 @@
         "referencePrice": 6.458,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=AVAXUSD&interval=1440",
-        "checkedAt": 1795976906710,
+        "checkedAt": 1795978811946,
         "ratio": 0.5501249079129278,
         "threshold": 1.2782482105032118,
         "memory": -0.649665833666517
@@ -332,7 +333,7 @@
       "matchedMapePercent": 9.957413207507654,
       "noChangeMapePercent": 9.22240339512506,
       "tapeHash": "72acdf4b4c9e8745a5f25d58713e0eb27e3d2c3223f7ca2d5434606e196c6abb",
-      "receiptHash": "39700a79878588336e68d4b994ae8bb3ff92aa39a1a620f9d10270dd62fc8094",
+      "receiptHash": "06eb5e500ac9486ad2355d3c1713588d9dd12bf0606fe0d5de6a7f1a37d5ad8e",
       "liquidity": {
         "medianDailyNotionalUSD": 2366159.310319269,
         "minimumUSD": 1000000,
@@ -409,21 +410,21 @@
         "referencePrice": 59323.2,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440",
-        "checkedAt": 1795977009752,
-        "ratio": 0.6089949992803279,
-        "threshold": 1.2202562766637448,
-        "memory": -0.6293818704287967
+        "checkedAt": 1795978809166,
+        "ratio": 0.5768793202557948,
+        "threshold": 1.1984761376796629,
+        "memory": -0.6240862773149057
       },
       "through": "2026-11-29",
       "source": "Kraken",
       "priceDays": 720,
       "alignedDays": 628,
-      "fitThreshold": 1.2202562766637448,
-      "pointMapePercent": 7.353760033868621,
-      "matchedMapePercent": 7.345559778443292,
+      "fitThreshold": 1.1984761376796629,
+      "pointMapePercent": 7.36787622155022,
+      "matchedMapePercent": 7.375939334369587,
       "noChangeMapePercent": 6.398364364488805,
       "tapeHash": "5e496523d7b61f50e8af2bae9853e18ae777a3eedf3ac8c36a47365be7e0b45a",
-      "receiptHash": "0e63b08e23f957a4baff3de0d1228a751cd1a3de98055b8399acbc4f8a07eced",
+      "receiptHash": "48685587fa6a72552ac8a2953640c41a9a9115c93dfc12e04c7c0643345c3d88",
       "liquidity": {
         "medianDailyNotionalUSD": 265248141.66432077,
         "minimumUSD": 1000000,
@@ -489,7 +490,7 @@
         "referencePrice": 786.4199829101562,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/CSPX.L?range=5y&interval=1d",
-        "checkedAt": 1795976855067,
+        "checkedAt": 1795978810883,
         "ratio": 0.48087456830259623,
         "threshold": 1.4476921241869027,
         "memory": -0.717750632232475
@@ -503,7 +504,7 @@
       "matchedMapePercent": 2.319477833871728,
       "noChangeMapePercent": 1.7159528263304684,
       "tapeHash": "5aab965d499ccaf926abb68dd16aa08a7ff1b26e935ffa166a25fe5d589b0014",
-      "receiptHash": "a21daea9710b49bb7a18e4dd268a25e4836c474dc48d89de17a2da8ec400f6db"
+      "receiptHash": "4820d82784b7f36cee534e2a5e2e1b3843f7f532a11cf6fad06c5cadd97e512c"
     },
     "CVX": {
       "metric": "unavailable",
@@ -540,7 +541,7 @@
         "referencePrice": 0.0567153,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=XDGUSD&interval=1440",
-        "checkedAt": 1795976895297,
+        "checkedAt": 1795978811787,
         "ratio": 0.6051877257572117,
         "threshold": 1.225140480663625,
         "memory": -0.6285184396104414
@@ -554,7 +555,7 @@
       "matchedMapePercent": 7.84008543509165,
       "noChangeMapePercent": 8.050242105516109,
       "tapeHash": "fa9483b4597b73d4a948a6e54b367b04c1119976ebd0b3f970a8944e43d7c335",
-      "receiptHash": "647d0392fe1c8bd130b3ec8685fd21451876284440005082490d8ef6a0e80e0a",
+      "receiptHash": "a87d6dff114d31dbcee0a7093232347c32409533a675d1bb0065d936ade42e6c",
       "liquidity": {
         "medianDailyNotionalUSD": 3588650.138942873,
         "minimumUSD": 1000000,
@@ -587,7 +588,7 @@
         "referencePrice": 47.540000915527344,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/EIMI.L?range=5y&interval=1d",
-        "checkedAt": 1795976855152,
+        "checkedAt": 1795978810956,
         "ratio": 0.5295740766441083,
         "threshold": 1.4115847078091759,
         "memory": -0.674214559764943
@@ -601,7 +602,7 @@
       "matchedMapePercent": 6.101403783912119,
       "noChangeMapePercent": 4.38025528573279,
       "tapeHash": "daa12eec58d950b9e979a38129bf146d10fc99f93624d7018abfad5158148c0c",
-      "receiptHash": "2838492c3774daf9cc313f471d100408c45a0876db5ebea9ae0cc87034129cdb"
+      "receiptHash": "44580ba1437054a7e28b5eb8a9174ddb44e09a960d55f55716c7244febd008c2"
     },
     "ENS": {
       "metric": "unavailable",
@@ -638,7 +639,7 @@
         "referencePrice": 1646.06,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=ETHUSD&interval=1440",
-        "checkedAt": 1795976880531,
+        "checkedAt": 1795978811563,
         "ratio": 0.5398364829973766,
         "threshold": 1.36242995834399,
         "memory": -0.7161988690626957
@@ -652,7 +653,7 @@
       "matchedMapePercent": 10.975864521054577,
       "noChangeMapePercent": 8.046973752935552,
       "tapeHash": "f6ac79e554aaaff1a949578466c8b4992df0ad80a852277a65e47ffc37f78021",
-      "receiptHash": "15c8c10abf06f66d84f3b12e4f05825741af311f03649817dd272fedda73a9fc",
+      "receiptHash": "a18b234e437e4aa3398e48c1adf20528278916a1cb2b3ee3d7ddbee09c2eb8f7",
       "liquidity": {
         "medianDailyNotionalUSD": 67405197.67088719,
         "minimumUSD": 1000000,
@@ -685,7 +686,7 @@
         "referencePrice": 334.3999938964844,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?range=5y&interval=1d",
-        "checkedAt": 1795976825516,
+        "checkedAt": 1795978809866,
         "ratio": 0.5638778083506808,
         "threshold": 1.5351818601718943,
         "memory": -0.7282382219017536
@@ -699,7 +700,7 @@
       "matchedMapePercent": 5.9884694742074505,
       "noChangeMapePercent": 4.212765635581952,
       "tapeHash": "4a643fd7934dc667f4c732e9d5bb3e3cf5b42672aae7c7ec58835e1790534275",
-      "receiptHash": "d21d33c95a237a8653b138f5411d4c1a7e6ca7a968a2bf0933f96302dafce565"
+      "receiptHash": "477e16135b2272f434c903c40a830b6f40f0605e109274eebbf53af238066644"
     },
     "GMT": {
       "metric": "unavailable",
@@ -755,7 +756,7 @@
         "referencePrice": 91.66000366210938,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IEF?range=5y&interval=1d",
-        "checkedAt": 1795976826079,
+        "checkedAt": 1795978809782,
         "ratio": 0.6131818510304307,
         "threshold": 1.4629557991345254,
         "memory": -0.6471316811463297
@@ -769,7 +770,7 @@
       "matchedMapePercent": 1.1287698018677468,
       "noChangeMapePercent": 0.9083501433419313,
       "tapeHash": "a1e0d66b65440456da674cb40c3cc23432de3017cd0c46381b2cc1d891217c88",
-      "receiptHash": "13e4cfea0b3ac6d8264b9e86d4c037c15951255dfba01c976b5b4a2691e942ee"
+      "receiptHash": "d4168aa7399ea70ef2ccdadf81941d7fe357370029151075742452482154e8ba"
     },
     "IMX": {
       "metric": "unavailable",
@@ -795,7 +796,7 @@
         "referencePrice": 35.4900016784668,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IOZ.AX?range=5y&interval=1d",
-        "checkedAt": 1795976875807,
+        "checkedAt": 1795978811447,
         "ratio": 0.45055705332019086,
         "threshold": 1.5936069417054974,
         "memory": -0.7359371748925381
@@ -809,7 +810,7 @@
       "matchedMapePercent": 2.0968506640553266,
       "noChangeMapePercent": 1.738599439549134,
       "tapeHash": "aa55430d9359da5e1c102afef4b148e2169ede03a41c1cdaccfa4ae8aad43d6f",
-      "receiptHash": "3dce6ece6faf8adbd902b8c22e8f6fe7a7da70980791b6cbf751b4477b44ec66"
+      "receiptHash": "e1891bfea8c2e21b26d08e9643cff2124a6be6032d16274b5b898d5f270ea3d0"
     },
     "IWM": {
       "metric": "range-coverage",
@@ -824,7 +825,7 @@
         "referencePrice": 273.7900085449219,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IWM?range=5y&interval=1d",
-        "checkedAt": 1795976811039,
+        "checkedAt": 1795978809365,
         "ratio": 0.6251859316882344,
         "threshold": 1.4953663084838797,
         "memory": -0.7065755781065448
@@ -838,7 +839,7 @@
       "matchedMapePercent": 3.5056792778778654,
       "noChangeMapePercent": 3.1055387913702717,
       "tapeHash": "848f1c6847eb2cec75d5585204241487bdb3ed93aaebf26bbd0ab443e061427b",
-      "receiptHash": "f0dcbe243624187c092dc606cae6df494548f4df08ca75a4961779dcc383f060"
+      "receiptHash": "deccbbc20837ff65c66c23bf3f46cd4b6559be0f6185b46b1dace42b4f0c6c51"
     },
     "JPM": {
       "metric": "range-coverage",
@@ -861,7 +862,7 @@
         "referencePrice": 322.9599914550781,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=5y&interval=1d",
-        "checkedAt": 1795976847811,
+        "checkedAt": 1795978810771,
         "ratio": 0.5612785622063784,
         "threshold": 1.4288715006293033,
         "memory": -0.6750353925193067
@@ -875,7 +876,7 @@
       "matchedMapePercent": 3.4209409745103425,
       "noChangeMapePercent": 3.5695767739482145,
       "tapeHash": "27af7bc05dc484ea6a9fbd0195f3b0bce1d07f79018de1b421460799e221684b",
-      "receiptHash": "f1c721f53784046160746221b5eda89dc9b4693c33e33eaae23158df2910bae9"
+      "receiptHash": "043418103faff1cefd67c26d92fdf65fe905b612dacd2e2001d02b77d0fc4ce2"
     },
     "LDO": {
       "metric": "unavailable",
@@ -901,7 +902,7 @@
         "referencePrice": 9.03429,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=LINKUSD&interval=1440",
-        "checkedAt": 1795976919229,
+        "checkedAt": 1795978812177,
         "ratio": 0.5752122483753995,
         "threshold": 1.256613444507684,
         "memory": -0.639561418459143
@@ -915,7 +916,7 @@
       "matchedMapePercent": 10.530624339776393,
       "noChangeMapePercent": 8.981143888265464,
       "tapeHash": "d8fd1fb54fe8710735f046662e5fecc424bdecec0d39bdd06d479a5851564021",
-      "receiptHash": "d097039ac27e05943834972a35ac9d521e4ee6dd73dec9e75c4021b51435241d",
+      "receiptHash": "7cb2fc468494dc94172707de2615df5299b98472b03ade97d8844efc04e06723",
       "liquidity": {
         "medianDailyNotionalUSD": 3704175.3330414314,
         "minimumUSD": 1000000,
@@ -948,21 +949,21 @@
         "referencePrice": 43.78,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=LTCUSD&interval=1440",
-        "checkedAt": 1795976936365,
-        "ratio": 0.7375338584332012,
-        "threshold": 1.272087265589167,
-        "memory": -0.6381216538029618
+        "checkedAt": 1795978812327,
+        "ratio": 0.6470192411568,
+        "threshold": 1.292291677932653,
+        "memory": -0.6611874733569574
       },
       "through": "2026-11-29",
       "source": "Kraken",
       "priceDays": 720,
       "alignedDays": 628,
-      "fitThreshold": 1.272087265589167,
-      "pointMapePercent": 7.849906992925466,
-      "matchedMapePercent": 7.809014143297198,
+      "fitThreshold": 1.292291677932653,
+      "pointMapePercent": 7.841344802880032,
+      "matchedMapePercent": 7.787995021389493,
       "noChangeMapePercent": 7.597680774325488,
       "tapeHash": "459c5630d42d21644b3aa5dbbdcf03a7f75db5ea0a08f09f15e061ac09f29d1f",
-      "receiptHash": "e1c180a2a7b1c3e42baa701a3efc2418dc614fd6c3e1c75e84680badc3675e00",
+      "receiptHash": "77248455fd651ac1bd4e75b4a7c0ae1e0ecbb051af63e7c6e76106c36205da7d",
       "liquidity": {
         "medianDailyNotionalUSD": 3062830.696041792,
         "minimumUSD": 1000000,
@@ -1006,7 +1007,7 @@
         "referencePrice": 492.8500061035156,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=5y&interval=1d",
-        "checkedAt": 1795976840377,
+        "checkedAt": 1795978810370,
         "ratio": 0.555067866987044,
         "threshold": 1.5021454714775313,
         "memory": -0.7179106255316328
@@ -1020,7 +1021,7 @@
       "matchedMapePercent": 7.107692724269097,
       "noChangeMapePercent": 5.866038490608573,
       "tapeHash": "2595bca1e39a2561caa5afb218c14207d899860d77246be56b3107d98b66ee2a",
-      "receiptHash": "e24cd3ec555162bd199f94a1ab45e648c3104c0743bab398d22c8cc889cf4f02"
+      "receiptHash": "07d93d2edfb30cb24b3e3b8d2b010714a1bfab42b5e29b44161aae632c381cca"
     },
     "NEAR": {
       "metric": "range-coverage",
@@ -1035,7 +1036,7 @@
         "referencePrice": 2.9682,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=NEARUSD&interval=1440",
-        "checkedAt": 1795976960342,
+        "checkedAt": 1795978812712,
         "ratio": 0.5343789822578484,
         "threshold": 1.211583137780749,
         "memory": -0.610807522460921
@@ -1049,7 +1050,7 @@
       "matchedMapePercent": 18.142854672374447,
       "noChangeMapePercent": 15.8804081043286,
       "tapeHash": "385569ee48cc46b07fae70968e864bcc68a0d2b19c303c4c97c435511065dbf5",
-      "receiptHash": "e6b769a6add27eb120cbe97202bfc296e8fa08caa5a14abbbe873443cc3caae7",
+      "receiptHash": "d2a7d4b9d55d9ba3daf1bf4f2dcc6bba841cf7141371bd6c0405dc24cb55df08",
       "liquidity": {
         "medianDailyNotionalUSD": 9834065.814164868,
         "minimumUSD": 1000000,
@@ -1082,7 +1083,7 @@
         "referencePrice": 150.49000549316406,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=5y&interval=1d",
-        "checkedAt": 1795976847717,
+        "checkedAt": 1795978810688,
         "ratio": 0.5630181899474483,
         "threshold": 1.514339727693279,
         "memory": -0.7563180494613241
@@ -1096,7 +1097,7 @@
       "matchedMapePercent": 8.991753712131061,
       "noChangeMapePercent": 7.818833958931981,
       "tapeHash": "b095da12730e76ab3c6ec800810153193ac5437943b2efcafb4b31364dbcb48d",
-      "receiptHash": "6520d1d87b985b52240613231432d6ac4eebea4d21dc8aae126ff1697e0b7daa"
+      "receiptHash": "79f025f2dabd3289dee036f04d73f2495ff963229a1e6cf4571adce12dadc368"
     },
     "OP": {
       "metric": "unavailable",
@@ -1122,7 +1123,7 @@
         "referencePrice": 141.5,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=QNTUSD&interval=1440",
-        "checkedAt": 1795976995977,
+        "checkedAt": 1795978813145,
         "ratio": 0.5740800236698875,
         "threshold": 1.1822027239313082,
         "memory": -0.5757518394004508
@@ -1136,7 +1137,7 @@
       "matchedMapePercent": 10.779440770876155,
       "noChangeMapePercent": 11.034112327529504,
       "tapeHash": "b9f6c489b4941f376a0b4cb6bbe8064beb27921457a0c013a923d82e668ebdcb",
-      "receiptHash": "0fc6c1bcc06e5c294e2832a007c6be54f891cd177fba831c3268b0734ebb944d",
+      "receiptHash": "7ee2a5e0abbb9a748c251c7c6224527f53991795726ad03341c902ef0fb3db38",
       "liquidity": {
         "medianDailyNotionalUSD": 2541885.2485572146,
         "minimumUSD": 1000000,
@@ -1158,7 +1159,7 @@
         "referencePrice": 650.989990234375,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?range=5y&interval=1d",
-        "checkedAt": 1795976810929,
+        "checkedAt": 1795978809283,
         "ratio": 0.5709790668908409,
         "threshold": 1.5318742835552341,
         "memory": -0.7461303077454348
@@ -1172,7 +1173,7 @@
       "matchedMapePercent": 5.01315157888167,
       "noChangeMapePercent": 3.304084739185789,
       "tapeHash": "691d0e37532816a1b3f3d17745e96ca3a558d5f735fe4f5db04c4c621bdacff7",
-      "receiptHash": "4f163ee3867aa51c557497613f2b87cc37078588feea13b20e027b65ef762575"
+      "receiptHash": "cc9a07875686c27502a08d8749b11894bf3b51b0085b0e976b097b377e852de0"
     },
     "SAND": {
       "metric": "unavailable",
@@ -1220,7 +1221,7 @@
         "referencePrice": 70.48,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=SOLUSD&interval=1440",
-        "checkedAt": 1795976895179,
+        "checkedAt": 1795978811690,
         "ratio": 0.5967416992969984,
         "threshold": 1.246495740785753,
         "memory": -0.6404749100241345
@@ -1234,7 +1235,7 @@
       "matchedMapePercent": 9.56646295507508,
       "noChangeMapePercent": 9.072687852822643,
       "tapeHash": "b913753943b171ea897c27ea4cc96fc57cdaaca3097b45e683963705a0bf6c24",
-      "receiptHash": "8ce4699c1ae40d7e2d5a000fd00f5eb76dc0de980c1302f04b0d6c9341df1e7e",
+      "receiptHash": "6618d65ed5b81e831f384fc03002172a09d12a59bf36a51a404d84c8be7f98ab",
       "liquidity": {
         "medianDailyNotionalUSD": 25598696.295981735,
         "minimumUSD": 1000000,
@@ -1256,7 +1257,7 @@
         "referencePrice": 728.3200073242188,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=5y&interval=1d",
-        "checkedAt": 1795976784024,
+        "checkedAt": 1795978808855,
         "ratio": 0.5913846156296976,
         "threshold": 1.515544002027268,
         "memory": -0.74349228047731
@@ -1270,7 +1271,7 @@
       "matchedMapePercent": 2.6262196398216995,
       "noChangeMapePercent": 1.9934189361434846,
       "tapeHash": "35634eab4c6618eee5562c80ab99345363edd2a95feff04f270232e300a5cf92",
-      "receiptHash": "8f648f498b5a02695c8c314ec0b425e26ddabf11abe9aad484991e6b371343cb"
+      "receiptHash": "d72ac6900c51301a8a85cd6620570eab4d452a3afd31987ea7c53865e2d9cc5d"
     },
     "STX": {
       "metric": "unavailable",
@@ -1296,7 +1297,7 @@
         "referencePrice": 0.6551,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=SUIUSD&interval=1440",
-        "checkedAt": 1795976983572,
+        "checkedAt": 1795978812997,
         "ratio": 0.5333486343501218,
         "threshold": 1.1852256213222054,
         "memory": -0.6018411451022874
@@ -1310,7 +1311,7 @@
       "matchedMapePercent": 9.776014250646458,
       "noChangeMapePercent": 10.428237310695716,
       "tapeHash": "488a8a3151bf920d766f3dfbd78e62558f38104cc0f4452b250c060fd312b019",
-      "receiptHash": "a2786e933a88b951d92026d0be8af2dca5c83fb741d7b5f80034726a24b32d7d",
+      "receiptHash": "cdce4c4d86c297ccbffba56860851e12840969a5634d920b7fd186bdabefcbc3",
       "liquidity": {
         "medianDailyNotionalUSD": 4861682.725380058,
         "minimumUSD": 1000000,
@@ -1332,7 +1333,7 @@
         "referencePrice": 81.2699966430664,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?range=5y&interval=1d",
-        "checkedAt": 1795976833027,
+        "checkedAt": 1795978810165,
         "ratio": 0.6081485343441135,
         "threshold": 1.4620327609101342,
         "memory": -0.655419302286293
@@ -1346,7 +1347,7 @@
       "matchedMapePercent": 2.161844033683743,
       "noChangeMapePercent": 1.8511044858757568,
       "tapeHash": "9e52bf76befc6fac5f5f41fd96b2c48a042c70d58ddc71576ddb559fd4026b02",
-      "receiptHash": "6f845661881213d4899b0138ba8f41e9ee4fde22b114942c115521302ca81551"
+      "receiptHash": "a38c534ad340f539ec0354216fd528e1d072457bec6cd7c18102ee2cae4da632"
     },
     "UMA": {
       "metric": "unavailable",
@@ -1372,7 +1373,7 @@
         "referencePrice": 4.6799,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=UNIUSD&interval=1440",
-        "checkedAt": 1795976948622,
+        "checkedAt": 1795978812479,
         "ratio": 0.5300613478563656,
         "threshold": 1.2311134839544067,
         "memory": -0.6317530970938582
@@ -1386,7 +1387,7 @@
       "matchedMapePercent": 15.382959929228448,
       "noChangeMapePercent": 14.723266496421136,
       "tapeHash": "cf5898c83443a13db6b16f01e72688453681f16d70711bf01ae0877e68cfa887",
-      "receiptHash": "236a52524edd0b366e86c15f93330efd4a5e62c90424e7888524fdbe08947f66",
+      "receiptHash": "c52f59dcd2189fc9e984323c4ba24d22c942dc280f246518acda7532aedf35c5",
       "liquidity": {
         "medianDailyNotionalUSD": 3072035.7870769454,
         "minimumUSD": 1000000,
@@ -1408,7 +1409,7 @@
         "referencePrice": 52.189998626708984,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XIU.TO?range=5y&interval=1d",
-        "checkedAt": 1795977017017,
+        "checkedAt": 1795978811339,
         "ratio": 0.5034039268530562,
         "threshold": 1.523578583769966,
         "memory": -0.7393788629507908
@@ -1422,7 +1423,7 @@
       "matchedMapePercent": 2.3420975983990746,
       "noChangeMapePercent": 2.08548140951745,
       "tapeHash": "d2992cf92922d9abf4db52a9f35f48645591613581a2533e46db9d0899e81d79",
-      "receiptHash": "2be954004aa1fb7e402abe492b24b31f3292c098d36500e9ca2b786f00ee8a0f"
+      "receiptHash": "7d6d2c0c8befa50d622b024ea973013cc48f46ae74ad315a23a776964dc620bf"
     },
     "XLE": {
       "metric": "range-coverage",
@@ -1437,7 +1438,7 @@
         "referencePrice": 61.66999816894531,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLE?range=5y&interval=1d",
-        "checkedAt": 1795976833139,
+        "checkedAt": 1795978810060,
         "ratio": 0.5997711137493619,
         "threshold": 1.5435193935115294,
         "memory": -0.7399506543575055
@@ -1451,7 +1452,7 @@
       "matchedMapePercent": 4.846004199100736,
       "noChangeMapePercent": 4.734730501408907,
       "tapeHash": "a295e56b9f0f8f8ec5fe1007bb09363d4f4dea246cd775796f12fe923aacd5da",
-      "receiptHash": "1da82b64add835dce3f5fdbe9cb5cf82eea7730296fd72e593a51ebfdfe06914"
+      "receiptHash": "d47e269e45eafc9a0676ad66cf8f5ff1658cf9e1835f1f99625526f5f9c4f9eb"
     },
     "XLM": {
       "metric": "range-coverage",
@@ -1466,7 +1467,7 @@
         "referencePrice": 0.123397,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=XLMUSD&interval=1440",
-        "checkedAt": 1795976948732,
+        "checkedAt": 1795978812591,
         "ratio": 0.5988383857338236,
         "threshold": 1.2876442440043951,
         "memory": -0.6626804357339063
@@ -1480,7 +1481,7 @@
       "matchedMapePercent": 14.659939294825492,
       "noChangeMapePercent": 11.21591501598614,
       "tapeHash": "fc2cd4cd7b77299ab4da6237e85e1b543ae70d16d02126fb216decfc1fcf6dc6",
-      "receiptHash": "fd942e039b3c151f03a23448e6c5170343e07f68dde146e6a61458c5c5de2d1f",
+      "receiptHash": "8f165d6df52bb5914093e08c16dddcb529c7ccfa0f00b3b88f540101bc86eb0a",
       "liquidity": {
         "medianDailyNotionalUSD": 3315207.1846686257,
         "minimumUSD": 1000000,
@@ -1510,7 +1511,7 @@
         "referencePrice": 92.68000030517578,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLP?range=5y&interval=1d",
-        "checkedAt": 1795976818270,
+        "checkedAt": 1795978809577,
         "ratio": 0.6729205444465223,
         "threshold": 1.4925069070334105,
         "memory": -0.637543259692522
@@ -1524,7 +1525,7 @@
       "matchedMapePercent": 2.9341588075603906,
       "noChangeMapePercent": 2.79884232248694,
       "tapeHash": "5823b5f5beff65a0450a2d022011cf300f4f84984ba3ccf3e47785e29b8cd182",
-      "receiptHash": "ef1c11329fbc295b97ab7e2427fc8bef01d38c6e39f9880b256ee2e33ba57c7b"
+      "receiptHash": "ba4494f5b9bae2d24a2f30008ccce89263ee2014daba44356f14f40e951fda46"
     },
     "XLV": {
       "metric": "range-coverage",
@@ -1547,7 +1548,7 @@
         "referencePrice": 184.1999969482422,
         "venue": "Yahoo Finance",
         "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLV?range=5y&interval=1d",
-        "checkedAt": 1795976818389,
+        "checkedAt": 1795978809665,
         "ratio": 0.5907170199186678,
         "threshold": 1.6016709142720331,
         "memory": -0.7364350318101976
@@ -1561,7 +1562,7 @@
       "matchedMapePercent": 2.625992597306654,
       "noChangeMapePercent": 2.6305976269501476,
       "tapeHash": "58c4b4a7be933a39d4d9388801442b67bc7b9cd369e6bd7972d47772ebc8ef32",
-      "receiptHash": "aa6126ca2d339df9f01123b549c3b506ba6147c691fd0407864153525889b224"
+      "receiptHash": "59c812794b6955f1e9769ae8a5ac73ec45d58ffaf3f577fe78855e1f1072b8d6"
     },
     "XTZ": {
       "metric": "unavailable",
@@ -1598,7 +1599,7 @@
         "referencePrice": 719.49,
         "venue": "Kraken",
         "sourceUrl": "https://api.kraken.com/0/public/OHLC?pair=ZECUSD&interval=1440",
-        "checkedAt": 1795977010299,
+        "checkedAt": 1795978813297,
         "ratio": 0.4959230431494388,
         "threshold": 1.2247821382579842,
         "memory": -0.6393167359603618
@@ -1612,7 +1613,7 @@
       "matchedMapePercent": 29.157940286226218,
       "noChangeMapePercent": 18.516956483978607,
       "tapeHash": "009fa8eb1bff7e641ca1a4eba3623fcbfd84c455568b2623c30e12e79119d6dd",
-      "receiptHash": "5bd19e417b9c241c003091bfd2581b72ede3aa965787a03b4a3d2d858624782e",
+      "receiptHash": "0fd472645719de1dd49432a16cd83f693ab57d3ad983dd4a5f205301ddf45a7b",
       "liquidity": {
         "medianDailyNotionalUSD": 36739297.07870782,
         "minimumUSD": 1000000,
@@ -1633,9 +1634,12 @@
       }
     }
   },
-  "transientRetries": [
-    "1306.T",
-    "BTC",
-    "XIU.TO"
-  ]
+  "transientRetries": [],
+  "replay": {
+    "kind": "sealed-public-source-replay",
+    "sourceCount": 216,
+    "sourceCaptureThrough": "2026-11-29T18:31:21.135Z",
+    "sourceManifestSha256": "49c2fa275119c01086d615ac13e8fa40841ed69ad03a96a9e7802460c4937d5c",
+    "replayedAt": "2026-11-29T19:00:13.331Z"
+  }
 }

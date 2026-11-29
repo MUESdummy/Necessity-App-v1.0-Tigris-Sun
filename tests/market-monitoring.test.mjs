@@ -20,6 +20,9 @@ function measured(id,at=check){
     return {metric:'range-coverage',hits:8,cases:10,jointHits:7,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
 }
 const build=(rows,now=check,prior=null)=>buildMarketFeed({financeCodeHash:publicFinanceCodeHash,checkedOn:new Date(now).toISOString().slice(0,10),options:rows},prior,{now,symbols:Object.keys(rows)});
+test('an archival replay cannot become a new live publication',async()=>{
+    await assert.rejects(buildMarketFeed({replay:{kind:'sealed-public-source-replay'}},null),/archival replay/);
+});
 test('financial refresh retains older evidence with its original observation time and suppresses it from live monitoring',async()=>{
     const first=await build({ETH:measured('ETH'),BTC:measured('BTC')});
     const later=check+12*hour;
@@ -51,6 +54,12 @@ test('the new US listings require a dated Nasdaq corroboration and preserve the 
     const publication=await build({JPM:row});
     assert.deepEqual(publication.feed.markets.JPM.lastMeasured.sourceConfirmation,row.sourceConfirmation);
     assert.equal(currentObservation('JPM',publication.feed,check+12*hour).referenceAt,row.observation.referenceAt);
+    const copy={url:'https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-nasdaq.json',
+        capturedAt:new Date(check-2*day).toISOString(),sha256:'3'.repeat(64)};
+    row.sourceConfirmation={...row.sourceConfirmation,from:'2026-11-12',through:'2026-11-25',publicCopy:copy};
+    await assert.rejects(build({JPM:row}),/Invalid or stale source observation/);
+    copy.capturedAt=new Date(check-2*day+1).toISOString();
+    assert.equal((await build({JPM:row})).feed.markets.JPM.lastMeasured.sourceConfirmation.publicCopy.capturedAt,copy.capturedAt);
     row.sourceConfirmation.maxDifferenceUsd=.02;
     await assert.rejects(build({JPM:row}),/Invalid or stale source observation/);
 });

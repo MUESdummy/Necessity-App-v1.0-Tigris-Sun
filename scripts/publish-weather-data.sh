@@ -13,7 +13,7 @@ if [[ -n "$prior" ]]; then
     git fetch --quiet --depth=1 origin "$ref"
     parent=(-p "$(git rev-parse FETCH_HEAD)")
     git read-tree 'FETCH_HEAD^{tree}'
-    for file in forecasts.json market-status.json; do
+    for file in forecasts.json market-status.json market-nasdaq.json; do
         if git cat-file -e "FETCH_HEAD:$file" 2>/dev/null; then
             git show "FETCH_HEAD:$file" > "$work/previous-$file"
         fi
@@ -25,6 +25,13 @@ if node scripts/refresh-weather-feed.mjs "$work/previous-forecasts.json" "$work/
     verified+=(forecasts.json)
 else
     echo '::warning::Weather retrieval failed; the existing publication remains in place.'
+    failed=1
+fi
+if node scripts/refresh-nasdaq-quotes.mjs "$work/previous-market-nasdaq.json" "$work/market-nasdaq.json"; then
+    verified+=(market-nasdaq.json)
+    export NECESSITY_PUBLIC_NASDAQ_RECEIPT="$work/market-nasdaq.json"
+else
+    echo '::warning::Nasdaq source receipt preparation failed; keeping its prior publication.'
     failed=1
 fi
 if (node scripts/build-option-accuracy.mjs "$work/market-replay.json" &&
