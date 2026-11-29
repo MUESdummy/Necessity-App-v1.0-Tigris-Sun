@@ -85,6 +85,13 @@
       "when": 1795924800001,
       "tag": "0011_copper_notice_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795975426563,
+      "tag": "0012_deletion_link_lookup",
+      "breakpoints": true
     }
   ]
 }

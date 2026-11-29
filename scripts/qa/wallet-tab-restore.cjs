@@ -22,7 +22,7 @@ async function exercise(browser, bundle, css, scenario) {
     const job = { id: quote.id, instrument: quote.instrument, status: 'researching', delivery: 'wallet',
         startedAt: now, maturesAt: quote.maturesAt, releasedAt: null, reason: null, completedChecks: 0,
         activeResearchMs: 0, minimumResearchMs: 600_000 };
-    const fresh = { email: 'first@example.test', enrolled: true, granted: 2, available: 2, held: 0,
+    const fresh = { email: 'first@example.test', enrolled: true, mailReady: scenario==='emailOutage', granted: 2, available: 2, held: 0,
         consumed: 0, returned: 0, returnedBeforeIssue: 0, jobs: [], forecasts: [] };
     const existing = { ...job, id: '13e20384-38ba-4a8f-8caa-5b9aacbf0ea0', instrument: 'BTC' };
     const initial = scenario === 'lostResponse' ? { ...fresh, held: 1, available: 1, jobs: [existing] } : fresh;
@@ -78,6 +78,11 @@ async function exercise(browser, bundle, css, scenario) {
             attempts.push(input);
             if (restoringSession) await releaseConfirmation.promise;
             if (scenario === 'retry' && attempts.length === 1) return reply({ error: 'Reservation not committed. Please retry.' }, 503);
+            if(scenario==='emailOutage'&&input.delivery==='email'){
+                wallet={...wallet,mailReady:false};
+                return reply({error:'Email delivery is unavailable. No copper was locked.'},503);
+            }
+            assert.equal(committed,false,'A request may reserve copper only once');
             committed = true;
             wallet = confirmed;
             return scenario === 'lostResponse' ? route.abort('failed') : reply(wallet);
@@ -175,6 +180,9 @@ async function exercise(browser, bundle, css, scenario) {
         assert.equal(attempts.length, 0, 'Cancelling must not submit a reservation');
 
         await paidAction.click();
+        if(scenario==='emailOutage'){
+            await dialog.getByRole('radio',{name:'Apply my wallet email preferences'}).check();
+        }
         await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
         if (restoringSession) {
             await expect.poll(() => attempts.length).toBe(1);
@@ -193,8 +201,15 @@ async function exercise(browser, bundle, css, scenario) {
             const staleRead = page.waitForEvent('requestfinished', req => req === staleRequest);
             releaseRestore.resolve();
             await staleRead;
-        } else if (scenario === 'retry') {
-            await expect(page.getByRole('alert')).toContainText('Reservation not committed');
+        } else if (scenario === 'retry'||scenario==='emailOutage') {
+            await expect(dialog.getByRole('alert')).toContainText(scenario==='emailOutage'?'Email delivery is unavailable':'Reservation not committed');
+            if(scenario==='emailOutage'){
+                await expect(dialog.getByRole('radio',{name:'Apply my wallet email preferences'})).toHaveCount(0);
+                await expect(dialog).toContainText('Updates will appear in your wallet.');
+                assert.equal(committed,false);
+                assert.equal(wallet.available,initial.available);
+                assert.equal(wallet.held,initial.held);
+            }
             await expect.poll(() => recoveryReads).toBe(1);
             await expect(notice).toHaveCount(0);
             await expect(dialog).toContainText('from '+initial.available+' to '+confirmed.available);
@@ -235,7 +250,10 @@ async function exercise(browser, bundle, css, scenario) {
         }
         assert.ok(committed);
         const confirm = { action: 'confirm', id: quote.id, accepted: true, delivery: 'wallet', policyVersion: quote.policyVersion };
-        assert.deepEqual(attempts, scenario === 'retry' ? [confirm, confirm] : [confirm]);
+        const expectedAttempts = scenario==='emailOutage'
+            ? [{...confirm,delivery:'email'},confirm]
+            : scenario==='retry' ? [confirm, confirm] : [confirm];
+        assert.deepEqual(attempts, expectedAttempts);
         assert.deepEqual(pageErrors, []);
     } finally {
         releaseLateQuote.resolve();
@@ -251,7 +269,7 @@ async function main() {
     const {js, css} = await buildWorkspaceFixture(root, source);
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true });
     try {
-        for (const scenario of ['accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
+        for (const scenario of ['emailOutage', 'accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
             await exercise(browser, js, css, scenario);
             console.log('Passed copper reservation scenario '+scenario);
         }

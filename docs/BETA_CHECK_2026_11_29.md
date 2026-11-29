@@ -63,7 +63,7 @@ Run `node scripts/qa/check-400-accounts.mjs` for the varied journeys and `node s
 
 ### Mobile and data checks
 
-Chromium exercised account sign-in, switching, deletion and replay against the app’s real HTTPS handlers with captured email. The copper suite passed ten reservation scenarios, including Back during a pending check, repeated confirmation, a lost response, and an expired quote. At 320 × 568 the first copper action and the dialog controls fit on screen. Guest and signed-in flows passed at 320, 375 and 1280 pixels, including two tabs sharing a session. All ten Explore branches displayed their prediction window before submission.
+Chromium exercised account sign-in, switching, deletion and replay against the app’s real HTTPS handlers with captured email. The copper suite passed eleven reservation scenarios, including Back during a pending check, repeated confirmation, a lost response, an expired quote, and wallet-only retry when mail became unavailable. The retry held exactly one copper. At 320 × 568 the first copper action and the dialog controls fit on screen. Guest and signed-in flows passed at 320, 375 and 1280 pixels, including two tabs sharing a session. All ten Explore branches displayed their prediction window before submission.
 
 All 12 published city records passed their integrity and timestamp checks. For Riyadh, both the live sources and the archived fallback produced seven dates from 30 November through 6 December. A later feed revision changed one model’s first-day high from 27.5 °C to 26.9 °C. Preserving the source timestamp matters when comparing results. Publicly reported comparison data matched the repository copies byte for byte.
 

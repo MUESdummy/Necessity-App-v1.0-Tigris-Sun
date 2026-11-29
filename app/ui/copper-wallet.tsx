@@ -71,6 +71,10 @@ function CopperDialog({title,children,actions}:{title:string;children:ReactNode;
 
 export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,error=''}:{quote:DemoQuote|null;instrument:Market;wallet:DemoWallet;onConfirm:(mode:Delivery)=>void;onReset:()=>void;busy:boolean;error?:string|Error}){
     const [mode,setMode]=useState<Delivery>('wallet');
+    const delivery=wallet.mailReady?mode:'wallet';
+    useEffect(()=>{
+        if(!wallet.mailReady)setMode('wallet');
+    },[wallet.mailReady]);
     const expired=!!q&&Date.now()>=q.expiresAt;
     const hasJointCheck=!!q&&Number.isInteger(q.cases)&&q.cases>0&&Number.isInteger(q.jointHits)&&q.jointHits>=0&&q.jointHits<=q.cases;
     const eligible=q?.eligible&&hasJointCheck&&100*q.jointHits>=70*q.cases;
@@ -78,7 +82,7 @@ export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,er
     const canConfirm=q&&eligible&&!expired&&wallet.available>0&&!busy;
     return <CopperDialog title={'Reserve 1 copper for '+MARKETS[symbol]+'?'} actions={<>
         <Button type="button" variant="outline" disabled={busy} onClick={onReset}>Back</Button>
-        <Button type="button" disabled={!canConfirm} onClick={()=>{if(canConfirm&&Date.now()<q.expiresAt)onConfirm(mode);}}>{busy?'Reserving…':'Confirm'}</Button>
+        <Button type="button" disabled={!canConfirm} onClick={()=>{if(canConfirm&&Date.now()<q.expiresAt)onConfirm(delivery);}}>{busy?'Reserving…':'Confirm'}</Button>
     </>}>
         <p><strong>{symbol} · {horizonLabel(symbol)}</strong></p>
         {!q&&!error&&<p role="status">Checking this market and its closing date. Your copper stays available until you confirm.</p>}
@@ -95,6 +99,7 @@ export function QuoteReview({quote:q,instrument,wallet,onConfirm,onReset,busy,er
                     <label><input type="radio" name="delivery" value="wallet" checked={mode==='wallet'} onChange={()=>setMode('wallet')}/> Wallet only</label>
                     <label><input type="radio" name="delivery" value="email" checked={mode==='email'} onChange={()=>setMode('email')}/> Apply my wallet email preferences</label>
                 </fieldset>}
+                {!wallet.mailReady&&<p className="muted-note">Updates will appear in your wallet. Email delivery is currently unavailable.</p>}
                 {wallet.mailReady&&mode==='email'&&<details className="research-detail"><summary>Review my email preferences</summary><NotificationPreferences mailReady={wallet.mailReady}/></details>}
              </>}
             <details className="research-detail"><summary>Historical eligibility check</summary>

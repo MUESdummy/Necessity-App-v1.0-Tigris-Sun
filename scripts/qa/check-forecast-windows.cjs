@@ -46,7 +46,9 @@ async function main(){
             await page.locator('#'+id).selectOption(value);
             const time=page.locator('time[datetime="'+expected+'"]');
             await expect(time).toBeVisible();
-            await expect(time).toContainText(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/);
+            const zone=branch==='weather'?'Australia/Sydney':field==='markets'&&branch!=='commodities'?'Asia/Riyadh':'UTC';
+            const weekday=new Intl.DateTimeFormat('en-GB',{weekday:'long',timeZone:zone}).format(new Date(expected));
+            await expect(time).toContainText(weekday);
             await expect(time).toHaveCSS('color','rgb(255, 173, 101)');
             const rect=await time.boundingBox();
             assert.ok(rect.x>=0&&rect.x+rect.width<=376);

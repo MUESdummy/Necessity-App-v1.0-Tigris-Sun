@@ -1,0 +1,1 @@
+CREATE INDEX `deletion_link_hash_expiry` ON `deletion_challenges` (`code_hash`,`expires_at`) WHERE "deletion_challenges"."challenge_id" = 'link-v1';
