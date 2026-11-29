@@ -7,6 +7,13 @@ on:
     branches: [main]
     paths:
       - .github/workflows/weather-data.yml
+      - scripts/publish-weather-data.sh
+      - scripts/refresh-weather-feed.mjs
+      - scripts/refresh-market-status.mjs
+      - scripts/refresh-nasdaq-quotes.mjs
+      - scripts/build-option-accuracy.mjs
+      - lib/core/nasdaq-close-check.ts
+      - lib/server/nasdaq-transport.ts
 
 permissions: {}
 

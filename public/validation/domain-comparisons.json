@@ -5,7 +5,7 @@
     "source": "/validation/market-accuracy-2026-11-29-expanded.json",
     "scored": 35,
     "offered": 75,
-    "lowerPointErrorThanMatched": 16,
+    "lowerPointErrorThanMatched": 17,
     "lowerPointErrorThanUnchanged": 3,
     "lowerPointErrorThanBoth": 2
   },

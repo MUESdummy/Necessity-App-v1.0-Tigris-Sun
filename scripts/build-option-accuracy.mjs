@@ -9,6 +9,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = resolve(process.argv[2] ?? root+'public/validation/market-accuracy-'+new Date().toISOString().slice(0,10)+'.json');
+// During a scheduled refresh the new archival copy does not exist on the public
+// branch yet. Give only the exact, public copy URL the bytes awaiting publication.
+// Every live request and every validation step still runs in the normal adapter.
+if(process.env.NECESSITY_PUBLIC_NASDAQ_RECEIPT){
+    const copy=readFileSync(process.env.NECESSITY_PUBLIC_NASDAQ_RECEIPT);
+    if(copy.length>500000)throw Error('Nasdaq publication exceeds the size limit.');
+    const publicCopy='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-nasdaq.json';
+    const upstream=globalThis.fetch.bind(globalThis);
+    globalThis.fetch=(input,options)=>{
+        const url=input instanceof Request?input.url:String(input);
+        if(url===publicCopy&&(options?.method??(input instanceof Request?input.method:'GET'))==='GET'){
+            options?.signal?.throwIfAborted();
+            return Promise.resolve(new Response(copy,{headers:{'Content-Type':'application/json'}}));
+        }
+        return upstream(input,options);
+    };
+}
+
 const day = time => new Date(time).toISOString().slice(0,10);
 const database = new DatabaseSync(':memory:');
 database.exec('CREATE TABLE feed_cache(key TEXT PRIMARY KEY, payload TEXT, fetched_at INTEGER NOT NULL, lease_until INTEGER NOT NULL)');
@@ -55,7 +73,7 @@ function codeHash(files) {
 const financeFiles=[
     'lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts','lib/core/nasdaq-close-check.ts','lib/core/demo-policy.ts',
     'lib/core/analysis.ts','lib/core/transmission.ts','lib/core/ent-bundle.ts','lib/core/context-feeds.ts','lib/core/market-context.ts',
-    'lib/server/market-context.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
+    'lib/server/market-context.ts','lib/server/nasdaq-transport.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
     'lib/core/ent-forecast.ts','lib/core/forecast-evidence.ts','lib/core/forecast-markets.ts','lib/core/market-sources.ts',
     'lib/core/price-tape.ts','lib/core/us-equity-tape.ts','lib/core/hk-market-history.ts','lib/core/us-sessions.ts','lib/core/listing-sessions.ts','lib/core/listing-closures.json','lib/core/liquidity.ts',
     'lib/core/forecast-outcome.ts','lib/core/predictions.ts','lib/core/token-policy.ts','lib/core/trial.ts','lib/core/gpr.ts','lib/core/eu-survey.ts','lib/server/ent-data.ts','lib/server/ent-trial.ts'

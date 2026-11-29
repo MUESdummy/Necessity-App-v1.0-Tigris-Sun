@@ -43,6 +43,12 @@ export function validMeasurement(id:Market,m:MarketMeasurement,at:number){
             const cross=m.sourceConfirmation,last=o.referenceAt-DAY;
             if(!cross||cross.source!=='Nasdaq'||cross.url!==nasdaqHistoryUrl(id,last)||cross.sessions!==10||
                 !Number.isFinite(cross.maxDifferenceUsd)||cross.maxDifferenceUsd<0||cross.maxDifferenceUsd>.01)return false;
+            if(cross.publicCopy){
+                const copy=cross.publicCopy,captured=Date.parse(copy.capturedAt);
+                if(copy.url!=='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-nasdaq.json'||
+                    !hash(copy.sha256)||!Number.isFinite(captured)||new Date(captured).toISOString()!==copy.capturedAt||
+                    captured<Date.parse(cross.through)+DAY||captured>o.checkedAt||o.checkedAt-captured>2*DAY)return false;
+            }
             const through=Date.parse(cross.through);
             if((through!==last&&through!==shiftListingSession('US',last,-1))||
                 Date.parse(cross.from)!==shiftListingSession('US',through,-9))return false;

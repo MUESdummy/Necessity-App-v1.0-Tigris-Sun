@@ -20,6 +20,9 @@ function measured(id,at=check){
     return {metric:'range-coverage',hits:8,cases:10,jointHits:7,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
 }
 const build=(rows,now=check,prior=null)=>buildMarketFeed({financeCodeHash:publicFinanceCodeHash,checkedOn:new Date(now).toISOString().slice(0,10),options:rows},prior,{now,symbols:Object.keys(rows)});
+test('an archival replay cannot become a new live publication',async()=>{
+    await assert.rejects(buildMarketFeed({replay:{kind:'sealed-public-source-replay'}},null),/archival replay/);
+});
 test('financial refresh retains older evidence with its original observation time and suppresses it from live monitoring',async()=>{
     const first=await build({ETH:measured('ETH'),BTC:measured('BTC')});
     const later=check+12*hour;

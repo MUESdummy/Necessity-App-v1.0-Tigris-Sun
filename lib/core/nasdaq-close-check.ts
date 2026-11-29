@@ -7,17 +7,17 @@ export const checkedUSListings={
     XLP:{exchange:'PCX',category:'etf'}, XLV:{exchange:'PCX',category:'etf'},
     IEF:{exchange:'NGM',category:'etf'}, JPM:{exchange:'NYQ',category:'stocks'},
 } as const;
-type CheckedSymbol=keyof typeof checkedUSListings;
-export const isCheckedUSListing=(symbol:string):symbol is CheckedSymbol=>Object.hasOwn(checkedUSListings,symbol);
+export type CheckedUSSymbol=keyof typeof checkedUSListings;
+export const isCheckedUSListing=(symbol:string):symbol is CheckedUSSymbol=>Object.hasOwn(checkedUSListings,symbol);
 const iso=(at:number)=>new Date(at).toISOString().slice(0,10);
 const sessions=10;
-export type PriceCrossCheck={source:'Nasdaq';url:string;from:string;through:string;sessions:number;maxDifferenceUsd:number};
+export type PriceCrossCheck={source:'Nasdaq';url:string;from:string;through:string;sessions:number;maxDifferenceUsd:number;publicCopy?:{url:string;capturedAt:string;sha256:string}};
 export class NasdaqHistoryError extends Error {
     constructor(){super('Nasdaq could not corroborate the recent daily closing prices. No forecast was issued for this listing.');}
 }
 type Row={date?:unknown;close?:unknown};
 type Report={status?:{rCode?:unknown};data?:{symbol?:unknown;totalRecords?:unknown;tradesTable?:{headers?:{close?:unknown};rows?:Row[]}}};
-export function nasdaqHistoryUrl(symbol:CheckedSymbol,last:number) {
+export function nasdaqHistoryUrl(symbol:CheckedUSSymbol,last:number) {
     const from=shiftListingSession('US',last,-sessions-1);
     const params=new URLSearchParams({assetclass:checkedUSListings[symbol].category,fromdate:iso(from),todate:iso(last+DAY),limit:'40'});
     return 'https://api.nasdaq.com/api/quote/'+symbol+'/historical?'+params;
@@ -25,7 +25,7 @@ export function nasdaqHistoryUrl(symbol:CheckedSymbol,last:number) {
 
 /** Check the most recent ten consecutive common, unadjusted closes to the nearest cent.
  * Some Nasdaq files arrive one completed US session later than the primary tape. */
-export function checkNasdaqCloses(symbol:CheckedSymbol,last:number,primary:Map<number,MarketDay>,raw:unknown):PriceCrossCheck {
+export function checkNasdaqCloses(symbol:CheckedUSSymbol,last:number,primary:Map<number,MarketDay>,raw:unknown):PriceCrossCheck {
     const report=raw as Report|null,table=report?.data?.tradesTable,rows=table?.rows;
     if(report?.status?.rCode!==200||report.data?.symbol!==symbol||table?.headers?.close!=='Close/Last'||
         !Array.isArray(rows)||rows.length!==Number(report.data.totalRecords)||rows.length<sessions||rows.length>40)throw new NasdaqHistoryError();
