@@ -1,3 +1,5 @@
+import {pairedErrors} from './paired-errors.ts';
+
 export type EventDomain = 'politics' | 'geophysics';
 
 export const eventTargets = {
@@ -38,16 +40,24 @@ export function eventEstimate(counts: readonly number[]) {
         const weeks=Array.from({length:4},(_,k)=>sum(end-(k+1)*7,end-k*7));
         const consistent=weeks.filter(x=>Math.sign(x-baseline)===Math.sign(recent-baseline)).length>=3;
         const active=consistent && strength>threshold;
-        return {baseline,recent,strength,threshold,active,candidate:active?(recent+baseline)/2:baseline};
+        const ungated=(recent+baseline)/2;
+        return {baseline,recent,strength,threshold,active,ungated,candidate:active?ungated:baseline};
     }
     type Trial = ReturnType<typeof forecast> & {end:number;targetEnd:number;actual:number;selectedError?:number};
     const trials:Trial[]=[];
-    const evaluation:{absolute:number;baseline:number;candidate:number;previous:number;inside:boolean}[]=[];
+    const evaluation:{absolute:number;baseline:number;candidate:number;ungated:number;previous:number;inside:boolean}[]=[];
     const select=(x:ReturnType<typeof forecast>,prior:Trial[])=>{
         const scored=prior.slice(-SELECTION);
-        const useCandidate=scored.length===SELECTION &&
-            mean(scored.map(t=>Math.abs(t.actual-t.candidate))) < mean(scored.map(t=>Math.abs(t.actual-t.baseline)));
-        return {point:useCandidate?x.candidate:x.baseline,useCandidate};
+        const methods=['baseline','ungated','candidate'] as const;
+        let selectedMethod:typeof methods[number]='baseline';
+        if(scored.length===SELECTION){
+            let lowest=Infinity;
+            for(const method of methods){
+                const error=mean(scored.map(t=>Math.abs(t.actual-t[method])));
+                if(error<lowest){lowest=error;selectedMethod=method;}
+            }
+        }
+        return {point:x[selectedMethod],selectedMethod,useCandidate:selectedMethod==='candidate'};
     };
     function interval(point:number,prior:Trial[]) {
         const residuals=prior.filter(t=>t.selectedError!==undefined).slice(-CALIBRATION).map(t=>t.selectedError!);
@@ -63,17 +73,18 @@ export function eventEstimate(counts: readonly number[]) {
             trial.selectedError=actual-point;
             const range=interval(point,past);
             if(range)evaluation.push({absolute:Math.abs(actual-point),baseline:Math.abs(actual-feature.baseline),
-                candidate:Math.abs(actual-feature.candidate),previous:Math.abs(actual-sum(end-7,end)),inside:actual>=range.lower&&actual<=range.upper});
+                candidate:Math.abs(actual-feature.candidate),ungated:Math.abs(actual-feature.ungated),previous:Math.abs(actual-sum(end-7,end)),inside:actual>=range.lower&&actual<=range.upper});
         }
         trials.push(trial);
     }
     const evaluated=evaluation.slice(-TEST), end=counts.length, features=forecast(end);
-    const {point,useCandidate}=select(features,trials), range=interval(point,trials);
+    const {point,useCandidate,selectedMethod}=select(features,trials), range=interval(point,trials);
     if(evaluated.length!==TEST || !range)throw new Error('Insufficient resolved history.');
     return {estimate:point,observed:prefix[end],lastWeek:sum(end-7,end),...range,cases:TEST,
         mae:mean(evaluated.map(t=>t.absolute)),previousWeekMae:mean(evaluated.map(t=>t.previous)),
         baselineMae:mean(evaluated.map(t=>t.baseline)),candidateMae:mean(evaluated.map(t=>t.candidate)),
-        hits:evaluated.filter(t=>t.inside).length,useCandidate,...features};
+        ungatedMae:mean(evaluated.map(t=>t.ungated)),thresholdComparison:pairedErrors(evaluated.map(t=>t.ungated-t.candidate),13),
+        hits:evaluated.filter(t=>t.inside).length,selectedMethod,useCandidate,...features};
 }
 
 export type EventResult = ReturnType<typeof eventEstimate> & {

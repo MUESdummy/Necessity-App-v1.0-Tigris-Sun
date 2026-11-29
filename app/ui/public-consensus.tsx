@@ -15,7 +15,7 @@ export function ConsensusComparison({value}:{value?:PublicConsensus}){
             {value.ent?<>
                 <p>The ENT structural forecast is <strong>{rate(value.ent.estimate)}%</strong>, {gap(value.ent.differencePoints)}.</p>
                 {value.ent.issuedMethod==='structural'?<p>eNecessity used this ENT estimate for the issued outlook.</p>:
-                    <p>The app issued <strong>{rate(value.estimate)}%</strong>, {gap(value.differencePoints)}. It selected {value.ent.issuedMethod==='local'?'a model based on the country’s own inflation history':'the most recent annual inflation rate'} based on earlier forecast errors.</p>}
+                    <p>The app issued <strong>{rate(value.estimate)}%</strong>, {gap(value.differencePoints)}. It selected {value.ent.issuedMethod==='local'?'a model based on the country’s own inflation history':value.ent.issuedMethod==='signals'?'a comparison of the measured economic signals':'the most recent annual inflation rate'} based on earlier forecast errors.</p>}
             </>:<p>The issued app estimate was <strong>{rate(value.estimate)}%</strong>, {gap(value.differencePoints)}. This comparison did not record a separate ENT estimate.</p>}
             <p>{value.explanation}</p>
         </>:value?<><p>{value.reason}</p>{value.status==='unavailable'&&value.context&&<p>{value.context.text}</p>}</>:<p>No public comparison was saved when this forecast was issued.</p>}

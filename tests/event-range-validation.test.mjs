@@ -27,3 +27,13 @@ test('a long clean history can detect a persistent shift without treating isolat
     one[one.length-1]=57;
     assert.equal(eventEstimate(one).active,false);
 });
+
+test('matched-input comparisons use the same 52 weeks and reconcile with published error totals',()=>{
+    for(const row of Object.values(snapshot.options)){
+        const paired=row.thresholdComparison;
+        assert.equal(paired.cases,52);assert.equal(paired.blockSize,13);
+        assert.equal(paired.wins+paired.ties+paired.losses,52);
+        assert.ok(Math.abs(paired.meanGain-(row.ungatedError-row.thresholdError))<1e-10);
+        assert.ok(paired.omitBlockMin<=paired.meanGain && paired.omitBlockMax>=paired.meanGain);
+    }
+});

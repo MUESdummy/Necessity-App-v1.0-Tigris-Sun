@@ -39,7 +39,7 @@ async function start(v){assert.equal(await preview(v),null);assert.ok(v.jar.size
 async function signIn(v,{wrong=false,savePreview=false}={}) {
     expect(await call(v,'auth/email',{body:{action:'request',email:v.email,savePreview},mail:true}),200);
     const code=v.inbox;assert.ok(code);delete v.inbox;
-    if(wrong)expect(await call(v,'auth/email',{body:{action:'verify',email:v.email,savePreview,code:code==='00000000'?'00000001':'00000000'}}),400);
+    if(wrong)expect(await call(v,'auth/email',{body:{action:'verify',email:v.email,savePreview,code:code==='A2345'?'B2345':'A2345'}}),400);
     expect(await call(v,'auth/email',{body:{action:'verify',email:v.email,savePreview,code}}),200);
     assert.equal(expect(await call(v,'demo'),200).email,v.email);
 }

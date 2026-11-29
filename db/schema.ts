@@ -86,6 +86,14 @@ export const demoAccounts = sqliteTable('demo_accounts', {
     userId:text('user_id').primaryKey().references(()=>accounts.userId,{onDelete:'cascade'}),
     email:text('email').notNull().unique(), policy:text('policy').notNull(), createdAt:integer('created_at').notNull(),
 });
+// The wallet's unique email column stores a keyed lookup tag after migration.
+export const privateEmailContacts = sqliteTable('private_email_contacts', {
+    userId:text('user_id').primaryKey().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
+    ciphertext:text('ciphertext').notNull(),
+});
+export const emailPrivacyKeys = sqliteTable('email_privacy_keys', {
+    name:text('name').primaryKey(), verifier:text('verifier').notNull(),
+});
 export const demoQuotes = sqliteTable('demo_quotes', {
     userId:text('user_id').primaryKey().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
     id:text('id').notNull().unique(), instrument:text('instrument').notNull(), maturesAt:integer('matures_at').notNull(),
@@ -150,3 +158,16 @@ export const demoResearchMail = sqliteTable('demo_research_mail', {
     availableAt:integer('available_at').notNull(), sentAt:integer('sent_at'), leaseUntil:integer('lease_until').notNull().default(0),
     attempts:integer('attempts').notNull().default(0),
 },t=>[index('demo_research_mail_due').on(t.sentAt,t.availableAt)]);
+
+export const copperMailPreferences = sqliteTable('copper_mail_preferences', {
+    userId:text('user_id').primaryKey().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
+    ready:integer('ready').notNull().default(0), result:integer('result').notNull().default(0),
+    refund:integer('refund').notNull().default(0), weekly:integer('weekly').notNull().default(0),
+    weeklySince:integer('weekly_since').notNull().default(0), legacy:integer('legacy').notNull().default(1),
+});
+export const copperJobMail = sqliteTable('copper_job_mail', {
+    id:text('id').primaryKey(), jobId:text('job_id').notNull().references(()=>demoResearchJobs.id,{onDelete:'cascade'}),
+    kind:text('kind').notNull(), reportAt:integer('report_at').notNull(), checks:integer('checks').notNull(),
+    activeMs:integer('active_ms').notNull(), jobState:text('job_state').notNull(), availableAt:integer('available_at').notNull(), expiresAt:integer('expires_at'),
+    sentAt:integer('sent_at'), leaseUntil:integer('lease_until').notNull().default(0), attempts:integer('attempts').notNull().default(0),
+},t=>[index('copper_job_mail_due').on(t.sentAt,t.availableAt),check('copper_job_mail_kind',sql`${t.kind} IN ('release','weekly')`)]);

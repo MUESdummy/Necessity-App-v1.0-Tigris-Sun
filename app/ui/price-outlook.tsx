@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 import type {PublicConsensus} from '@/lib/core/public-consensus';
 import {ConsensusComparison} from './public-consensus';
+import {PlainReading} from './plain-reading';
 
 type Coverage = {hits:number; count:number; low:number; high:number; recent?: {hits:number; count:number}};
 type PriceOutlookProps = {
@@ -19,9 +20,11 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
     const heading=useId();
     return <>
         <section className="price-outlook" aria-labelledby={heading}>
-            <p className="price-outlook-period">{period}</p>
-            <h3 id={heading}><strong>{range}</strong>{unit&&<span> {unit}</span>}</h3>
-            <p>{reading}</p>
+            <PlainReading>
+                <p>{reading}</p>
+                <p className="price-outlook-period">{period}</p>
+                <h3 id={heading}><strong>{range}</strong>{unit&&<span> {unit}</span>}</h3>
+            </PlainReading>
             {coverage&&<div className="price-outlook-confidence">
                 <h4>How reliable is this range?</h4>
                 <p><strong>Under similar market conditions, about {coverage.low}% to {coverage.high}% of {outcome==='monthly average'?'monthly averages':'closing prices'} could land inside their forecast range.</strong></p>

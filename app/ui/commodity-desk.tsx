@@ -1,4 +1,5 @@
 'use client';
+import {ForecastErrorMessage} from './forecast-error-message';
 import {useEffect,useState,useRef} from 'react';
 import {readForecastResponse} from './forecast-response';
 import {Button} from '@/components/ui/button';
@@ -20,28 +21,28 @@ export type CommodityReport=CommodityEstimate&Provenance&WithConsensus&{publishe
 type Option={id:Commodity;hits:number;count:number;referenceMonth:string};
 export function CommodityDesk(){
     const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
-    const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
+    const [catalogError,setCatalogError]=useState(''),[forecastError,setForecastError]=useState<Error|null>(null);
+    const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
     const [catalogSource,setCatalogSource]=useState<Provenance|null>(null);
     const running=useRef<AbortController|null>(null);
     useEffect(()=>{
         const ctrl=new AbortController();
-        setLoading(true);setError('');
         fetch('/api/commodities',{signal:ctrl.signal}).then(async r=>{
             const data=await readForecastResponse<Partial<Provenance>&{options?:Option[]}>(r,'The price history is temporarily unavailable. Please try again.');
             if(!Array.isArray(data.options))throw new Error('The price history is temporarily unavailable. Please try again.');
             if(!ctrl.signal.aborted){setOptions(data.options);setCatalogSource(data as Provenance);}
-        }).catch(e=>{if(!ctrl.signal.aborted)setError(e.message);}).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
+        }).catch(e=>{if(!ctrl.signal.aborted)setCatalogError(e.message);}).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
         return ()=>{ctrl.abort();running.current?.abort();};
     },[attempt]);
     async function run(){
         if(!id||busy)return;
-        const ctrl=new AbortController();running.current=ctrl;setBusy(true);setError('');setResult(null);
+        const ctrl=new AbortController();running.current=ctrl;setBusy(true);setForecastError(null);setResult(null);
         try{
             const response=await fetch('/api/commodities?target='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctrl.signal});
             const data=await readForecastResponse<CommodityReport>(response,'The forecast could not be loaded. Please try again.');
             if(data.id!==id)throw new Error('The forecast did not match your selection. Please try again.');
             if(!ctrl.signal.aborted)setResult(data);
-        }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:'Could not complete the forecast.');}
+        }catch(e){if(!ctrl.signal.aborted)setForecastError(e instanceof Error?e:new Error('Could not complete the forecast.'));}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
     const picked=id?commodityTargets[id]:null;
@@ -50,7 +51,7 @@ export function CommodityDesk(){
     return <section className="trial-result">
         <h2>Monthly commodity prices</h2><p>Choose a commodity to estimate its average price over the next full month.</p>
         <label className="field-label" htmlFor="commodity-target">Commodity</label>
-        <select id="commodity-target" value={id} disabled={busy} onChange={e=>{select(e.target.value as Commodity|'');setResult(null);}}>
+        <select id="commodity-target" value={id} disabled={busy} onChange={e=>{select(e.target.value as Commodity|'');setResult(null);setForecastError(null);}}>
             <option value="">Choose a commodity</option>{commodityIds.map(k=><option value={k} key={k}>{commodityTargets[k].label}</option>)}
         </select>
         {picked&&<details className="research-detail"><summary>Price history and source</summary>
@@ -61,7 +62,8 @@ export function CommodityDesk(){
         {selectedOption&&<p className="muted-note">Latest monthly price: {monthName(selectedOption.referenceMonth)}.{provenance?.sourceMode==='archived-publication'?' Using an archived World Bank publication.':''}</p>}
         <Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price'}</Button>
         <span className="sr-only" role="status">{busy?'Preparing the forecast.':result?'Forecast ready for '+commodityTargets[result.id].label+'.':''}</span>
-        {error&&<p role="alert" className="error">{error} <button className="text-action" onClick={()=>reload(n=>n+1)}>Refresh histories</button></p>}
+        {catalogError&&<p role="alert" className="error">{catalogError} <button className="text-action" onClick={()=>{setLoading(true);setCatalogError('');reload(n=>n+1);}}>Refresh histories</button></p>}
+        {forecastError&&<ForecastErrorMessage error={forecastError}/>}
         {result&&picked&&<CommodityOutcome result={result}/>}
     </section>;
 }
@@ -174,6 +176,7 @@ export function CommodityOutcome({result}:{result:CommodityReport}) {
     const priceUnit=published?.unit??picked.unit;
     const unit=unitNames[priceUnit]??priceUnit;
     const band=published??result;
+    const movement=usd(band.estimate)===usd(result.reference)?'about the same as':band.estimate>result.reference?'above':'below';
     const history=trackRecord(result.rangeHits,result.count);
     const record=published?.historicalCoverage;
     const coverage=record?{low:record.lowPercent,high:record.highPercent,hits:record.hits,count:record.count,recent:record.recent}
@@ -186,7 +189,7 @@ export function CommodityOutcome({result}:{result:CommodityReport}) {
     return <>
         <PriceOutlook period={(published?.label??picked.label)+' · '+monthPeriod(period)}
             range={usd(band.lower)+' to '+usd(band.upper)} unit={unit}
-            reading={<>eNecessity’s best estimate for the monthly average is <strong>{usd(band.estimate)}</strong>. A single day’s price can go higher or lower.</>}
+            reading={<>{published?.label??picked.label} could average <strong>{usd(band.estimate)} {unit}</strong>, {movement} the {monthName(result.referenceMonth)} average of {usd(result.reference)}. A single day’s price can go higher or lower.</>}
             outcome="monthly average" publicConsensus={result.publicConsensus} coverage={coverage} comparison={comparison}/>
         <CopperScope gold={result.id==='gold'}/>
         <ResultExplanation explanation={commodityExplanation(result)}><EntReadings result={result}/></ResultExplanation>

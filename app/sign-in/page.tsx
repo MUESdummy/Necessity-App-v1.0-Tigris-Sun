@@ -1,42 +1,90 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { api } from '../ui/settings';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { api, applyTheme } from '../ui/settings';
 import { Brand } from '../ui/brand';
 import { Button } from '@/components/ui/button';
+import styles from './sign-in.module.css';
 
-export default function SignIn(){
-    const [email,setEmail]=useState(''),[code,setCode]=useState(''),[sent,setSent]=useState(false);
-    const [busy,setBusy]=useState(false),[error,setError]=useState(''),[enabled,setEnabled]=useState<boolean|null>(null);
-    const [returnPath,setReturnPath]=useState('/');
-    const [canSave,setCanSave]=useState(false),[savePreview,setSavePreview]=useState(false),[guestCopy,setGuestCopy]=useState<unknown>(null);
-    useEffect(()=>{let active=true;
-        if(new URLSearchParams(window.location.search).get('view')==='previous')setReturnPath('/?view=previous');
-        api('/api/auth/email').then(d=>{if(active)setEnabled(d.configured===true);})
-        .catch(()=>{if(active)setError('Sign-in availability could not be checked.');});
-        api('/api/demo/preview').then(d=>{if(active)setCanSave(!!d.preview);}).catch(()=>{});return()=>{active=false;};},[]);
-    async function submit(e:React.FormEvent){
-        e.preventDefault();if(busy)return;setError('');setBusy(true);
-        try{
-            const response=await api('/api/auth/email',{action:sent?'verify':'request',email,code,savePreview});
-            if(sent&&response.guestCopy)setGuestCopy(response.guestCopy);
-            else if(sent)window.location.replace(returnPath);else setSent(true);
-        }catch(e){setError(e instanceof Error?e.message:'Please try again.');}
-        finally{setBusy(false);}
+export default function SignIn() {
+    const [email,setEmail]=useState(''), [code,setCode]=useState('');
+    const [step,setStep]=useState<'email'|'sent'|'resume'|'link'>('email');
+    const [busy,setBusy]=useState(false), [error,setError]=useState('');
+    const [availability,setAvailability]=useState<'checking'|'ready'|'unavailable'|'unknown'>('checking');
+    const returnPath='/?view=previous';
+    const [canSave,setCanSave]=useState(false), [savePreview,setSavePreview]=useState(false);
+    const [guestCopy,setGuestCopy]=useState<unknown>(null);
+    const linkToken=useRef('');
+    const codeInput=useRef<HTMLInputElement>(null), lock=useRef(false);
+    const verifying=step!=='email';
+    useEffect(()=>{
+        let active=true;
+        try {
+            const theme=localStorage.getItem('necessity-theme');
+            applyTheme(theme==='dark'||theme==='light'?theme:'system');
+        } catch { /* Cookie and email verification still work with device storage disabled. */ }
+        const fragment=new URLSearchParams(window.location.hash.slice(1));
+        const received=fragment.get('confirm');
+        if(received){
+            linkToken.current=received;
+            window.history.replaceState(null,'',window.location.pathname+window.location.search);
+        }
+        // Keep the token in component memory only. Inspecting a link cannot create a session.
+        const token=linkToken.current;
+        if(token)api('/api/auth/email',{action:'inspect-link',token}).then(d=>{
+            if(active){setEmail(d.email);setStep('link');}
+        }).catch(cause=>{if(active){setError(cause.message);linkToken.current='';}});
+        api('/api/auth/email').then(d=>{
+            if(!active)return;
+            setAvailability(d.configured?'ready':'unavailable');
+            if(d.pending&&!token)setStep('resume');
+        }).catch(()=>{if(active)setAvailability('unknown');});
+        api('/api/demo/preview').then(d=>{if(active)setCanSave(!!d.preview);}).catch(()=>{});
+        return ()=>{active=false;};
+    },[]);
+    useEffect(()=>{if(step==='sent')codeInput.current?.focus();},[step]);
+    async function submit(event:FormEvent) {
+        event.preventDefault();
+        if(lock.current)return;
+        lock.current=true;setBusy(true);setError('');
+        try {
+            const result=await api('/api/auth/email',step==='link'?{action:'confirm-link',token:linkToken.current}:{action:verifying?'verify':'request',email,code,savePreview});
+            if(verifying&&result.guestCopy)setGuestCopy(result.guestCopy);
+            else if(verifying)window.location.replace(returnPath);
+            else setStep('sent');
+        } catch (cause) {setError(cause instanceof Error?cause.message:'Please try again.');}
+        finally {lock.current=false;setBusy(false);}
     }
-    if(guestCopy)return <main className="app-shell"><Brand/><h1>You’re signed in</h1>
-        <p>Your account already has a saved preview. You can download this browser’s separate forecast here.</p>
-        <Button onClick={async()=>{const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(guestCopy,null,2),'necessity-browser-forecast.json','application/json');}}>Download this browser’s forecast</Button>
-        <p><a href={returnPath}>Continue to my account</a></p></main>;
-    return <main className="app-shell"><div className="page-title"><Brand/><h1>Sign up or sign in by email</h1>
-        <p>{sent?'Enter the code sent to '+email+'. It works here for ten minutes.':'Verify your email to get two copper tokens for market research. Returning? Use the same email to open your existing wallet and forecasts.'}</p></div>
-        {enabled===false?<p role="status">Email sign-in is temporarily unavailable. You can try one forecast from Explore and reopen it during this browser session.</p>:
-        <form onSubmit={submit} className="trial-composer"><label className="field-label" htmlFor="login-email">Email address</label>
-        <input id="login-email" name="email" type="email" required autoComplete="email" maxLength={254} value={email} readOnly={sent} onChange={e=>setEmail(e.target.value)}/>
-        {canSave&&<label className="accept-line"><input type="checkbox" checked={savePreview} disabled={sent||busy} onChange={e=>setSavePreview(e.target.checked)}/>
-        <span>Save this browser’s demo to my account. Choose this only if the forecast is yours. You can also download it from Previous predictions before leaving this session.</span></label>}
-        {sent&&<><label htmlFor="login-code" className="field-label">Eight-digit code</label>
-        <input id="login-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={8} pattern="[0-9]{8}" required value={code} onChange={e=>setCode(e.target.value)}/></>}
-        <Button className="calculate-button" disabled={busy||enabled===null}>{busy?'Please wait…':sent?'Verify email':'Send sign-in code'}</Button>
-        {sent&&<button type="button" className="text-action" disabled={busy} onClick={()=>{setSent(false);setCode('');setError('');}}>Use another email or request a new code</button>}
-        </form>}{error&&<p className="error" role="alert">{error}</p>}<p><a href="/">Back to Explore</a></p></main>;
+    return <div className="app-shell trial-app">
+        <header className="topbar"><Brand/><div className="top-right"><a className={styles.back} href="/"><ArrowLeft size={16}/>Explore</a></div></header>
+        <main className={styles.main}>
+            <h1>{guestCopy?'You’re signed in':step==='link'?'Open your wallet':verifying?'Check your email':'Sign up or sign in'}</h1>
+            <p className={styles.intro}>{guestCopy?'Your account already has a saved preview. Download this browser’s forecast to keep a separate copy.':
+                step==='link'?<>Continue to your account as <strong>{email}</strong>.</>:
+                step==='sent'?<>Open the confirmation link or enter the code we sent to <strong>{email}</strong>. It expires in ten minutes and works in this browser.</>:
+                step==='resume'?'Enter the address and code you used in this browser. Use the same preview choice you made when you requested the code.':
+                'New here? Verify your email to get two copper tokens. Returning? Use the same email to open your wallet and previous predictions.'}</p>
+            {guestCopy?<div className={styles.form}>
+                <Button variant="outline" onClick={async()=>{const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(guestCopy,null,2),'necessity-browser-forecast.json','application/json');}}>Download browser forecast</Button>
+                <Button asChild><a href={returnPath}>Continue to my account <ArrowRight size={17}/></a></Button>
+            </div>:<form onSubmit={submit} className={styles.form}>
+                {(step==='email'||step==='resume')&&<div className={styles.field}><label htmlFor="login-email">Email address</label>
+                    <input id="login-email" name="email" type="email" required autoComplete="email" maxLength={254}
+                        autoCapitalize="none" spellCheck={false} value={email} readOnly={busy} onChange={e=>setEmail(e.target.value)}/></div>}
+                {(step==='sent'||step==='resume')&&<div className={styles.field}><label htmlFor="login-code">Verification code</label>
+                    <input ref={codeInput} id="login-code" className={styles.code} name="code" type="text" autoCapitalize="characters"
+                        autoComplete="one-time-code" inputMode="text" spellCheck={false} required maxLength={8}
+                        pattern="[a-zA-Z0-9]{5}|[0-9]{8}" aria-describedby="code-help" value={code}
+                        onChange={e=>setCode(e.target.value.toUpperCase())}/>
+                    <p id="code-help">{step==='resume'?'Use the code exactly as it appears in your email.':'Use all five letters and numbers from your email.'}</p></div>}
+                {canSave&&(step==='email'||step==='resume')&&<label className={styles.check}><input type="checkbox" checked={savePreview} disabled={busy}
+                    onChange={e=>setSavePreview(e.target.checked)}/><span>Save this browser’s free forecast to my account. Choose this only if the forecast is yours.</span></label>}
+                {availability==='unavailable'&&!verifying&&<p className={styles.status} role="status">Email codes are temporarily unavailable. You can still <a href="/">explore a free forecast</a>.</p>}
+                {error&&<p className={styles.error} role="alert">{error}</p>}
+                <Button className={styles.submit} type="submit" disabled={busy||(!verifying&&(availability==='checking'||availability==='unavailable'))}>
+                    {busy?(verifying?'Verifying…':'Sending…'):step==='link'?'Confirm and open my wallet':verifying?'Verify email':'Send sign-in code'} <ArrowRight size={17}/></Button>
+                {verifying&&<button className={styles.change} type="button" disabled={busy} onClick={()=>{linkToken.current='';setStep('email');setCode('');setError('');}}>Change email or request a new code</button>}
+            </form>}
+        </main>
+    </div>;
 }

@@ -29,7 +29,7 @@ function members(input:Uint8Array) {
     };
 }
 const attr=(tag:string,name:string)=>tag.match(new RegExp('(?:^|\\s)'+name+'="([^"]+)"'))?.[1];
-export function parsePinkSheet(input:Uint8Array){
+export function parsePinkSheet(input:Uint8Array,fullHistory=false){
     const read=members(input);
     const sheet=read('xl/workbook.xml',120000).match(/<sheet\s[^>]*name="Monthly Prices"[^>]*\/>/g);
     if(sheet?.length!==1)throw error();
@@ -69,7 +69,7 @@ export function parsePinkSheet(input:Uint8Array){
         rows.push({month:Number(m[1])*12+Number(m[2])-1,values});
     }
     if(!verifiedTitle||!verifiedUnits||!updated||rows.length<300)throw error();
-    return {updated,rows:rows.slice(-300)};
+    return {updated,rows:fullHistory?rows:rows.slice(-300)};
 }
 
 /** Follow only the World Bank monthly workbook linked from its official index. */

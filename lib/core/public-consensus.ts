@@ -1,8 +1,9 @@
+import type {IssuedEconomicModel} from './economic-evidence.ts';
 /** A comparison is part of the issued receipt. Old receipts never acquire newer survey data. */
 type Source = {name:string; url:string; vintage:string};
 export type PublicConsensus =
     | {status:'matched'; source:Source; period:string; panelMean:number; estimate:number; differencePoints:number; explanation:string;
-        ent?:{estimate:number; differencePoints:number; issuedMethod:'structural'|'local'|'unchanged'}}
+        ent?:{estimate:number; differencePoints:number; issuedMethod:IssuedEconomicModel}}
     | {status:'unavailable'; reason:string; context?:{text:string; source:Source}}
     | {status:'inapplicable'; reason:string};
 export type WithConsensus = {publicConsensus?:PublicConsensus};

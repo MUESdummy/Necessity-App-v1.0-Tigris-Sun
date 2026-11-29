@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { closeLabel, horizonLabel } from './market-interests';
+import { NotificationPreferences } from './notification-preferences';
 import { Coin } from './brand';
 import { meccaTime } from '@/lib/core/predictions';
 import { MARKETS, marketPrice } from '@/lib/core/forecast-markets';
@@ -17,11 +18,13 @@ export function CopperResearchTerms(){
     return <p><strong>One copper starts at least 10 minutes of research to test what could change the forecast for your exact closing date.</strong> Necessity gathers market data and checks how the estimate changes when groups of signals are removed. More research can change the estimate. Its accuracy is measured once the market closes.</p>;
 }
 
+const newCopperTerms = 'After the market closes, a score of 70% or higher uses the reserved copper. A lower score returns it. For example, if the verified price is $100, an estimate from $70 through $130 uses one copper. A larger miss returns it.';
+
 export function CopperTerms(){
     return <div className="copper-terms"><div className="copper-heading"><Coin/><strong>Your two copper tokens</strong></div>
         <p>Each verified email account gets two copper tokens once. The free preview uses no copper. You can reserve one token for a forecast on an eligible stock, ETF or cryptocurrency. Copper has no cash value.</p>
         <CopperResearchTerms/>
-        <p>Your copper leaves the available balance when you confirm. You get it back if the research cannot issue a qualifying forecast, or if the verified close falls outside the published price range or more than 12% from the estimate.</p></div>;
+        <p>Confirming reserves one copper. If the research cannot issue a qualifying forecast, your copper returns. {newCopperTerms}</p></div>;
 }
 
 export function WalletOverview({wallet}:{wallet:DemoWallet}){
@@ -38,8 +41,10 @@ export function WalletOverview({wallet}:{wallet:DemoWallet}){
         <details className="research-detail"><summary>How copper works</summary>
             <ol><li>Choose a stock, ETF or cryptocurrency in Explore. Checking whether a market qualifies is free.</li>
             <li>Confirm a closing date to reserve one token. Research takes at least 10 minutes of active work. Sign back in with the same email to see your reading here. If the research falls short, the token returns.</li>
-            <li>Once we verify the closing price, we use the token if the price falls inside the forecast range and within 12% of the estimate. If it misses either test, the token returns. Your receipt shows the terms you accepted.</li></ol>
+            <li>{newCopperTerms} Earlier receipts keep the settlement terms you accepted.</li></ol>
         </details>
+        <p>Buy more copper · Coming soon</p>
+        <NotificationPreferences mailReady={wallet.mailReady}/>
     </section>;
 }
 
@@ -58,23 +63,27 @@ export function QuoteReview({quote:q,wallet,onConfirm,onReset,busy}:{quote:DemoQ
         <p>The forecast targets the closing price after {horizonLabel(q.instrument)}. The preliminary check tested {q.cases} earlier forecasts.</p>
         <dl className="quote-metrics"><div><dt>Closes inside the predicted range</dt><dd>{Math.round(q.rangeCoverage*q.cases/100)} of {q.cases}</dd></div>
             <div><dt>Closes within 12% of the predicted price</dt><dd>{Math.round(q.toleranceCoverage*q.cases/100)} of {q.cases}</dd></div></dl>
-        {hasJointCheck&&<p><strong>{q.jointHits} of {q.cases} past closes met both conditions at once.</strong> Each was inside the forecast range and within 12% of the estimate. A copper reading requires at least 70% of earlier closes to meet this rule. Your copper returns if the future close misses either condition.{q.skillStatus==='no-added-skill'?' At least one simpler method performed as well on this check.':''}</p>}
+        {hasJointCheck&&<p><strong>{q.jointHits} of {q.cases} past closes met both conditions at once.</strong> Each was inside the forecast range and within 12% of the estimate. A copper reading requires at least 70% of earlier closes to meet this rule. This historical check determines eligibility. Your token settles against the separate price accuracy score at the actual close.{q.skillStatus==='no-added-skill'?' At least one simpler method performed as well on this check.':''}</p>}
         <div className="quote-target">Reference close: {closeLabel(q.instrument,q.referenceAt)}<br/>Target close: {closeLabel(q.instrument,q.maturesAt)}</div>
         {!hasJointCheck?<p className="quote-verdict"><strong>A new check is needed.</strong> Check this market again to see how many earlier forecasts met both copper conditions.</p>:
          !q.eligible?<p className="quote-verdict"><strong>Below the 70% minimum.</strong> This check used no copper.</p>:
          expired?<p className="quote-verdict"><strong>This check expired.</strong> Check the market again for a current forecast window.</p>:
          <form onSubmit={event=>{event.preventDefault();if(consent&&!busy&&wallet.available>0&&Date.now()<q.expiresAt)onConfirm(mode);}}>
             <CopperResearchTerms/>
+            <p>{newCopperTerms}</p>
+            <details className="research-detail"><summary>How the price score is calculated</summary><p>Start at 100 and subtract the percentage by which the estimate missed the verified closing price. The lowest possible score is zero.</p></details>
             <p>Confirm by {meccaTime(q.expiresAt)}. Once you confirm, you can close the app and return to <strong>Previous predictions</strong> with the same account.</p>
             <fieldset className="delivery-options" disabled={busy}><legend>How would you like to receive updates?</legend>
                 <label className="accept-line"><input type="radio" name="delivery" value="wallet" required checked={mode==='wallet'} onChange={()=>setMode('wallet')}/><span>In my wallet only</span></label>
-                {wallet.mailReady?<label className="accept-line"><input type="radio" name="delivery" value="email" required checked={mode==='email'} onChange={()=>setMode('email')}/><span>In my wallet and by email when the forecast is ready, with a reminder and the verified result</span></label>:
+                {wallet.mailReady?<label className="accept-line"><input type="radio" name="delivery" value="email" required checked={mode==='email'} onChange={()=>setMode('email')}/><span>Use my wallet email preferences</span></label>:
                 <p className="muted-note">Email delivery is currently unavailable. Sign back in to read the forecast and the outcome.</p>}
             </fieldset>
+            {mode==='email'&&<a href="#wallet-email-settings">Review email preferences below</a>}
             <label className="accept-line" htmlFor="copper-agreement"><input id="copper-agreement" type="checkbox" required checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>
-                <span>I agree to reserve one copper now. I get it back if the research cannot issue a qualifying forecast, or if the verified close is outside the published price range or more than 12% from the estimate.</span></label>
+                <span>I agree to reserve one copper now. I get it back if research cannot issue a qualifying forecast or if the final price accuracy is below 70%. A score of exactly 70% or higher uses the copper.</span></label>
             <Button type="submit" className="calculate-button" disabled={busy||wallet.available<1}>{busy?'Starting research…':'Start research with one copper'}</Button>
          </form>}
+        {q.eligible&&!expired&&mode==='email'&&<div id="wallet-email-settings"><NotificationPreferences mailReady={wallet.mailReady}/></div>}
         <button className="text-action" disabled={busy} onClick={onReset}>Choose another market</button>
     </section>;
 }
@@ -86,10 +95,27 @@ export function CopperJobCard({job}:{job:DemoWallet['jobs'][number]}){
         <h3>{MARKETS[job.instrument]}</h3>
         {released?<p>{job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
         <><p><strong>{researchDuration(job.activeResearchMs)}</strong> of active research recorded. The minimum is {Math.ceil(job.minimumResearchMs/60000)} minutes.</p>
+            <p>Minimum active research remaining: {researchDuration(Math.max(0,job.minimumResearchMs-job.activeResearchMs))}. Progress updates after a block of work is saved.</p>
+            <ClosingCountdown cutoff={job.maturesAt}/>
             <p>{job.completedChecks} {job.completedChecks===1?'check':'checks'} completed. One copper is reserved.</p>
-            <p>The finished reading appears here in <strong>Previous predictions</strong>. You can leave and sign in again.{job.delivery==='email'?' You also requested an email when it is ready.':''}</p></>}
+            <p>The finished reading appears here in <strong>Previous predictions</strong>. You can leave and sign in again.{job.delivery==='email'?' Your wallet email preferences apply to this request.':''}</p></>}
         <p className="muted-note">Target close: {closeLabel(job.instrument,job.maturesAt)}</p>
     </article>;
+}
+
+export function ClosingCountdown({cutoff}:{cutoff:number}){
+    const [now,setNow]=useState<number|null>(null);
+    useEffect(()=>{
+        const tick=()=>setNow(Date.now());
+        tick();
+        const timer=window.setInterval(tick,1000);
+        return()=>window.clearInterval(timer);
+    },[cutoff]);
+    if(now==null)return null;
+    const remaining=Math.ceil((cutoff-now)/1000);
+    if(remaining<=0)return <p>Verification cutoff reached. Waiting for the original source to confirm the closing price.</p>;
+    const days=Math.floor(remaining/86400),hours=Math.floor(remaining%86400/3600),minutes=Math.floor(remaining%3600/60),seconds=remaining%60;
+    return <p><time dateTime={new Date(cutoff).toISOString()}>{days}d {hours}h {minutes}m {seconds}s</time> until the closing-price verification cutoff.</p>;
 }
 
 function researchDuration(ms:number){
@@ -113,7 +139,7 @@ export function CopperEvidence({forecast}:{forecast:DemoReceipt['forecast']}){
         <h2>What the extra research found</h2>
         <p>Necessity recorded <strong>{researchDuration(evidence.activeResearchMs)}</strong> of research and completed {evidence.completedChecks} checks using evidence frozen at {meccaTime(evidence.evidenceAt)}.</p>
         {alternatives.length>0&&<p>The full model estimated <strong>{price(forecast.estimate)}</strong>. With one group of signals set to neutral at a time, the central estimate {price(low)===price(high)?'was '+price(low):'ranged from '+range(low,high)}. This measures how much those inputs can move the estimate.</p>}
-        {evidence.jointHits!=null?<p><strong>{evidence.jointHits} of {records.count} earlier closes met both copper conditions at once.</strong> Each landed inside the forecast range and within 12% of the estimate. At least 70% had to pass before this reading could be issued.</p>:<p>The full model included the close in its range {records.rangeHits} times out of {records.count}. The close was within 12% of the estimate {records.toleranceHits} times.</p>}
+        {evidence.jointHits!=null?<p><strong>{evidence.jointHits} of {records.count} earlier closes met both historical eligibility checks at once.</strong> Each landed inside the forecast range and within 12% of the estimate. At least 70% had to pass before this reading could be issued.</p>:<p>The full model included the close in its range {records.rangeHits} times out of {records.count}. The close was within 12% of the estimate {records.toleranceHits} times.</p>}
         <details className="research-detail"><summary>Inspect the individual checks</summary>
             <p>Each replay used the same past outcomes. Repeating a test checks how sensitive the model is to its assumptions. It adds no new observed market outcomes.</p>
             {full&&<p>Across {full.runs} full-input {full.runs===1?'replay':'replays'} with different simulated thresholds, the lowest range score was {full.lowHits} of {full.cases} closes and the lowest 12% score was {full.lowToleranceHits} of {full.cases}. {full.lowJointHits!=null&&<> At least {full.lowJointHits} of {full.cases} passed both conditions together in every replay.</>}</p>}
@@ -127,6 +153,7 @@ export function CopperEvidence({forecast}:{forecast:DemoReceipt['forecast']}){
 }
 
 function settlementExplanation(r:DemoReceipt) {
+    if(r.usesScoreTerms)return r.status==='consumed'?'The verified price accuracy reached 70%. One copper was used.':'The verified price accuracy fell below 70%. One copper was returned.';
     if(!r.usesResearchTerms)return r.status==='refunded'
         ?'The closing price fell outside ±12% of the forecast. One copper was returned.'
         :'The closing price was within ±12% of the forecast. One copper was used.';
@@ -141,9 +168,11 @@ export function ReceiptStatus({item:r}:{item:DemoReceipt}){
     const pending=r.status==='held';
     async function download(){const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(r,null,2),`necessity-copper-${r.instrument.toLowerCase()}-${r.id}.json`,'application/json');}
     return <section className="receipt-status" aria-label="Copper settlement"><span className="eyebrow">YOUR COPPER RECEIPT</span><h2>{pending?'Forecast ready · copper held':copperState[r.status]}</h2>
-        {pending?<p>One copper stays reserved until the target close is verified. {r.usesResearchTerms?'It returns if the close is outside the published range or more than 12% from the estimate.':'It returns if the close falls outside ±12% of the estimate.'}</p>:
+        {pending?<p>One copper stays reserved until the target close is verified. {r.usesScoreTerms?'A verified price accuracy of 70% or higher uses the copper. Below 70%, it returns.':r.usesResearchTerms?'It returns if the close is outside the published range or more than 12% from the estimate.':'It returns if the close falls outside ±12% of the estimate.'}</p>:
         <p>{settlementExplanation(r)} {r.observed!=null&&<>Observed close: <strong>{marketPrice(r.instrument,r.observed)}</strong>. </>}{r.sourceUrl&&<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">Price source</a>}</p>}
-        <p className="muted-note">{pending?'Target close: '+closeLabel(r.instrument,r.forecast.maturesAt):'Settled: '+meccaTime(r.settledAt)}<br/>{r.emailStatus==='wallet_only'?'Saved to your wallet.':<>{pending?'Reminder email':'Result email'}: {r.emailStatus==='not_configured'?'delivery service unavailable':r.emailStatus==='sent'?'accepted by the mail provider':'queued for sending'}.</>}</p>
+        {pending&&<ClosingCountdown cutoff={r.maturesAt??r.forecast.maturesAt}/>}
+        {r.realizedScore&&<p>Realized price accuracy: <strong>{r.realizedScore.label}</strong>. {r.usesScoreTerms?'The verified closing price is the denominator.':'This earlier receipt settled under its original terms.'}</p>}
+        <p className="muted-note">{pending?'Target close: '+closeLabel(r.instrument,r.maturesAt??r.forecast.maturesAt):'Settled: '+meccaTime(r.settledAt)}<br/>{r.emailStatus==='wallet_only'?'Saved to your wallet.':<>{pending?'Reminder email':'Result email'}: {r.emailStatus==='not_configured'?'delivery service unavailable':r.emailStatus==='sent'?'accepted by the mail provider':'queued for sending'}.</>}</p>
         {r.readyEmailStatus&&r.readyEmailStatus!=='wallet_only'&&<p className="muted-note">Forecast-ready email: {r.readyEmailStatus==='sent'?'accepted by the mail provider':r.readyEmailStatus==='queued'?'queued for sending':'delivery service unavailable'}.</p>}
         <button className="text-action" onClick={download}>Download copper receipt</button>
     </section>;

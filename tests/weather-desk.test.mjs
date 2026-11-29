@@ -106,3 +106,12 @@ test('forecast publication matches the original dates, temperatures, rain and se
     await assert.rejects(runPublishedWeather(location,outage,time,{sydney:{...saved,climate:{...saved.climate,thresholdSha256:'wrong'}}}));
     await assert.rejects(runPublishedWeather({...location,longitude:150},outage,time,archive));
 });
+
+test('agreement on a warm spell requires the same three consecutive dates in both models',async()=>{
+    const {compareForecast}=await import('../lib/core/weather.ts');
+    const rows=Array.from({length:7},(_,i)=>({date:'2026-07-0'+(i+1),european:i<3?21:20,american:i>=4?21:20}));
+    const result=compareForecast(rows,()=>[18,20]);
+    assert.deepEqual(result.runs,{european:3,american:3});
+    assert.equal(result.sharedRun,0);
+    assert.equal(compareForecast(rows.map(row=>({...row,american:row.european})),()=>[18,20]).sharedRun,3);
+});

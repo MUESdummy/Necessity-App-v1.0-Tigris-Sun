@@ -1,17 +1,18 @@
 import { DEMO_POLICY, COPPER_RESEARCH_POLICY } from '@/lib/core/demo-policy';
-import { enroll, wallet, quote, confirm } from '@/lib/server/demo-wallet';
+import { enroll, wallet, quote, confirm, settleDue } from '@/lib/server/demo-wallet';
 import { body, identity, json, failure, HttpError } from '@/lib/server/http';
 import { advanceCopperResearch } from '@/lib/server/demo-research';
 import { ensureBrowserCookie } from '@/lib/server/demo-preview';
 
 export async function GET(request:Request){
     let response:Response;
-    try{response=json(await wallet(await identity()));}catch(e){response=failure(e);}
+    try{response=json(await wallet(await identity(),Number(new URL(request.url).searchParams.get('page')??0)));}catch(e){response=failure(e);}
     return ensureBrowserCookie(request,response);
 }
 export async function POST(req:Request){
     try{
         const user=await identity(),input=await body(req);
+        if(input.action==='settle'){await settleDue(2,user.userId);return json(await wallet(user));}
         if(input.action==='advance'){await advanceCopperResearch(user.userId);return json(await wallet(user));}
         if(input.action==='quote')return json(await quote(user,input.instrument));
         if(input.action!=='enroll'&&input.action!=='confirm')throw new HttpError(400,'Choose a supported demo action.');

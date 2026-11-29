@@ -70,3 +70,24 @@ test('incomplete, missing, duplicate, stale and wrong-route source data do not b
     await assert.rejects(shippingOutlook('suez',async()=>Response.json(fake(30)),now),/publication lag/);
     assert.throws(()=>shippingEstimate(Array(shippingHistoryDays).fill(0),7));
 });
+
+test('alternate-passage evidence uses identical publication dates and stays outside the issued forecast',async()=>{
+    const issue=Date.parse(publication.checkedAt);
+    const offline=async()=>new Response(null,{status:503});
+    const output=await shippingOutlook('suez',offline,issue);
+    const alone=shippingEstimate(verifiedShippingPublication('suez',issue).counts,output.publicationLagDays);
+    assert.equal(output.alternateSource.route,'cape');
+    assert.equal(output.pairedRoute.comparison.cases,104);
+    assert.equal(output.pairedRoute.comparison.wins+output.pairedRoute.comparison.ties+output.pairedRoute.comparison.losses,104);
+    assert.deepEqual([output.estimate,output.lower,output.upper],[alone.estimate,alone.lower,alone.upper]);
+    const mismatch=await shippingOutlook('suez',async url=>{
+        const isPeer=url.searchParams.get('where').includes('chokepoint7');
+        const data=fake(isPeer?6:5);
+        if(isPeer)for(const row of data.features)row.attributes.portid='chokepoint7';
+        return Response.json(data);
+    },now);
+    assert.equal(mismatch.pairedRoute,null);
+    assert.equal(mismatch.alternateSource,null);
+    const single=await shippingOutlook('panama',offline,issue);
+    assert.equal(single.pairedRoute,null);
+});

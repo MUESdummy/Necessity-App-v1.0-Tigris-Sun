@@ -1,4 +1,5 @@
 'use client';
+import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { skySources, type SkyResult } from '@/lib/core/sky';
 import {trackRecord} from '@/lib/core/track-record';
 import { ResultExplanation } from './result-explanation';
+import { PlainReading } from './plain-reading';
 
 const spotSource={label:'WDC-SILSO, Royal Observatory of Belgium, Brussels · monthly measurements',url:skySources.sunspots};
 const radioSource={label:'NOAA Space Weather Prediction Center · 10.7 cm radio flux',url:skySources.radio};
@@ -17,16 +19,18 @@ function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus
     const range=narrow?String(r.lower):r.lower+' to '+r.upper;
     const directionText='The monthly sunspot index '+direction+' from '+Math.round(r.previousSpots)+' to '+Math.round(r.latestSpots)+' over five months through '+r.latest+'.';
     const comparison='Across '+r.tests+' earlier months, the model missed by about '+Math.round(r.error)+' index points on average. Repeating the last reading missed by about '+Math.round(r.flatError)+'.';
-    return <div aria-live="polite"><h3>Expect a sunspot index of roughly {range} in {r.target}.</h3>
-        <p>Observers count both individual dark spots and groups of spots on the Sun. Higher numbers mean greater activity. {directionText}</p>
+    return <div aria-live="polite"><PlainReading>
+        <h3>Expect a sunspot index of roughly {range} in {r.target}.</h3>
+        <p>Observers count dark spots and groups of spots on the Sun. A higher number means greater solar activity. {r.lower>r.latestSpots?'The whole forecast range is above':r.upper<r.latestSpots?'The whole forecast range is below':'The forecast range includes'} the latest reading of {r.latestSpots.toLocaleString('en',{maximumFractionDigits:2})}.</p>
+        </PlainReading>
         <p>{trackRecord(r.hits,r.tests)?.description}</p>
         <ConsensusComparison value={r.publicConsensus}/><CopperScope/>
         {r.wide&&<p><strong>There is considerable uncertainty.</strong> Part of this range is more than 25% away from the middle estimate.</p>}
         <ResultExplanation explanation={{
             summary:directionText+' The latest comparison favoured “'+r.method+'”. '+(r.flux===null?'A matching radio measurement was unavailable.':r.agrees?'The direction of solar radio output supported the five-month move.':'Solar radio output did not confirm the five-month move.'),
-            mechanics:'Each month the app compares repeating the last reading, taking a six-month average, and an experimental rule inspired by ENT. That rule follows a change only when net movement is at least 60% of the sum of the monthly moves and the radio record agrees on direction. Otherwise it blends the latest value and the six-month average. The method with the lowest average error over the last 132 resolved months is used. The range comes from the middle 80% of the last 132 resolved errors.',
+            mechanics:'Each month the app compares repeating the last reading, taking a six-month average, and an experimental rule inspired by ENT. That rule follows a change only when net movement is at least 60% of the sum of the monthly moves and the radio record agrees on direction. Otherwise it blends the latest value and the six-month average. '+(r.thresholdComparison?'A fourth method keeps the radio condition and uses the same extrapolation and fallback with the 60% threshold removed. ':'')+'The method with the lowest average error over the last 132 resolved months is used. The range comes from the middle 80% of the last 132 resolved errors.',
             assumptions:'This is an empirical adaptation of persistence and disruption. The 60% gate is a model choice. The long record can be revised after publication, so these tests reconstruct earlier forecasts from the current edition.',
-            counterevidence:comparison+' Always using the experimental rule missed by about '+Math.round(r.thresholdError)+' points. An abrupt reversal in activity can move the next monthly average outside the range.',
+            counterevidence:comparison+' Always using the experimental rule missed by about '+Math.round(r.thresholdError)+' points.'+(r.thresholdComparison?' Removing the 60% threshold gave a mean error of '+r.radioOnlyError.toFixed(2)+' points. The threshold improved '+r.thresholdComparison.wins+' monthly estimates, tied on '+r.thresholdComparison.ties+' and worsened '+r.thresholdComparison.losses+'.':'')+' An abrupt reversal in activity can move the next monthly average outside the range.',
             connections:'An active Sun can change the environment around satellites and radio communication. This monthly index gives background context. A flare, communications disruption or local weather event needs separate measurements.',
             validation:comparison+' The test spans '+r.testStart+' to '+r.latest+'. Each prediction, its chosen method and both range endpoints were fixed using only previously resolved months.',
             details:[{label:'How far back the data go',terms:['history','years','data'],answer:'The source contains '+r.recordMonths+' completed monthly readings beginning in '+r.recordStart+'. This run uses the portion from '+r.historyStart+' for recent-cycle comparison, calibration and testing.',source:spotSource},
@@ -37,7 +41,7 @@ function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus
 
 export function SkyDesk() {
     const [target,select]=useState(''),[result,setResult]=useState<SkyResult|null>(null);
-    const [busy,setBusy]=useState(false),[error,setError]=useState('');
+    const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
     useEffect(()=>()=>controller.current?.abort(),[]);
     async function run(){
@@ -50,7 +54,7 @@ export function SkyDesk() {
             const payload=await readForecastResponse<SkyResult>(response,'The observatory record could not be read. Please try again.');
             if(payload.kind!==target)throw new Error('The observatory returned a different event. Please try again.');
             if(!current.signal.aborted)setResult(payload);
-        }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e.message:'The observatory is unavailable.');}
+        }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'The observatory is unavailable.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }
     return <section className="trial-result"><h2>The Sun and Moon</h2>
@@ -61,14 +65,17 @@ export function SkyDesk() {
         </select>
         {target&&<p>{target==='moon'?'This choice uses your free demo to show four dates from NASA’s orbital calendar. The same phase happens everywhere at the same instant.':'Compare decades of sunspot measurements with solar radio observations to estimate next month’s activity.'}</p>}
         <Button className="calculate-button" disabled={!target||busy} onClick={run}>{busy?'Checking observatory records…':target==='moon'?'Check the lunar calendar':'Check the outlook'}</Button>
-        {error&&<p role="alert" className="error">{error}</p>}
+        <ForecastErrorMessage error={error}/>
         {result&&<SkyOutcome result={result}/>}
     </section>;
 }
 export function SkyOutcome({result}:{result:SkyResult&WithConsensus}){
     return <>{result?.kind==='sunspots'&&<SunspotResult r={result}/>}
-        {result?.kind==='moon'&&<div aria-live="polite"><h3>The next four Moon phases</h3>
-            <ul>{result.phases.map(p=><li key={p.at}><strong>{p.phase}</strong> · {new Date(p.at).toLocaleString(undefined,{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hour12:false})} UT</li>)}</ul>
+        {result?.kind==='moon'&&<div aria-live="polite"><PlainReading calendar>
+            <h3>The next four Moon phases</h3>
+            <p>Each phase happens at the same moment worldwide. These times use Universal Time (UT), so the date on your local calendar may differ.</p>
+            <ul>{result.phases.map(p=><li key={p.at}><strong>{p.phase}</strong> · {new Date(p.at).toLocaleString('en-GB',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hour12:false})} UT</li>)}</ul>
+            </PlainReading>
             <ConsensusComparison value={result.publicConsensus}/><CopperScope/>
             <ResultExplanation explanation={{summary:'As the Moon orbits Earth, we see a changing fraction of its sunlit half. These dates mark the four main positions in that cycle.',
                 mechanics:'NASA’s calendar uses the Sun, Earth and Moon’s orbital motions to calculate each phase. The app returns the next four entries after the current time, to the nearest published minute.',

@@ -71,6 +71,20 @@
       "when": 1795837151747,
       "tag": "0009_multi_device_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795924800000,
+      "tag": "0010_private_email_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795924800001,
+      "tag": "0011_copper_notice_preferences",
+      "breakpoints": true
     }
   ]
 }

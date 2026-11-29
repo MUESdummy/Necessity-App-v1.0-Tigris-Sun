@@ -8,47 +8,71 @@ import {ENT_BUNDLE} from '@/lib/core/ent-bundle';
 import {economicIndicators} from '@/lib/core/economic-outlook';
 import {trackRecord} from '@/lib/core/track-record';
 import type {EconomicReport} from '@/lib/server/economic-source';
+import {ForecastErrorMessage} from './forecast-error-message';
+import {PlainReading} from './plain-reading';
+import {annualChannels,economicModelNames} from '@/lib/core/economic-evidence';
 import {ResultExplanation} from './result-explanation';
 
 const num=(n:number)=>n.toLocaleString('en',{maximumFractionDigits:1});
-const modelName={structural:'similar years across several parts of the economy',local:'similar years in the country’s own price history',unchanged:'the most recent annual inflation rate'};
+const precision=(n:number)=>n.toLocaleString('en',{maximumFractionDigits:2,minimumFractionDigits:2});
+const entPaper=ENT_BUNDLE.repository+'/blob/'+ENT_BUNDLE.revision+'/ENT%20Practical%20Application.%20.pdf';
+const comparatorNames={unchanged:'Repeat last inflation rate',local:'Domestic inflation history',core:'Core economic signals',signals:'All measured signals',structural:'All signals plus ENT'};
 export function EconomicResult({report}:{report:EconomicReport}){
-    const r=report.outlook;
+    const r=report.outlook, current=r.version===2;
     const low=Math.floor(r.lower*10)/10,high=Math.ceil(r.upper*10)/10;
     const record=trackRecord(r.hits,r.cases);
-    const changed=r.estimate-r.last.prices;
-    const direction=Math.abs(changed)<0.5?'at about the last recorded pace':changed>0?'faster than in the last recorded year':'more slowly than in the last recorded year';
-    const view=r.estimate<0?'a decline in average consumer prices':'consumer prices to rise '+direction;
-    const label=(id:string,country:string)=>id===economicIndicators.production?'Economic growth':id===economicIndicators.currency?'Exchange rate':country==='WLD'?'Worldwide inflation':'Local inflation';
+    const direction=Math.abs(r.estimate)<.05?'roughly unchanged':r.estimate>0?'higher':'lower';
+    const directionRange=r.lower<0&&r.upper>0?'The range allows for prices to fall or rise.':null;
+    const label=(id:string,country:string)=>id===economicIndicators.production?'Real GDP growth':id===economicIndicators.currency?'Official exchange rate':country==='WLD'?'Worldwide inflation':'Domestic inflation';
     const sources=report.sources.filter(s=>s.id!==economicIndicators.currency||r.usesCurrency).map(s=>({
         label:label(s.id,s.country)+' · '+s.country+' · '+s.years+' annual readings',url:s.url}));
-    const summary='Using '+modelName[r.selected]+' gave the smallest average miss in the earlier comparisons available when this outlook was calculated. ';
-    const validation='The predicted range included '+r.hits+' of '+r.cases+' earlier outcomes, from '+r.firstTest+' through '+r.lastTest+'. The forecasts were tested at the same '+r.horizon+'-year distance from the last published reading. Replaying revised records can look better than forecasting at the time.';
-    const counter='If the official '+r.targetYear+' consumer price change comes in below '+num(low)+'% or above '+num(high)+'%, the range missed. A rate decision, a subsidy change, currency reform or a sustained disruption to fuel and food deliveries can change the outcome.';
-    const connections='A shipping disruption can raise the cost of imported fuel or food. The exchange rate can soften or amplify that increase. Retail competition, price controls and subsidies can delay what households pay. These are possible routes. This forecast does not measure a specific disruption or its likelihood.';
+    const extra=report.externalSources??[];
+    const summary='The selected rule was to '+economicModelNames[r.selected]+'. '+(current?'Over the '+r.selectionCount+' most recent resolved comparisons, it missed by '+precision(r.selectionErrors[r.selected])+' percentage points on average. Ties favor the simpler rule.':'Earlier comparison errors determined that choice.');
+    const validation='The range included '+r.hits+' of '+r.cases+' earlier outcomes from '+r.firstTest+' through '+r.lastTest+'. Each check used the same '+r.horizon+'-year distance from the last annual observation. The replay uses revised data. The publications available at the time could have differed.';
+    const counter='A '+r.targetYear+' result outside the unrounded interval would miss. Changes to rents, subsidies or import costs can move a national basket. An individual household’s mix of purchases can differ substantially.';
+    const connections=report.code==='SAU'?'The riyal’s dollar peg limits variation in this exchange-rate series. Dollar funding conditions can still change and imported goods can move against currencies other than the dollar. World oil and wheat prices can diverge from retail prices when domestic subsidies or administered prices change.':'Dollar funding conditions, exchange rates and import prices can affect local costs. Households pay local retail prices, which also reflect taxes, contracts and subsidies.';
+    const mechanics=current?'The program compares local inflation momentum, output growth and global inflation momentum. Eligible additions are currency changes, US rates, oil, wheat and newspaper coverage of geopolitical risk. The newspaper measure affects similarity without assuming that more headlines raise inflation. Each change is scaled against the previous five readings. It compares the five nearest earlier years and their subsequent inflation changes. Each model choice and range uses only previously resolved outcomes.':'The original receipt compared domestic and worldwide annual conditions and eligible exchange-rate changes. A high-pressure boundary came from the upper quarter of earlier ratios.';
+    const ent=current?'The ratio of upward-pressure support to opposing pressure and disagreement was '+precision(r.last.ratio)+'. The local cutoff was '+precision(r.threshold)+' and the memory score was '+precision(r.last.memory)+'. A two-year half-life carries some pressure forward. The cutoff uses the 95th percentile of 64 simulated historical block maxima, with a floor just above one.':'The saved support-to-disruption ratio was '+precision(r.last.ratio)+' and the upper-quartile cutoff was '+precision(r.threshold)+'.';
+    const timing=(Number.isFinite(report.processingMs)?'This run took '+(report.processingMs<1000?report.processingMs+' milliseconds':(report.processingMs/1000).toFixed(1)+' seconds')+' on the server. ':'')+'It can finish quickly because it runs on dated numerical series, with '+r.pointCases+' earlier point forecasts available to replay. The computer reuses checked publications when eligible. Elapsed time adds no observations.';
     return <section aria-live="polite" className="trial-result"><h3>{report.name} · {r.targetYear} cost of living</h3>
-        <p>Expect {view} in {r.targetYear}. A basket that costs 100 in local currency on average in {r.targetYear-1} could cost about <strong>{num(100+low)} to {num(100+high)}</strong> on average in {r.targetYear}. Individual households buy different things.</p>
-        <p>{summary} In {r.referenceYear}, consumer prices changed by {num(r.last.prices)}% locally and {num(r.last.worldwide)}% worldwide. The local economy {r.last.production<0?'shrank':'grew'} by {num(Math.abs(r.last.production))}% after adjusting for prices.</p>
-        <p><strong>How much trust to place in the range.</strong> {record?.description} {r.halfGap>0.25?'The hit rate also differed by more than 25 percentage points between the earlier and later halves of the test.':''}</p>
+        <PlainReading><p>Compared with {r.targetYear-1}, the central estimate puts average prices <strong>{direction==='roughly unchanged'?direction:num(Math.abs(r.estimate))+'% '+direction}</strong> in {r.targetYear}. A basket costing {report.code==='SAU'?'100 riyals':'100 in local currency'} on average in {r.targetYear-1} would cost about <strong>{num(100+r.estimate)}</strong> at that estimate.</p>
+            <p>The historical-error range puts the same basket at <strong>{num(100+low)} to {num(100+high)}</strong>. {directionRange} Your own expenses depend on what you buy.</p></PlainReading>
+        <p>{summary}</p>
+        <p>Domestic inflation was {num(r.last.prices)}% in {r.referenceYear}. World inflation was {num(r.last.worldwide)}% and domestic real GDP {r.last.production<0?'fell':'rose'} {num(Math.abs(r.last.production))}%.</p>
+        {report.saudiContext&&<p>In {report.saudiContext.month}, Saudi consumer prices were {num(report.saudiContext.annualChange)}% higher than a year earlier. Housing, water, electricity, gas and other fuels rose {num(report.saudiContext.housing)}%. This monthly observation gives household context. The model targets the full-year average. <a href={report.saudiContext.url} target="_blank" rel="noopener noreferrer">{report.saudiContext.publisher} · checked {report.saudiContext.checked}</a></p>}
+        <p><strong>How reliable was the range?</strong> {record?.description} {r.halfGap>0.25?'Coverage differed by more than 25 percentage points between the earlier and later halves of the test.':''}</p>
+        <p>Across {r.cases} spaced tests, the rule that picked the forecast each time missed by <strong>{precision(r.selectedError)}</strong> percentage points on average. Repeating the last inflation rate missed by <strong>{precision(r.baselineError)}</strong>. {Math.abs(r.selectedError-r.baselineError)<.005?'The difference is smaller than 0.01 points.':r.selectedError>r.baselineError?'Repeating the last rate had the smaller average miss.':'The selection rule had the smaller average miss in these tests.'}</p>
         <ConsensusComparison value={report.publicConsensus}/><CopperScope/>
-        <p>Across these tests, the method missed annual inflation by {num(r.selectedError)} percentage points on average. Keeping the last inflation rate would have missed by {num(r.baselineError)} points. {r.selectedError>r.baselineError?'The simpler forecast did better here.':r.selectedError<r.baselineError?'The model did better in this sample.':'Both methods had the same average miss.'}</p>
-        <p><strong>What could change this?</strong> {counter}</p>
-        <ResultExplanation explanation={{summary:summary+'The cross-economy comparison found similar starting conditions in '+r.matches.join(', ')+'. Its estimate was '+num(r.calls.structural)+'%, compared with '+num(r.calls.local)+'% from local history alone and '+num(r.calls.unchanged)+'% if inflation stayed at the last reading.',
-            mechanics:'The calculation uses domestic inflation changes, economic growth and changes in world inflation'+(r.usesCurrency?', plus currency movements against the US dollar.':'. Local currency history did not qualify for the model.')+' Each reading is compared with its preceding five years. The ENT-inspired ratio balances measures pushing inflation up against those pushing down or disagreeing. Similar years are compared on both sides of the country’s historical high-pressure threshold. The point estimate uses the method that missed by least over up to twelve earlier resolved comparisons. Past forecast misses set the range.',
-            assumptions:'This adapts the ENT idea of persistence under competing pressures. The inputs and local threshold are economic modeling choices. Annual records smooth changes within the year. Countries revise their accounts. CPI and exchange rates share IMF reporting, GDP comes from national accounts, and all are distributed by the World Bank. Shared sources do not count as independent confirmation.',
+        {current&&<details className="research-detail"><summary>Did the extra signals or the ENT calculation help?</summary>
+            {r.paired?<><p>{r.paired.count} historical {r.paired.count===1?'target had':'targets had'} the same set of inputs as this forecast, from {r.paired.first} through {r.paired.last}. Each row uses those same outcomes. A smaller average miss is better.</p>
+                <table><thead><tr><th scope="col">Method</th><th scope="col">Average miss, percentage points</th><th scope="col">Current estimate</th></tr></thead>
+                    <tbody>{(['unchanged','local','core','signals','structural'] as const).map(k=><tr key={k}><th scope="row">{comparatorNames[k]}</th><td>{precision(r.paired!.errors[k])}</td><td>{precision(r.calls[k])}%</td></tr>)}</tbody></table>
+                <p>The core comparison uses domestic inflation, real GDP, worldwide inflation and eligible exchange-rate changes. The two full-signal rows use identical observations and comparison years. The ENT row adds the threshold and persistence calculation. Few matched years and shared global shocks limit what these differences establish.</p></>:<p>No earlier scored window had the same set of inputs as this forecast.</p>}
+        </details>}
+        <ResultExplanation explanation={{summary:'The structural calculation found earlier conditions in '+r.matches.join(', ')+'. Its estimate was '+precision(r.calls.structural)+'%, against '+precision(r.calls.local)+'% from domestic inflation history and '+precision(r.calls.unchanged)+'% by repeating the last rate.',
+            mechanics,assumptions:'The economic proxies, signs, time scale and similarity weights are modeling choices. Annual WDI figures can be revised. CPI and currency share IMF reporting, and the World Bank distributes several series. A common distributor or a second publication of the same data offers no independent confirmation.',
             counterevidence:counter,connections,validation,
-            details:[{label:'Track record against a simple alternative',terms:['accuracy','baseline','test'],answer:validation+' The chosen method missed by '+num(r.selectedError)+' percentage points on average. Keeping inflation unchanged missed by '+num(r.baselineError)+' points.'},
-              {label:'Which inputs matter?',terms:['link','oil','money','exchange','fuel','cost','shipping','war'],answer:connections+(r.usesCurrency?' The latest annual average exchange rate changed by about '+num(100*Math.expm1(r.last.currencyChange!/100))+'% in local-currency units per dollar.':' The currency series was excluded from the fit.')},
-              {label:'ENT calculation',terms:['ent','threshold','ratio','mathematics'],answer:'Input changes are scaled against the prior five years and combined by family. The support-to-disruption ratio is '+num(r.last.ratio)+'. Its high-pressure cutoff is '+num(r.threshold)+', the upper quarter of earlier comparison states. A second run drops the extra economic signals and a third carries the last value forward. Each faces the same future outcomes.',source:{label:'ENT source repository',url:ENT_BUNDLE.repository}}],
-            sources:[...sources,{label:'ENT source repository',url:ENT_BUNDLE.repository}]} }/>
-        <details className="research-detail"><summary>See each historical test</summary><ul>{r.replay.map(c=><li key={c.target}>{c.target} · expected about {num(c.estimate)}%, observed {num(c.actual)}% · {c.inside?'inside the range':'outside the range'}</li>)}</ul></details>
-        <p className="muted-note">{r.availableYears} annual inflation readings from {r.firstYear} to {r.referenceYear}. {report.mode==='archive'?'Using the saved publisher release checked on ':'Publisher data checked on '}{report.checked}. The World Bank release is dated {report.released}.</p>
+            details:[{label:'Track record',terms:['accuracy','baseline','test'],answer:validation+' The selection rule missed by '+precision(r.selectedError)+' points and carry-forward missed by '+precision(r.baselineError)+' points.'},
+                {label:'How fast is the calculation?',terms:['fast','quick','time','seconds','research'],answer:timing},
+                {label:'Which inputs matter?',terms:['oil','money','exchange','fuel','cost','shipping','war','link'],answer:connections},
+                {label:'ENT threshold and persistence',terms:['ent','threshold','ratio','mathematics','persistence'],answer:ent,source:{label:'Practical Applicability of ENT, definitions 1–3 and section 5',url:entPaper}}],
+            sources:[...sources,...extra.map(x=>({label:annualChannels[x.channel].name+' · '+x.provider,url:x.url})),{label:'Practical Applicability of ENT',url:entPaper}]} }>
+            <p>{ent}</p><p>{timing}</p>
+        </ResultExplanation>
+        {current&&<details className="research-detail"><summary>Evidence dates and what entered the calculation</summary>
+            <p>Annual WDI observations end in {r.referenceYear}. The corresponding publisher release was dated {report.released} and checked on {report.checked}. External price and rate series use January through the same cutoff month in each historical issue year.</p>
+            <ul>{extra.map(x=><li key={x.channel}><a href={x.url} target="_blank" rel="noopener noreferrer">{annualChannels[x.channel].name}</a> · {x.provider} · {x.through} reading {num(x.latest)} {x.unit}. Checked {x.retrievedAt.slice(0,10)}. {x.from&&<>History from {x.from}. </>} {r.inputs.includes(x.channel)?'Included in the full-signal candidates.':'Insufficient matching history for the fit.'}</li>)}</ul>
+            {extra.length===0&&<p>No recent external monthly series qualified. The replay used the available annual economic readings.</p>}
+            <p>{r.candidateYears} earlier years qualified for the current structural comparison. {r.usesCurrency?'The annual currency series qualified.':'The annual currency series had insufficient matching history.'}</p>
+        </details>}
+        <details className="research-detail"><summary>See each historical test</summary><ul>{r.replay.map(c=><li key={c.target}>{c.target} · estimated {num(c.estimate)}%, observed {num(c.actual)}% · {c.inside?'inside the range':'outside the range'}</li>)}</ul></details>
+        <p className="muted-note">{r.availableYears} annual inflation readings from {r.firstYear} to {r.referenceYear}. {report.mode==='archive'?'The saved WDI publication was checked on ':'WDI data checked on '}{report.checked}. Individual releases carry their own dates.</p>
     </section>;
 }
 
 export function EconomicDesk(){
     const [code,setCode]=useState(''),[report,setReport]=useState<EconomicReport|null>(null);
-    const [busy,setBusy]=useState(false),[error,setError]=useState('');
+    const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const active=useRef<AbortController|null>(null);
     useEffect(()=>()=>active.current?.abort(),[]);
     async function run(){
@@ -62,7 +86,7 @@ export function EconomicDesk(){
             if(result.code!==code||!Number.isFinite(result.outlook?.lower)||!Array.isArray(result.outlook.replay)||
                 !Array.isArray(result.sources))throw new Error('The response did not match your economy.');
             if(!controller.signal.aborted)setReport(result);
-        }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'The outlook could not be loaded.');}
+        }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e:'The outlook could not be loaded.');}
         finally{if(!controller.signal.aborted)setBusy(false);}
     }
     const choice=menu.options.find(x=>x.code===code);
@@ -72,8 +96,8 @@ export function EconomicDesk(){
         <select id="economic-country" className="market-selector" value={code} disabled={busy} onChange={e=>{setCode(e.target.value);setReport(null);setError('');}}>
             <option value="">Choose an economy</option>{menu.options.map(x=><option value={x.code} key={x.code}>{x.name} · {x.hits}/{x.cases} in range</option>)}
         </select>
-        {choice&&<p className="muted-note">The range included {choice.hits} of {choice.cases} earlier outcomes through {choice.lastTest}. The new run checks the latest records.</p>}
+        {choice&&<p className="muted-note">The range included {choice.hits} of {choice.cases} earlier outcomes through {choice.lastTest}. This score uses the edition checked through {menu.externalChecked.slice(0,10)}. New runs check publication dates.</p>}
         <Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run the cost-of-living outlook'}</Button>
-        {error&&<p className="error" role="alert">{error}</p>}{report&&<EconomicResult report={report}/>}
+        <ForecastErrorMessage error={error}/>{report&&<EconomicResult report={report}/>}
     </section>;
 }

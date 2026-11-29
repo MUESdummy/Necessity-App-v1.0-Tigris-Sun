@@ -1,4 +1,6 @@
 import { cacheRead, boundedText, boundedBytes } from './feeds';
+import { db } from './db';
+import { readSharedFeedGroup } from './feed-cache';
 import { sha256 } from '../core/analysis';
 import { DAY } from '../core/trial';
 import { EXCHANGE, MARKETS, VERIFIED_MARKETS, isListedMarket, isMarket, type Market, type MarketOption } from '../core/forecast-markets';
@@ -87,9 +89,9 @@ function csvPoints(text:string,id:string,field:string='observation_date') {
     return points;
 }
 
-async function getLens(lens:MarketLens, anchor:number, lookback:number, signal?:AbortSignal):Promise<LensData|null> {
+async function getLens(lens:MarketLens, anchor:number, lookback:number, signal?:AbortSignal):Promise<LensData> {
     const start=anchor-(lookback+(lens.id===EU_SURVEY.id?790:0))*DAY;
-    return load(`verified-series-v2:${lens.id}:${anchor}:${lookback}`,ttl,async()=>{
+    try{
         let points:Point[], url:string, provider=lens.provider, sourceUrl=lens.sourceUrl;
         if(FRED_LENSES.some(l=>l.id===lens.id)) {
             url='https://fred.stlouisfed.org/graph/fredgraph.csv?'+new URLSearchParams({id:lens.id,cosd:isoDay(start),coed:isoDay(anchor-DAY)});
@@ -139,7 +141,10 @@ async function getLens(lens:MarketLens, anchor:number, lookback:number, signal?:
         } else throw new Error('Unknown evidence source');
         points=pointsBetween(points,start,anchor,lens.id==='ICSA'?90:lens.id===EU_SURVEY.id?46:300);
         return {lens:{...lens,provider,sourceUrl},points,retrievedAt:Date.now(),requestUrl:url,fingerprint:await sha256(points)};
-    },signal);
+    }catch(error){
+        console.warn('ENT source failed',lens.id,error instanceof Error?error.message.slice(0,110):'unknown');
+        throw error;
+    }
 }
 
 export async function collectLenses(anchor:number,onBatch:(complete:number,available:number)=>Promise<void>, lenses: readonly MarketLens[] = marketLenses('BTC'), symbol:Market='BTC', signal?:AbortSignal) {
@@ -147,7 +152,8 @@ export async function collectLenses(anchor:number,onBatch:(complete:number,avail
     for(let i=0;i<lenses.length;i+=PARALLEL){
         signal?.throwIfAborted();
         const lookback=isListedMarket(symbol)?1670:HISTORY_DAYS+40;
-        const rows=await Promise.all(lenses.slice(i,i+PARALLEL).map(lens=>getLens(lens,anchor,lookback,signal)));
+        const wave=new Map(lenses.slice(i,i+PARALLEL).map(lens=>[`ent-v1:verified-series-v2:${lens.id}:${anchor}:${lookback}`,lens]));
+        const rows=await readSharedFeedGroup(db(),[...wave.keys()],ttl,key=>getLens(wave.get(key)!,anchor,lookback,signal),signal);
         gathered.push(...rows);
         await onBatch(gathered.length,gathered.filter(Boolean).length);
     }

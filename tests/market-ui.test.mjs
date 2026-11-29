@@ -17,6 +17,7 @@ const hooks=registerHooks({
         if(specifier.startsWith('@/'))path=resolve(root,specifier.slice(2));
         else if(specifier.startsWith('.')&&ctx.parentURL?.startsWith(pathToFileURL(root).href)&&!ctx.parentURL.includes('/node_modules/'))path=resolve(dirname(fileURLToPath(ctx.parentURL)),specifier);
         if(path){
+            if(path.endsWith('.json')&&existsSync(path))return {url:pathToFileURL(path).href,importAttributes:{type:'json'},shortCircuit:true};
             const file=[path,path+'.ts',path+'.tsx'].find(p=>/\.tsx?$/.test(p)&&existsSync(p));
             if(file)return {url:pathToFileURL(file).href,shortCircuit:true};
         }
@@ -41,6 +42,15 @@ const {Method}=await import('../app/ui/method.tsx');
 const {ENT_BUNDLE}=await import('../lib/core/ent-bundle.ts');
 const {marketLenses}=await import('../lib/core/market-sources.ts');
 const render=(Component,props)=>renderToStaticMarkup(createElement(Component,props));
+function reading(html) {
+    const start=html.indexOf('In plain language'),end=html.indexOf('</section>',start);
+    assert.ok(start>=0&&end>start);
+    const after=html.slice(end);
+    assert.match(html.slice(start,end),/<small>A black swan is a rare, unexpected event with a large impact\./);
+    assert.doesNotMatch(html.slice(0,start),/How was this calculated|Why this result|How reliable is this range|Economic and newspaper context/);
+    assert.doesNotMatch(after,/In plain language/);
+    return html.slice(start,end);
+}
 const quote={id:'test-quote',instrument:'SPY',eligible:true,cases:20,jointHits:14,jointCoverage:70,toleranceCoverage:75,rangeCoverage:80,referenceAt:Date.now(),maturesAt:Date.now()+18*86400000,expiresAt:Date.now()+60000};
 const wallet={available:1,mailReady:false};
 
@@ -49,6 +59,11 @@ test('every field opens a genuine destination before client hydration',()=>{
     for(const key of ['markets','events'])assert.ok(html.includes('href="/?field='+key+'"'));
     assert.equal((html.match(/class="interest-choice"/g)||[]).length,2);
     assert.doesNotMatch(html,/watch|geophys/i);
+    assert.match(html,/<aside class="planned-fields".*?More research fields are coming.*?<a href="https:\/\/github.com\/MUESdummy\/Necessity-App-v1.0-Tigris-Sun">GitHub repository<\/a>/);
+});
+test('the shared logo links to the home route before hydration',async()=>{
+    const {Brand}=await import('../app/ui/brand.tsx');
+    for(const html of [render(Brand,{}),render(SignIn,{})])assert.match(html,/<a class="brand" href="\/" aria-label="Necessity home">/);
 });
 test('branches are confined to their category and old field links resolve to the new path',()=>{
     const markets=render(BranchPicker,{field:'markets',branch:'',onChange(){}});
@@ -129,7 +144,7 @@ test('copper explains the time commitment and return rule before consent',()=>{
     const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
     assert.match(html,/<strong>[^<]*at least 10 minutes/i);
     assert.match(html,/14 of 20 past closes met both conditions at once/);
-    assert.match(html,/published price range/);
+    assert.match(html,/score of 70% or higher uses the reserved copper/i);
     assert.match(html,/Previous predictions/);
 });
 test('pending research reports measured work and never renders its price',()=>{
@@ -151,7 +166,7 @@ test('the issued copper receipt shows actual research work and its price sensiti
     const forecast={instrument:'SPY',estimate:104,backtest:{ent:{count:20,rangeHits:15,toleranceHits:14}},
         copperResearch:{startedAt:1,completedAt:630001,evidenceAt:2,activeResearchMs:612000,completedChecks:4,jointHits:14,groups}};
     const html=render(CopperEvidence,{forecast});
-    for(const fragment of ['10 min 12 sec','4 checks','$104.00','$101.00 to $106.00','Neutralizing dollar','13–15 of 20','14 of 20 earlier closes met both copper conditions at once','14 of 20 passed both conditions together in every replay','lowest 12% score was 15 of 20'])assert.ok(html.includes(fragment),fragment);
+    for(const fragment of ['10 min 12 sec','4 checks','$104.00','$101.00 to $106.00','Neutralizing dollar','13–15 of 20','14 of 20 earlier closes met both historical eligibility checks at once','14 of 20 passed both conditions together in every replay','lowest 12% score was 15 of 20'])assert.ok(html.includes(fragment),fragment);
     assert.equal(render(CopperEvidence,{forecast:{...forecast,copperResearch:undefined}}),'');
 });
 test('settlement shows the issued rule and keeps older wallet contracts accurate',()=>{
@@ -202,6 +217,7 @@ test('commodity receipts show their own period, price range and coverage for new
     const source={sourceUrl:'https://www.worldbank.org/en/research/commodity-markets',downloadUrl:archive.downloadUrl,retrievedAt:'2026-11-27T00:00:00Z'};
     const original={...source,...forecastCommodity(archive.rows,'gold',now)};
     const old=render(CommodityOutcome,{result:original});
+    assert.match(reading(old),/Gold could average/);
     assert.match(old,/1–31 December 2026/);
     assert.match(old,/\$3,801\.41 to \$4,585\.02/);
     assert.match(old,/24 times and missed 12 times/);
@@ -255,6 +271,7 @@ test('older statistical receipts distinguish their simulation coverage from test
         issuedAt:Date.UTC(2026,10,28),maturesAt:Date.UTC(2026,11,10),
         backtest:{modelErrorPercent:4,baselineErrorPercent:5,toleranceHits:5,intervalHits:6,cases:Array(7).fill({})}};
     const archived=render(TrialResult,{forecast:source,onMethod(){}});
+    assert.match(reading(archived),/below the starting price/);
     assert.match(archived,/95% of its simulated outcomes/);
     assert.match(archived,/6 times and missed 1 time/);
     const missing=render(TrialResult,{forecast:{...source,backtest:{...source.backtest,intervalHits:undefined}},onMethod(){}});
@@ -284,4 +301,77 @@ test('all forecast desks can distinguish a host error page from an application r
     }
     await assert.rejects(readForecastResponse(Response.json({error:'Your demo has already been used.'},{status:409}),fallback),/Your demo has already been used/);
     assert.deepEqual(await readForecastResponse(Response.json({estimate:0}),fallback),{estimate:0});
+});
+
+test('event, weather and sky readings explain the outcome before historical or technical evidence',async()=>{
+    const {EventOutcome}=await import('../app/ui/event-desk.tsx');
+    const {eventEstimate,EVENT_DAYS}=await import('../lib/core/event-count.ts');
+    const count={...eventEstimate(Array(EVENT_DAYS).fill(1)),targetStart:'2026-12-01',targetEnd:'2026-12-07',
+        observedStart:'2023-01-01',observedEnd:'2026-11-29',latestEvent:'2026-11-29',source:'Test catalog',sourceUrl:'https://example.test/records'};
+    for(const [target,expected] of [['epa-proposals',/notices about proposed rules/],['japan-m50',/time or location of an individual earthquake/]]){
+        const plain=reading(render(EventOutcome,{result:{...count,target}}));
+        assert.match(plain,expected);
+        assert.match(plain,/2026-12-01 to 2026-12-07/);
+    }
+    const {ShippingResult}=await import('../app/ui/geopolitical-desk.tsx');
+    const {shippingEstimate,shippingHistoryDays}=await import('../lib/core/shipping.ts');
+    const shipping={...count,...shippingEstimate(Array(shippingHistoryDays).fill(4),2),route:'suez',name:'Suez Canal'};
+    assert.match(reading(render(ShippingResult,{report:{shipping,context:[],press:null,economy:'Egypt'}})),/28 commercial crossings at Suez Canal/);
+
+    const {WeatherOutlook}=await import('../app/ui/weather-desk.tsx');
+    const {compareForecast,weatherLocations}=await import('../lib/core/weather.ts');
+    const days=Array.from({length:7},(_,i)=>({date:'2026-12-0'+(i+1),european:i<3?26:19,american:i>3?26:19}));
+    const comparison=compareForecast(days,()=>[18,24]);
+    // Old receipts have separate model runs but no shared-run field.
+    const {sharedRun,...old}=comparison;
+    for(const data of [comparison,old]){
+        const plain=reading(render(WeatherOutlook,{result:{...data,location:weatherLocations.riyadh,checkedAt:'2026-11-29',forecastUrl:'https://example.test/model',archiveUrl:'https://example.test/archive'}}));
+        assert.match(plain,/disagree on which three days/);
+    }
+    const met={kind:'met',location:weatherLocations.riyadh,days:days.map(d=>({date:d.date,high:24,low:15,precipitation:1})),issuedAt:'2026-11-29',sourceUrl:'https://example.test/met'};
+    assert.match(reading(render(WeatherOutlook,{result:met})),/One forecast was available/);
+
+    const {SkyOutcome}=await import('../app/ui/sky-desk.tsx');
+    const {forecastSunspots,monthIndex}=await import('../lib/core/sky.ts');
+    const issue=new Date('2026-11-29T00:00Z');
+    const sun=forecastSunspots(Array.from({length:660},(_,i)=>({month:monthIndex(issue)-660+i,spots:50,flux:110})),issue);
+    assert.match(reading(render(SkyOutcome,{result:sun})),/higher number means greater solar activity/);
+    const moon=reading(render(SkyOutcome,{result:{kind:'moon',phases:[{phase:'Last quarter',at:'2026-12-01T06:09:00Z'}]}}));
+    assert.match(moon,/Last quarter.*?1 December 2026/);
+    assert.match(moon,/disrupt local viewing plans/);
+    assert.doesNotMatch(moon,/outside this estimate/);
+});
+
+test('a used preview links to history only when the server says this viewer can reopen it',async()=>{
+    const {ForecastErrorMessage}=await import('../app/ui/forecast-error-message.tsx');
+    const {readForecastResponse}=await import('../app/ui/forecast-response.ts');
+    for(const [code,canOpenPrevious,link] of [['DEMO_USED',true,true],['DEMO_USED',false,false],['DEMO_BUSY',true,false]]){
+        await assert.rejects(readForecastResponse(Response.json({code,canOpenPrevious,error:'Request ended.'},{status:409}),'Unavailable'),err=>{
+            const html=render(ForecastErrorMessage,{error:err});
+            assert.equal(html.includes('href="/?view=previous"'),link);
+            return true;
+        });
+    }
+});
+
+test('financial and economic results explain the issued value before the model details',async()=>{
+    const {EntResult}=await import('../app/ui/ent-result.tsx');
+    const {EconomicResult}=await import('../app/ui/economic-desk.tsx');
+    const {economicOutlook}=await import('../lib/core/economic-outlook.ts');
+    const range={count:20,rangeHits:12,toleranceHits:12,mape:2,intervalLoss:1};
+    const forecast={id:'fixture',instrument:'MSFT',days:12,priceDays:500,maturesAt:Date.UTC(2026,11,10),referenceAt:Date.UTC(2026,10,26),
+        estimate:104,lower:98,upper:110,referencePrice:100,historyProvider:'Exchange',historyUrl:'https://example.test/prices',
+        backtest:{ent:range,standard:range,noChange:range},fit:{protocol:'rolling-origin'},state:{tau:1,threshold:1.2,support:.5,disruption:.45},
+        scenarios:[],sources:[],comparison:{standard:{estimate:101}},confidence:{status:'no-added-skill'}};
+    const html=render(EntResult,{forecast,withWalletReceipt:true,onMethod(){},children:'Account settlement status'});
+    assert.match(reading(html),/above its last recorded close/);
+    assert.ok(html.indexOf('In plain language')<html.indexOf('Account settlement status'));
+    const rows=Array.from({length:66},(_,i)=>({year:1960+i,prices:3,worldwide:2,production:4,currency:1.3}));
+    const outlook=economicOutlook(rows,2026),report={name:'Saudi Arabia',code:'SAU',sources:[],checked:'2026-11-27',released:'2026-11-11'};
+    for(const result of [outlook,{...outlook,version:undefined,paired:undefined,inputs:undefined}]){
+        const summary=reading(render(EconomicResult,{report:{...report,outlook:result}}));
+        assert.match(summary,/3% higher/);
+        assert.match(summary,/100 riyals/);
+        assert.match(summary,/>103</);
+    }
 });

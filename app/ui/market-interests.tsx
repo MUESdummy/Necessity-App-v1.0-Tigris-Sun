@@ -45,12 +45,16 @@ export function closeLabel(asset:Market, cutoff:number) {
 }
 
 export function MarketInterests({onSelect}:{onSelect:(field:Interest)=>void}){
-    return <div className="interest-grid" role="group" aria-label="Choose a research field">{(Object.keys(interests) as Interest[]).map(key=>{
+    return <><div className="interest-grid" role="group" aria-label="Choose a research field">{(Object.keys(interests) as Interest[]).map(key=>{
         const {title,description,icon:Icon}=interests[key];
         return <a className="interest-choice" key={key} href={'/?field='+key} onClick={e=>{
             if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onSelect(key);}
         }}><Icon aria-hidden="true" size={21}/><span><strong>{title}</strong><small>{description}</small></span></a>;
-    })}</div>;
+    })}</div>
+    <aside className="planned-fields" aria-label="Upcoming research fields">
+        <h2>More research fields are coming</h2>
+        <p>Developers can help expand this open-source project through the <a href={appRepository}>GitHub repository</a>.</p>
+    </aside></>;
 }
 export function BranchPicker({field,branch,disabled,onChange}:{field:Interest;branch:Branch|'';disabled:boolean;onChange:(value:Branch|'')=>void}){
     const label=field==='markets'?'Market type':'World event type';

@@ -1,0 +1,258 @@
+{
+  "checked": "2026-11-29",
+  "finance": {
+    "checked": "2026-11-28",
+    "source": "/validation/market-accuracy-v5.json",
+    "scored": 26,
+    "offered": 71,
+    "lowerPointErrorThanMatched": 13,
+    "lowerPointErrorThanUnchanged": 2
+  },
+  "commodities": {
+    "issueDate": "2026-11-28",
+    "priceWorkbook": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+    "priceWorkbookSha256": "3c8d9d8dbb48342fdbf24777c39a8ce8964cc2fd0958f72f6779e6e4ad99cde2",
+    "goldMacroSha256": "c9d515b3949a165b6d19eb4786f8c0d450f78ed2e518b85fb035116a9ea0bc8f",
+    "goldFundSha256": "19b5cd85b335653bf253a7028c1a3ed0c337418c4d3b3a6627502b3c35cc9159",
+    "targets": {
+      "gold": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 57,
+        "sameWidthNoStructureHits": 58,
+        "unchangedHits": 43,
+        "mape": 2.9539730949570147,
+        "unchangedMape": 4.573970969428509
+      },
+      "silver": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 29,
+        "sameWidthNoStructureHits": 29,
+        "unchangedHits": 29,
+        "mape": 7.3195026587248595,
+        "unchangedMape": 7.490977639447277
+      },
+      "copper": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 39,
+        "sameWidthNoStructureHits": 38,
+        "unchangedHits": 36,
+        "mape": 5.495610724950616,
+        "unchangedMape": 5.588006432698667
+      },
+      "platinum": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 26,
+        "sameWidthNoStructureHits": 26,
+        "unchangedHits": 26,
+        "mape": 7.257448470260637,
+        "unchangedMape": 7.165790913882915
+      },
+      "brent": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 16,
+        "sameWidthNoStructureHits": 17,
+        "unchangedHits": 16,
+        "mape": 13.680974037457434,
+        "unchangedMape": 13.636896451654511
+      },
+      "gas": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 15,
+        "sameWidthNoStructureHits": 14,
+        "unchangedHits": 18,
+        "mape": 18.382881820166652,
+        "unchangedMape": 17.758748687726552
+      },
+      "wheat": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 24,
+        "sameWidthNoStructureHits": 24,
+        "unchangedHits": 27,
+        "mape": 7.403344498358488,
+        "unchangedMape": 7.182985820632008
+      },
+      "maize": {
+        "cases": 75,
+        "firstTarget": "2014-06",
+        "lastTarget": "2026-10",
+        "hits": 29,
+        "sameWidthNoStructureHits": 30,
+        "unchangedHits": 32,
+        "mape": 7.494156768727817,
+        "unchangedMape": 7.182708676316017
+      }
+    }
+  },
+  "events": {
+    "checked": "2026-11-29",
+    "source": "/validation/event-accuracy.json",
+    "model": "weekly-count-regime-v3"
+  },
+  "shipping": {
+    "publicationChecked": "2026-11-27T21:44:13.254Z",
+    "routes": {
+      "suez": {
+        "observedThrough": "2026-11-22",
+        "lag": 7,
+        "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint1%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+        "sha256": "48221449e8dff811b5d3286c28aa1d43ebdd88aeb0d398881a497bf22e42b113",
+        "selectedMethod": "recent",
+        "selectedMae": 13.695081360946753,
+        "baselineMae": 13.258875739644973,
+        "fourWeekMae": 12.983173076923077,
+        "thresholdMae": 12.966715976331365,
+        "pairedPassage": {
+          "route": "cape",
+          "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint7%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+          "comparison": {
+            "cases": 104,
+            "blockSize": 13,
+            "meanGain": -0.52237426035503,
+            "wins": 5,
+            "ties": 89,
+            "losses": 10,
+            "omitBlockMin": -0.6164412510566363,
+            "omitBlockMax": -0.12193575655114172
+          }
+        },
+        "hits": 81,
+        "thresholdComparison": {
+          "cases": 104,
+          "blockSize": 13,
+          "meanGain": 0.016457100591715894,
+          "wins": 36,
+          "ties": 29,
+          "losses": 39,
+          "omitBlockMin": -0.16314454775993323,
+          "omitBlockMax": 0.1705409974640741
+        }
+      },
+      "cape": {
+        "observedThrough": "2026-11-22",
+        "lag": 7,
+        "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint7%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+        "sha256": "5934434b35a4521b6489c5f6f727c062e3077d754497709555e5454a86667749",
+        "selectedMethod": "recent",
+        "selectedMae": 33.55251479289941,
+        "baselineMae": 37.955621301775146,
+        "fourWeekMae": 33.77163461538461,
+        "thresholdMae": 38.26479289940828,
+        "pairedPassage": {
+          "route": "suez",
+          "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint1%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+          "comparison": {
+            "cases": 104,
+            "blockSize": 13,
+            "meanGain": 0.09208579881656821,
+            "wins": 8,
+            "ties": 91,
+            "losses": 5,
+            "omitBlockMin": 0.047125950972106166,
+            "omitBlockMax": 0.10524091293322081
+          }
+        },
+        "hits": 84,
+        "thresholdComparison": {
+          "cases": 104,
+          "blockSize": 13,
+          "meanGain": -4.49315828402367,
+          "wins": 29,
+          "ties": 16,
+          "losses": 59,
+          "omitBlockMin": -5.628486897717669,
+          "omitBlockMax": -3.60672020287405
+        }
+      },
+      "panama": {
+        "observedThrough": "2026-11-22",
+        "lag": 7,
+        "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint2%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+        "sha256": "8f3bdb798ea9ac9b274760d595c19dbdc3e09d94cf893d98e5c60789e27f4b17",
+        "selectedMethod": "candidate",
+        "selectedMae": 11.379992603550297,
+        "baselineMae": 11.645710059171604,
+        "fourWeekMae": 11.35576923076923,
+        "thresholdMae": 11.023668639053257,
+        "pairedPassage": null,
+        "hits": 78,
+        "thresholdComparison": {
+          "cases": 104,
+          "blockSize": 13,
+          "meanGain": 0.3321005917159764,
+          "wins": 37,
+          "ties": 34,
+          "losses": 33,
+          "omitBlockMin": 0.1439137785291637,
+          "omitBlockMax": 0.44420963651732864
+        }
+      },
+      "malacca": {
+        "observedThrough": "2026-11-22",
+        "lag": 7,
+        "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint5%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
+        "sha256": "577b1157f7933870ac0daa4d5d98209b1af735f84894713078c6eb7b475d3188",
+        "selectedMethod": "baseline",
+        "selectedMae": 52.02200443786982,
+        "baselineMae": 50.30029585798817,
+        "fourWeekMae": 48.96634615384615,
+        "thresholdMae": 49.7664571005917,
+        "pairedPassage": null,
+        "hits": 70,
+        "thresholdComparison": {
+          "cases": 104,
+          "blockSize": 13,
+          "meanGain": -0.8001109467455587,
+          "wins": 28,
+          "ties": 45,
+          "losses": 31,
+          "omitBlockMin": -1.7436601859678755,
+          "omitBlockMax": 0.3803888419273075
+        }
+      }
+    }
+  },
+  "solar": {
+    "sources": [
+      {
+        "url": "https://www.sidc.be/SILSO/DATA/SN_m_tot_V2.0.csv",
+        "sha256": "1cf8a1f6f28ff9ee479783d72fa323eb70a824056450ccf60d0152fa28abd72f"
+      },
+      {
+        "url": "https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json",
+        "sha256": "80420cb26de225fa7215a4650f3f3545994466a6620af5a5d390f932b11f9ff9"
+      }
+    ],
+    "latest": "October 2026",
+    "testStart": "November 2006",
+    "tests": 240,
+    "hits": 190,
+    "selectedMae": 15.120937499999993,
+    "unchangedMae": 15.095833333333335,
+    "radioOnlyMae": 16.455277777777784,
+    "thresholdMae": 15.501027777777784,
+    "thresholdComparison": {
+      "cases": 240,
+      "blockSize": 12,
+      "meanGain": 0.9542499999999998,
+      "wins": 86,
+      "ties": 82,
+      "losses": 72,
+      "omitBlockMin": 0.6439546783625729,
+      "omitBlockMax": 1.1310599415204676
+    }
+  }
+}

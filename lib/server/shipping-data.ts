@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {shippingEstimate,shippingRoutes,type ShippingRoute} from '../core/shipping.ts';
+import {alternatePassage,shippingEstimate,shippingRoutes,type ShippingRoute} from '../core/shipping.ts';
 import {parseShipping,shippingURL} from './shipping-observations.ts';
 import {boundedText} from './response-size.ts';
 import {withinResearchBudget} from './research-deadline.ts';
@@ -26,24 +26,36 @@ export function verifiedShippingPublication(route:ShippingRoute,now:number,archi
     return {...observations,sourceUrl:row.url,sourceMode:'dated-publication' as const,sourceCheckedAt:archive.checkedAt};
 }
 
-export function shippingOutlook(route:ShippingRoute,request:typeof fetch=fetch,now=Date.now()){
+async function routeHistory(route:ShippingRoute,request:typeof fetch,now:number,signal:AbortSignal){
     const today=Math.floor(now/day)*day,url=shippingURL(route,date(today));
+    let raw:unknown=null;
+    try{
+        const response=await request(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(14_000)]),headers:{accept:'application/json'}});
+        if(response.ok)raw=JSON.parse(await boundedText(response,700_000));
+    }catch{signal.throwIfAborted();}
+    // Wrong-route, duplicate or stale observations returned as a catalog fail validation.
+    // A transport outage or an explicit provider error can use the dated original bytes.
+    const unavailable=raw===null || (typeof raw==='object' && raw!==null && 'error' in raw && !('features' in raw));
+    const data=unavailable?verifiedShippingPublication(route,now):{
+        ...parseShipping(raw,route,today),sourceUrl:url.href,sourceMode:'live' as const,sourceCheckedAt:new Date(now).toISOString(),
+    };
+    return data;
+}
+
+export function shippingOutlook(route:ShippingRoute,request:typeof fetch=fetch,now=Date.now()){
+    const today=Math.floor(now/day)*day,peer=alternatePassage[route];
     return withinResearchBudget(40_000,async signal=>{
-        let raw:unknown=null;
-        try{
-            const response=await request(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(14_000)]),headers:{accept:'application/json'}});
-            if(response.ok)raw=JSON.parse(await boundedText(response,700_000));
-        }catch{signal.throwIfAborted();}
-        // Wrong-route, duplicate or stale observations returned as a catalog fail validation.
-        // A transport outage or an explicit provider error can use the dated original bytes.
-        const unavailable=raw===null || (typeof raw==='object' && raw!==null && 'error' in raw && !('features' in raw));
-        const data=unavailable?verifiedShippingPublication(route,now):{
-            ...parseShipping(raw,route,today),sourceUrl:url.href,sourceMode:'live' as const,sourceCheckedAt:new Date(now).toISOString(),
-        };
+        const [data,other]=await Promise.all([
+            routeHistory(route,request,now,signal),
+            peer?routeHistory(peer,request,now,signal).catch(()=>null):null,
+        ]);
+        const matched=other?.latest===data.latest && other.earliest===data.earliest?other:null;
         const publicationLagDays=(today-data.latest)/day;
         return {route,name:shippingRoutes[route].name,issuedAt:new Date(now).toISOString(),observedStart:date(data.earliest),observedEnd:date(data.latest),
             targetStart:date(today+day),targetEnd:date(today+7*day),publicationLagDays,sourceUrl:data.sourceUrl,
-            sourceMode:data.sourceMode,sourceCheckedAt:data.sourceCheckedAt,...shippingEstimate(data.counts,publicationLagDays)};
+            alternateSource:matched&&peer?{route:peer,name:shippingRoutes[peer].name,url:matched.sourceUrl,
+                sourceMode:matched.sourceMode,checkedAt:matched.sourceCheckedAt}:null,
+            sourceMode:data.sourceMode,sourceCheckedAt:data.sourceCheckedAt,...shippingEstimate(data.counts,publicationLagDays,matched?.counts)};
     },()=>Error('PortWatch exceeded the research deadline.'));
 }
 export type ShippingOutlook=Awaited<ReturnType<typeof shippingOutlook>>;

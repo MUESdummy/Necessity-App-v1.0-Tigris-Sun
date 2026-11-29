@@ -4,6 +4,7 @@ import { browserOwner, browserViewKey, BROWSER_COOKIE, VIEW_COOKIE, cookieValue,
 
 type PreviewRow={owner_key:string;selection:string;issued_at:number|null;payload:string|null};
 type Owner={userId:string|null;key:string;view:string|null};
+const unavailableReason='The free forecast has already been used. Its saved result is unavailable in this session.';
 
 export function ensureBrowserCookie(request:Request,response:Response) {
     if(!cookieValue(request.headers.get('Cookie'),BROWSER_COOKIE))
@@ -23,10 +24,14 @@ async function findPreview(who:Owner) {
         db().prepare('SELECT owner_key,selection,issued_at,payload FROM demo_previews WHERE user_id=?').bind(who.userId).first<PreviewRow>():
         db().prepare('SELECT owner_key,selection,issued_at,CASE WHEN lease_id=? AND user_id IS NULL THEN payload END AS payload FROM demo_previews WHERE owner_key=?').bind(who.view,who.key).first<PreviewRow>();
 }
-export async function previousPreview(request:Request) {
+export async function previewHistory(request:Request) {
     const who=await owner(request);
     const row=who&&await findPreview(who);
-    return row?.payload?{selection:row.selection,issuedAt:row.issued_at,result:JSON.parse(row.payload)}:null;
+    if(row?.payload)return {preview:{selection:row.selection,issuedAt:row.issued_at,result:JSON.parse(row.payload)}};
+    return row?.issued_at!=null?{preview:null,unavailableReason}:{preview:null};
+}
+export async function previousPreview(request:Request) {
+    return (await previewHistory(request)).preview;
 }
 export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<T>,target?:string) {
     const url=new URL(request.url);
@@ -34,14 +39,18 @@ export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<
         request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
         throw new HttpError(403,'Start your forecast from the Explore page.');
     const who=await owner(request);
-    if(!who||(!who.userId&&!who.view))return ensureBrowserCookie(request,json({error:'Your demo is ready. Choose the forecast button again. Allow site cookies to remember your result.'},428));
     // A stable selection can replay its stored result. Routes with JSON-only
     // inputs pass their validated target explicitly; unknown selections cannot alias.
     const key=url.pathname+'?'+(target===undefined?url.searchParams.toString():encodeURIComponent(target));
     const replayable=target!==undefined||url.search.length>1;
-    const old=await findPreview(who);
-    const used=()=>json({code:'DEMO_USED',error:'You have used your free forecast. Open Previous predictions to see your result.'},409);
-    if(old?.issued_at!=null)return replayable&&old.selection===key&&old.payload?json(JSON.parse(old.payload)):used();
+    function completed(row:PreviewRow){
+        if(row.payload&&replayable&&row.selection===key)return json(JSON.parse(row.payload));
+        const canOpenPrevious=!!row.payload;
+        return json({code:'DEMO_USED',canOpenPrevious,error:canOpenPrevious?'You have used your free forecast. Your result is saved in Previous predictions.':unavailableReason},409);
+    }
+    const old=who&&await findPreview(who);
+    if(old?.issued_at!=null)return completed(old);
+    if(!who||(!who.userId&&!who.view))return ensureBrowserCookie(request,json({error:'Your demo is ready. Choose the forecast button again. Allow site cookies to remember your result.'},428));
     const database=db(), lease=randomSecret(),now=Date.now(),ownerKey=old?.owner_key??who.key;
     const acquired=await database.prepare(`INSERT INTO demo_previews(owner_key,user_id,lease_id,lease_until,selection)
         VALUES(?,?,?,?,?)
@@ -51,8 +60,8 @@ export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<
         .bind(ownerKey,who.userId,lease,now+120000,key,now).first<{owner_key:string}>();
     if(!acquired){
         const current=await findPreview(who);
-        if(current?.issued_at!=null)return replayable&&current.selection===key&&current.payload?json(JSON.parse(current.payload)):used();
-        return json({code:'DEMO_BUSY',error:'A forecast is already running. Open Previous predictions when it finishes.'},409);
+        if(current?.issued_at!=null)return completed(current);
+        return json({code:'DEMO_BUSY',error:'A forecast is already running. Try again after it finishes.'},409);
     }
     try{
         const result=await compute(), payload=JSON.stringify(result);

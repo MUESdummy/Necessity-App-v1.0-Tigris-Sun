@@ -1,4 +1,5 @@
 'use client';
+import type {ReactNode} from 'react';
 import { closeLabel, horizonLabel } from './market-interests';
 import { ForecastOutcome } from './forecast-outcome';
 import { Button } from '@/components/ui/button';
@@ -10,18 +11,20 @@ import type { EntForecast } from '@/lib/core/ent-forecast';
 import { marketExplanation } from '@/lib/core/result-explanation';
 import { ResultExplanation } from './result-explanation';
 
-export function EntResult({forecast:f,onMethod,withWalletReceipt=false}:{forecast:EntForecast;onMethod:()=>void;withWalletReceipt?:boolean}) {
+export function EntResult({forecast:f,onMethod,withWalletReceipt=false,children}:{forecast:EntForecast;onMethod:()=>void;withWalletReceipt?:boolean;children?:ReactNode}) {
     const {ent,diagnostics}=f.backtest;
     const price=(value:number)=>marketPrice(f.instrument,value);
+    const comparison=price(f.estimate)===price(f.referencePrice)?'about the same as':f.estimate>f.referencePrice?'above':'below';
     const record=trackRecord(ent.rangeHits,ent.count);
     async function download(){const {downloadBlob}=await import('@/lib/client/export-pdf');downloadBlob(JSON.stringify(f,null,2),`necessity-ent-${f.instrument.toLowerCase()}-${f.id}.json`,'application/json');}
     return <section className="trial-result" aria-labelledby="ent-forecast-title">
-        <div className="trial-result-heading"><span className="status-pill">Experimental ENT forecast</span><span>{f.instrument}/{listingCurrency(f.instrument)} · {f.historyProvider??'Coinbase Exchange'} · {horizonLabel(f.instrument)}</span></div>
         <h2 id="ent-forecast-title">{MARKETS[f.instrument]} forecast</h2>
         <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)}
             range={price(f.lower)+' to '+price(f.upper)}
-            reading={<>eNecessity estimates a closing price of <strong>{price(f.estimate)}</strong> for {MARKETS[f.instrument]}. The last recorded close was {price(f.referencePrice)}.</>}
+            reading={<>The model expects {MARKETS[f.instrument]} to close around <strong>{price(f.estimate)}</strong>, {comparison} its last recorded close of {price(f.referencePrice)}.</>}
             publicConsensus={f.publicConsensus} coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>
+        {children}
+        <div className="trial-result-heading"><span className="status-pill">Experimental ENT forecast</span><span>{f.instrument}/{listingCurrency(f.instrument)} · {f.historyProvider??'Coinbase Exchange'} · {horizonLabel(f.instrument)}</span></div>
         <div className="forecast-meta"><div><span>Reference close</span><strong>{closeLabel(f.instrument,f.referenceAt)}</strong></div></div>
         <ResultExplanation explanation={marketExplanation(f)}/>
         <div className="backtest-summary">

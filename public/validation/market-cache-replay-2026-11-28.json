@@ -1,0 +1,19 @@
+{
+  "historicalSnapshot": "market-accuracy-v5.json",
+  "historicalSnapshotSha256": "520054afa628b88233e82fcd95bb27a793cf1fe9ac73fc99c3812aa08c02f7aa",
+  "historicalAppRevision": "a99fe459e40dc164a77f0484d740bb6fa9433cd6",
+  "historicalFinanceCodeHash": "a734e1eed1b5c26eeeffed60c3ca1545fc8287e9a613261b699fe67c9e92677a",
+  "replayedFinanceCodeHash": "8d203fa995ee4f082030a3d417dd931d4137165c14cbadb619ff5bf68862ed6f",
+  "changedFinanceFiles": ["lib/server/feed-cache.ts", "lib/server/ent-data.ts"],
+  "fixture": {
+    "market": "BTC",
+    "clockUtc": "2026-11-28T06:00:00Z",
+    "publicRequestUrls": 25,
+    "jointHits": 15,
+    "historicalCases": 21,
+    "identicalReceiptSha256": "06a5f49e20f80f71a064aa5d69d4efc0a653687a61886fb73c2880812307d508",
+    "identicalSourcesAndCasesSha256": "9e90b9827e9fc3a29d3187783e4ef99d77d70190d5f04c5af4c4f853dd9b8847",
+    "coldQuoteD1Calls": {"before": 62, "after": 19},
+    "warmQuoteD1Calls": {"before": 24, "after": 15}
+  }
+}

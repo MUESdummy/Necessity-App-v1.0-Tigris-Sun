@@ -1,0 +1,51 @@
+.main {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    padding: clamp(2.75rem, 8vw, 6rem) 1.25rem 4rem;
+}
+.main h1 {
+    margin: 0;
+    color: var(--foreground);
+    font-size: clamp(2.1rem, 4.6vw, 2.7rem);
+    font-weight: 550;
+    line-height: 1.13;
+    letter-spacing: -.045em;
+}
+.intro {
+    margin-top: 1rem;
+    color: var(--muted-foreground);
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.intro strong { color: var(--foreground); font-weight: 600; }
+.form {
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1rem, 4vw, 1.65rem);
+    margin-top: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+}
+.field { display: grid; gap: .5rem; min-width: 0; }
+.field label { font-size: 1rem; font-weight: 600; }
+.field input {
+    width: 100%; min-width: 0; min-height: 3rem;
+    padding: .65rem .8rem; border: 1px solid var(--input); border-radius: .55rem;
+    background: var(--background); color: var(--foreground); font-size: 1rem;
+}
+.field input:focus-visible, .change:focus-visible, .back:focus-visible, .check input:focus-visible {
+    outline: 2px solid var(--ring); outline-offset: 2px;
+}
+.field .code { font-family: ui-monospace, monospace; font-size: 1.35rem; letter-spacing: .19em; }
+.field p, .status { font-size: .94rem; line-height: 1.55; }
+.field p { color: var(--muted-foreground); }
+.check { display: flex; gap: .65rem; align-items: flex-start; font-size: .94rem; line-height: 1.5; }
+.check input { appearance: auto; flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: var(--primary); }
+.form .submit { min-height: 3rem; font-size: 1rem; }
+.status { padding: .8rem 1rem; border-radius: .55rem; background: var(--surface); }
+.status a, .change { color: var(--accent-foreground); text-decoration: underline; text-underline-offset: .2em; }
+.error { color: var(--destructive); font-size: .94rem; line-height: 1.55; }
+.change { min-height: 2.75rem; font-size: .94rem; }
+.back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; font-size: .94rem; }

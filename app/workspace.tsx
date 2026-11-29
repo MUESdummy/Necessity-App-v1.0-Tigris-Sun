@@ -6,6 +6,7 @@ import { Brand, Coin } from './ui/brand';
 import { Settings, api, applyTheme, type Theme } from './ui/settings';
 import { PreviousPredictions } from './ui/history';
 import { Method } from './ui/method';
+import {ForecastErrorMessage} from './ui/forecast-error-message';
 import { TrialResult } from './ui/trial-result';
 import { EntResult } from './ui/ent-result';
 import { EventDesk } from './ui/event-desk';
@@ -18,10 +19,10 @@ import { GeopoliticalDesk } from './ui/geopolitical-desk';
 import { getOptionAccuracy, marketForecastUnavailable } from '@/lib/core/option-accuracy';
 import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
 import { BranchPicker, MarketInterests, appRepository, interests, closeLabel, horizonLabel, type Branch, type Interest } from './ui/market-interests';
-import { WalletOverview, CopperTerms, CopperResearchTerms, CopperJobCard, CopperEvidence, QuoteReview, ReceiptStatus, copperState, type Delivery, type DemoQuote, type DemoWallet } from './ui/copper-wallet';
+import { WalletOverview, ClosingCountdown, CopperTerms, CopperResearchTerms, CopperJobCard, CopperEvidence, QuoteReview, ReceiptStatus, copperState, type Delivery, type DemoReceipt, type DemoQuote, type DemoWallet } from './ui/copper-wallet';
 import { isEnt, isForecast, type Forecast } from '@/lib/core/forecast-result';
 import { MARKETS, marketField, isListedMarket, listing, type Market, type MarketOption } from '@/lib/core/forecast-markets';
-import { type PredictionRecord } from '@/lib/core/predictions';
+import { meccaTime, type PredictionRecord } from '@/lib/core/predictions';
 
 type Session = 'loading'|'anonymous'|'verified'|'error';
 type Action = 'enroll'|'explore'|'quote'|'confirm';
@@ -99,6 +100,27 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         timer=window.setTimeout(advance,300);
         return()=>{active=false;window.clearTimeout(timer);};
     },[pending,session,hidden,refresh,updateWallet]);
+    const nextClose=wallet?.forecasts.filter(r=>r.status==='held').reduce((earliest,r)=>Math.min(earliest,r.maturesAt??r.forecast.maturesAt),Infinity)??Infinity;
+    useEffect(()=>{
+        if(!Number.isFinite(nextClose)||session!=='verified'||hidden)return;
+        let active=true,timer=0;
+        const poll=async()=>{
+            if(!active||document.hidden)return;
+            const current=revision.current;
+            if(Date.now()>=nextClose){
+                try {
+                    const next:DemoWallet=await api('/api/demo',{action:'settle'});
+                    if(active&&current===revision.current)updateWallet(next);
+                } catch(err) {
+                    if(active&&(err as {status?:number}).status===401){void refresh();return;}
+                    if(active)setProgressError('Closing price verification is pending. Your copper stays reserved until the original source confirms the close.');
+                }
+            }
+            if(active)timer=window.setTimeout(poll,Math.min(60000,Math.max(1000,nextClose-Date.now()>0?nextClose-Date.now():60000)));
+        };
+        timer=window.setTimeout(poll,Math.min(60000,Math.max(0,nextClose-Date.now())));
+        return()=>{active=false;window.clearTimeout(timer);};
+    },[session,hidden,nextClose,refresh,updateWallet]);
     return <div hidden={hidden}><Desk key={generation} initialField={generation===0?initialField:''} initialBranch={generation===0?initialBranch:''} initialView={generation===0?initialView:'predict'} wallet={wallet} session={session} accountError={checkError} progressError={progressError} refresh={refresh} updateWallet={updateWallet}/></div>;
 }
 
@@ -108,11 +130,22 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const [theme,setTheme]=useState<Theme>('system'),[markets,setMarkets]=useState<MarketOption[]|null>(null),[marketError,setMarketError]=useState('');
     const [records,setRecords]=useState<PredictionRecord[]>([]),[recordError,setRecordError]=useState('');
     const [quote,setQuote]=useState<DemoQuote|null>(null),[accepted,setAccepted]=useState(false);
-    const [review,setReview]=useState<Forecast|null>(null),[busy,setBusy]=useState<Action|null>(null),[error,setError]=useState('');
+    const [review,setReview]=useState<Forecast|null>(null),[busy,setBusy]=useState<Action|null>(null),[error,setError]=useState<string|Error>('');
     const [elapsed,setElapsed]=useState(0);
     const lock=useRef(false),mounted=useRef(true);
-    const selected=wallet?.forecasts.find(r=>r.forecast.id===review?.id);
-    const hasResearch=wallet?.jobs?.some(job=>job.status==='researching');
+    const [older,setOlder]=useState<DemoWallet|null>(null),[loadingOlder,setLoadingOlder]=useState(false),[archiveError,setArchiveError]=useState('');
+    const activity=older?.email===wallet?.email&&older?older:wallet;
+    const selected=wallet?.forecasts.find(r=>r.id===review?.id)??older?.forecasts.find(r=>r.id===review?.id);
+    async function loadPage(page:number){
+        if(!page){setOlder(null);setArchiveError('');return;}
+        setLoadingOlder(true);setArchiveError('');
+        try{
+            const history:DemoWallet=await api('/api/demo?page='+page);
+            if(mounted.current&&history.email===wallet?.email)setOlder(history);
+            else if(mounted.current)void refresh();
+        }catch(err){if(mounted.current)setArchiveError((err as Error).message);}
+        finally{if(mounted.current)setLoadingOlder(false);}
+    }
     const [readyId,setReadyId]=useState('');
     const priorJobs=useRef(new Set<string>());
     const readyReceipt=wallet?.forecasts.find(receipt=>receipt.id===readyId);
@@ -191,7 +224,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
             }
         }catch(err){
             if(!mounted.current)return;
-            setError((err as Error).message);
+            setError(err instanceof Error?err:'The request could not be completed.');
             if(kind==='confirm'){
                 const data=await refresh(),issued=data?.forecasts.find(r=>r.id===quote?.id);
                 if(issued&&mounted.current)open(issued.forecast);
@@ -228,8 +261,9 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     {!field&&!review&&!quote?<MarketInterests onSelect={changeField}/>:<div className="field-actions"><button className="text-action" onClick={()=>changeField('')} disabled={!!busy}>Choose another category</button>{(review||quote)&&field&&financial&&<button className="text-action" disabled={!!busy} onClick={clear}>Back to {interests[field].title}</button>}</div>}
     {!review&&!quote&&field&&<BranchPicker field={field} branch={branch} disabled={!!busy} onChange={changeBranch}/>}
     {specialized&&branch&&!review&&!quote&&<p className="muted-note">You can try one free forecast across Markets and Global events. It uses no copper. While signed out, you can reopen it in this browser session.</p>}
-    {review?<>{selected&&<ReceiptStatus item={selected}/>}
-        {isEnt(review)?<EntResult forecast={review} withWalletReceipt={!!selected} onMethod={()=>setView('method')}/>:<TrialResult forecast={review} onMethod={()=>setView('method')}/>}
+    {review?<>{isEnt(review)
+        ?<EntResult forecast={review} withWalletReceipt={!!selected} onMethod={()=>setView('method')}>{selected&&<ReceiptStatus item={selected}/>}</EntResult>
+        :<TrialResult forecast={review} onMethod={()=>setView('method')}>{selected&&<ReceiptStatus item={selected}/>}</TrialResult>}
         {selected?.forecast.copperResearch&&<CopperEvidence forecast={selected.forecast}/>}
         {!selected&&financial&&<section className="trial-composer">{walletPanel}{progress}</section>}</>:
      quote&&wallet?<section className="trial-composer"><QuoteReview key={quote.id} quote={quote} wallet={wallet} onConfirm={delivery=>run('confirm',delivery)} onReset={clear} busy={!!busy}/></section>:
@@ -249,17 +283,20 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         {asset&&<p className="muted-note" aria-live="polite">{getOptionAccuracy(asset)}{previouslyShortHistory?' You can check again with the latest prices. If the history is still too short, your demo or copper stays available.':''}</p>}
         <Button className="calculate-button" disabled={!!busy||!asset} onClick={()=>run('explore')}>{busy==='explore'?'Checking the evidence…':'Make my forecast'}</Button>
         {progress}{walletPanel}</section>:null}
-    {error&&<p role="alert" className="error">{error}</p>}
+    <ForecastErrorMessage error={error}/>
     {!review&&!quote&&financial&&<details className="research-detail"><summary>How are prices estimated?</summary><p>For prices, Necessity aligns market history with dated indicators, estimates support and disruption using an experimental adaptation of ENT, and compares the result with two simpler models on earlier outcomes. Earlier accuracy can differ from the next outcome.</p><button className="text-action" onClick={()=>setView('method')}>Read the financial method</button></details>}
     </div></TabsContent>
     <TabsContent value="previous"><div className="demo-history"><div className="page-title"><span className="eyebrow">YOUR WALLET</span><h1>Previous predictions</h1><p>Check the progress of your copper research or open a finished forecast to see its estimate, target date and outcome.</p></div>
     {wallet?.enrolled?<><WalletOverview wallet={wallet}/>
-        <Button variant="outline" onClick={()=>void refresh()}>Refresh wallet</Button>
-        {(wallet.jobs.length>0||wallet.forecasts.length>0)&&<h2 className="wallet-activity-title">Recent copper activity</h2>}
-        {(wallet.jobs.length>=24||wallet.forecasts.length>=24)&&<p className="muted-note">Showing up to 24 recent research requests and 24 forecast receipts. The balance above includes all activity.</p>}
-        {wallet.jobs?.length>0&&<div className="prediction-list">{wallet.jobs.map(job=><CopperJobCard key={job.id} job={job}/>)}</div>}
-        {hasResearch&&progressError&&<p className="muted-note" role="status">{progressError}</p>}
-        {wallet.forecasts.length?<div className="prediction-list">{wallet.forecasts.map(r=><article key={r.id} className="prediction-card"><div className="section-label"><span>{r.instrument} · {horizonLabel(r.instrument)}</span><span className="status-pill">{r.status==='held'?'Forecast ready · copper held':copperState[r.status]}</span></div><button className="record-question" onClick={()=>open(r.forecast)}>{MARKETS[r.instrument]} forecast</button><p>Target close: {closeLabel(r.instrument,r.forecast.maturesAt)}</p></article>)}</div>:!wallet.jobs?.length&&<p className="completed-trial-note">Your wallet has no saved forecasts yet. Choose a market in Explore, then check copper eligibility.</p>}</>:
+        <Button variant="outline" onClick={()=>{setOlder(null);void refresh();}}>Refresh wallet</Button>
+        {(activity!.jobs.length>0||activity!.forecasts.length>0)&&<h2 className="wallet-activity-title">Recent copper activity</h2>}
+        {wallet.asOf&&<p className="muted-note">Wallet updated {meccaTime(wallet.asOf)}. Held forecasts refresh after the verification cutoff.</p>}
+        {(wallet.hasOlder||older)&&<div><button className="text-action" disabled={loadingOlder||!older} onClick={()=>loadPage((activity!.historyPage??0)-1)}>Newer activity</button>
+        <span> Page {(activity!.historyPage??0)+1} </span><button className="text-action" disabled={loadingOlder||!activity!.hasOlder} onClick={()=>loadPage((activity!.historyPage??0)+1)}>Older activity</button></div>}
+        {archiveError&&<p role="alert">{archiveError}</p>}
+        {activity!.jobs?.length>0&&<div className="prediction-list">{activity!.jobs.map(job=><CopperJobCard key={job.id} job={job}/>)}</div>}
+        {progressError&&<p className="muted-note" role="status">{progressError}</p>}
+        {activity!.forecasts.length?<div className="prediction-list">{activity!.forecasts.map(r=><article key={r.id} className="prediction-card"><div className="section-label"><span>{r.instrument} · {horizonLabel(r.instrument)}</span><span className="status-pill">{r.status==='held'?'Forecast ready · copper held':copperState[r.status]}</span></div>{isForecast(r.forecast)?<button className="record-question" onClick={()=>open(r.forecast)}>{MARKETS[r.instrument]} forecast</button>:<p>{MARKETS[r.instrument]} · archived settlement record</p>}<p>Target close: {closeLabel(r.instrument,r.maturesAt??r.forecast.maturesAt)}</p>{r.status==='held'&&<ClosingCountdown cutoff={r.maturesAt??r.forecast.maturesAt}/>} {r.realizedScore&&<p>Realized price accuracy: {r.realizedScore.label}</p>}</article>)}</div>:!activity!.jobs?.length&&<p className="completed-trial-note">Your wallet has no saved forecasts yet. Choose a market in Explore, then check copper eligibility.</p>}</>:
         session==='anonymous'?<><p>Verify your email to get two copper tokens. If you already have a wallet, use the same email to see your balance and forecasts.</p>{signIn}</>:session==='loading'?<p role="status">Checking sign-in…</p>:session==='error'?<><p role="alert">{accountError}</p><Button onClick={()=>void refresh()}>Retry sign-in check</Button></>:wallet?walletPanel:null}
     <DemoPreviewHistory onMethod={forecast=>open(forecast,'method')}/>
     {records.length>0&&<details className="research-detail"><summary>Earlier saved records</summary><PreviousPredictions records={records} open={openRecord} loadError={recordError}/></details>}

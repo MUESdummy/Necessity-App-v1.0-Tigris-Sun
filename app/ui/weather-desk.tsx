@@ -1,4 +1,5 @@
 'use client';
+import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
@@ -6,7 +7,8 @@ import {useEffect,useRef,useState} from 'react';
 import {MetWeatherOutlook} from './met-weather-outlook';
 import type {MetWeatherResult} from '@/lib/core/met-weather';
 import {Button} from '@/components/ui/button';
-import {weatherLocations,weatherLocation,type WeatherResult} from '@/lib/core/weather';
+import {weatherLocations,weatherLocation,weatherAgreement,type WeatherResult} from '@/lib/core/weather';
+import {PlainReading} from './plain-reading';
 
 const degrees=(value:number)=>new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(value)+'°C';
 const prettyDate=(date:string)=>new Intl.DateTimeFormat('en',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
@@ -17,17 +19,20 @@ type WeatherReading=WeatherResult|MetWeatherResult;
 export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus}) {
     if ('kind' in r) return <MetWeatherOutlook result={r}/>;
     const {european,american}=r.runs;
-    const spell=european>=3 && american>=3?'Both models foresee a stretch of unusually warm days.':
+    const sharedRun=r.sharedRun??weatherAgreement(r.days).sharedRun;
+    const spell=sharedRun>=3?'Both models expect at least three of the same days in a row to be unusually warm.':
+        european>=3 && american>=3?'Both models expect unusually warm stretches, but they disagree on which three days in a row will be warm.':
         european<3 && american<3?'Neither model currently shows a three-day warm spell.':
         'The models disagree about whether a three-day warm spell will develop.';
     const lows=r.days.map(d=>Math.min(d.european,d.american)),highs=r.days.map(d=>Math.max(d.european,d.american));
     const warmThresholds=r.days.map(d=>d.threshold);
     const spread=Math.max(...r.days.map(d=>difference(d.european,d.american)));
     return <div className="research-detail" aria-live="polite">
-        <h3>{r.location.name} · {prettyDate(r.days[0].date)}–{prettyDate(r.days[6].date)}</h3>
-        {r.forecastMode==='verified copy'&&<p className="muted-note">The live weather service was unavailable. This outlook uses its forecast retrieved on {new Date(r.checkedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC for these same seven dates.</p>}
+        <PlainReading><h3>{r.location.name} · {prettyDate(r.days[0].date)}–{prettyDate(r.days[6].date)}</h3>
         <p><strong>{spell}</strong> Across the week, forecast afternoon highs range from {degrees(Math.min(...lows))} to {degrees(Math.max(...highs))}.</p>
         {r.precipitation?<p>Over those seven days, the European model expects {r.precipitation.european.toFixed(1)} mm of rain or melted snow and the US model expects {r.precipitation.american.toFixed(1)} mm. A weekly total does not show whether a single downpour will cause flooding.</p>:<p>Comparable rainfall totals are unavailable for this forecast.</p>}
+        </PlainReading>
+        {r.forecastMode==='verified copy'&&<p className="muted-note">The live weather service was unavailable. This outlook uses its forecast retrieved on {new Date(r.checkedAt).toLocaleString('en-GB',{timeZone:'UTC'})} UTC for these same seven dates.</p>}
         <h4>Why this outlook?</h4>
         <p>A day counts as unusually warm here when its high exceeds about nine out of ten local highs for this time of year. This week that line falls between {degrees(Math.min(...warmThresholds))} and {degrees(Math.max(...warmThresholds))}. The longest stretch above it is {european} {european===1?'day':'days'} in the European model and {american} in the US model.</p>
         <p>{r.disagreementDays>=2?'Treat the heat signal as uncertain. ':''}The models disagree about crossing the line on {r.disagreementDays} of seven days{r.disagreementDays>=2?', more than a quarter of the outlook':''}. Their largest difference on a single day is {degrees(spread)}. Both can miss in the same direction. The app has yet to measure the chance that this outlook will come true.</p>
@@ -47,7 +52,7 @@ export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus})
 
 export function WeatherDesk() {
     const [target,setTarget]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState('');
-    const [result,setResult]=useState<WeatherReading|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+    const [result,setResult]=useState<WeatherReading|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
     useEffect(()=>()=>controller.current?.abort(),[]);
     const clear=()=>{setResult(null);setError('');};
@@ -62,7 +67,7 @@ export function WeatherDesk() {
             const data=await readForecastResponse<WeatherReading>(res,'The weather sources are unavailable. Please try again.');
             if(!Array.isArray(data.days)||data.days.length!==7||!data.location||('kind' in data?data.kind!=='met':!data.runs))throw new Error('The seven-day outlook is incomplete.');
             if(!current.signal.aborted)setResult(data);
-        }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e.message:'Could not fetch temperatures.');}
+        }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'Could not fetch temperatures.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }
     return <section className="trial-result"><h2>Weather and heat</h2>
@@ -80,7 +85,7 @@ export function WeatherDesk() {
         </fieldset>}
         <p className="muted-note">If only one forecast is available, you’ll see its temperatures and rainfall. A local warm-spell assessment needs both models and local history.</p>
         <Button className="calculate-button" onClick={run} disabled={busy||!weatherLocation(target,lat,lon)}>{busy?'Checking both models and the climate record…':'Check the next seven days'}</Button>
-        {error&&<p role="alert" className="error">{error}</p>}
+        <ForecastErrorMessage error={error}/>
         {result&&<WeatherOutlook result={result}/>}
     </section>;
 }

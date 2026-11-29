@@ -6,7 +6,7 @@ import {eventTargets} from '../lib/core/event-count.ts';
 import {runEventForecast} from '../lib/server/event-data.ts';
 
 const root=new URL('../',import.meta.url);
-const files=['lib/core/event-count.ts','lib/server/event-data.ts','lib/server/response-size.ts','lib/server/research-deadline.ts'];
+const files=['lib/core/paired-errors.ts','lib/core/event-count.ts','lib/server/event-data.ts','lib/server/response-size.ts','lib/server/research-deadline.ts'];
 const digest=createHash('sha256');
 for(const path of files)digest.update(path+'\0').update(readFileSync(new URL(path,root))).update('\0');
 const now=Date.now();
@@ -14,8 +14,8 @@ const options={};
 for(const target of Object.keys(eventTargets)){
     const r=await runEventForecast(target,fetch,now);
     options[target]={hits:r.hits,weeks:r.cases,averageError:r.mae,baselineError:r.baselineMae,
-        thresholdError:r.candidateMae,observations:r.observed,start:r.observedStart,end:r.observedEnd,source:r.source};
+        thresholdError:r.candidateMae,ungatedError:r.ungatedMae,thresholdComparison:r.thresholdComparison,observations:r.observed,start:r.observedStart,end:r.observedEnd,source:r.source};
 }
 const out=process.argv[2] ?? fileURLToPath(new URL('public/validation/event-accuracy.json',root));
-writeFileSync(out,JSON.stringify({model:'weekly-count-regime-v2',checked:new Date(now).toISOString().slice(0,10),
+writeFileSync(out,JSON.stringify({model:'weekly-count-regime-v3',checked:new Date(now).toISOString().slice(0,10),
     files,sha256:digest.digest('hex'),options},null,2)+'\n');

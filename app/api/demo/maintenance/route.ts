@@ -1,4 +1,5 @@
 import { body,json,failure,HttpError } from '@/lib/server/http';
+import { migrateLegacyEmails } from '@/lib/server/email-session';
 import { db } from '@/lib/server/db';
 import { advanceCopperResearch } from '@/lib/server/demo-research';
 import { settleDue } from '@/lib/server/demo-wallet';
@@ -22,6 +23,7 @@ export async function POST(request:Request) {
         const settlement=await settleDue(5);
         const mail=await deliverDue(5);
         const research=await advanceCopperResearch().catch(()=>({unavailable:true}));
-        return json({completed:true,settlement,mail,research});
+        const privacyMigration=await migrateLegacyEmails().catch(()=>({unavailable:true}));
+        return json({completed:true,settlement,mail,research,privacyMigration});
     }catch(e){return failure(e);}
 }

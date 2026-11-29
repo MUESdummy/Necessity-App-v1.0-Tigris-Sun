@@ -1,0 +1,203 @@
+// Exercise real route handlers, SQL, Web Crypto and cookies against an in-memory database.
+// Every address is synthetic and the network transport is replaced before any requests.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { context } from '../scripts/qa/isolated-runtime.mjs';
+
+const auth=await import('../app/api/auth/email/route.ts');
+const session=await import('../lib/server/email-session.ts');
+const {decryptEmail,encryptEmail}=await import('../lib/server/email-privacy.ts');
+const demo=await import('../app/api/demo/route.ts');
+const {environment}=globalThis.__necessitySimulation;
+const d=environment.DB;
+const originalFetch=globalThis.fetch;
+const mailbox=new Map(), links=new Map();
+globalThis.fetch=async(url, options)=>{
+    assert.equal(url,'https://api.resend.com/emails');
+    const {to,text,html}=JSON.parse(options.body);
+    assert.match(to[0],/@example\.invalid$/);
+    const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(text)?.[1];
+    assert.match(code,/[A-Z]/);assert.match(code,/[2-9]/);
+    mailbox.set(to[0],code);
+    const link=new URL(text.match(/https:\/\/site\.test\/sign-in#confirm=[0-9a-f]{64}/)[0]);
+    assert.equal(link.search,'');assert.ok(html.includes('href="'+link.href+'"'));
+    links.set(to[0],link.hash.slice('#confirm='.length));
+    return Response.json({id:'local-only'});
+};
+after(()=>{globalThis.fetch=originalFetch;});
+
+function request(action, cookie='', path='auth/email') {
+    return new Request('https://site.test/api/'+path,{method:action?'POST':'GET',headers:{
+        cookie,origin:'https://site.test','content-type':'application/json',
+    },...(action?{body:JSON.stringify(action)}:{})});
+}
+function call(action,cookie='',offset=0,mail=true) {
+    const req=request(action,cookie);
+    return context.run({mail,headers:req.headers,offset},()=>action?auth.POST(req):auth.GET(req));
+}
+function cookieOf(res,name) {
+    const line=res.headers.getSetCookie().find(x=>x.startsWith(name+'='));
+    assert.ok(line);assert.match(line,/; Secure; HttpOnly; SameSite=Lax/);
+    return line.split(';')[0];
+}
+async function start(email) {
+    const res=await call({action:'request',email});
+    assert.equal(res.status,200);const cookie=cookieOf(res,session.CHALLENGE_COOKIE);
+    return {cookie,code:mailbox.get(email)};
+}
+async function verify(email,challenge) {
+    const result=await call({action:'verify',email,code:challenge.code.toLowerCase()},challenge.cookie);
+    assert.equal(result.status,200);
+    return cookieOf(result,session.SESSION_COOKIE);
+}
+const wallet=async(cookie)=>{
+    const req=request(null,cookie,'demo');
+    const res=await context.run({mail:true,headers:req.headers},()=>demo.GET(req));
+    assert.equal(res.status,200);return res.json();
+};
+const total=async(table)=> (await d.prepare('SELECT count(*) n FROM '+table).first()).n;
+
+test('three batches of 50 new wallets retain distinct accounts and one grant across 150 return visits',async()=>{
+    const owners=new Set();
+    for(let pass=0;pass<3;pass++) {
+        for(let page=0;page<5;page++) {
+            await Promise.all(Array.from({length:10},async(_,idx)=>{
+                const email='person-'+pass+'-'+(10*page+idx)+'@example.invalid';
+                const challenge=await start(email);
+                const first=await verify(email,challenge), owner=await session.emailUser(first);
+                assert.equal(owner.email,email); assert.ok(!owners.has(owner.userId)); owners.add(owner.userId);
+                const summary=await wallet(first);
+                assert.equal(summary.granted,2);assert.equal(summary.available,2);
+                const second=await verify(email,await start(email));
+                assert.deepEqual(await session.emailUser(second),owner);
+                const again=await wallet(second);
+                assert.equal(again.email,email);assert.equal(again.available,2);assert.equal(again.openedAt,summary.openedAt);
+                assert.equal((await call({action:'logout'},first)).status,200);
+                assert.equal(await session.emailUser(first),null);
+                assert.deepEqual(await session.emailUser(second),owner);
+            }));
+        }
+    }
+    assert.equal(owners.size,150);assert.equal(await total('demo_accounts'),150);assert.equal(await total('private_email_contacts'),150);
+    const sessions=await d.prepare('SELECT email FROM email_sessions').all();
+    assert.equal(sessions.results.length,150);assert.ok(sessions.results.every(x=>x.email===''));
+    for(const table of ['accounts','demo_accounts','private_email_contacts','email_sessions','email_challenges','email_privacy_keys'])
+        assert.doesNotMatch(JSON.stringify((await d.prepare('SELECT * FROM '+table).all()).results),/@example\.invalid/i);
+});
+
+test('codes expire, bind browser and consent, survive provider outage, and permit a single successful use',async()=>{
+    const email='verification@example.invalid',{cookie,code}=await start(email);
+    assert.equal((await call({action:'request',email})).status,429);
+    assert.deepEqual(await (await call(null,cookie)).json(),{configured:true,pending:true});
+    assert.equal((await call({action:'verify',email,code},'')).status,400);
+    assert.equal((await call({action:'verify',email,code,savePreview:true},cookie)).status,400);
+    assert.equal((await call({action:'verify',email,code},cookie,601000)).status,400);
+    const results=await Promise.all([0,1].map(()=>call({action:'verify',email,code},cookie,0,false)));
+    assert.deepEqual(results.map(x=>x.status).sort(),[200,400]);
+    assert.equal((await call({action:'verify',email,code},cookie)).status,400);
+
+    const exhausted=await start(email),wrong=exhausted.code==='A2345'?'B2345':'A2345';
+    for(let i=0;i<5;i++)assert.equal((await call({action:'verify',email,code:wrong},exhausted.cookie)).status,400);
+    assert.equal((await call({action:'verify',email,code:exhausted.code},exhausted.cookie)).status,400);
+});
+
+test('legacy sessions and eight-digit codes keep original wallet IDs, grants and closed-account markers',async()=>{
+    const owner='historical-user',email='legacy@example.invalid',token='a'.repeat(64),nonce='b'.repeat(64),now=Date.now();
+    await d.prepare('INSERT INTO accounts VALUES(?,0,?,?)').bind(owner,'old',now-500).run();
+    await d.prepare('INSERT INTO demo_accounts VALUES(?,?,?,?)').bind(owner,email,'old terms',now-500).run();
+    const hash=await session.digest('session/'+token);
+    await d.prepare('INSERT INTO email_sessions VALUES(?,?,?,?)').bind(hash,owner,email,now+1000000).run();
+    const legacyKey=await session.legacyEmailOwnerKey(email),code='01234567';
+    const proof=await session.digest(JSON.stringify([nonce,legacyKey,code,false]));
+    await d.prepare('INSERT INTO email_challenges VALUES(?,?,?,?,?,0)').bind(legacyKey,await session.digest('challenge/'+nonce),proof,now,now+600000).run();
+    assert.deepEqual(await session.emailUser(session.SESSION_COOKIE+'='+token),{userId:owner,email});
+    const stored=await d.prepare('SELECT email,policy,created_at FROM demo_accounts WHERE user_id=?').bind(owner).first();
+    assert.equal(stored.email,await session.emailOwnerKey(email));assert.equal(stored.policy,'old terms');assert.equal(stored.created_at,now-500);
+    assert.equal((await d.prepare('SELECT email FROM email_sessions WHERE token_hash=?').bind(hash).first()).email,'');
+    const result=await call({action:'verify',email,code},session.CHALLENGE_COOKIE+'='+nonce);
+    assert.equal(result.status,200);const verified=cookieOf(result,session.SESSION_COOKIE);
+    assert.deepEqual(await session.emailUser(verified),{userId:owner,email});
+    assert.equal((await wallet(verified)).available,2);
+
+    const closed='previously-closed@example.invalid';
+    await d.prepare('INSERT INTO closed_accounts VALUES(?,?)').bind(await session.legacyEmailOwnerKey(closed),now).run();
+    const pending=await start(closed);
+    const rejected=await call({action:'verify',email:closed,code:pending.code},verified+'; '+pending.cookie);
+    assert.equal(rejected.status,403);
+    assert.deepEqual(await session.emailUser(verified),{userId:owner,email});
+    assert.equal(await session.findEmailAccount(closed),null);
+});
+
+test('bounded maintenance encrypts dormant addresses and scrubs old sessions without changing ownership',async()=>{
+    for(let i=0;i<4;i++) {
+        const id='dormant-'+i,email=id+'@example.invalid';
+        await d.prepare('INSERT INTO accounts VALUES(?,0,?,0)').bind(id,'old').run();
+        await d.prepare('INSERT INTO demo_accounts VALUES(?,?,?,0)').bind(id,email,'terms').run();
+        await d.prepare('INSERT INTO email_sessions VALUES(?,?,?,?)').bind('old-session-'+i,id,email,Date.now()+600000).run();
+    }
+    assert.deepEqual(await session.migrateLegacyEmails(2),{accounts:2,sessions:2});
+    assert.deepEqual(await session.migrateLegacyEmails(2),{accounts:2,sessions:2});
+    assert.deepEqual(await session.migrateLegacyEmails(2),{accounts:0,sessions:0});
+    for(let i=0;i<4;i++)assert.equal(await session.accountEmail('dormant-'+i),'dormant-'+i+'@example.invalid');
+});
+
+test('encryption binds the owner, rotates the IV, and rejects missing or incorrect keys without issuing another wallet',async()=>{
+    const email='person-0-0@example.invalid',owner=(await session.findEmailAccount(email)).user_id;
+    const a=await encryptEmail(email,owner), b=await encryptEmail(email,owner);
+    assert.notEqual(a,b);assert.equal(await decryptEmail(a,owner),email);
+    await assert.rejects(()=>decryptEmail(a,'someone-else'));
+    await assert.rejects(()=>decryptEmail(a.slice(0,-1)+(a.endsWith('0')?'1':'0'),owner));
+    const key=environment.EMAIL_PRIVACY_KEY,before=await total('demo_accounts');
+    try {
+        delete environment.EMAIL_PRIVACY_KEY;
+        assert.deepEqual(await (await call(null)).json(),{configured:false});
+        assert.equal((await call({action:'request',email})).status,503);
+        environment.EMAIL_PRIVACY_KEY='77'.repeat(32);
+        assert.equal((await call({action:'request',email})).status,503);
+        assert.equal(await total('demo_accounts'),before);
+    } finally {environment.EMAIL_PRIVACY_KEY=key;}
+    assert.equal(await session.accountEmail(owner),email);
+});
+
+test('link inspection and GET previews do not sign in; one of link or code can open the wallet',async()=>{
+    const email='cta@example.invalid', {cookie,code}=await start(email), token=links.get(email);
+    const before=await total('email_sessions'), stored=(await d.prepare('SELECT * FROM email_challenges').all()).results;
+    assert.ok(!JSON.stringify(stored).includes(token));assert.ok(!JSON.stringify(stored).includes(email));
+    const scanned=await auth.GET(new Request('https://site.test/api/auth/email?confirm='+token));
+    assert.equal(scanned.status,200);assert.equal(scanned.headers.getSetCookie().length,0);
+    assert.equal((await call({action:'inspect-link',token})).status,400);
+    assert.equal((await call({action:'confirm-link',token})).status,400);
+    assert.equal((await call({action:'confirm-link',token},cookie,601000)).status,400);
+    for(let i=0;i<3;i++){
+        const inspected=await call({action:'inspect-link',token},cookie);
+        assert.deepEqual(await inspected.json(),{email});assert.equal(inspected.headers.getSetCookie().length,0);
+    }
+    assert.equal(await total('email_sessions'),before);
+    const confirmed=await Promise.all([call({action:'verify',email,code},cookie),call({action:'confirm-link',token},cookie)]);
+    assert.deepEqual(confirmed.map(r=>r.status).sort(),[200,400]);
+    const active=cookieOf(confirmed.find(r=>r.status===200),session.SESSION_COOKIE);
+    assert.equal((await wallet(active)).email,email);
+    assert.equal((await call({action:'confirm-link',token},cookie)).status,400);
+    assert.equal((await call({action:'verify',email,code},cookie)).status,400);
+
+    const next=await start(email),ownToken=links.get(email);
+    const otherEmail='other-wallet@example.invalid',other=await verify(otherEmail,await start(otherEmail));
+    const conflict=await call({action:'confirm-link',token:ownToken},next.cookie+'; '+other);
+    assert.equal(conflict.status,409);
+    assert.equal((await session.emailUser(other)).email,otherEmail);
+    const accepted=await call({action:'confirm-link',token:ownToken},next.cookie);
+    assert.equal(accepted.status,200);assert.equal((await wallet(cookieOf(accepted,session.SESSION_COOKIE))).email,email);
+    assert.equal((await call({action:'verify',email,code:next.code},next.cookie)).status,400);
+});
+
+test('a confirmation link cannot attach a guest receipt from another browser identity',async()=>{
+    const email='consented@example.invalid',origin=session.BROWSER_COOKIE+'='+'c'.repeat(64)+'; '+session.VIEW_COOKIE+'='+'d'.repeat(64);
+    const other=session.BROWSER_COOKIE+'='+'e'.repeat(64)+'; '+session.VIEW_COOKIE+'='+'f'.repeat(64);
+    const guest=await session.browserOwner(other),view=await session.browserViewKey(other);
+    await d.prepare("INSERT INTO demo_previews(owner_key,user_id,lease_id,lease_until,selection,issued_at,payload) VALUES(?,NULL,?,0,'fixture',1,'{}')").bind(guest,view).run();
+    const started=await call({action:'request',email,savePreview:true},origin);
+    assert.equal(started.status,200);
+    const confirmed=await call({action:'confirm-link',token:links.get(email)},cookieOf(started,session.CHALLENGE_COOKIE)+'; '+other);
+    assert.equal(confirmed.status,200);assert.equal((await confirmed.json()).guestCopy,null);
+    assert.equal((await d.prepare('SELECT user_id FROM demo_previews WHERE owner_key=?').bind(guest).first()).user_id,null);
+});

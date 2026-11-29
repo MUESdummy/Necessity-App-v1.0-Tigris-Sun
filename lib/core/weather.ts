@@ -47,6 +47,9 @@ function hotRun(days:boolean[]) {
     for(const hot of days){run=hot?run+1:0;longest=Math.max(run,longest);}
     return longest;
 }
+export function weatherAgreement(days: WeatherDay[]) {
+    return {sharedRun: hotRun(days.map(d => d.european > d.threshold && d.american > d.threshold))};
+}
 function climateSamples(history:ClimateDay[]) {
     const samples=Array.from({length:366},()=>[] as number[]);
     for(const row of history){
@@ -77,7 +80,7 @@ export function compareForecast(forecast:ModelDay[],sample:(index:number)=>numbe
     const runs={european:hotRun(european),american:hotRun(american)};
     const hotDays={european:european.filter(Boolean).length,american:american.filter(Boolean).length};
     const disagreementDays=days.filter((_,i)=>european[i]!==american[i]).length;
-    return {days,runs,hotDays,disagreementDays};
+    return {days,runs,hotDays,disagreementDays,...weatherAgreement(days)};
 }
 
 export type WeatherResult=ReturnType<typeof compareWeather>&{

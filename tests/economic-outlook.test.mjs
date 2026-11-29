@@ -57,3 +57,62 @@ test('a fetched series with a mismatched indicator is never used',async t=>{
         [{countryiso3code:'SAU',indicator:{id:'PA.NUS.FCRF'},date:'2025',value:2,obs_status:''}]]));
     await assert.rejects(readEconomicColumn('SAU','FP.CPI.TOTL.ZG',2026,new AbortController().signal),/Unexpected/);
 });
+
+test('matched ablations and adaptation use only earlier available outcomes and stable optional inputs',()=>{
+    const withExtras=through=>synthetic(through).map((r,i)=>({...r,
+        oil:70+10*Math.sin(i*.28),wheat:202+18*Math.cos(i*.37),rates:2+Math.sin(i*.7),
+        gpr:.25+Math.abs(Math.sin(i*.63))}));
+    const old=economicOutlook(withExtras(2005),2006);
+    const later=withExtras(2025).map(r=>r.year<=2005?r:{...r,oil:r.oil*20,wheat:null,gpr:null,rates:-3,prices:r.prices+13});
+    const fold=economicOutlook(later,2026).replay.find(c=>c.target===2007);
+    assert.deepEqual(fold.calls,old.calls);assert.deepEqual(fold.inputs,old.inputs);
+    assert.equal(fold.origin,2005);assert.ok(old.threshold>1);
+    assert.ok(old.matches.every(y=>y+old.horizon<=old.referenceYear));
+    assert.ok(Math.abs(old.last.memory)<=1&&old.last.ratio>0);
+    const same=old.replay.filter(c=>c.inputs.join()===old.inputs.join());
+    assert.equal(old.paired.count,same.length);
+    for(const method of ['unchanged','core','local','signals','structural']){
+        const error=same.reduce((s,c)=>s+Math.abs(c.calls[method]-c.actual),0)/same.length;
+        assert.ok(Math.abs(error-old.paired.errors[method])<1e-10);
+    }
+    // A constant newspaper series carries no directional inflation information in the ratio.
+    const muted=withExtras(2005).map(r=>({...r,gpr:7}));
+    assert.equal(economicOutlook(muted,2006).last.ratio,old.last.ratio);
+});
+
+test('matched monthly windows exclude later months, and a missing constituent month excludes the year',async()=>{
+    const {completedAnnualMeans}=await import('../lib/core/economic-evidence.ts');
+    const months=Array.from({length:24},(_,m)=>({month:2024*12+m,value:1+m%12}));
+    const test=completedAnnualMeans(months,2025*12+9);
+    assert.deepEqual([...test],[[2024,5.5],[2025,5.5]]);
+    assert.equal(completedAnnualMeans(months.filter(m=>m.month!==2024*12+3),2025*12+9).has(2024),false);
+    const shocks=months.map(m=>m.month%12>9?{...m,value:10_000}:m);
+    assert.deepEqual([...completedAnnualMeans(shocks,2025*12+9)],[...test]);
+    assert.throws(()=>completedAnnualMeans([...months,months.at(-1)],2026*12),/duplicated/);
+});
+
+test('Saudi evidence discloses distinct origins, recent context, frozen readings and wider-input comparisons',async t=>{
+    const {archivedExternal}=await import('../lib/server/economic-external.ts');
+    assert.deepEqual(archivedExternal(new Date('2026-11-26'),'SAU'),[]);
+    t.mock.method(globalThis,'fetch',async()=>new Response('offline',{status:503}));
+    const issue=new Date('2026-11-29T12:00:00Z');
+    const report=await economicReport('SAU',issue,new AbortController().signal);
+    const r=report.outlook;
+    assert.deepEqual(new Set(r.inputs),new Set(['currency','rates','oil','wheat','gpr']));
+    assert.equal(report.saudiContext.annualChange,1.7);assert.equal(report.saudiContext.housing,3.5);
+    assert.deepEqual(report.externalSources.map(s=>s.through),Array(4).fill('2026-10'));
+    const news=report.externalSources.find(s=>s.channel==='gpr');assert.match(news.provider,/Saudi Arabia/);
+    assert.equal(news.unit,'% of articles');assert.equal(news.monthsInWindow,10);
+    const nongprCountry=archivedExternal(issue,'KEN').find(s=>s.source.channel==='gpr');
+    assert.match(nongprCountry.source.provider,/Worldwide/);assert.equal(nongprCountry.source.unit,'global index points');
+    assert.ok(report.externalSources.every(s=>s.retrievedAt<=issue.toISOString()&&/^[0-9a-f]{64}$/.test(s.fingerprint)));
+    assert.ok(report.sources.every(s=>/^[0-9a-f]{64}$/.test(s.fingerprint)));
+    assert.equal(r.selected,'local');assert.ok(r.lower<0&&r.upper>0);
+    assert.equal(r.hits,9);assert.equal(r.cases,11);assert.equal(r.paired.count,11);
+    assert.ok(r.paired.errors.signals<r.paired.errors.core&&r.paired.errors.structural>r.paired.errors.signals);
+    assert.equal(r.baselineError,r.selectedError);
+    assert.equal(report.externalSources.find(s=>s.channel==='oil').from,'1987-05');
+    assert.equal(report.externalSources.find(s=>s.channel==='wheat').from,'1960-01');
+    const older=await economicReport('SAU',new Date('2026-11-27T12:00:00Z'),new AbortController().signal);
+    assert.equal(older.saudiContext,null);assert.ok(older.externalSources.every(s=>s.retrievedAt<='2026-11-27T12:00:00Z'));
+});

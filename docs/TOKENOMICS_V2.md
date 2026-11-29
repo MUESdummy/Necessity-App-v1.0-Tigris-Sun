@@ -1,3 +1,5 @@
+> Archived September 2026 proposal for paid tokens. Current free demo copper uses the versioned terms shown in the wallet. [Current copper rules](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/main/docs/DEMO_OPERATIONS.md)
+
 # Necessity tokenomics — proposal v2.1
 
 29 September 2026, Mecca time. Scoring updated to the forecast-relative v2 metric. A reviewable economic design incorporating the requested horizons, refund thresholds and four-digit transaction PIN. This is not a finding of compliance, predictive accuracy, investment value or worldwide novelty. Paid issuance and settlement remain disabled.

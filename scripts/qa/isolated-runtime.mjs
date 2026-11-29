@@ -28,6 +28,7 @@ function prepare(sql, args=[]) {
     };
 }
 const environment = {
+    EMAIL_PRIVACY_KEY: createHash('sha256').update('isolated-test-only').digest('hex'),
     DB: {prepare, batch(statements) {
         db.exec('BEGIN');
         try {
@@ -85,7 +86,7 @@ export function publicReplay(folder) {
             assert.equal(message.subject,'Your Necessity sign-in code');
             assert.deepEqual(message.to,[visitor.email]);
             assert.ok(visitor.email.endsWith('@example.invalid'));
-            const code=/Enter (\d{8}) in the same browser/.exec(message.text)?.[1];
+            const code=/Enter ([A-Z2-9]{5}) in the same browser/.exec(message.text)?.[1];
             assert.ok(code);visitor.inbox=code;
             return Response.json({id:'local-delivery'});
         }

@@ -1,4 +1,4 @@
-import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, copperSettlementReason, usesResearchTerms } from '../core/demo-policy';
+import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, copperSettlementReason, realizedPriceScore, usesScoreTerms, usesResearchTerms } from '../core/demo-policy';
 import type { EntForecast } from '../core/ent-forecast';
 import { isMarket, type Market } from '../core/forecast-markets';
 import { outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
@@ -7,13 +7,13 @@ import { getJSON } from './ent-data';
 import { computeEntForecast } from './ent-trial';
 import { db } from './db';
 import { HttpError,rateLimit } from './http';
-import { emailOwnerKey, normalizedEmail } from './email-session';
+import { emailOwnerKey, legacyEmailOwnerKey, normalizedEmail, accountEmail, findEmailAccount, prepareAccountEmail } from './email-session';
 import { mailReady } from './mail';
 import { issueSQL,settleSQL,resultMailSQL } from './demo-sql';
 import { walletJobs, walletJobsStatement } from './demo-research';
 
 type Visitor={userId:string; email:string};
-type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';policy:string;payload:string;matures_at:number;confirmed_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null;notice_id:string|null;ready_sent_at:number|null};
+type Reservation={id:string;instrument:Market;status:'held'|'refunded'|'consumed';policy:string;payload:string;matures_at:number;confirmed_at:number;settled_at:number|null;observed:string|null;source_url:string|null;sent_at:number|null;notice_id:string|null;ready_notice_id:string|null;ready_sent_at:number|null};
 
 function canonicalEmail(v:Visitor) {
     const email=normalizedEmail(v.email);
@@ -21,8 +21,8 @@ function canonicalEmail(v:Visitor) {
     return email;
 }
 async function account(v:Visitor) {
-    const a=await db().prepare('SELECT email FROM demo_accounts WHERE user_id=?').bind(v.userId).first<{email:string}>();
-    if(a&&a.email!==canonicalEmail(v))throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
+    const a=await accountEmail(v.userId);
+    if(a&&a!==canonicalEmail(v))throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
     return a;
 }
 async function requireAccount(v:Visitor) {
@@ -31,25 +31,28 @@ async function requireAccount(v:Visitor) {
 export async function enroll(v:Visitor) {
     if(await account(v))return;
     const email=canonicalEmail(v),now=Date.now(),d=db();
-    const emailKey=await emailOwnerKey(email);
-    if(await d.prepare('SELECT 1 FROM closed_accounts WHERE user_id IN (?,?)').bind(v.userId,emailKey).first())
+    const prior=await findEmailAccount(email);
+    if(prior&&prior.user_id!==v.userId)throw new HttpError(409,'This verified email already has a wallet. Use its original sign-in.');
+    const [emailKey,legacyKey,contact]=await Promise.all([emailOwnerKey(email),legacyEmailOwnerKey(email),prepareAccountEmail(email,v.userId)]);
+    if(await d.prepare('SELECT 1 FROM closed_accounts WHERE user_id IN (?,?,?)').bind(v.userId,emailKey,legacyKey).first())
         throw new HttpError(409,'This Necessity account has been closed.');
     try{
         const [,created]=await d.batch([
-            d.prepare('INSERT OR IGNORE INTO accounts(user_id,trial_copper,accepted_version,created_at) SELECT ?,0,?,? WHERE NOT EXISTS (SELECT 1 FROM closed_accounts WHERE user_id IN (?,?))').bind(v.userId,DEMO_POLICY,now,v.userId,emailKey),
-            d.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM closed_accounts WHERE user_id IN (?,?))').bind(v.userId,email,DEMO_POLICY,now,v.userId,emailKey),
+            d.prepare('INSERT OR IGNORE INTO accounts(user_id,trial_copper,accepted_version,created_at) SELECT ?,0,?,? WHERE NOT EXISTS (SELECT 1 FROM closed_accounts WHERE user_id IN (?,?,?))').bind(v.userId,DEMO_POLICY,now,v.userId,emailKey,legacyKey),
+            d.prepare('INSERT INTO demo_accounts(user_id,email,policy,created_at) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM closed_accounts WHERE user_id IN (?,?,?))').bind(v.userId,contact.addressKey,DEMO_POLICY,now,v.userId,emailKey,legacyKey),
+            contact.contact,
         ]);
         if(!created.meta.changes)throw new HttpError(409,'This Necessity account has been closed.');
     }catch(err){
         if(await account(v))return;
-        if(await d.prepare('SELECT 1 FROM demo_accounts WHERE email=?').bind(email).first())
+        if(await findEmailAccount(email))
             throw new HttpError(409,'This verified email already has a wallet. Use its original sign-in.');
         throw err;
     }
 }
-type WalletTotals = {email:string;created_at:number;held:number;consumed:number;refunded:number;released:number};
+type WalletTotals = {created_at:number;held:number;consumed:number;refunded:number;released:number};
 function walletTotalsStatement(userId:string) {
-    return db().prepare(`SELECT a.email,a.created_at,
+    return db().prepare(`SELECT a.created_at,
         count(CASE WHEN f.status='held' THEN 1 END) AS held,
         count(CASE WHEN f.status='consumed' THEN 1 END) AS consumed,
         count(CASE WHEN f.status='refunded' THEN 1 END) AS refunded,
@@ -61,32 +64,33 @@ function balance(t?:WalletTotals) {
     const granted=t?DEMO_GRANT:0,held=t?.held??0,consumed=t?.consumed??0,returnedBeforeIssue=t?.released??0;
     return {granted,held,consumed,available:Math.max(0,granted-held-consumed),returnedBeforeIssue,returned:returnedBeforeIssue+(t?.refunded??0)};
 }
-function readBalance(email:string,t?:WalletTotals) {
-    if(t&&t.email!==email)throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
+async function readBalance(v:Visitor,t?:WalletTotals) {
+    if(t&&await accountEmail(v.userId)!==canonicalEmail(v))throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
     return {enrolled:!!t,policyVersion:DEMO_POLICY,...balance(t),openedAt:t?.created_at??null};
 }
 export async function walletBalance(v:Visitor) {
     const t=await walletTotalsStatement(v.userId).first<WalletTotals>();
-    return readBalance(canonicalEmail(v),t??undefined);
+    return readBalance(v,t??undefined);
 }
-export async function wallet(v:Visitor) {
+export async function wallet(v:Visitor,page=0) {
+    if(!Number.isSafeInteger(page)||page<0||!Number.isSafeInteger(page*24))throw new HttpError(400,'Choose a valid wallet history page.');
     const email=canonicalEmail(v),ready=mailReady(),d=db();
-    const receipts=d.prepare(`SELECT f.id,f.instrument,f.status,f.policy,f.payload,f.confirmed_at,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id,r.sent_at AS ready_sent_at
+    const receipts=d.prepare(`SELECT f.id,f.instrument,f.status,f.policy,f.payload,f.confirmed_at,f.matures_at,f.settled_at,f.observed,f.source_url,m.sent_at,m.id AS notice_id,r.id AS ready_notice_id,r.sent_at AS ready_sent_at
         FROM demo_forecasts f LEFT JOIN demo_mail m ON m.forecast_id=f.id AND m.kind=CASE f.status WHEN 'held' THEN 'reminder' ELSE 'result' END
         LEFT JOIN demo_research_mail r ON r.forecast_id=f.id
-        WHERE f.user_id=? AND (f.policy NOT LIKE 'demo-copper-research-v4/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=f.id AND j.state='ready')) ORDER BY (f.status='held') DESC,f.confirmed_at DESC,f.id DESC LIMIT 24`).bind(v.userId);
+        WHERE f.user_id=? AND (f.policy NOT LIKE 'demo-copper-research-%/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=f.id AND j.state='ready')) ORDER BY (f.status='held') DESC,f.confirmed_at DESC,f.id DESC LIMIT 25 OFFSET ?`).bind(v.userId,page*24);
     // Read balances and visible activity in the same database snapshot across settlements.
-    const [totals,history,jobs]=await d.batch([walletTotalsStatement(v.userId),receipts,walletJobsStatement(v.userId)]);
+    const [totals,history,jobs]=await d.batch([walletTotalsStatement(v.userId),receipts,walletJobsStatement(v.userId,page*24)]);
     const t=totals.results[0] as WalletTotals|undefined;
-    const base={email,mailReady:ready,...readBalance(email,t)};
-    return {...base,jobs:walletJobs(jobs.results),forecasts:(history.results as Reservation[]).map(r=>{
+    const base={email,mailReady:ready,...await readBalance(v,t)};
+    return {...base,asOf:Date.now(),historyPage:page,hasOlder:jobs.results.length>24||history.results.length>24,jobs:walletJobs(jobs.results.slice(0,24)),forecasts:(history.results.slice(0,24) as Reservation[]).map(r=>{
         const forecast=JSON.parse(r.payload) as EntForecast;
         const observed=r.observed==null?null:Number(r.observed);
         const research=usesResearchTerms(r.policy);
-        return {id:r.id,instrument:r.instrument,forecast,status:r.status,confirmedAt:r.confirmed_at,settledAt:r.settled_at,observed,sourceUrl:r.source_url,
-            usesResearchTerms:research,settlementReason:observed==null?null:research?copperSettlementReason(r.policy,forecast,observed):
+        return {id:r.id,instrument:r.instrument,maturesAt:r.matures_at,forecast,status:r.status,confirmedAt:r.confirmed_at,settledAt:r.settled_at,observed,sourceUrl:r.source_url,
+            policyVersion:r.policy, usesResearchTerms:research,usesScoreTerms:usesScoreTerms(r.policy),realizedScore:observed!=null&&Number.isFinite(forecast.estimate)&&forecast.estimate>0&&Number.isFinite(observed)&&observed>0?realizedPriceScore(forecast.estimate,observed):null,settlementReason:observed==null?null:research?copperSettlementReason(r.policy,forecast,observed):
                 r.status==='refunded'?'outside_tolerance':'met_terms',
-            readyEmailStatus:!research?null:r.policy.endsWith('/wallet')?'wallet_only':r.ready_sent_at!=null?'sent':
+            readyEmailStatus:!research?null:!r.ready_notice_id?'wallet_only':r.ready_sent_at!=null?'sent':
                 r.status!=='held'?null:ready?'queued':'not_configured',
             emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':ready?'queued':'not_configured'};
     })};
@@ -143,18 +147,22 @@ export async function settleDue(limit=3,userId?:string) {
     const now=Date.now(),d=db(),bound=Math.max(1,Math.min(8,Math.trunc(limit)||1));
     const args:(string|number)[]=[now,now];if(userId)args.push(userId);args.push(bound);
     const due=await d.prepare(`SELECT id,instrument,matures_at,policy,payload FROM demo_forecasts WHERE status='held'
-      AND (policy NOT LIKE 'demo-copper-research-v4/%' OR
+      AND (policy NOT LIKE 'demo-copper-research-%/%' OR
         EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state='ready'))
       AND matures_at<=? AND next_check_at<=? ${userId?'AND user_id=?':''} ORDER BY next_check_at,matures_at,id LIMIT ?`).bind(...args).all<Pick<Reservation,'id'|'instrument'|'matures_at'|'policy'|'payload'>>();
     let verified=0,deferred=0;
     for(const row of due.results){
         const lease=await d.prepare("UPDATE demo_forecasts SET next_check_at=? WHERE id=? AND status='held' AND next_check_at<=? RETURNING id").bind(now+15*60*1000,row.id,now).first();
         if(!lease)continue;
-        const f=JSON.parse(row.payload) as EntForecast,venue=outcomeVenue(f);
+        let f:EntForecast;
+        try{f=JSON.parse(row.payload) as EntForecast;}catch{deferred++;continue;}
+        const venue=f&&outcomeVenue(f);
         if(!venue||f.id!==row.id||f.instrument!==row.instrument||f.maturesAt!==row.matures_at){deferred++;continue;}
         const close=await readClosingPrice(row.instrument,venue,row.matures_at,now,getJSON);
         if(close.status!=='observed'){deferred++;continue;}
-        const hit=copperSettlementReason(row.policy,f,close.close)==='met_terms';
+        let hit:boolean;
+        try{hit=copperSettlementReason(row.policy,f,close.close)==='met_terms';}
+        catch{deferred++;continue;} // Never change a balance when the recorded terms cannot be scored.
         const at=Date.now(),res=await d.batch([
             d.prepare(settleSQL).bind(hit?'consumed':'refunded',String(close.close),close.sourceUrl,at,row.id,at),
             d.prepare(resultMailSQL).bind(row.id),

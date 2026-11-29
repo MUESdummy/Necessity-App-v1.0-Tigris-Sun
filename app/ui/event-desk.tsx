@@ -1,4 +1,5 @@
 'use client';
+import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import type {WithConsensus} from '@/lib/core/public-consensus';
 import {readForecastResponse} from './forecast-response';
@@ -9,6 +10,7 @@ import { eventExplanation } from '@/lib/core/result-explanation';
 import snapshot from '@/public/validation/event-accuracy.json';
 import { trackRecord } from '@/lib/core/track-record';
 import { ResultExplanation } from './result-explanation';
+import { PlainReading } from './plain-reading';
 
 export function EventDesk({domain}:{domain:EventDomain}) {
     return <EventForm key={domain} domain={domain}/>;
@@ -18,7 +20,7 @@ function EventForm({domain}:{domain:EventDomain}) {
     const targets = (Object.keys(eventTargets) as EventTarget[]).filter(key => eventTargets[key].domain === domain);
     const [target,setTarget] = useState<EventTarget|''>('');
     const [result,setResult] = useState<EventResult|null>(null);
-    const [error,setError] = useState('');
+    const [error,setError] = useState<string|Error>('');
     const [busy,setBusy] = useState(false);
     const controller = useRef<AbortController|null>(null);
     useEffect(() => () => controller.current?.abort(), []);
@@ -36,7 +38,7 @@ function EventForm({domain}:{domain:EventDomain}) {
             if (payload.target !== target || !Number.isFinite(payload.estimate)) throw new Error('Invalid forecast response.');
             if (!current.signal.aborted) setResult(payload);
         } catch (e) {
-            if (!current.signal.aborted) setError(e instanceof Error ? e.message : 'Could not reach the source. Please retry.');
+            if (!current.signal.aborted) setError(e instanceof Error ? e : 'Could not reach the source. Please retry.');
         } finally {
             if (!current.signal.aborted) setBusy(false);
         }
@@ -54,7 +56,7 @@ function EventForm({domain}:{domain:EventDomain}) {
         {target&&<p className="muted-note">In the last check, {snapshot.options[target].hits} of {snapshot.options[target].weeks} weekly counts fell in the predicted range. Checked {snapshot.checked}.</p>}
         <Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>
         <div aria-live="polite" aria-busy={busy}>
-            {error && <p role="alert" className="error">{error}</p>}
+            <ForecastErrorMessage error={error}/>
             {result && <EventOutcome result={result}/>}
         </div>
     </section>;
@@ -64,8 +66,11 @@ export function EventOutcome({result}:{result:EventResult&WithConsensus}) {
     const amount=Math.round(result.estimate);
     const unit=amount===1?(definition.domain==='politics'?'notice about proposed rules':'earthquake'):definition.unit;
     return <>
-        <h3>Expect about {amount} {unit}.</h3>
-        <p>From {result.targetStart} to {result.targetEnd}, {result.lower===result.upper?'a count of '+result.lower:'anywhere from '+result.lower+' to '+result.upper} would fit the variation in earlier weeks. Last week had {result.lastWeek}.</p>
+        <PlainReading>
+            <h3>{definition.title}</h3>
+            <p>Expect about <strong>{amount} {unit}</strong> from {result.targetStart} to {result.targetEnd}. {result.lower===result.upper?'A count of '+result.lower:'A count from '+result.lower+' to '+result.upper} would fit the variation in earlier weeks. The last recorded week had {result.lastWeek}.</p>
+            <p>{definition.domain==='politics'?'This counts notices an agency may publish. A proposal can still change before it becomes law.':'The estimate covers the whole area and week. It cannot identify the time or location of an individual earthquake.'}</p>
+        </PlainReading>
         <p>{trackRecord(result.hits,result.cases)?.description}</p>
         <ConsensusComparison value={result.publicConsensus}/><CopperScope/>
         <ResultExplanation explanation={eventExplanation(result)}/>

@@ -1,3 +1,4 @@
+import { DomainMethods } from './domain-methods';
 import { appRepository, closeLabel, type Branch, type Interest } from './market-interests';
 import { Button } from '@/components/ui/button';
 import { HALF_LIFE, type EntForecast } from '@/lib/core/ent-forecast';
@@ -53,7 +54,7 @@ const methodByBranch: Partial<Record<Branch, string>> = {
     commodities: 'Monthly prices come from the World Bank’s commodity benchmarks. The model finds earlier months with similar prices and pressures in connected markets. It checks whether pressure across market groups looks more aligned than it would by chance, and how long that signal lasts. Similar past months help set the price estimate. Testing equally wide ranges with and without the ENT calculation shows whether it helped. For gold it can also use interest rates, the US dollar and a more recent price from a gold-backed fund. Each result identifies the inputs it actually used.',
 };
 
-export function Method({forecast,field,branch,market,onExplore}:{forecast?:Forecast|null;field?:Interest|'';branch?:Branch|'';market?:Market|'';onExplore?:()=>void}){
+export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|null;field?:Interest|'';branch?:Branch|'';market?:Market|'';onExplore?:()=>void}){
     const f=forecast&&isEnt(forecast)?forecast:null;
     const legacy=forecast&&!isEnt(forecast)?forecast:null;
     const financial=forecast?!!f:branch==='etfs'||branch==='equities'||branch==='crypto';
@@ -81,6 +82,7 @@ export function Method({forecast,field,branch,market,onExplore}:{forecast?:Forec
             <p>Different publishers may repeat the same measurement. Related indicators are grouped. Commentary and filings add context. Their mere publication does not increase the model’s numerical confidence.</p>
         </details></>}
         {f&&<AnalysisRecord f={f}/>}
+        <DomainMethods/>
         {onExplore&&<Button variant="outline" onClick={onExplore}>Return to Explore</Button>}
         <h2 className="section-heading">Source repositories</h2>
         <div className="source-list">

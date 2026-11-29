@@ -14,9 +14,14 @@ const database = new DatabaseSync(':memory:');
 database.exec('CREATE TABLE feed_cache(key TEXT PRIMARY KEY, payload TEXT, fetched_at INTEGER NOT NULL, lease_until INTEGER NOT NULL)');
 function statement(sql, values=[]) {
     const query = database.prepare(sql);
-    return { bind: (...args) => statement(sql,args), first: async () => query.get(...values) ?? null, run: async () => query.run(...values) };
+    return { bind: (...args) => statement(sql,args), first: () => query.get(...values) ?? null,
+        all: () => ({results:query.all(...values)}), run: () => query.run(...values) };
 }
-globalThis.__publicValidationCache = { prepare: statement };
+globalThis.__publicValidationCache = { prepare: statement, batch(writes) {
+    database.exec('BEGIN');
+    try { const results=writes.map(write=>write.run()); database.exec('COMMIT'); return results; }
+    catch(error) { database.exec('ROLLBACK'); throw error; }
+} };
 const moduleSource = code => ({url:'data:text/javascript,'+encodeURIComponent(code),shortCircuit:true});
 registerHooks({
     resolve(specifier, context, next) {

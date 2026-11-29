@@ -8,7 +8,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp
 export async function api(path: string, value?: unknown) {
     const r=await fetch(path,value===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
     const data: any=await r.json().catch(()=>null);
-    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status});
+    if(!r.ok||!data)throw Object.assign(new Error(data?.error||'The service could not complete that request. Refresh the account to check its status.'),{status:r.status,canOpenPrevious:data?.code==='DEMO_USED'&&data?.canOpenPrevious===true});
     return data;
 }
 export type Theme = 'light' | 'dark' | 'system';

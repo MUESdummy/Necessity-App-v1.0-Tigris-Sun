@@ -5,6 +5,7 @@ import type { EntForecast } from '../core/ent-forecast';
 import { outcomeVenue } from '../core/forecast-outcome';
 import type { Market } from '../core/forecast-markets';
 import { db } from './db';
+import { releaseMailSQL } from './job-notices';
 import { reminderSQL, researchReadyMailSQL } from './demo-sql';
 import { gatherCopperPanel } from './ent-trial';
 
@@ -15,8 +16,8 @@ const eligible="state='researching' AND next_at<=? AND lease_until<=?";
 const owned="id=? AND state='researching' AND lease_id=?";
 const walletColumns='id,instrument,delivery,matures_at,started_at,released_at,state,reason,checks,active_ms';
 
-export function walletJobsStatement(userId:string) {
-    return db().prepare(`SELECT ${walletColumns} FROM demo_research_jobs WHERE user_id=? AND state!='ready' ORDER BY (state='researching') DESC,started_at DESC,id DESC LIMIT 24`).bind(userId);
+export function walletJobsStatement(userId:string,offset=0) {
+    return db().prepare(`SELECT ${walletColumns} FROM demo_research_jobs WHERE user_id=? AND state!='ready' ORDER BY (state='researching') DESC,started_at DESC,id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
 }
 export function walletJobs(rows:unknown[]) {
     return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
@@ -27,6 +28,7 @@ async function release(job:Job, lease:string,reason:string,state:'released'|'ine
     const d=db();
     const [updated]=await d.batch([
         d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,progress=NULL,lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,job.id,lease),
+        d.prepare(releaseMailSQL).bind(job.id),
         d.prepare("DELETE FROM demo_forecasts WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state IN ('released','ineligible'))").bind(job.id,job.user_id),
     ]);
     return updated.meta.changes===1;
@@ -34,13 +36,14 @@ async function release(job:Job, lease:string,reason:string,state:'released'|'ine
 
 /** Each invocation claims one due job, with bounded work and compare-and-swap
  * writes. A browser, an automated tick or a second device may call this safely. */
-async function advanceSlice(userId?:string) {
+async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
     const d=db(),lease=crypto.randomUUID(),now=Date.now();
     const args:(string|number)[]=[lease,now+120_000,now,now];
     if(userId)args.push(userId);
     const job=await d.prepare(`UPDATE demo_research_jobs SET lease_id=?,lease_until=? WHERE id=(
-        SELECT id FROM demo_research_jobs WHERE ${eligible} ${userId?'AND user_id=?':''} ORDER BY next_at,started_at,id LIMIT 1) RETURNING *`).bind(...args).first<Job>();
-    const stats={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0};
+        SELECT id FROM demo_research_jobs WHERE ${eligible} ${userId?'AND user_id=?':''} ${replaysOnly?'AND inputs IS NOT NULL':''}
+        ORDER BY next_at,started_at,id LIMIT 1) RETURNING *`).bind(...args).first<Job>();
+    const stats={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0,gathered:false};
     if(!job)return stats;
     const deadline=Math.min(job.matures_at,job.started_at+72*HOUR);
     const fail=async(reason:string,state:'ineligible'|'released'='released',activeMs=job.active_ms)=>{
@@ -56,6 +59,7 @@ async function advanceSlice(userId?:string) {
         let panel:CopperPanel, packed:string|null=null, checks=job.checks;
         let groups:CopperReading['groups']=job.progress?JSON.parse(job.progress):[];
         if(!job.inputs) {
+            stats.gathered=true;
             panel=await gatherCopperPanel(job.instrument);
             const f=panel.receipt;
             const quoted=await d.prepare("SELECT payload FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'").bind(job.id,job.user_id).first<{payload:string}>();
@@ -125,13 +129,15 @@ export async function advanceCopperResearch(userId?:string) {
     const stop=Date.now()+12_000;
     const total={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0,runnable:0};
     for(let slice=0;slice<12;slice++){
-        const r=await advanceSlice(userId);
+        // The first claim follows queue order, including jobs that still need sources.
+        // Give a fresh data gather its own invocation and use any additional slices only for frozen panels.
+        const r=await advanceSlice(userId,slice>0);
         total.advanced+=r.advanced;
         total.issued+=r.issued;
         total.released+=r.released;
         total.retried+=r.retried;
         total.activeMsAdded+=r.activeMsAdded;
-        if(!(r.advanced||r.issued||r.released||r.retried)||Date.now()>=stop)break;
+        if(r.gathered||!(r.advanced||r.issued||r.released||r.retried)||Date.now()>=stop)break;
     }
     const args=userId?[userId]:[];
     const now=Date.now();

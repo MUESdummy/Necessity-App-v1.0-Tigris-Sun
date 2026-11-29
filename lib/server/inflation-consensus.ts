@@ -1,3 +1,4 @@
+import type {IssuedEconomicModel} from '../core/economic-evidence.ts';
 import {noSurvey, type PublicConsensus} from '../core/public-consensus.ts';
 import {boundedText} from './response-size.ts';
 
@@ -15,7 +16,7 @@ const archive:Survey[]=[
     {country:'ZAF',year:2027,mean:4.1,name:'Bureau for Economic Research · professional survey',url:southAfricanUrl,vintage:'Third quarter 2026, corrected report',publicDate:'2026-09-16',verifiedFrom:'2026-11-28T03:10:20Z',note:'The Bureau combines expectations from analysts, businesses and trade unions. Its corrected report gives 4.1% for 2027.'},
     {country:'CHE',year:2027,mean:0.7,name:'KOF Swiss Economic Institute · consensus survey',url:swissUrl,vintage:'September 2026',publicDate:'2026-09-25'},
 ];
-type Projection = {estimate:number; selected:'structural'|'local'|'unchanged'; calls:{structural:number}};
+type Projection = {estimate:number; selected:IssuedEconomicModel; calls:{structural:number}};
 const cells=(row:string)=>Array.from(row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi),m=>
     m[1].replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim());
 

@@ -1,3 +1,4 @@
+import { olderNoticesAllowed, readyAllowed, resultAllowed } from './notice-policies.ts';
 import { DEMO_GRANT } from '../core/demo-policy.ts';
 
 // The same atomic insert checks available copper for both new and existing wallets.
@@ -14,15 +15,18 @@ export const issueSQL = `INSERT INTO demo_forecasts(id,user_id,instrument,mature
  <${DEMO_GRANT} AND EXISTS(SELECT 1 FROM demo_accounts a WHERE a.user_id=q.user_id)
  ON CONFLICT DO NOTHING`;
 export const reminderSQL = `INSERT OR IGNORE INTO demo_mail(id,forecast_id,kind,created_at,available_at)
- SELECT id||':reminder',id,'reminder',confirmed_at,matures_at-86400000 FROM demo_forecasts
- WHERE id=? AND user_id=? AND status='held' AND (policy='demo-copper-2026-11-27' OR policy LIKE '%/email')
- AND (policy NOT LIKE 'demo-copper-research-v4/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state='ready'))`;
+ SELECT f.id||':reminder',f.id,'reminder',f.confirmed_at,f.matures_at-86400000 FROM demo_forecasts f
+ LEFT JOIN copper_mail_preferences p ON p.user_id=f.user_id
+ WHERE f.id=? AND f.user_id=? AND f.status='held' AND ${olderNoticesAllowed}
+ AND (f.policy NOT LIKE 'demo-copper-research-v4/%' OR EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=f.id AND j.state='ready'))`;
 export const settleSQL = `UPDATE demo_forecasts SET status=?,observed=?,source_url=?,settled_at=?
  WHERE id=? AND status='held' AND matures_at<=?`;
 export const researchReadyMailSQL = `INSERT OR IGNORE INTO demo_research_mail(id,forecast_id,available_at)
  SELECT f.id||':ready',f.id,CAST(json_extract(f.payload,'$.issuedAt') AS INTEGER)
- FROM demo_forecasts f JOIN demo_research_jobs j ON j.id=f.id AND j.state='ready'
- WHERE f.id=? AND f.status='held' AND f.policy='demo-copper-research-v4/email'`;
+ FROM demo_forecasts f JOIN demo_research_jobs j ON j.id=f.id AND j.user_id=f.user_id AND j.state='ready' AND j.delivery='email'
+ LEFT JOIN copper_mail_preferences p ON p.user_id=f.user_id
+ WHERE f.id=? AND f.status='held' AND ${readyAllowed}`;
 export const resultMailSQL = `INSERT OR IGNORE INTO demo_mail(id,forecast_id,kind,created_at,available_at)
- SELECT id||':result',id,'result',settled_at,settled_at FROM demo_forecasts
- WHERE id=? AND status IN ('refunded','consumed') AND (policy='demo-copper-2026-11-27' OR policy LIKE '%/email')`;
+ SELECT f.id||':result',f.id,'result',f.settled_at,f.settled_at FROM demo_forecasts f
+ LEFT JOIN copper_mail_preferences p ON p.user_id=f.user_id
+ WHERE f.id=? AND f.status IN ('refunded','consumed') AND ${resultAllowed}`;

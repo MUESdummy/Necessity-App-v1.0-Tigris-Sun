@@ -8,9 +8,10 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { COPPER_RESEARCH_POLICY } from '../lib/core/demo-policy.ts';
 import { issueSQL, settleSQL } from '../lib/server/demo-sql.ts';
 
-const owner='simulated-verified-account',policy='demo-copper-research-v4';
+const owner='simulated-verified-account',policy=COPPER_RESEARCH_POLICY;
 const issuedAt=1000,maturity=2000;
 const fixtures=['BTC','ETH','DOGE'];
 

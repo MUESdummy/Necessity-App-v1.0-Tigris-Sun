@@ -1,3 +1,5 @@
+import {pairedErrors} from './paired-errors.ts';
+
 export const skySources = {
     sunspots: 'https://www.sidc.be/SILSO/DATA/SN_m_tot_V2.0.csv',
     radio: 'https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json',
@@ -5,7 +7,7 @@ export const skySources = {
 } as const;
 
 export type SolarMonth = {month:number; spots:number; flux:number|null};
-const methods = ['Last reading', 'Six-month average', 'Persistence and disruption'] as const;
+const methods = ['Last reading', 'Six-month average', 'Radio-confirmed change', 'Persistence and disruption'] as const;
 export const monthName = (serial:number) => new Date(Date.UTC(Math.floor(serial / 12), serial % 12)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
 export function monthIndex(date:Date) {return date.getUTCFullYear()*12+date.getUTCMonth();}
 const mean = (xs:number[]) => xs.reduce((a,b)=>a+b,0)/xs.length;
@@ -19,8 +21,9 @@ function projections(series:SolarMonth[],i:number,horizon:number) {
     const radioAgrees=firstFlux!==null && lastFlux!==null && Math.sign(lastFlux-firstFlux)===Math.sign(net);
     // An experimental proxy. Strong, consistent change must also appear in independent radio measurements.
     const trend=coherence>=0.6 && radioAgrees;
-    const estimate=trend?Math.max(0,last.spots+0.5*horizon*net/5):(last.spots+average)/2;
-    return {values:[last.spots,average,estimate],trend,coherence,radioAgrees};
+    const level=(last.spots+average)/2;
+    const continued=Math.max(0,last.spots+0.5*horizon*net/5);
+    return {values:[last.spots,average,radioAgrees?continued:level,trend?continued:level],trend,coherence,radioAgrees};
 }
 
 function quantile(xs:number[],p:number) {
@@ -37,7 +40,8 @@ export function forecastSunspots(series:SolarMonth[],now:Date) {
     const start=firstOrigin-calibration-selection-2*horizon;
     const points=new Map<number,ReturnType<typeof projections>>();
     const errors=new Map<number,number>();
-    const sumError=[0,0,0], benchmarkError=[0,0,0];
+    const sumError=methods.map(()=>0), benchmarkError=methods.map(()=>0);
+    const paired:number[]=[];
     let hits=0,selectedIndex=0,estimate=0,lower=0,upper=0,rollingError=0;
     for(let i=start;i<series.length;i++){
         const current=projections(series,i,horizon);
@@ -64,6 +68,7 @@ export function forecastSunspots(series:SolarMonth[],now:Date) {
                 hits+=Number(actual>=lower&&actual<=upper);
                 rollingError+=Math.abs(actual-estimate);
                 for(let k=0;k<methods.length;k++)benchmarkError[k]+=Math.abs(actual-current.values[k]);
+                paired.push(Math.abs(actual-current.values[2])-Math.abs(actual-current.values[3]));
             }
         }
         if(i+horizon<series.length)errors.set(i,series[i+horizon].spots-estimate);
@@ -74,7 +79,8 @@ export function forecastSunspots(series:SolarMonth[],now:Date) {
         recordMonths:series.length,historyStart:monthName(series[start-5].month),testStart:monthName(series[firstOrigin+horizon].month),
         tests,hits,band:[bucket,bucket+20],estimate,lower,upper,method:methods[selectedIndex],
         latestSpots:last.spots,previousSpots:series.at(-6)!.spots,flux:last.flux,agrees:state.radioAgrees,trend:state.trend,
-        error:rollingError/tests,flatError:benchmarkError[0]/tests,thresholdError:benchmarkError[2]/tests,
+        error:rollingError/tests,flatError:benchmarkError[0]/tests,thresholdError:benchmarkError[3]/tests,radioOnlyError:benchmarkError[2]/tests,
+        thresholdComparison:pairedErrors(paired,12),
         wide:estimate===0?upper>0:Math.max(upper-estimate,estimate-lower)/estimate>0.25};
 }
 
