@@ -61,7 +61,7 @@ export async function POST(request: Request) {
             database.prepare(`DELETE FROM email_sessions WHERE user_id=? AND ${predicate}`).bind(user.userId,...args),
             database.prepare(`DELETE FROM research WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
             database.prepare(`DELETE FROM audits WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
-            database.prepare(`DELETE FROM request_limits WHERE key IN (?,?) AND ${predicate}`).bind('research:'+user.userId, 'research:demo:'+user.userId, ...args),
+            database.prepare(`DELETE FROM request_limits WHERE key IN (?,?,?) AND ${predicate}`).bind('research:'+user.userId, 'research:demo:'+user.userId, 'forecast-email:'+user.userId, ...args),
             database.prepare(`DELETE FROM accounts WHERE user_id=? AND ${predicate}`).bind(user.userId, ...args),
         ]);
         if (!result[result.length-1].meta.changes) throw new HttpError(409, 'The confirmation expired or was already used.');

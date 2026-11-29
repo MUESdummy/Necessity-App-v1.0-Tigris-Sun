@@ -113,6 +113,8 @@ test('wallet totals include released research even when the recent receipt list 
     assert.match(html,/<dt>Reserved<\/dt><dd>0<\/dd>/);
     assert.match(html,/<dt>Used<\/dt><dd>1<\/dd>/);
     assert.match(html,/one-time grant of 2 copper tokens/);
+    assert.match(html,/Silver · planned/);
+    assert.match(html,/24-day forecast/);
     assert.match(html,/5 returns so far\.<\/strong> 4 before a forecast was issued and 1 after the market closed/);
     assert.match(html,/at least 10 minutes/i);
     assert.match(html,/free preview uses no copper/i);
@@ -126,6 +128,10 @@ test('a qualifying quote can be agreed to even if email delivery is unavailable'
     assert.match(html,/type="radio"[^>]*value="wallet"/);
     assert.doesNotMatch(html,/type="radio"[^>]*value="email"/);
     assert.match(html,/12 trading sessions/);
+    assert.match(html,/<dialog[^>]*aria-labelledby="copper-confirm-title"/);
+    assert.match(html,/at least 12 days\?/);
+    assert.match(html,/>Cancel<\/button>/);
+    assert.match(html,/>Confirm<\/button>/);
 });
 test('email is offered only on a configured wallet and does not start selected',()=>{
     const html=render(QuoteReview,{quote,wallet:{...wallet,mailReady:true,email:'qa@example.org'},busy:false,onConfirm(){},onReset(){}});

@@ -50,15 +50,19 @@ test('outbox uses only enrolled email, skips stale reminders, retries on failure
  const api={prepare(sql){return {bind(...args){const st=db.prepare(sql);return{all:async()=>({results:st.all(...args)}),first:async()=>st.get(...args),run:async()=>st.run(...args)}}}}};
  const messages=[],clock={value:now};
  const run=()=>processDueNotices({db:api,recipient:async()=>email,now:()=>clock.value,send:async(...args)=>{messages.push(args);if(args[3]==='demo-notice-b:result'&&messages.filter(x=>x[3]===args[3]).length===1)throw Error('temporary');}},5);
- assert.deepEqual(await run(),{configured:true,accepted:2,retry:1});
- assert.equal(messages.length,3);assert.ok(messages.every(m=>m[0]===email));assert.match(messages[0][2],/not returned/);assert.match(messages[1][2],/returned to your account/);assert.match(messages[2][2],/held/);
- assert.match(messages[0][2],/daily close at .* UTC/);
- assert.match(messages[1][2],/2026-11-25 trading session/);assert.match(messages[1][2],/verification cutoff is 2026-11-26 00:00 UTC/);assert.match(messages[1][2],/JPY 110/);
- assert.match(messages[2][2],/2026-11-27 trading session/);assert.match(messages[2][2],/verification cutoff is 2026-11-28 00:00 UTC/);
- assert.deepEqual(await run(),{configured:true,accepted:0,retry:0});
- clock.value+=60000;assert.deepEqual(await run(),{configured:true,accepted:1,retry:0});assert.equal(messages[1][3],messages[3][3]);
+ const outcomes=await Promise.all([run(),run()]);
+ assert.equal(outcomes.reduce((n,v)=>n+v.accepted,0),1);
+ assert.equal(messages.length,1);assert.match(messages[0][2],/daily close at .* UTC/);
+ clock.value=now+86400000-1;assert.equal((await run()).accepted,0);
+ clock.value++;assert.equal((await run()).retry,1);
+ assert.match(messages[1][2],/returned to your account/);
+ assert.match(messages[1][2],/2026-11-25 trading session/);assert.match(messages[1][2],/JPY 110/);
+ clock.value+=86400000;assert.equal((await run()).accepted,0);
+ clock.value+=60000;assert.equal((await run()).accepted,1);
+ assert.equal(messages[1][3],messages[2][3]);
  assert.equal(db.prepare("SELECT count(*) n FROM demo_forecasts WHERE status='held'").get().n,2);
- assert.equal(db.prepare("SELECT count(*) n FROM demo_mail WHERE sent_at IS NOT NULL").get().n,3);
+ assert.equal(db.prepare('SELECT count(*) n FROM demo_mail WHERE sent_at IS NOT NULL').get().n,2);
+ db.close();
 });
 
 test('ready notifications are idempotent, opt-in, dated, and require a completed research job',async()=>{
@@ -68,7 +72,7 @@ test('ready notifications are idempotent, opt-in, dated, and require a completed
  db.prepare("INSERT INTO accounts VALUES('u',0,'v',0)").run();
  db.prepare("INSERT INTO demo_accounts VALUES('u','consented@example.invalid','v',0)").run();
  for(const [id,delivery,state] of [['ready','email','ready'],['unfinished','email','researching'],['private','wallet','ready']]) {
-  const at=now+86400000;
+  const at=now+4*86400000;
   db.prepare("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload) VALUES(?,'u',?,?,0,?,?)").run(id,id==='ready'?'SPY':id==='private'?'BTC':'ETH',at,COPPER_RESEARCH_POLICY+'/'+delivery,JSON.stringify({issuedAt:now}));
   db.prepare("INSERT INTO demo_research_jobs(id,user_id,instrument,delivery,reference_at,matures_at,started_at,state) VALUES(?,'u','test-fixture',?,0,?,0,?)").run(id,delivery,at,state);
   db.prepare(researchReadyMailSQL).run(id);
@@ -85,9 +89,12 @@ test('ready notifications are idempotent, opt-in, dated, and require a completed
  }},1);
  assert.equal((await preview()).accepted,1);
  assert.match(messages[0][1],/reminder/);
- assert.equal((await preview()).retry,1);
+ // A receipt accepted before this release also gates a different outbox.
+ db.prepare("DELETE FROM request_limits WHERE key='forecast-email:u'").run();
+ clock+=86400000-1;assert.equal((await preview()).accepted,0);assert.equal(messages.length,1);
+ clock+=1;assert.equal((await preview()).retry,1);
  assert.equal((await preview()).accepted,0);
- clock+=60000;
+ clock+=86400000+60000;
  assert.equal((await preview()).accepted,1);
  assert.equal((await preview()).accepted,0);
  assert.match(messages[2][1],/forecast is ready/);

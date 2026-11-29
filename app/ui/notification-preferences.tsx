@@ -7,7 +7,7 @@ const options={
     ready:'When my forecast is ready',
     refund:'When copper returns to my wallet',
     result:'When a verified result uses copper',
-    weekly:'Weekly research progress and days left until the closing date',
+    weekly:'Weekly reminder about my copper and its closing date',
     legacy:'Original emails for earlier receipts',
 } as const;
 type Choice=keyof typeof options;
@@ -38,7 +38,7 @@ export function NotificationPreferences({mailReady}:{mailReady:boolean}){
         finally{setSaving(false);}
     }
     return <fieldset className="delivery-options"><legend>Email updates</legend>
-        {settings?<><p className="muted-note">These choices apply to forecasts you confirm with email updates. Your receipts are always saved in your wallet.</p>
+        {settings?<><p className="muted-note">You can receive one forecast email at most every 24 hours, across all your forecasts. Check your wallet for updates at any time. Sign-in emails arrive when you request them.</p>
         {(Object.keys(options) as Choice[]).filter(k=>k!=='legacy'||settings.hasLegacy).map(k=>
             <label className="accept-line" key={k}><input type="checkbox" checked={settings[k]} disabled={saving||(!mailReady&&!settings[k])}
                 onChange={event=>void change(k,event.target.checked)}/><span>{options[k]}</span></label>)}

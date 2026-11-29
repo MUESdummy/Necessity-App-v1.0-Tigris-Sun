@@ -1,6 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { closeLabel, horizonLabel } from './market-interests';
 import { NotificationPreferences } from './notification-preferences';
 import { Coin } from './brand';
@@ -37,6 +37,7 @@ export function WalletOverview({wallet}:{wallet:DemoWallet}){
             <div><dt>Reserved</dt><dd>{wallet.held}</dd></div>
             <div><dt>Used</dt><dd>{wallet.consumed}</dd></div>
         </dl>
+        <p className="silver-outlook"><strong>Silver · planned</strong> A future silver token will cover a 24-day forecast. The goal is greater accuracy. We’ll publish the test results before launch.</p>
         <p>{wallet.returned>0?<><strong>{wallet.returned} {wallet.returned===1?'return':'returns'} so far.</strong> {wallet.returnedBeforeIssue} before a forecast was issued and {afterClose} after the market closed. Each return made one token available again.</>:'No copper has been returned yet.'}</p>
         <details className="research-detail"><summary>How copper works</summary>
             <ol><li>Choose a stock, ETF or cryptocurrency in Explore. Checking whether a market qualifies is free.</li>
@@ -50,6 +51,7 @@ export function WalletOverview({wallet}:{wallet:DemoWallet}){
 
 export function QuoteReview({quote:q,wallet,onConfirm,onReset,busy}:{quote:DemoQuote;wallet:DemoWallet;onConfirm:(mode:Delivery)=>void;onReset:()=>void;busy:boolean}){
     const [consent,setConsent]=useState(false),[mode,setMode]=useState<Delivery>('wallet');
+    const confirmation=useRef<HTMLDialogElement>(null);
     const [expired,setExpired]=useState(()=>Date.now()>=q.expiresAt);
     useEffect(()=>{
         const check=()=>setExpired(Date.now()>=q.expiresAt);
@@ -68,7 +70,10 @@ export function QuoteReview({quote:q,wallet,onConfirm,onReset,busy}:{quote:DemoQ
         {!hasJointCheck?<p className="quote-verdict"><strong>A new check is needed.</strong> Check this market again to see how many earlier forecasts met both copper conditions.</p>:
          !q.eligible?<p className="quote-verdict"><strong>Below the 70% minimum.</strong> This check used no copper.</p>:
          expired?<p className="quote-verdict"><strong>This check expired.</strong> Check the market again for a current forecast window.</p>:
-         <form onSubmit={event=>{event.preventDefault();if(consent&&!busy&&wallet.available>0&&Date.now()<q.expiresAt)onConfirm(mode);}}>
+         <form onSubmit={event=>{
+             event.preventDefault();
+             if(consent&&!busy&&wallet.available>0&&Date.now()<q.expiresAt&&!confirmation.current?.open)confirmation.current?.showModal();
+         }}>
             <CopperResearchTerms/>
             <p>{newCopperTerms}</p>
             <details className="research-detail"><summary>How the price score is calculated</summary><p>Start at 100 and subtract the percentage by which the estimate missed the verified closing price. The lowest possible score is zero.</p></details>
@@ -81,7 +86,20 @@ export function QuoteReview({quote:q,wallet,onConfirm,onReset,busy}:{quote:DemoQ
             {mode==='email'&&<a href="#wallet-email-settings">Review email preferences below</a>}
             <label className="accept-line" htmlFor="copper-agreement"><input id="copper-agreement" type="checkbox" required checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>
                 <span>I agree to reserve one copper now. I get it back if research cannot issue a qualifying forecast or if the final price accuracy is below 70%. A score of exactly 70% or higher uses the copper.</span></label>
-            <Button type="submit" className="calculate-button" disabled={busy||wallet.available<1}>{busy?'Starting research…':'Start research with one copper'}</Button>
+            <Button type="submit" className="calculate-button" disabled={busy||wallet.available<1} aria-haspopup="dialog">{busy?'Starting research…':'Review copper reservation'}</Button>
+            <dialog ref={confirmation} className="copper-confirmation" aria-labelledby="copper-confirm-title" aria-describedby="copper-confirm-terms">
+                <h3 id="copper-confirm-title">Use one copper token for a forecast covering at least 12 days?</h3>
+                <p id="copper-confirm-terms">This {q.instrument} forecast covers {horizonLabel(q.instrument)} from the reference close. Your token stays reserved until the closing price is verified. If the research cannot issue a forecast, it returns early.</p>
+                <p><strong>Target close</strong><br/>{closeLabel(q.instrument,q.maturesAt)}</p>
+                <div className="copper-confirm-actions">
+                    <Button type="button" variant="outline" onClick={()=>confirmation.current?.close()}>Cancel</Button>
+                    <Button type="button" disabled={busy||wallet.available<1} onClick={()=>{
+                        if(!confirmation.current?.open)return;
+                        confirmation.current.close();
+                        if(consent&&!busy&&wallet.available>0&&Date.now()<q.expiresAt)onConfirm(mode);
+                    }}>Confirm</Button>
+                </div>
+            </dialog>
          </form>}
         {q.eligible&&!expired&&mode==='email'&&<div id="wallet-email-settings"><NotificationPreferences mailReady={wallet.mailReady}/></div>}
         <button className="text-action" disabled={busy} onClick={onReset}>Choose another market</button>

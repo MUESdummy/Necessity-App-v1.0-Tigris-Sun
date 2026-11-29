@@ -30,6 +30,10 @@ const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.po
     AND EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=j.id AND f.user_id=j.user_id AND f.status='held')))`;
 
 const fmtUTC=(stamp:number)=>new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC';
+// Include earlier releases' deliveries in the first rolling window after upgrade.
+const recentMail = `SELECT f.user_id FROM demo_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?3
+    UNION ALL SELECT f.user_id FROM demo_research_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?3
+    UNION ALL SELECT j.user_id FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id WHERE m.sent_at>?3`;
 function compose(r:Notice) {
     const currency=isMarket(r.instrument)?listingCurrency(r.instrument):'USD';
     const cutoff=fmtUTC(r.matures_at);
@@ -47,12 +51,13 @@ function compose(r:Notice) {
             message=target+' One demo copper is held while we wait for the verified close.';
             break;
         case 'weekly': {
-            const days=Math.ceil((r.matures_at-r.report_at)/DAY);
             headline='weekly copper update';
-            const stage=r.status==='ready'?'Your forecast is ready. We are waiting for the closing price.':'Your forecast is still being researched.';
-            message=`As of ${fmtUTC(r.report_at)}, ${days} ${days===1?'day remains':'days remain'} until the closing-price cutoff. ${stage}`;
-            message+=r.checks===0?' No research checks have been recorded yet.':
-                ` The research log records ${r.checks} completed ${r.checks===1?'check':'checks'} and ${Math.floor(r.active_ms/60_000)} full minutes of active work.`;
+            const stage=r.status==='ready'
+                ? 'Your forecast is ready. Your copper is reserved until we verify the closing price.'
+                : r.checks>0
+                    ? 'Your copper is reserved. We’re checking how the forecast holds up when the inputs change.'
+                    : 'Your copper is reserved for this research. The first checks are pending.';
+            message=`Update for ${fmtUTC(r.report_at).slice(0,10)}: ${stage} The closing-price check is due ${cutoff}.`;
             break;
         }
         case 'release':
@@ -81,8 +86,12 @@ function compose(r:Notice) {
 export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings,limit:number) {
     const now=clock(),bound=Math.max(1,Math.min(50,Math.trunc(limit)||1));
     await d.prepare(enqueueWeeklySQL).bind(now,bound).run();
-    const rows=await d.prepare(`SELECT id,kind,user_id FROM (${events})
-        WHERE available_at<=?1 AND lease_until<=?1 ORDER BY available_at,id LIMIT ?2`).bind(now,bound)
+    const rows=await d.prepare(`WITH eligible AS (
+        SELECT e.*,ROW_NUMBER() OVER (PARTITION BY e.user_id ORDER BY e.available_at,e.id) AS position
+        FROM (${events}) e WHERE e.available_at<=?1 AND e.lease_until<=?1
+        AND NOT EXISTS (SELECT 1 FROM request_limits l WHERE l.key='forecast-email:'||e.user_id AND l.until>?1)
+        AND e.user_id NOT IN (${recentMail})
+    ) SELECT id,kind,user_id FROM eligible WHERE position=1 ORDER BY available_at,id LIMIT ?2`).bind(now,bound,now-DAY)
         .all<Pick<Notice,'id'|'kind'|'user_id'>>();
     let accepted=0,retry=0;
     for(const row of rows.results){
@@ -94,15 +103,27 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
         if(!owned)continue;
         try{
             const address=await recipient(row.user_id);
-            // Resolve/decrypt the owner first, then recheck consent, ownership, lease and event state immediately before dispatch.
+            if(!address)throw Error('Contact unavailable');
+            const key='forecast-email:'+row.user_id;
+            // Reserve across all forecasts and outboxes before contacting the provider. If its
+            // response is lost, allow for acceptance anywhere during the dispatch lease.
+            const reservedUntil=lease+DAY;
+            const slot=await d.prepare(`INSERT INTO request_limits (key,until) VALUES (?,?)
+                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=? RETURNING key`)
+                .bind(key,reservedUntil,clock()).first();
+            if(!slot)continue;
             const verified=await d.prepare(`SELECT * FROM (${events}) WHERE id=?2 AND user_id=?3 AND lease_until=?4 AND lease_until>?1`)
                 .bind(clock(),row.id,row.user_id,lease).first<Notice>();
-            if(!verified)continue;
-            if(!address)throw Error('Contact unavailable');
+            if(!verified){
+                await d.prepare('DELETE FROM request_limits WHERE key=? AND until=?').bind(key,reservedUntil).run();
+                continue;
+            }
             const message=compose(verified);
             await send(address,message.subject,message.text,'demo-notice-'+row.id);
             accepted++;
-            await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`).bind(clock(),row.id,lease).run();
+            const acceptedAt=clock();
+            await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`).bind(acceptedAt,row.id,lease).run();
+            await d.prepare('UPDATE request_limits SET until=? WHERE key=? AND until=?').bind(acceptedAt+DAY,key,reservedUntil).run();
         }catch{
             const delay=Math.min(6*3600000,60000*2**Math.min(9,owned.attempts-1));
             await d.prepare(`UPDATE ${table} SET lease_until=0,available_at=? WHERE id=? AND lease_until=?`)

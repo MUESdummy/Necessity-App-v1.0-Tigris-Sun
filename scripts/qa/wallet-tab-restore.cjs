@@ -53,7 +53,11 @@ async function exercise(browser, bundle, nextSession) {
         await page.locator('#market-selector').selectOption('BTC');
         await page.getByRole('button', { name: 'Check copper eligibility' }).click();
         await page.getByRole('checkbox').check();
-        await page.getByRole('button', { name: 'Start research with one copper' }).click();
+        const review = page.getByRole('button', { name: 'Review copper reservation' });
+        await review.click();
+        await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await review.click();
+        await page.getByRole('button', { name: 'Confirm', exact: true }).click();
         await heldConfirmation.promise;
         restoring = true;
         await page.evaluate(() => {

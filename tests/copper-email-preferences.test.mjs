@@ -88,6 +88,8 @@ test('50 isolated wallets receive only their own opted-in ready, weekly, result 
     assert.ok(queued>1); assert.equal(withheld.accepted,0);
     assert.equal((await change(opt,'ready',true)).status,200);
     now+=60_000;
+    assert.equal((await deliver()).accepted,0);
+    now+=DAY;
     const before=read('SELECT id,status,observed FROM demo_forecasts ORDER BY id');
     await Promise.all([deliver(),deliver()]);
     const expected=[];
@@ -102,11 +104,11 @@ test('50 isolated wallets receive only their own opted-in ready, weekly, result 
     now=start+7*DAY-1;assert.equal((await deliver()).accepted,0);
     now+=1;failOne=true;
     await deliver();assert.equal((await deliver()).accepted,0);
-    now+=60000;await Promise.all([deliver(),deliver()]);
+    now+=DAY+60000;await Promise.all([deliver(),deliver()]);
     const weekMsgs=messages.slice(last);
     const weekly=visitors.filter(v=>v.delivery==='email'&&v.weekly&&!v.released);
     checkMessages(weekly.map(v=>'demo-notice-job-'+v.i+':weekly:'+(start+7*DAY)),weekMsgs);
-    assert.ok(weekMsgs.every(m=>m.text.includes('10 days remain')&&m.text.includes('36 completed checks')&&m.text.includes('10 full minutes')));
+    assert.ok(weekMsgs.every(m=>m.text.includes('Your copper is reserved')&&m.text.includes('2026-01-18')&&!m.text.includes('research log')));
     const retries=attempted.filter(m=>m.key===weekMsgs.at(-1).key);
     assert.equal(retries.length,2);assert.deepEqual(retries[0],retries[1]);
     last=messages.length; now=start+15*DAY;
@@ -164,9 +166,9 @@ test('an earlier receipt retains its schedule until withdrawn, and late weekly o
     await change(v,'legacy',false);await change(v,'weekly',true);
     now+=6*DAY;await change(v,'weekly',true);assert.equal((await run()).accepted,0);
     now+=DAY;assert.equal((await run()).accepted,1);
-    assert.match(captured[0].text,/40 days remain/);
+    assert.ok(captured[0].text.includes(new Date(maturity).toISOString().slice(0,10)));
     now=start+40*DAY;assert.equal((await run()).accepted,1);assert.equal((await run()).accepted,0);
-    assert.match(captured[1].text,/10 days remain/);
+    assert.match(captured[1].text,/copper is reserved/);
     await change(v,'legacy',true);now=maturity-DAY;await run();
     assert.ok(captured.every(m=>m.subject.includes('weekly')));
 });

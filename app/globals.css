@@ -128,3 +128,12 @@
   .explore-home .planned-fields { padding: .65rem .85rem; line-height: 1.4; }
   .trial-app:has(.explore-home) .app-footer { margin-top: 0; padding-block: .5rem; row-gap: .25rem; }
 }
+
+.copper-confirmation { position: fixed; inset: 0; margin: auto; width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.5rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--card); color: var(--foreground); }
+.copper-confirmation::backdrop { background: rgb(0 0 0 / .55); }
+.copper-confirmation h3 { margin: 0; font-weight: 650; font-size: 1.25rem; line-height: 1.35; }
+.copper-confirmation p { margin: .75rem 0; }
+.copper-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.copper-confirm-actions button { min-height: 44px; }
+.wallet-overview .silver-outlook { margin-block: .8rem; color: var(--muted-foreground); }
+.silver-outlook strong { display: block; color: var(--foreground); }

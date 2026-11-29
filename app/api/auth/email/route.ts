@@ -3,6 +3,7 @@ import { body, failure, HttpError, json } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
 import { encryptEmail, decryptEmail } from '@/lib/server/email-privacy';
 import { mailReady, sendMail } from '@/lib/server/mail';
+import { reportMissingEmailSettings } from '@/lib/server/email-settings';
 import { browserOwner, browserViewKey, cookieValue, CHALLENGE_COOKIE, SESSION_COOKIE, VIEW_COOKIE, digest,
     emailOwnerKey, emailPrivacyReady, legacyEmailOwnerKey, findEmailAccount, prepareAccountEmail,
     emailUser, normalizedEmail, randomSecret, setSecretCookie } from '@/lib/server/email-session';
@@ -40,6 +41,7 @@ async function readLink(input:unknown,cookies:string|null,now:number) {
 export async function GET(request?:Request) {
     try {
         const configured=mailReady()&&emailPrivacyReady(), nonce=cookieValue(request?.headers.get('cookie')??null,CHALLENGE_COOKIE);
+        if (!configured) reportMissingEmailSettings();
         if(!nonce)return json({configured});
         const pending=await db().prepare('SELECT 1 FROM email_challenges WHERE browser_key=? AND expires_at>? AND attempts<5')
             .bind(await digest('challenge/'+nonce),Date.now()).first();
@@ -57,8 +59,10 @@ export async function POST(request:Request) {
             for(const name of [SESSION_COOKIE,CHALLENGE_COOKIE,VIEW_COOKIE])setSecretCookie(result,name,'',0);
             return result;
         }
-        if(!emailPrivacyReady() || (input.action==='request' && !mailReady()))
+        if(!emailPrivacyReady() || (input.action==='request' && !mailReady())) {
+            reportMissingEmailSettings();
             throw new HttpError(503,'Email sign-in is temporarily unavailable. You can still try a free forecast.');
+        }
         const usingLink=input.action==='inspect-link'||input.action==='confirm-link';
         const checked=usingLink?await readLink(input.token,cookies,now):null;
         if(input.action==='inspect-link'&&checked)return json({email:checked.email});

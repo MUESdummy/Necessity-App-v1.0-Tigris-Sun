@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { emailSetting } from './email-settings';
 import { db } from './db';
 
 const encoder = new TextEncoder();
@@ -7,7 +7,7 @@ const toHex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padSt
 const fromHex = (hex: string) => Uint8Array.from(hex.match(/../g) || [], pair => parseInt(pair, 16));
 
 function keyMaterial() {
-    return (env as unknown as { EMAIL_PRIVACY_KEY?: string }).EMAIL_PRIVACY_KEY;
+    return emailSetting('EMAIL_PRIVACY_KEY');
 }
 export function emailPrivacyReady() {
     return /^[0-9a-f]{64}$/i.test(keyMaterial() ?? '');
