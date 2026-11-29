@@ -16,10 +16,17 @@ type Checkpoint={lock:CopperAuditLock;groups:CopperReading['groups'];sources?:Co
 const HOUR=3_600_000;
 const eligible="state='researching' AND next_at<=? AND lease_until<=?";
 const owned="id=? AND state='researching' AND lease_id=?";
-const walletColumns="id,instrument,delivery,reference_at,matures_at,started_at,released_at,state,reason,checks,active_ms,(SELECT json_extract(f.payload,'$.referencePrice') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_price,(SELECT json_extract(f.payload,'$.historyUrl') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_url,(SELECT json_extract(f.payload,'$.historyProvider') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_provider,CASE WHEN state IN ('released','ineligible') AND json_type(progress,'$.stages')='array' THEN progress END AS audit_receipt";
-
 export function walletJobsStatement(userId:string,offset=0) {
-    return db().prepare(`SELECT ${walletColumns} FROM demo_research_jobs WHERE user_id=? AND state!='ready' ORDER BY (state='researching') DESC,started_at DESC,id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
+    return db().prepare(`SELECT j.id,j.instrument,j.delivery,j.reference_at,j.matures_at,j.started_at,
+        j.released_at,j.state,j.reason,j.checks,j.active_ms,
+        json_extract(f.payload,'$.referencePrice') AS anchor_price,
+        json_extract(f.payload,'$.historyUrl') AS anchor_url,
+        json_extract(f.payload,'$.historyProvider') AS anchor_provider,
+        CASE WHEN j.state IN ('released','ineligible') AND json_type(j.progress,'$.stages')='array'
+            THEN j.progress END AS audit_receipt
+        FROM demo_research_jobs j LEFT JOIN demo_forecasts f ON f.id=j.id AND f.user_id=j.user_id
+        WHERE j.user_id=? AND j.state!='ready'
+        ORDER BY (j.state='researching') DESC,j.started_at DESC,j.id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
 }
 export function walletJobs(rows:unknown[]) {
     return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
@@ -82,7 +89,13 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
             packed=JSON.stringify(panel);
             if(new TextEncoder().encode(packed).length>1_800_000)return fail('The complete evidence could not be saved for replay. Your copper was returned.');
         } else {
-            panel=JSON.parse(job.inputs) as CopperPanel;
+            const frozen=JSON.parse(job.inputs) as CopperPanel & {auditLock?:CopperAuditLock};
+            if(frozen.auditLock&&(!lock||lock.version!==frozen.auditLock.version||lock.sourceHash!==frozen.auditLock.sourceHash||lock.panelHash!==frozen.auditLock.panelHash)){
+                const detail='The research checkpoint no longer matches the confirmed evidence fingerprints.';
+                return fail(detail+' Your copper was returned.','released',job.active_ms,
+                    abstainCopperAudit(detail,null,[{stage:'sources',status:'abstain',detail}]));
+            }
+            panel=frozen;
             if(lock&&checks===0){
                 sources=await auditCopperSources(panel,lock,await auditWindow());
                 if(sources.status!=='pass')return fail(sources.detail+' Your copper was returned.','released',job.active_ms,abstainCopperAudit(sources.detail,lock,[sources]));

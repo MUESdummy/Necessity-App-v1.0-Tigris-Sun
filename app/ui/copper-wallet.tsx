@@ -151,7 +151,7 @@ export function CopperJobCard({job}:{job:DemoWallet['jobs'][number]}){
     return <article className="prediction-card" aria-label={MARKETS[job.instrument]+' copper research'}>
         <div className="section-label"><span>{job.instrument} · {horizonLabel(job.instrument)}</span><span className="status-pill">{released?'Copper returned':'Research in progress'}</span></div>
         <h3>{MARKETS[job.instrument]}</h3>
-        {released?<p>{job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
+        {released?<p>{job.audit?'One copper was returned to your available balance.':job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
         <><p><strong>{researchDuration(job.activeResearchMs)}</strong> of active research recorded. The minimum is {Math.ceil(job.minimumResearchMs/60000)} minutes.</p>
             <p>Minimum active research remaining: {researchDuration(Math.max(0,job.minimumResearchMs-job.activeResearchMs))}. Progress updates after a block of work is saved.</p>
             <ClosingCountdown cutoff={job.maturesAt}/>

@@ -9,7 +9,7 @@ export function marketFeedReader(request:typeof fetch=fetch,now:()=>number=Date.
     let cached:MarketStatusFeed|null=null,retryAfter=0,pending:Promise<MarketStatusFeed|null>|undefined;
     async function read(){
         try{
-            const response=await request(endpoint,{redirect:'error',signal:AbortSignal.timeout(3000)});
+            const response=await request(endpoint,{redirect:'error',signal:AbortSignal.timeout(15000)});
             if(!response.ok)throw Error('Public market observations are unavailable.');
             const data=await checkedMarketFeed(JSON.parse(await boundedText(response,400_000)),now());
             if(data.financeCodeHash!==publicFinanceCodeHash)throw Error('Different financial model edition.');

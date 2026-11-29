@@ -55,7 +55,7 @@ export function Settings({ balance, mailReady, emailAddress, theme, setTheme }: 
             {emailAddress?<AlertDialog open={dialog} onOpenChange={open=>{if(!busy){setDialog(open);setError('');if(open)setSent(false);}}}>
                 <AlertDialogTrigger asChild><Button variant="outline"><Trash2/>Delete Necessity account</Button></AlertDialogTrigger>
                 <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{sent?'Check your email':'Are you sure?'}</AlertDialogTitle>
-                    <AlertDialogDescription>{sent?<>We sent a deletion link to <strong>{emailAddress}</strong>. Open it within ten minutes and choose whether to permanently delete your account. To keep your account, ignore the email.</>:<>Request a deletion link for <strong>{emailAddress}</strong>? Confirming on the linked page permanently deletes your history and the {balance} available trial copper in this account.</>}</AlertDialogDescription></AlertDialogHeader>
+                    <AlertDialogDescription>{sent?<>We sent a deletion link to <strong>{emailAddress}</strong>. Open it within ten minutes and choose whether to permanently delete your account. To keep your account, ignore the email.</>:<>Request a deletion link for <strong>{emailAddress}</strong>? Confirming on the linked page permanently deletes your history and the {balance} available copper in this account.</>}</AlertDialogDescription></AlertDialogHeader>
                     {error&&<p role="alert" className="error">{error}</p>}
                     <AlertDialogFooter><AlertDialogCancel disabled={busy}>{sent?'Done':'Cancel'}</AlertDialogCancel>
                         {!sent&&<Button disabled={busy} onClick={requestDeletion}>{busy?'Sending…':'Send deletion email'}</Button>}

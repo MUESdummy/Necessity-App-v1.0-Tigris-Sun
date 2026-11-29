@@ -1,5 +1,29 @@
 # eNecessity beta checks · 29 November 2026
 
+## Final beta checks
+
+The signed-in price result shows the instrument, venue, horizon, reference time and current balance directly after its plain-language reading. Chromium exercised this layout at 320, 375 and 1280 pixels, including the early reservation action and light/dark text contrast. After switching instruments in Explore, opening an earlier ETH result displayed its original venue and window without offering a reservation for the newly selected instrument. Eleven additional browser journeys verified confirmation, cancellation, expiry, tab/account changes, a lost response and email-to-wallet retry. Both confirmation dialogs displayed the dated outcome check and its UTC offset. For listed markets, tests distinguished the closing trading session from the next verification cutoff.
+
+For both a running research job and an issued, held forecast, a Chromium fixture supplied a newer $105 Kraken close against a $100 reference. The wallet showed the observed 5% change, withheld a stale price and a price from a different venue, then recovered when the valid observation returned. Opening the issued receipt still showed its original $104 estimate. In a separate 320 × 568 browser check, daily and weekly progress and a 09:00 Asia/Kathmandu preference persisted across reload. Removing the preferred time and withdrawing both opt-ins also persisted.
+
+The enabled research automation has two scheduled wake-ups at 07:56 and 19:56 Riyadh. The public weather and financial workflow schedules separate refreshes at 03:17 and 15:17 UTC. A separate five-minute GitHub workflow checks the queue for opted-in messages, including daily or weekly progress at a preferred local time. A rolling 24-hour cap applies across optional forecast messages per account. Live dispatch readiness and actual inbox delivery require separate checks. [Operating details](DEMO_OPERATIONS.md)
+
+The integrated checkout passed TypeScript, 327 Node tests and 15 storage tests. All four Chromium scripts passed, including the mobile local-time preference flow. The isolated account and burst checks were repeated. All 400 varied journeys passed across 15,724 handler requests with 1,111 intercepted messages, zero unexpected outbound requests and zero real emails. The separate burst admitted 60 of 400 first requests immediately and verified all 400 across seven waves. Neither campaign ran 400 full ten-minute research jobs. Repeated reservations by different users for the same instrument, source and target close share the same realized market observation. Counting them as independent outcomes would overstate predictive evidence. Accuracy comparisons still require prospectively frozen forecasts, distinct verified target closes and comparable baselines.
+
+An accessibility scan of the JPM picker at 320 and 1280 pixels in light and dark themes found low contrast in secondary light-theme labels. With the corrected color, all four scans completed with zero automated WCAG A/AA violations, incomplete checks, browser errors or horizontal overflow. This covers the scanned views.
+
+Two isolated GLD reservations ran on an unmodified clock using frozen public inputs. One issued after 602.795 seconds elapsed, with 600.893 seconds of recorded active work and 6,000 replays. The other issued after 602.397 seconds with 5,712 replays. The first receipt passed source integrity, structural threshold and memory, cross-field stress, and chronological validation. Its 1,080 prices and 658 aligned dates yielded 23 distinct held-out closes. Seventeen met both copper criteria. Historical point error was 5.992% for ENT, 5.988% for the matched regression and 4.213% for unchanged price. The wallet had one available copper and one held for the target close. Replays of the same evidence add no independent market outcomes. [Repeat the clock check](../scripts/qa/check-copper-clock.mjs)
+
+### Expanded financial check
+
+The expanded replay exercised 229 selections through the application handlers with isolated account storage and checksummed responses from 720 distinct public source URLs. It issued 189 results and withheld 40 financial forecasts on the turnover rule. The nonfinancial selections all issued: 13 weather, six earthquake or rulemaking, eight commodity, four shipping, 121 cost-of-living and two Sun/Moon selections. All 13 financial copper eligibility decisions matched the independent 75-instrument validation. This run used the provider responses available on 29 November.
+
+The expanded market report covered 75 instruments. It scored 35 and withheld 40 for turnover below the $1 million minimum. Thirteen scored instruments met the joint historical copper threshold. Across the 35 scored instruments, ENT had lower historical mean absolute percentage error than the matched regression on 16, the unchanged close on three, and both controls on two. These counts use instruments as the denominator. They do not estimate a new customer’s probability of receiving copper back. [Dated measurements and comparison errors](../public/validation/market-accuracy-2026-11-29-expanded.json)
+
+XLP’s historical range contained 13 of 23 target closes, XLV’s 18, IEF’s 14 and JPM’s 18. Each used 1,080 price observations and 23 nonoverlapping targets. Only XLV and JPM met the stricter copper conditions in that check. The four instruments had ten Nasdaq closes matching the Yahoo series to the cent from 12 through 25 November. The comparison series ended one trading session before the 27 November reference. Both vendors can report the same exchange trades, so the matches check consistency and cannot rule out a shared error. [Financial method](ENT_MARKET_MODEL.md)
+
+## Earlier release checks
+
 The audit exercised the ten branches in Explore. Each successful forecast was checked for the selected subject, dates, units and supporting observations. Unavailable evidence was tested separately. The tests ran against the application's route handlers and a fresh, isolated database. Provider responses were captured from public sources and checked by hash on replay.
 
 | Selection | Tried | Result issued | Withheld |
@@ -69,19 +93,11 @@ All 12 published city records passed their integrity and timestamp checks. For R
 
 That release used a daily 19:56 Riyadh wake-up. The follow-up cadence is recorded below. Its 20-minute processing budget is shared across pending jobs. The 400-account tests establish how accounts and reservations behave. Throughput for 400 simultaneous, fully researched copper forecasts is still unmeasured.
 
-### Final catalog replay
+### Earlier 225-selection replay
 
 The final sweep exercised all 225 selections against production handlers with an isolated database and 706 distinct public source URLs. It issued 185 results. All 40 remaining selections returned the documented low-trading-volume decision and stayed on the menu. Of the 31 financial instruments that issued a free forecast, 11 met the additional historical threshold for copper. The live custom domain served all 71 financial menu choices and all 121 economic choices. A separate 300-member link-only run made 7,852 isolated requests, including 32 duplicate reservation checks. All passed.
 
 Upstream verification covered the 60 files in the pinned ENT repository, 23 wiki pages, both release PDFs and the archived manuscript. Their files and fingerprints establish the research version reviewed. The historical comparison measured point-error improvement over both comparison models on two of 31 scored financial markets. Five of the 121 economies had a published survey for the same annual window. The app labels missing or differently timed comparisons.
-
-## Copper wallet and timing follow-up
-
-The signed-in price result shows the instrument, venue, horizon, reference time and current balance directly after its plain-language reading. Chromium exercised this layout at 320, 375 and 1280 pixels, including the early reservation action and light/dark text contrast. After switching instruments in Explore, opening an earlier ETH result displayed its original venue and window without offering a reservation for the newly selected instrument. Eleven additional browser journeys verified confirmation, cancellation, expiry, tab/account changes, a lost response and email-to-wallet retry. Both confirmation dialogs displayed the dated outcome check and its UTC offset. For listed markets, tests distinguished the closing trading session from the next verification cutoff.
-
-The enabled research automation has two scheduled wake-ups at 07:56 and 19:56 Riyadh. The public weather and financial workflow schedules separate refreshes at 03:17 and 15:17 UTC. A separate five-minute dispatcher is configured in source for opted-in messages, including daily or weekly progress at a preferred local time. A rolling 24-hour cap applies across optional forecast messages per account. Live dispatch readiness and actual inbox delivery require separate checks. [Operating details](DEMO_OPERATIONS.md)
-
-The isolated account and burst checks were repeated. All 400 varied journeys passed across 15,724 handler requests with 1,111 intercepted messages, zero unexpected outbound requests and zero real emails. The separate burst admitted 60 of 400 first requests immediately and verified all 400 across seven waves. Neither campaign ran 400 full ten-minute research jobs. Repeated reservations by different users for the same instrument, source and target close share the same realized market observation. Counting them as independent outcomes would overstate predictive evidence. Accuracy comparisons still require prospectively frozen forecasts, distinct verified target closes and comparable baselines.
 
 ## Reproduce
 

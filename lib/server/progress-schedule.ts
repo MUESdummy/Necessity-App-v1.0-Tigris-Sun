@@ -95,11 +95,12 @@ export async function enqueueProgress(d:D1Database,now:number,limit:number){
             // Local clock changes can move a weekly slot slightly across its UTC anniversary.
             const anchor=Math.max(row.started_at,row.weekly_since);
             const periodId=kind==='weekly'?anchor+Math.round((candidate-anchor)/(7*DAY))*7*DAY:candidate;
+            const expires=kind==='weekly'?Math.min(row.matures_at,candidate+window):candidate+window;
             if(candidate<=now)updates.push(d.prepare(`INSERT OR IGNORE INTO copper_job_mail
                 (id,job_id,kind,report_at,checks,active_ms,job_state,available_at,expires_at)
                 SELECT j.id||':'||?||':'||CAST(? AS INTEGER),j.id,?,?,j.checks,j.active_ms,j.state,?,?
                 ${active} JOIN copper_progress_schedule s ON s.job_id=j.id WHERE ${eligible} AND p.${kind}=1 AND j.id=? AND s.${due}=?`)
-                .bind(kind,periodId,kind,candidate,candidate,candidate+window,row.id,previous));
+                .bind(kind,periodId,kind,candidate,candidate,expires,row.id,previous));
             updates.push(d.prepare(`UPDATE copper_progress_schedule SET ${due}=? WHERE job_id=? AND ${due}=?`).bind(next,row.id,previous));
         }
         if(updates.length)await d.batch(updates);

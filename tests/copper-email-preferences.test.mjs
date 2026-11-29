@@ -273,3 +273,28 @@ test('coincident daily and weekly slots deliver one weekly message and changing 
     now=start+14*DAY;assert.equal((await dispatch()).accepted,1);
     assert.equal(sent.at(-1).key,'demo-notice-'+job+':weekly:'+now);
 });
+
+test('untimed daily progress starts 24 hours after late opt-in and recovers only the current period after downtime',async t=>{
+    const id='untimed-daily',job='daily-no-clock',start=Date.UTC(2032,1,1),end=start+20*DAY;
+    const email=id+'@example.invalid',session=randomBytes(32).toString('hex'),visitor={id,cookie:SESSION_COOKIE+'='+session};
+    const {addressKey,contact}=await prepareAccountEmail(email,id);
+    const run=(sql,...args)=>DB.prepare(sql).bind(...args).run();
+    run("INSERT INTO accounts VALUES(?,0,'test',?)",id,start);
+    run("INSERT INTO demo_accounts VALUES(?,?,'test',?)",id,addressKey,start);await contact.run();
+    run("INSERT INTO email_sessions VALUES(?,?,'',?)",await digest('session/'+session),id,end);
+    run("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload) VALUES(?,?,'BTC',?,?,?,'{}')",
+        job,id,end,start,COPPER_RESEARCH_POLICY+'/email');
+    run("INSERT INTO demo_research_jobs(id,user_id,instrument,delivery,reference_at,matures_at,started_at,state) VALUES(?,?,'BTC','email',?,?,?,'researching')",
+        job,id,start,end,start);
+    let now=start+2*DAY;Date.now=()=>now;t.after(()=>{Date.now=originalNow;});
+    await change(visitor,'daily',true);
+    const first=now+DAY,events=[];
+    const deliver=()=>processDueNotices({db:DB,now:Date.now,recipient:accountEmail,send:async(to,subject,text,key)=>{
+        assert.equal(to,email);assert.match(subject,/daily/);events.push(key);}},10);
+    now=first-1;assert.equal((await deliver()).accepted,0);
+    now=first;assert.equal((await deliver()).accepted,1);
+    now=first+4.5*DAY;assert.equal((await deliver()).accepted,1);assert.equal((await deliver()).accepted,0);
+    assert.deepEqual(events,[first,first+4*DAY].map(slot=>'demo-notice-'+job+':daily:'+slot));
+    await change(visitor,'daily',false);
+    now+=DAY;assert.equal((await deliver()).accepted,0);
+});

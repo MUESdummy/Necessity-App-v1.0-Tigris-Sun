@@ -1,3 +1,4 @@
+import type {MailAction} from './mail-template.ts';
 import { isListedMarket, isMarket, listingCurrency } from '../core/forecast-markets.ts';
 import { DAY } from '../core/trial.ts';
 import { realizedPriceScore, usesResearchTerms, usesScoreTerms } from '../core/demo-policy.ts';
@@ -10,7 +11,7 @@ type Notice={id:string;kind:'ready'|'reminder'|'result'|'daily'|'weekly'|'releas
 type Bindings = {
     db:D1Database;now:()=>number;
     recipient:(userId:string)=>Promise<string|null>;
-    send:(email:string,subject:string,text:string,idempotencyKey:string)=>Promise<void>;
+    send:(email:string,subject:string,text:string,idempotencyKey:string,action?:MailAction)=>Promise<void>;
 };
 const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.policy,f.observed,f.matures_at,
     json_extract(f.payload,'$.estimate') estimate,m.created_at report_at,0 checks,0 active_ms,m.available_at,m.lease_until
@@ -27,7 +28,7 @@ const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.po
     SELECT m.id,m.kind,m.attempts,j.user_id,j.instrument,CASE WHEN m.kind='daily' THEN j.state ELSE m.job_state END,'',NULL,j.matures_at,NULL,m.report_at,CASE WHEN m.kind='daily' THEN j.checks ELSE m.checks END,m.active_ms,m.available_at,m.lease_until
     FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id JOIN copper_mail_preferences p ON p.user_id=j.user_id
     WHERE m.sent_at IS NULL AND j.delivery='email' AND ((m.kind='release' AND p.refund=1 AND j.state IN ('released','ineligible'))
-    OR ((m.kind='weekly' AND p.weekly=1 OR m.kind='daily' AND p.daily=1) AND j.state IN ('ready','researching') AND m.expires_at>?1
+    OR ((m.kind='weekly' AND p.weekly=1 AND j.matures_at>?1 OR m.kind='daily' AND p.daily=1) AND j.state IN ('ready','researching') AND m.expires_at>?1
     AND EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=j.id AND f.user_id=j.user_id AND f.status='held')))`;
 
 const fmtUTC=(stamp:number)=>new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC';
@@ -69,7 +70,7 @@ function compose(r:Notice) {
             break;
         case 'reminder':
             headline='forecast reminder';
-            message=target+' One demo copper is held while we wait for the verified close.';
+            message=target+' One copper is held while we wait for the verified close.';
             break;
         case 'daily':
         case 'weekly': {
@@ -89,25 +90,26 @@ function compose(r:Notice) {
         }
         case 'release':
             headline='copper returned';
-            message='The research ended before a forecast could be issued. One demo copper was returned to your account. Your wallet shows the reason and your available balance.';
+            message='The research ended before a forecast could be issued. One copper was returned to your account. Your wallet shows the reason and your available balance.';
             break;
         case 'result':
             headline=r.status==='refunded'?'verified result · copper returned':'verified forecast result';
             message=target+` The original exchange reported ${currency} ${r.observed}.`;
             if(usesScoreTerms(r.policy)){
                 const score=realizedPriceScore(Number(r.estimate),Number(r.observed));
-                message+=` Your forecast scored ${score.label}. ${r.status==='refunded'?'The score fell below 70%. One demo copper was returned to your account.':'The score met the 70% threshold. One demo copper was used.'}`;
+                message+=` Your forecast scored ${score.label}. ${r.status==='refunded'?'The score fell below 70%. One copper was returned to your account.':'The score met the 70% threshold. One copper was used.'}`;
             }else if(usesResearchTerms(r.policy)){
-                message+=r.status==='refunded'?' The close missed the forecast range or the ±12% limit around the estimate. One demo copper was returned to your account. Your receipt shows which limit was missed.':
-                    ' The close was inside the forecast range and within ±12% of the estimate. One demo copper was used.';
+                message+=r.status==='refunded'?' The close missed the forecast range or the ±12% limit around the estimate. One copper was returned to your account. Your receipt shows which limit was missed.':
+                    ' The close was inside the forecast range and within ±12% of the estimate. One copper was used.';
             }else{
-                message+=r.status==='refunded'?' The close fell outside the fixed ±12% band around the estimate. One demo copper was returned to your account.':
-                    ' The close was within the fixed ±12% band around the estimate. One demo copper was used and was not returned.';
+                message+=r.status==='refunded'?' The close fell outside the fixed ±12% band around the estimate. One copper was returned to your account.':
+                    ' The close was within the fixed ±12% band around the estimate. One copper was used and was not returned.';
             }
             break;
     }
-    return {subject:`Necessity · ${r.instrument} ${headline}`,
-        text:message+'\n\nSign in to your Necessity wallet to see your activity or change email updates.'};
+    const action={actionLabel:'Open my wallet',actionUrl:'https://enecessity.io/?view=previous'};
+    return {subject:`Necessity · ${r.instrument} ${headline}`,action,
+        text:message+'\n\nOpen your wallet to see your activity or change email updates.\n\n'+action.actionUrl};
 }
 
 export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings,limit:number,claimBudgetMs=Infinity) {
@@ -175,7 +177,7 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
                 }
                 continue;
             }
-            await send(address,message.subject,message.text,'demo-notice-'+row.id);
+            await send(address,message.subject,message.text,'demo-notice-'+row.id,message.action);
             accepted++;
             const acceptedAt=clock();
             await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`)

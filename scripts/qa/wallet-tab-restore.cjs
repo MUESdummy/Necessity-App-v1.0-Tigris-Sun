@@ -87,7 +87,7 @@ async function exercise(browser, bundle, css, scenario) {
         if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en" class="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="app"></div><script src="/ui.js"></script></html>' });
         if (path === '/app.css') return route.fulfill({ contentType: 'text/css', body: css });
         if (path === '/api/demo/preview') return reply({preview:null,used:scenario==='lateError',canOpenPrevious:scenario==='lateError'});
-        if (path === '/api/demo/preferences') return reply({ready:false,refund:false,result:false,weekly:false,legacy:false});
+        if (path === '/api/demo/preferences') return reply({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
         if (path === '/api/market-monitor') return reply({observation:new URL(request.url()).searchParams.get('symbol')==='ETH'?observation:null});
         if (path === '/api/trial/markets') return reply({ markets: [{ symbol: 'ETH', name: 'Ethereum' }] });
         if (path === '/api/research') return reply({ research: [] });
@@ -327,7 +327,7 @@ async function exercisePriceResult(browser,bundle,css,width){
             case '/api/trial/explore':assert.equal(req.postDataJSON().instrument,'ETH');used=true;return json({forecast});
             case '/api/research':return json({research:[]});
             case '/api/market-monitor':return json({observation});
-            case '/api/demo/preferences':return json({ready:false,refund:false,result:false,weekly:false,legacy:false});
+            case '/api/demo/preferences':return json({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
             case '/api/demo':
                 if(req.method()==='GET')return json(wallet);
                 assert.equal(req.postDataJSON().action,'quote');

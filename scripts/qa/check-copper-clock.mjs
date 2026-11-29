@@ -14,6 +14,7 @@ if (!flags.includes('--capture')) replay.seal();
 const {enroll, quote, confirm, wallet, settleDue} = await import('../../lib/server/demo-wallet.ts');
 const {advanceCopperResearch} = await import('../../lib/server/demo-research.ts');
 const {MIN_COPPER_RESEARCH_MS} = await import('../../lib/core/copper-research.ts');
+const {sha256} = await import('../../lib/core/analysis.ts');
 const visitor = {userId:'isolated-clock-check', email:'clock-check@example.invalid'};
 await enroll(visitor);
 const selected = await quote(visitor, symbol);
@@ -49,6 +50,9 @@ while (performance.now() - start < 15 * 60_000) {
         assert.deepEqual([state.available, state.held, state.jobs.length, state.forecasts.length], [1, 1, 0, 1]);
         const audit=receipt.copperResearch.audit;
         assert.equal(audit?.status,'pass');
+        assert.equal(audit.lock.sourceHash,receipt.copperResearch.sourceEvidenceHash);
+        const {evidenceHash,...signedFields}=receipt;
+        assert.equal(await sha256(signedFields),evidenceHash);
         assert.deepEqual(audit.stages.map(stage=>[stage.stage,stage.status]),[
             ['sources','pass'],['structure','pass'],['stress','pass'],['validation','pass'],
         ]);

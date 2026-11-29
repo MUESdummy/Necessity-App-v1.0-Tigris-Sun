@@ -40,14 +40,14 @@ export async function auditCopperSources(panel:CopperPanel,lock:CopperAuditLock,
         const used=new Set(f.sourceChecks.filter(check=>check.used).map(check=>check.id));
         const domains=new Set(f.sources.map(s=>s.domain)),families=new Set(f.sources.map(s=>s.family));
         requireAudit(domains.size+1>=MIN_DOMAINS&&used.size===f.sources.length&&new Set(f.sources.map(s=>s.id)).size===f.sources.length&&families.size>1&&f.sources.every(s=>used.has(s.id)&&hashPattern.test(s.fingerprint)&&
-            s.retrievedAt>0&&s.retrievedAt<=f.issuedAt&&s.latest>0&&s.lag>=0&&s.maxDelay>=0&&s.latest<=f.referenceAt-s.lag*DAY&&
+            Number.isInteger(s.count)&&s.count>0&&s.retrievedAt>0&&s.retrievedAt<=f.issuedAt&&s.latest>0&&s.lag>=0&&s.maxDelay>=0&&s.latest<=f.referenceAt-s.lag*DAY&&
             f.referenceAt-s.lag*DAY-s.latest<=s.maxDelay*DAY),'Source fingerprints, release lags, or the required breadth of dated inputs did not reconcile.');
-        requireAudit(panel.rows.length===f.datasetDays&&panel.rows.at(-1)?.[0]===f.referenceAt&&panel.rows.at(-1)?.[2]===f.referencePrice&&
+        requireAudit(Number.isInteger(f.priceDays)&&f.priceDays>=panel.rows.length&&panel.rows.length===f.datasetDays&&panel.rows.at(-1)?.[0]===f.referenceAt&&panel.rows.at(-1)?.[2]===f.referencePrice&&
             panel.rows.every((row,i)=>row.length===7+f.sources.length&&row.every(Number.isFinite)&&row[2]>0&&row[3]>0&&
                 Number.isInteger(row[1])&&(i===0||row[0]>panel.rows[i-1][0]&&row[1]>=panel.rows[i-1][1])),
             'The dated feature rows do not reproduce the frozen reference close and source columns.');
         const cross=f.priceCrossCheck;
-        const corroboration=cross?' '+cross.source+' supplied '+cross.sessions+' comparison closes from '+cross.from+' through '+cross.through+'. The maximum absolute difference was $'+cross.maxDifferenceUsd.toFixed(4)+'.':'';
+        const corroboration=cross?' '+cross.source+' supplied '+cross.sessions+' comparison closes from '+cross.from+' through '+cross.through+'. The maximum absolute difference was $'+cross.maxDifferenceUsd.toFixed(4)+'. Both feeds report the same underlying exchange trades.':'';
         return {stage,status:'pass',detail:'The quote, venue, input hashes, observation dates and publication lags matched. Provider histories can contain later revisions.'+corroboration,
             metrics:{priceObservations:f.priceDays,alignedRows:panel.rows.length,domains:domains.size+1,externalFamilies:families.size,excludedSources:f.sourceChecks.filter(s=>!s.used).length}};
     }catch(e){return {stage,status:'abstain',detail:e instanceof Error?e.message:'The source check could not be completed.'};}
@@ -67,7 +67,7 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
             (Object.keys(run.state) as (keyof typeof run.state)[]).every(k=>same(run.state[k],f.state[k]))&&
             same(run.estimate,f.estimate)&&same(run.lower,f.lower)&&same(run.upper,f.upper),'The fitted boundary, memory or frozen forecast could not be reproduced.');
         done.push({stage:current,status:'pass',detail:'Re-fitting the frozen rows reproduced the support/disruption ratio, calibrated threshold, decaying memory and original estimate.',
-            metrics:{ratio:run.state.tau,threshold:run.state.threshold,memory:run.state.persistence,memoryHalfLifeObservations:HALF_LIFE}});
+            metrics:{support:run.state.support,disruption:run.state.disruption,ratio:run.state.tau,threshold:run.state.threshold,memory:run.state.persistence,memoryHalfLifeObservations:HALF_LIFE}});
         current='stress';
         const expected=[null,...new Set(families)];
         requireAudit(groups.length===expected.length&&expected.every(family=>groups.some(g=>g.family===family&&Number.isInteger(g.runs)&&g.runs>=1&&
@@ -96,7 +96,7 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
         requireAudit((['ent','standard','noChange'] as const).every(k=>(['mape','rangeHits','toleranceHits','intervalLoss','count'] as const)
             .every(metric=>same(f.backtest[k][metric],run.backtest[k][metric]))),'Published control or model scores differ from the chronological replay.');
         const g=researchEvidenceGate(run.backtest),full=groups.find(group=>group.family===null)!;
-        const metrics={heldOutCloses:g.cases,jointHits:g.jointHits,lowestFullReplayJointHits:full.lowJointHits,
+        const metrics={heldOutCloses:g.cases,heldOutRangeHits:run.backtest.ent.rangeHits,heldOutToleranceHits:run.backtest.ent.toleranceHits,jointHits:g.jointHits,lowestFullReplayJointHits:full.lowJointHits,
             entPriceErrorPct:run.backtest.ent.mape,matchedPriceErrorPct:run.backtest.standard.mape,unchangedPriceErrorPct:run.backtest.noChange.mape};
         if(!g.eligible||100*full.lowJointHits<DEMO_FLOOR*full.cases){
             const detail='The full-data historical checks did not consistently meet the 70% joint minimum.';
