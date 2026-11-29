@@ -256,7 +256,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     {readyReceipt&&<div className="completed-trial-note" role="status">Your <strong>{MARKETS[readyReceipt.instrument]}</strong> copper forecast is ready. <button className="text-action" onClick={()=>open(readyReceipt.forecast)}>Read my forecast</button></div>}
     <TabsContent value="predict" forceMount={specialized?true:undefined} hidden={view!=='predict'}><div className={atHome?'trial-workspace explore-home':'trial-workspace'}><div className="trial-intro">
         {atHome
-            ? <p className="explore-introduction"><strong>eNecessity</strong> forecasts markets and world events. It studies how changes in one field affect another, from energy prices to the cost of living.</p>
+            ? <p className="explore-introduction"><strong>eNecessity</strong> forecasts markets and world events by studying links across fields, such as how energy prices affect the cost of living.</p>
             : <span className="eyebrow">NECESSITY · TIGRIS SUN</span>}
         <h1>{review?(selected?'Your saved forecast':'Research result'):quote?'Review your market check':field?interests[field].title:'What would you like to explore?'}</h1>
         {atHome&&<p>Try one forecast for free.</p>}

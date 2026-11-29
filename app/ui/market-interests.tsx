@@ -53,7 +53,7 @@ export function MarketInterests({onSelect}:{onSelect:(field:Interest)=>void}){
     })}</div>
     <aside className="planned-fields" aria-label="Upcoming research fields">
         <h2>More research fields are coming</h2>
-        <p>Developers can help expand this open-source project through the <a href={appRepository}>GitHub repository</a>.</p>
+        <p>Developers can contribute through the <a href={appRepository}>GitHub repository</a>.</p>
     </aside></>;
 }
 export function BranchPicker({field,branch,disabled,onChange}:{field:Interest;branch:Branch|'';disabled:boolean;onChange:(value:Branch|'')=>void}){

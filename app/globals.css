@@ -115,3 +115,16 @@
   .interest-choice { transition: transform 100ms ease-out; }
   .interest-choice:active { transform: translateY(1px) scale(.985); transition-duration: 0s; }
 }
+
+@media (max-width: 520px) and (max-height: 760px) {
+  .trial-app:has(.explore-home) .topbar { height: 60px; }
+  .trial-app:has(.explore-home) .main-pane { min-height: calc(100svh - 60px); }
+  .trial-app:has(.explore-home) .main-nav { height: 50px; }
+  .trial-app:has(.explore-home) .main-nav [data-slot=tabs-trigger]::after { bottom: -4px; }
+  .explore-home { padding-block: .75rem; }
+  .explore-home h1 { margin-block: .7rem .25rem; }
+  .explore-home .interest-grid { margin-block: .65rem; }
+  .explore-home .interest-choice { padding: .65rem .75rem; gap: .35rem; line-height: 1.35; }
+  .explore-home .planned-fields { padding: .65rem .85rem; line-height: 1.4; }
+  .trial-app:has(.explore-home) .app-footer { margin-top: 0; padding-block: .5rem; row-gap: .25rem; }
+}
