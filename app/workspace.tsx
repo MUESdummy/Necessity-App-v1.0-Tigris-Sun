@@ -254,9 +254,12 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     </div></header>
     <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
     {readyReceipt&&<div className="completed-trial-note" role="status">Your <strong>{MARKETS[readyReceipt.instrument]}</strong> copper forecast is ready. <button className="text-action" onClick={()=>open(readyReceipt.forecast)}>Read my forecast</button></div>}
-    <TabsContent value="predict" forceMount={specialized?true:undefined} hidden={view!=='predict'}><div className="trial-workspace"><div className="trial-intro"><span className="eyebrow">NECESSITY · TIGRIS SUN</span>
+    <TabsContent value="predict" forceMount={specialized?true:undefined} hidden={view!=='predict'}><div className={atHome?'trial-workspace explore-home':'trial-workspace'}><div className="trial-intro">
+        {atHome
+            ? <p className="explore-introduction"><strong>eNecessity</strong> forecasts markets and world events. It studies how changes in one field affect another, from energy prices to the cost of living.</p>
+            : <span className="eyebrow">NECESSITY · TIGRIS SUN</span>}
         <h1>{review?(selected?'Your saved forecast':'Research result'):quote?'Review your market check':field?interests[field].title:'What would you like to explore?'}</h1>
-        {!field&&!review&&!quote&&<p>Try one forecast for free. Choose a topic to see what to expect, when to check back, and what could change the outcome.</p>}
+        {atHome&&<p>Try one forecast for free.</p>}
     </div>
     {!field&&!review&&!quote?<MarketInterests onSelect={changeField}/>:<div className="field-actions"><button className="text-action" onClick={()=>changeField('')} disabled={!!busy}>Choose another category</button>{(review||quote)&&field&&financial&&<button className="text-action" disabled={!!busy} onClick={clear}>Back to {interests[field].title}</button>}</div>}
     {!review&&!quote&&field&&<BranchPicker field={field} branch={branch} disabled={!!busy} onChange={changeBranch}/>}
