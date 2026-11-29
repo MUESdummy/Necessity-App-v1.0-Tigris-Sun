@@ -19,7 +19,7 @@ test('daily archived model highs cover all seven dates after a host-wide provide
         const result=await runWeatherForecast(riyadh,{now:at,archive:localOutdated,request:async(url,init)=>{
             urls.push(url.href);
             if(url.href===endpoint){
-                assert.equal(init.redirect,'error');
+                assert.equal(init.redirect,'manual');
                 return Response.json({schema:1,forecasts:{riyadh:receipt}});
             }
             return new Response(null,{status:503});
@@ -31,6 +31,22 @@ test('daily archived model highs cover all seven dates after a host-wide provide
         assert.ok(urls.includes(endpoint));
         assert.ok(!urls.some(url=>url.startsWith('https://api.met.no/')));
     }
+});
+
+test('a forecast redirect body is ignored and only the separately configured daily mirror may supply the receipt',async()=>{
+    const calls=[],feed=JSON.stringify({schema:1,forecasts:{riyadh:receipt}});
+    const redirect=new Response(feed,{status:307,headers:{Location:'https://other.example.invalid/weather'}});
+    const result=await runWeatherForecast(riyadh,{now:at,archive:localOutdated,request:async(url,init)=>{
+        calls.push(url.href);
+        assert.equal(init.redirect,'manual');
+        if(url.href===rawURL)return redirect;
+        if(url.href===apiURL)return new Response(feed);
+        return new Response(null,{status:503});
+    }});
+    assert.equal(result.forecastPublicationUrl,dataURL);
+    assert.equal(redirect.bodyUsed,false);
+    assert.ok(calls.indexOf(rawURL)>=0&&calls.indexOf(apiURL)>calls.indexOf(rawURL));
+    assert.ok(!calls.some(url=>url.includes('example.invalid')));
 });
 
 test('a valid local forecast avoids both GitHub hosts',async()=>{

@@ -44,8 +44,8 @@ function available(s:Survey,issuedAt:number) {
 }
 async function liveCanadianSurvey(country:'USA'|'CAN',year:number,issuedAt:number,signal:AbortSignal,request:typeof fetch) {
     async function read(url:string){
-        const r=await request(url,{signal,redirect:'error'});
-        if(!r.ok)throw Error('Survey unavailable');
+        const r=await request(url,{signal,redirect:'manual'});
+        if(r.status<200||r.status>=300)throw Error('Survey unavailable');
         return boundedText(r,350_000);
     }
     const index=await read(canadaBase+'.html');

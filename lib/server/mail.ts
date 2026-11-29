@@ -18,13 +18,19 @@ export async function sendMail(to: string, subject: string, text: string, key: s
     try {
         response = await fetch('https://api.resend.com/emails', {
             method: 'POST',
-            redirect: 'error',
+            redirect: 'manual',
             headers: { Authorization: `Bearer ${e.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
             body: JSON.stringify(message),
             signal: AbortSignal.timeout(10000),
         });
     } catch {
         console.error('Resend mail request did not complete');
+        throw unconfirmed();
+    }
+    // workerd supports manual redirect handling. A mail POST, including its address and
+    // authorization, must stay on the configured provider endpoint.
+    if (response.status >= 300 && response.status < 400) {
+        console.error('Resend returned an unexpected redirect', { status: response.status });
         throw unconfirmed();
     }
     if (!response.ok) {

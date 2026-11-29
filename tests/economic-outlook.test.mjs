@@ -116,3 +116,15 @@ test('Saudi evidence discloses distinct origins, recent context, frozen readings
     const older=await economicReport('SAU',new Date('2026-11-27T12:00:00Z'),new AbortController().signal);
     assert.equal(older.saudiContext,null);assert.ok(older.externalSources.every(s=>s.retrievedAt<='2026-11-27T12:00:00Z'));
 });
+
+test('the economic series reader rejects an unfollowed redirect before opening its body',async t=>{
+    const redirect=new Response('another publication',{status:308,headers:{Location:'https://other.example.invalid/annual'}});
+    const calls=[];
+    t.mock.method(globalThis,'fetch',async(url,options)=>{
+        calls.push(url);assert.equal(options.redirect,'manual');
+        return redirect;
+    });
+    await assert.rejects(readEconomicColumn('USA','FP.CPI.TOTL.ZG',2026,new AbortController().signal),/annual series could not be read/);
+    assert.equal(calls.length,1);
+    assert.equal(redirect.bodyUsed,false);
+});

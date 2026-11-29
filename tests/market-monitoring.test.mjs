@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 import {buildMarketFeed} from '../scripts/refresh-market-status.mjs';
 import {checkedMarketFeed,currentObservation,marketFeedHash} from '../lib/core/market-monitoring.ts';
 import {publicFinanceCodeHash} from '../lib/core/option-accuracy.ts';
@@ -56,7 +58,7 @@ test('all requests share one bounded public fetch, failures never extend the sou
     const envelope=await build({ETH:measured('ETH')});
     let now=check,reads=0,offline=false;
     const read=marketFeedReader(async(url,init)=>{
-        assert.ok(url.endsWith('/weather-data/market-status.json'));assert.equal(init.redirect,'error');reads++;
+        assert.ok(url.endsWith('/weather-data/market-status.json'));assert.equal(init.redirect,'manual');reads++;
         return offline?new Response(null,{status:503}):Response.json(envelope);
     },()=>now);
     const [one,two]=await Promise.all([read(),read()]);
@@ -68,4 +70,35 @@ test('all requests share one bounded public fetch, failures never extend the sou
     const older=structuredClone(envelope);older.feed.financeCodeHash='8'.repeat(64);older.feed.markets.ETH.lastMeasured.financeCodeHash=older.feed.financeCodeHash;
     older.sha256=await marketFeedHash(older.feed);
     assert.equal(await marketFeedReader(async()=>Response.json(older),()=>check)(),null);
+});
+
+test('the Worker reads the verified feed and never follows an upstream redirect',async t=>{
+    const require=createRequire(import.meta.url);
+    const {build:bundle}=createRequire(require.resolve('vite'))('esbuild');
+    const {Miniflare}=createRequire(require.resolve('wrangler'))('miniflare');
+    const publication=await build({ETH:measured('ETH')});
+    const root=fileURLToPath(new URL('../',import.meta.url));
+    const {outputFiles}=await bundle({stdin:{contents:`
+        import {marketFeedReader} from './lib/server/market-monitoring.ts';
+        export default {async fetch(){
+            const feed=await marketFeedReader(fetch,()=>${check})();
+            return Response.json(feed?.markets.ETH?.lastMeasured?.observation??null);
+        }};
+    `,resolveDir:root},bundle:true,format:'esm',write:false});
+    let redirect=false;
+    const requests=[];
+    const worker=new Miniflare({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-05-15',
+        outboundService:async request=>{
+            requests.push(request.url);
+            if(redirect)return Response.redirect('https://elsewhere.invalid/receipt',307);
+            return Response.json(publication);
+        }});
+    t.after(()=>worker.dispose());
+    const url='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-status.json';
+    const checked=await worker.dispatchFetch('https://fixture.invalid/monitor');
+    assert.deepEqual(await checked.json(),publication.feed.markets.ETH.lastMeasured.observation);
+    redirect=true;
+    const refused=await worker.dispatchFetch('https://fixture.invalid/monitor');
+    assert.equal(await refused.json(),null);
+    assert.deepEqual(requests,[url,url]);
 });

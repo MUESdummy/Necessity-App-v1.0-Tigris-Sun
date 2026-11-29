@@ -41,8 +41,8 @@ export function archivedEconomy(code:SocietalCountry,issueYear:number) {
 }
 export async function readEconomicColumn(country:string,id:string,year:number,signal:AbortSignal):Promise<Column>{
     const url=sourceUrl(country,id,year-1);
-    const response=await fetch(url,{signal,redirect:'error',headers:{Accept:'application/json'}});
-    if(!response.ok)throw new Error('The annual series could not be read.');
+    const response=await fetch(url,{signal,redirect:'manual',headers:{Accept:'application/json'}});
+    if(response.status<200||response.status>=300)throw new Error('The annual series could not be read.');
     const raw=await boundedText(response,135000);
     const [meta,records]=JSON.parse(raw);
     if(String(meta?.sourceid)!=='2'||Number(meta?.pages)!==1||Number(meta.page)!==1||!Array.isArray(records)||

@@ -52,9 +52,9 @@ export async function runMetWeather(location:WeatherLocation,request:typeof fetc
     url.search=new URLSearchParams({lat:location.latitude.toFixed(4),lon:location.longitude.toFixed(4)}).toString();
     const timeout=AbortSignal.timeout(11_000);
     // Rounded coordinates improve shared cache reuse. Upstream Expires controls freshness.
-    const options={headers:{Accept:'application/json','User-Agent':userAgent},redirect:'error' as const,
+    const options={headers:{Accept:'application/json','User-Agent':userAgent},redirect:'manual' as const,
         signal:signal?AbortSignal.any([signal,timeout]):timeout,cf:{cacheEverything:true}};
     const response=await request(url,options);
-    if(!response.ok)throw Error('The alternative weather provider is unavailable.');
+    if(response.status<200||response.status>=300)throw Error('The alternative weather provider is unavailable.');
     return parseMetWeather(JSON.parse(await boundedText(response,400_000)),location,now,url.href);
 }
