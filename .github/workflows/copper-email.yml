@@ -1,0 +1,35 @@
+name: Copper email timing
+run-name: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.check_only)) && 'Check copper email configuration' || 'Dispatch due copper emails' }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/copper-email.yml
+      - scripts/dispatch-copper-email.mjs
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: 'Check only (recommended): verify identity and sender settings without sending emails'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: copper-email-dispatch
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Dispatch due opted-in notices
+        env:
+          CHECK_ONLY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.check_only) }}
+        run: node scripts/dispatch-copper-email.mjs

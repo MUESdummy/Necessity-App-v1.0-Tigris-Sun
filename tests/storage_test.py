@@ -121,4 +121,51 @@ class DeletionLinkMigration(unittest.TestCase):
         self.assertTrue(any('SEARCH' in row[3] and 'deletion_link_hash_expiry' in row[3] for row in plan), plan)
         self.assertEqual(database.execute('PRAGMA foreign_key_check').fetchall(), [])
 
+
+class ProgressNoticeMigration(unittest.TestCase):
+    def test_progress_preferences_and_existing_outbox_survive_upgrade(self):
+        database = sqlite3.connect(':memory:')
+        self.addCleanup(database.close)
+        database.execute('PRAGMA foreign_keys=ON')
+        migration = Path('drizzle/0013_copper_progress_notices.sql')
+        for previous in sorted(migration.parent.glob('*.sql')):
+            if previous.name < migration.name:
+                database.executescript(previous.read_text())
+        database.execute("INSERT INTO accounts VALUES ('owner',0,'fixture',1)")
+        database.execute("INSERT INTO demo_accounts VALUES ('owner','test','fixture',1)")
+        database.execute("INSERT INTO demo_research_jobs(id,user_id,instrument,delivery,reference_at,matures_at,started_at) VALUES ('job','owner','BTC','email',1,99999,2)")
+        database.execute("INSERT INTO copper_mail_preferences VALUES ('owner',1,0,1,1,22,0)")
+        rows = [('mail-'+kind,'job',kind,20,4,45000,'researching',22,100,sent,80,1)
+                for kind,sent in [('release',31),('weekly',None)]]
+        for index,(attempts,sent) in enumerate([(1,None),(1,37),(0,None)]):
+            forecast = 'forecast-'+str(index)
+            database.execute("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload) VALUES (?,'owner','BTC',?,1,'fixture','{}')",(forecast,99+index))
+            database.execute("INSERT INTO demo_mail(id,forecast_id,kind,created_at,attempts,sent_at,available_at) VALUES (?,?,'reminder',4,?,?,5)",('notice-'+str(index),forecast,attempts,sent))
+            database.execute("INSERT INTO demo_research_mail(id,forecast_id,available_at,attempts,sent_at) VALUES (?,?,5,?,?)",('ready-'+str(index),forecast,attempts,sent))
+        database.executemany('INSERT INTO copper_job_mail VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', rows)
+        database.executescript(migration.read_text())
+        self.assertEqual(database.execute('SELECT * FROM copper_job_mail ORDER BY id').fetchall(), rows)
+        self.assertEqual(database.execute('SELECT * FROM copper_mail_preferences').fetchone(),
+                         ('owner',1,0,1,1,22,0,0,0,None,None))
+        markers = database.execute('SELECT notice_id,user_id,attempted_at,body_hash FROM notice_dispatch_attempts ORDER BY notice_id').fetchall()
+        self.assertEqual(markers, [(kind,'owner',0,'legacy-unconfirmed') for kind in ['mail-weekly','notice-0','ready-0']])
+        daily = ('mail-daily','job','daily',20,4,45000,'researching',22,100,None,0,0)
+        database.execute('INSERT INTO copper_job_mail VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', daily)
+        with self.assertRaises(sqlite3.IntegrityError):
+            database.execute('INSERT INTO copper_job_mail VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', ('bad','job','other')+daily[3:])
+        database.execute("INSERT INTO copper_progress_schedule VALUES ('job',111,222)")
+        database.execute("INSERT INTO notice_dispatch_attempts VALUES ('mail-daily','owner',42,'digest')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            database.execute("INSERT INTO notice_dispatch_attempts VALUES ('mail-daily','owner',43,'other')")
+        for column in ['daily_due','weekly_due']:
+            count = database.execute(f'SELECT count(*) FROM copper_progress_schedule WHERE {column}<=?', (222,)).fetchone()
+            plan = database.execute(f'EXPLAIN QUERY PLAN SELECT job_id FROM copper_progress_schedule WHERE {column}<=?', (222,)).fetchall()
+            self.assertEqual(count, (1,))
+            self.assertTrue(any('copper_progress_'+column in row[3] for row in plan), plan)
+        self.assertEqual(database.execute('PRAGMA foreign_keys').fetchone(),(1,))
+        self.assertEqual(database.execute('PRAGMA foreign_key_check').fetchall(),[])
+        database.execute("DELETE FROM accounts WHERE user_id='owner'")
+        for table in ['copper_progress_schedule','copper_job_mail','copper_mail_preferences','notice_dispatch_attempts']:
+            self.assertEqual(database.execute(f'SELECT count(*) FROM {table}').fetchone(),(0,))
+
 if __name__=='__main__': unittest.main()

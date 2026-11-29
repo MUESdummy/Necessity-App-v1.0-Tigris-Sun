@@ -67,13 +67,21 @@ Chromium exercised account sign-in, switching, deletion and replay against the a
 
 All 12 published city records passed their integrity and timestamp checks. For Riyadh, both the live sources and the archived fallback produced seven dates from 30 November through 6 December. A later feed revision changed one model’s first-day high from 27.5 °C to 26.9 °C. Preserving the source timestamp matters when comparing results. Publicly reported comparison data matched the repository copies byte for byte.
 
-The scheduled service now wakes once daily at 19:56 in Riyadh. Its 20-minute processing budget is shared across pending jobs. The 400-account tests establish how accounts and reservations behave. Throughput for 400 simultaneous, fully researched copper forecasts is still unmeasured.
+That release used a daily 19:56 Riyadh wake-up. The follow-up cadence is recorded below. Its 20-minute processing budget is shared across pending jobs. The 400-account tests establish how accounts and reservations behave. Throughput for 400 simultaneous, fully researched copper forecasts is still unmeasured.
 
 ### Final catalog replay
 
 The final sweep exercised all 225 selections against production handlers with an isolated database and 706 distinct public source URLs. It issued 185 results. All 40 remaining selections returned the documented low-trading-volume decision and stayed on the menu. Of the 31 financial instruments that issued a free forecast, 11 met the additional historical threshold for copper. The live custom domain served all 71 financial menu choices and all 121 economic choices. A separate 300-member link-only run made 7,852 isolated requests, including 32 duplicate reservation checks. All passed.
 
 Upstream verification covered the 60 files in the pinned ENT repository, 23 wiki pages, both release PDFs and the archived manuscript. Their files and fingerprints establish the research version reviewed. The historical comparison measured point-error improvement over both comparison models on two of 31 scored financial markets. Five of the 121 economies had a published survey for the same annual window. The app labels missing or differently timed comparisons.
+
+## Copper wallet and timing follow-up
+
+The signed-in price result shows the instrument, venue, horizon, reference time and current balance directly after its plain-language reading. Chromium exercised this layout at 320, 375 and 1280 pixels, including the early reservation action and light/dark text contrast. After switching instruments in Explore, opening an earlier ETH result displayed its original venue and window without offering a reservation for the newly selected instrument. Eleven additional browser journeys verified confirmation, cancellation, expiry, tab/account changes, a lost response and email-to-wallet retry. Both confirmation dialogs displayed the dated outcome check and its UTC offset. For listed markets, tests distinguished the closing trading session from the next verification cutoff.
+
+The enabled research automation has two scheduled wake-ups at 07:56 and 19:56 Riyadh. The public weather and financial workflow schedules separate refreshes at 03:17 and 15:17 UTC. A separate five-minute dispatcher is configured in source for opted-in messages, including daily or weekly progress at a preferred local time. A rolling 24-hour cap applies across optional forecast messages per account. Live dispatch readiness and actual inbox delivery require separate checks. [Operating details](DEMO_OPERATIONS.md)
+
+The isolated account and burst checks were repeated. All 400 varied journeys passed across 15,724 handler requests with 1,111 intercepted messages, zero unexpected outbound requests and zero real emails. The separate burst admitted 60 of 400 first requests immediately and verified all 400 across seven waves. Neither campaign ran 400 full ten-minute research jobs. Repeated reservations by different users for the same instrument, source and target close share the same realized market observation. Counting them as independent outcomes would overstate predictive evidence. Accuracy comparisons still require prospectively frozen forecasts, distinct verified target closes and comparable baselines.
 
 ## Reproduce
 

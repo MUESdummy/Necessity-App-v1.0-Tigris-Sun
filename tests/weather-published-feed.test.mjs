@@ -73,3 +73,12 @@ test('publisher refreshes each healthy city, keeps eligible originals and drops 
     assert.deepEqual(Object.keys(outcome.feed.forecasts.riyadh).sort(),Object.keys(receipt).sort());
     assert.equal(outcome.feed.forecasts.riyadh.forecastCheckedAt,new Date(now).toISOString());
 });
+
+test('an expired but authentic weather record keeps its original timestamp during a partial source outage',async()=>{
+    const now=at+72*3600000;
+    const previous={schema:1,forecasts:{riyadh:receipt}};
+    const result=await refreshWeatherFeed(previous,{now:()=>now,places:{riyadh},request:async()=>new Response(null,{status:503})});
+    assert.deepEqual(result.feed.forecasts.riyadh,receipt);
+    assert.deepEqual(result.updated,[]);
+    assert.deepEqual(result.unavailable,['riyadh']);
+});

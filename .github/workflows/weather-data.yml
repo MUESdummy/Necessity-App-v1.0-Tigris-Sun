@@ -1,7 +1,7 @@
-name: Refresh public weather data
+name: Refresh public weather and market data
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3,15 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ jobs:
   update:
     if: github.repository == 'MUESdummy/Necessity-App-v1.0-Tigris-Sun' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 55
     permissions:
       contents: write
     steps:

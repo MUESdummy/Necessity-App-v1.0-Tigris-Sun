@@ -1,5 +1,5 @@
 // Use Node 24.5+: node --use-env-proxy scripts/build-option-accuracy.mjs [output-path] [specific option IDs...]
-// Outputs public aggregate scores. Only the public feed cache exists in this process.
+// Outputs public aggregate scores and dated public reference observations. The process uses an isolated feed cache.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
@@ -43,6 +43,7 @@ registerHooks({
 const { LISTED_MARKETS, VERIFIED_MARKETS } = await import('../lib/core/forecast-markets.ts');
 const { ENT_MODEL, THEORY_REVISION } = await import('../lib/core/ent-forecast.ts');
 const { computeEntForecast } = await import('../lib/server/ent-trial.ts');
+const {researchEvidenceGate}=await import('../lib/core/demo-policy.ts');
 const { cryptoLiquidity } = await import('../lib/core/liquidity.ts');
 const { activeMarkets,marketHistory } = await import('../lib/server/ent-data.ts');
 
@@ -52,7 +53,7 @@ function codeHash(files) {
     return hash.digest('hex');
 }
 const financeFiles=[
-    'lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts',
+    'lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts','lib/core/nasdaq-close-check.ts','lib/core/demo-policy.ts',
     'lib/core/analysis.ts','lib/core/transmission.ts','lib/core/ent-bundle.ts','lib/core/context-feeds.ts','lib/core/market-context.ts',
     'lib/server/market-context.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
     'lib/core/ent-forecast.ts','lib/core/forecast-evidence.ts','lib/core/forecast-markets.ts','lib/core/market-sources.ts',
@@ -83,7 +84,12 @@ async function measure(id) {
     const {cases,ent,standard,noChange}=forecast.backtest;
     const hits=cases.filter(row=>row.actual>=row.ent.lower && row.actual<=row.ent.upper).length;
     if (!cases.length || ent.rangeHits!==hits || ent.count!==cases.length) throw new Error('Range totals do not reproduce.');
-    return {metric:'range-coverage',hits,cases:ent.count,through:day(cases.at(-1).resolvesAt),source:forecast.historyProvider,
+    const gate=researchEvidenceGate(forecast.backtest);
+    const observation={instrument:id,referenceAt:forecast.referenceAt,barDate:day(forecast.referenceAt-86400000),
+        referencePrice:forecast.referencePrice,venue:forecast.historyProvider,sourceUrl:forecast.historyUrl,checkedAt:forecast.issuedAt,
+        ratio:forecast.state.tau,threshold:forecast.state.threshold,memory:forecast.state.persistence};
+    return {metric:'range-coverage',hits,cases:ent.count,jointHits:gate.jointHits,copperEligible:gate.eligible,
+        ...(forecast.priceCrossCheck?{sourceConfirmation:forecast.priceCrossCheck}:{}),observation,through:day(cases.at(-1).resolvesAt),source:forecast.historyProvider,
         priceDays:forecast.priceDays, alignedDays:forecast.datasetDays, fitThreshold:forecast.state.threshold,
         pointMapePercent:ent.mape,matchedMapePercent:standard.mape,noChangeMapePercent:noChange.mape,
         tapeHash:forecast.marketFingerprint,receiptHash:forecast.evidenceHash,
@@ -100,6 +106,7 @@ async function check(id) {
         const reason=historyShort ? 'Too little verified price history for separate training, range checks and testing.' :
             message.includes('median daily traded notional') ? 'Below the live liquidity threshold.' :
             message.includes('not currently verified') ? 'Market unavailable on the verified venue.' :
+            message.includes('Nasdaq could not corroborate') ? 'Nasdaq could not corroborate ten recent closing prices for this listing.' :
             'Public sources or model eligibility checks did not yield a validated score.';
         summary.options[id]={metric:'unavailable',reason};
         console.log(id, reason, message);
@@ -121,6 +128,15 @@ if (selected.length) {
     await check(firstCoin);
     await batch(fullList.slice(2));
 }
+// Repeat every transient failure once. A below-turnover or short-history decision is final for the edition.
+const retryIds=Object.entries(summary.options).filter(([,row])=>row.metric==='unavailable'&&
+    (row.reason.startsWith('Public sources or model')||row.reason.startsWith('Nasdaq could not corroborate'))).map(([id])=>id).sort();
+if(retryIds.length){
+    database.exec('DELETE FROM feed_cache WHERE payload IS NULL');
+    console.log('Retrying public-source checks:',retryIds.join(', '));
+    await batch(retryIds);
+}
+summary.transientRetries=retryIds;
 if (day(Date.now())!==summary.checkedOn) throw new Error('UTC cutoff changed, rerun with the new data day.');
 if (codeHash(financeFiles)!==summary.financeCodeHash) throw new Error('Model sources changed during validation; rerun from the final checkout.');
 // A broad provider outage cannot establish that every member failed a data criterion.

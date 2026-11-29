@@ -1,3 +1,4 @@
+import {checkedUSListings,checkNasdaqCloses,isCheckedUSListing,nasdaqHistoryUrl,NasdaqHistoryError,type PriceCrossCheck} from './nasdaq-close-check.ts';
 import { HISTORY_DAYS, type MarketDay } from './forecast-evidence.ts';
 import { listing, marketField, type ListedMarket } from './forecast-markets.ts';
 import { historicalHongKongBars } from './hk-market-history.ts';
@@ -12,7 +13,7 @@ export const matchesUSHistory=(url:URL,symbol:ListedMarket)=>url.origin==='https
     url.pathname==='/v8/finance/chart/'+symbol && url.searchParams.get('interval')==='1d' && url.searchParams.get('range')==='5y';
 
 type Series = { chart?: { error?: unknown; result?: {
-    meta?: { symbol?:string; currency?:string; instrumentType?:string; dataGranularity?:string; exchangeTimezoneName?:string };
+    meta?: { exchangeName?:string; symbol?:string; currency?:string; instrumentType?:string; dataGranularity?:string; exchangeTimezoneName?:string };
     indicators?: { quote?: Partial<Record<'low'|'high'|'open'|'close'|'volume',unknown[]>>[] };
     timestamp?: number[];
     events?: { splits?: Record<string,{date?:number}> };
@@ -25,6 +26,7 @@ function verifiedChart(raw:unknown,symbol:ListedMarket) {
     if(envelope?.error!==null || envelope?.result?.length!==1 || meta?.symbol!==symbol || meta.currency!==currency ||
         meta.instrumentType!==(marketField(symbol)==='etfs'?'ETF':'EQUITY') || meta.dataGranularity!=='1d' ||
         meta.exchangeTimezoneName!==zone) throw new Error('The price provider could not verify this listing, trading currency and exchange time zone.');
+    if(isCheckedUSListing(symbol)&&meta.exchangeName!==checkedUSListings[symbol].exchange)throw new Error('The price provider returned another exchange for this listing.');
     if(!item || !Array.isArray(item.timestamp) || item.timestamp.length>2200 || item.indicators?.quote?.length!==1)
         throw new Error('Unexpected price provider series.');
     return item;
@@ -95,7 +97,15 @@ export async function usPriceTape(symbol:ListedMarket,anchor:number,fetchJSON:JS
         }
         prices.push(bar);
     }
-    return {prices,urls,provider:'Yahoo Finance' as const,supplementalCount};
+    let priceCrossCheck:PriceCrossCheck|undefined;
+    if(skipUnverified&&count>=HISTORY_DAYS&&isCheckedUSListing(symbol)){
+        try {
+            const independent=await fetchJSON(nasdaqHistoryUrl(symbol,last));
+            priceCrossCheck=checkNasdaqCloses(symbol,last,data,independent);
+        } catch {throw new NasdaqHistoryError();}
+        urls.push(priceCrossCheck.url);
+    }
+    return {prices,urls,provider:'Yahoo Finance' as const,supplementalCount,priceCrossCheck};
 }
 
 export async function usClosingPrice(symbol:ListedMarket,closesAt:number,now:number,fetchJSON:JSONReader) {

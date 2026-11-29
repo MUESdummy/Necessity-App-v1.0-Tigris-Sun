@@ -164,10 +164,22 @@ export const copperMailPreferences = sqliteTable('copper_mail_preferences', {
     ready:integer('ready').notNull().default(0), result:integer('result').notNull().default(0),
     refund:integer('refund').notNull().default(0), weekly:integer('weekly').notNull().default(0),
     weeklySince:integer('weekly_since').notNull().default(0), legacy:integer('legacy').notNull().default(1),
+    daily:integer('daily').notNull().default(0), dailySince:integer('daily_since').notNull().default(0),
+    progressTime:text('progress_time'), progressZone:text('progress_zone'),
 });
 export const copperJobMail = sqliteTable('copper_job_mail', {
     id:text('id').primaryKey(), jobId:text('job_id').notNull().references(()=>demoResearchJobs.id,{onDelete:'cascade'}),
     kind:text('kind').notNull(), reportAt:integer('report_at').notNull(), checks:integer('checks').notNull(),
     activeMs:integer('active_ms').notNull(), jobState:text('job_state').notNull(), availableAt:integer('available_at').notNull(), expiresAt:integer('expires_at'),
     sentAt:integer('sent_at'), leaseUntil:integer('lease_until').notNull().default(0), attempts:integer('attempts').notNull().default(0),
-},t=>[index('copper_job_mail_due').on(t.sentAt,t.availableAt),check('copper_job_mail_kind',sql`${t.kind} IN ('release','weekly')`)]);
+},t=>[index('copper_job_mail_due').on(t.sentAt,t.availableAt),check('copper_job_mail_kind',sql`${t.kind} IN ('release','weekly','daily')`)]);
+
+export const noticeDispatchAttempts = sqliteTable('notice_dispatch_attempts', {
+    noticeId:text('notice_id').primaryKey().notNull(),
+    userId:text('user_id').notNull().references(()=>demoAccounts.userId,{onDelete:'cascade'}),
+    attemptedAt:integer('attempted_at').notNull(), bodyHash:text('body_hash').notNull(),
+});
+export const copperProgressSchedule = sqliteTable('copper_progress_schedule', {
+    jobId:text('job_id').primaryKey().notNull().references(()=>demoResearchJobs.id,{onDelete:'cascade'}),
+    dailyDue:integer('daily_due'), weeklyDue:integer('weekly_due'),
+},t=>[index('copper_progress_daily_due').on(t.dailyDue),index('copper_progress_weekly_due').on(t.weeklyDue)]);

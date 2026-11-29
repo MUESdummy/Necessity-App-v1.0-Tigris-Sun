@@ -1,3 +1,4 @@
+import {abstainCopperAudit,auditCopperSources,auditCopperReading,type CopperAudit,type CopperAuditLock,type CopperAuditStage} from '../core/copper-audit';
 import { sha256 } from '../core/analysis';
 import { DEMO_FLOOR, researchEvidenceGate, evidenceGate } from '../core/demo-policy';
 import { MIN_COPPER_RESEARCH_MS, recordCopperCheck, runCopperCheck, type CopperPanel, type CopperReading } from '../core/copper-research';
@@ -10,24 +11,25 @@ import { reminderSQL, researchReadyMailSQL } from './demo-sql';
 import { gatherCopperPanel } from './ent-trial';
 
 type Job = {id:string;user_id:string;instrument:Market;delivery:'email'|'wallet';reference_at:number;matures_at:number;started_at:number;released_at:number|null;
-    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number};
+    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number;anchor_price?:number|null;anchor_url?:string|null;anchor_provider?:string|null;audit_receipt?:string|null};
+type Checkpoint={lock:CopperAuditLock;groups:CopperReading['groups'];sources?:CopperAuditStage};
 const HOUR=3_600_000;
 const eligible="state='researching' AND next_at<=? AND lease_until<=?";
 const owned="id=? AND state='researching' AND lease_id=?";
-const walletColumns='id,instrument,delivery,matures_at,started_at,released_at,state,reason,checks,active_ms';
+const walletColumns="id,instrument,delivery,reference_at,matures_at,started_at,released_at,state,reason,checks,active_ms,(SELECT json_extract(f.payload,'$.referencePrice') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_price,(SELECT json_extract(f.payload,'$.historyUrl') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_url,(SELECT json_extract(f.payload,'$.historyProvider') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND f.user_id=demo_research_jobs.user_id) AS anchor_provider,CASE WHEN state IN ('released','ineligible') AND json_type(progress,'$.stages')='array' THEN progress END AS audit_receipt";
 
 export function walletJobsStatement(userId:string,offset=0) {
     return db().prepare(`SELECT ${walletColumns} FROM demo_research_jobs WHERE user_id=? AND state!='ready' ORDER BY (state='researching') DESC,started_at DESC,id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
 }
 export function walletJobs(rows:unknown[]) {
     return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
-        reason:j.reason,completedChecks:j.checks,activeResearchMs:j.active_ms,minimumResearchMs:MIN_COPPER_RESEARCH_MS}));
+        referenceAt:j.reference_at,referencePrice:j.anchor_price??null,venue:outcomeVenue({instrument:j.instrument,historyUrl:j.anchor_url??'',historyProvider:j.anchor_provider??undefined}),reason:j.reason,audit:j.audit_receipt?JSON.parse(j.audit_receipt) as CopperAudit:null,completedChecks:j.checks,activeResearchMs:j.active_ms,minimumResearchMs:MIN_COPPER_RESEARCH_MS}));
 }
 
-async function release(job:Job, lease:string,reason:string,state:'released'|'ineligible',activeMs:number) {
+async function release(job:Job, lease:string,reason:string,state:'released'|'ineligible',activeMs:number,audit:CopperAudit) {
     const d=db();
     const [updated]=await d.batch([
-        d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,progress=NULL,lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,job.id,lease),
+        d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,progress=?,lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,JSON.stringify(audit),job.id,lease),
         d.prepare(releaseMailSQL).bind(job.id),
         d.prepare("DELETE FROM demo_forecasts WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state IN ('released','ineligible'))").bind(job.id,job.user_id),
     ]);
@@ -46,19 +48,29 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
     const stats={advanced:0,issued:0,released:0,retried:0,pending:0,activeMsAdded:0,gathered:false};
     if(!job)return stats;
     const deadline=Math.min(job.matures_at,job.started_at+72*HOUR);
-    const fail=async(reason:string,state:'ineligible'|'released'='released',activeMs=job.active_ms)=>{
-        if(await release(job,lease,reason,state,activeMs)){
+    let lock:CopperAuditLock|null=null,sources:CopperAuditStage|undefined;
+    const fail=async(reason:string,state:'ineligible'|'released'='released',activeMs=job.active_ms,audit=abstainCopperAudit(reason,lock,sources?[sources]:[]))=>{
+        if(await release(job,lease,reason,state,activeMs,audit)){
             stats.released++;
             stats.activeMsAdded=activeMs-job.active_ms;
         }
         return stats;
     };
-    if(now>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
     try {
         const began=Date.now();
         let panel:CopperPanel, packed:string|null=null, checks=job.checks;
-        let groups:CopperReading['groups']=job.progress?JSON.parse(job.progress):[];
+        const checkpoint:Checkpoint|CopperReading['groups']=job.progress?JSON.parse(job.progress):[];
+        let groups=Array.isArray(checkpoint)?checkpoint:checkpoint.groups;
+        lock=Array.isArray(checkpoint)?null:checkpoint.lock;
+        sources=Array.isArray(checkpoint)?undefined:checkpoint.sources;
+        if(now>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
+        const auditWindow=async()=>{
+            const held=await d.prepare("SELECT json_extract(payload,'$.evidenceHash') AS hash FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'")
+                .bind(job.id,job.user_id).first<{hash:string}>();
+            return {sourceHash:held?.hash??null,instrument:job.instrument,referenceAt:job.reference_at,maturesAt:job.matures_at,startedAt:job.started_at};
+        };
         if(!job.inputs) {
+            if(lock)return fail('The confirmed input matrix is unavailable. Your copper was returned.');
             stats.gathered=true;
             panel=await gatherCopperPanel(job.instrument);
             const f=panel.receipt;
@@ -71,6 +83,10 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
             if(new TextEncoder().encode(packed).length>1_800_000)return fail('The complete evidence could not be saved for replay. Your copper was returned.');
         } else {
             panel=JSON.parse(job.inputs) as CopperPanel;
+            if(lock&&checks===0){
+                sources=await auditCopperSources(panel,lock,await auditWindow());
+                if(sources.status!=='pass')return fail(sources.detail+' Your copper was returned.','released',job.active_ms,abstainCopperAudit(sources.detail,lock,[sources]));
+            }
             // Bound iterations explicitly. Edge clocks can remain frozen between I/O operations.
             for(let repeat=0;repeat<12;repeat++){
                 groups=recordCopperCheck(groups,runCopperCheck(panel,checks));
@@ -80,23 +96,27 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
         // Persisting the completed research evidence is a real I/O boundary.
         // Expired workers may not credit an interval after another worker reclaimed it.
         const saved=await d.prepare(`UPDATE demo_research_jobs SET progress=?,inputs=COALESCE(?,inputs),checks=? WHERE ${owned}`)
-            .bind(JSON.stringify(groups),packed,checks,job.id,lease).run();
+            .bind(JSON.stringify(lock?{lock,groups,sources}:groups),packed,checks,job.id,lease).run();
         if(saved.meta.changes!==1)return stats;
-        const completedAt=Date.now();
-        if(completedAt>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
+        const batchSavedAt=Date.now();
+        if(batchSavedAt>=deadline)return fail('The research deadline passed before a reading could be issued. Your copper was returned.');
         // Count only the span of a successful batch and its evidence checkpoint.
         // Neither time between wakes nor expired work from another lease earns credit.
-        const workMs=Math.min(45_000,Math.max(0,completedAt-began));
+        const workMs=Math.min(45_000,Math.max(0,batchSavedAt-began));
         const activeMs=job.active_ms+workMs;
         const expectedGroups=new Set(panel.receipt.sources.map(source=>source.family)).size+1;
-        if(activeMs>=MIN_COPPER_RESEARCH_MS && completedAt-job.started_at>=MIN_COPPER_RESEARCH_MS && groups.length===expectedGroups){
+        if(activeMs>=MIN_COPPER_RESEARCH_MS && batchSavedAt-job.started_at>=MIN_COPPER_RESEARCH_MS && groups.length===expectedGroups){
+            const audit=lock?await auditCopperReading(panel,lock,await auditWindow(),groups):undefined;
+            if(audit?.status==='abstain')return fail(audit.reason+' Your copper was returned.',audit.stages[3].metrics?'ineligible':'released',activeMs,audit);
+            const completedAt=Date.now();
+            if(completedAt>=deadline)return fail('The deadline passed before the reading could be issued. Your copper was returned.','released',activeMs,abstainCopperAudit('The deadline passed before issuance.',lock,audit?.stages));
             const full=groups.find(group=>group.family===null);
             if(!full || 100*full.lowJointHits<DEMO_FLOOR*full.cases ||
                 !evidenceGate({count:full.cases,rangeHits:full.lowHits,toleranceHits:full.lowToleranceHits}).eligible)
                 return fail('Repeated ENT checks on the full evidence did not consistently meet the 70% research minimum. Your copper was returned.','ineligible',activeMs);
             const {evidenceHash:sourceEvidenceHash,...base}=panel.receipt;
             const reading:CopperReading={method:'family-neutralization-and-null-replay-v1',startedAt:job.started_at,evidenceAt:base.issuedAt,sourceEvidenceHash,jointHits:researchEvidenceGate(panel.receipt.backtest).jointHits,completedAt,
-                activeResearchMs:activeMs,completedChecks:checks,groups};
+                activeResearchMs:activeMs,completedChecks:checks,groups,...(audit?{audit}:{})};
             const receipt={...base,id:job.id,issuedAt:completedAt,copperResearch:reading};
             const payload=JSON.stringify({...receipt,evidenceHash:await sha256(receipt)});
             // Every write is fenced. The notification queries select only successfully issued rows.
@@ -108,7 +128,7 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
             stats.issued=ready.meta.changes===1?1:0;
             if(stats.issued)stats.activeMsAdded=activeMs-job.active_ms;
         } else {
-            const upd=await d.prepare(`UPDATE demo_research_jobs SET active_ms=?,next_at=?,lease_id=NULL,lease_until=0,retries=0 WHERE ${owned}`).bind(activeMs,completedAt,job.id,lease).run();
+            const upd=await d.prepare(`UPDATE demo_research_jobs SET active_ms=?,next_at=?,lease_id=NULL,lease_until=0,retries=0 WHERE ${owned}`).bind(activeMs,batchSavedAt,job.id,lease).run();
             stats.advanced=upd.meta.changes===1?1:0;
             if(stats.advanced)stats.activeMsAdded=activeMs-job.active_ms;
             stats.pending=stats.advanced;

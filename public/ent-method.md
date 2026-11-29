@@ -160,3 +160,18 @@ These calls used the production calculation, fresh public source responses and a
 | SPY | 11.3 s | 14 | 12/20 | 2.96% | 2.43% |
 
 Both reports retrieved current Federal Register records and reported unavailable international coverage when the GDELT request timed out. A separate NVDA search retrieved four SEC filings. The SPY run fell below the historical range-coverage floor for reserving copper. Both point estimates underperformed the unchanged-price benchmark in those holdouts.
+
+### Expanded US listings, 29 November 2026
+
+The later edition evaluated 75 instruments. Thirty-five produced rolling-origin scores and 40 crypto pairs fell below the live turnover minimum. Thirteen of the 35 cleared the historical copper gate. Three temporary data failures recovered when the same procedure was rerun. Across the 35 scored instruments, the ENT model had lower point error than the matched regression for 16, lower error than the unchanged close for three, and lower error than both on two. These are historical comparisons with correlations between instruments and possible revisions in the external series. [Expanded observations and model fingerprint](../public/validation/market-accuracy-2026-11-29-expanded.json)
+
+The four additions were selected for listed US sector, banking and intermediate Treasury exposure before their scores were calculated. Each forecast used 1,080 observed price sessions and 23 distinct walk-forward target closes. The joint test requires the same close to fall inside the forecast range and within 12% of its point estimate. A quote requires at least 70% joint successes. The next quote repeats the check.
+
+| Listing and source | Primary exchange | 30-session median daily traded value | Joint successes | Cleared copper check |
+|---|---|---:|---:|---|
+| [XLP, consumer staples](https://www.ssga.com/us/en/intermediary/etfs/state-street-consumer-staples-select-sector-spdr-etf-xlp) | NYSE Arca | $1.76 billion | 13 / 23 | No |
+| [XLV, health care](https://www.ssga.com/us/en/individual/etfs/state-street-health-care-select-sector-spdr-etf-xlv) | NYSE Arca | $1.86 billion | 18 / 23 | Yes |
+| [IEF, intermediate US Treasuries](https://www.ishares.com/us/products/239456/ishares-7-10-year-treasury-bond-etf-ief) | Nasdaq Global Market | $0.94 billion | 14 / 23 | No |
+| [JPM, banking](https://www.sec.gov/edgar/browse/?CIK=19617) | New York Stock Exchange | $2.21 billion | 18 / 23 | Yes |
+
+Daily traded value is the median of daily closing price times reported volume through 27 November. For these four listings the app verifies the exchange, currency, security type and trading calendar, then compares ten consecutive recent unadjusted closes from Yahoo Finance against Nasdaq’s public historical table. The latest Nasdaq close may lag by one trading session. A missing overlap or a discrepancy above one cent after rounding each close to cents withholds the forecast. On this check, the sources agreed to the cent on all ten common dates from 12 to 25 November for each listing. The two publications can draw on the same underlying trades. Settlement continues to use the exact closing observation on the source named in the accepted receipt. [Nasdaq historical data](https://www.nasdaq.com/market-activity/etf/xlv/historical)

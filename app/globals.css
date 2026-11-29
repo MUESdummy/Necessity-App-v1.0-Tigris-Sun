@@ -194,3 +194,12 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
     .trial-workspace:has(.copper-primary) .trial-intro .eyebrow { display: none; }
     .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .4rem; }
 }
+
+.price-market-context { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.price-market-context .market-window-line { margin-top: .35rem; color: var(--copper-available); font-weight: 650; }
+.price-market-context .market-reference { margin-top: .25rem; font-size: .9rem; }
+.price-market-context .result-wallet-balance { margin-top: .75rem; }
+.result-wallet-balance span { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+.price-market-context .result-wallet p + p { margin-top: .25rem; font-size: .9rem; }
+.copper-outcome-date dt { color: var(--foreground); }
+.copper-outcome-date strong { font-weight: 750; }

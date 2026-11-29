@@ -1,3 +1,4 @@
+import {NasdaqHistoryError} from '../core/nasdaq-close-check.ts';
 import {marketConsensus} from '../core/public-consensus.ts';
 import { withinResearchBudget } from './research-deadline';
 import { db } from './db';
@@ -39,12 +40,17 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
         if(isListedMarket(symbol)){
             try {
                 const referenceAt=listingReference(symbol,anchor);
+                let checkFailure:NasdaqHistoryError|undefined;
                 const tape=await cacheRead('listed-tape-1080:v3:'+symbol+':'+referenceAt,4*3_600_000,
-                    ()=>usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),1080,undefined,true),signal);
+                    async()=>{
+                        try{return await usPriceTape(symbol,anchor,url=>getJSON(url,2_500_000,signal),1080,undefined,true);}
+                        catch(error){if(error instanceof NasdaqHistoryError)checkFailure=error;throw error;}
+                    },signal);
+                if(!tape&&checkFailure)throw checkFailure;
                 if(tape?.prices.at(-1)?.at!==referenceAt-DAY)throw new Error('Missing required session');
                 return tape;
             }
-            catch { throw new HttpError(503,'The price provider could not verify the complete trading-session history for '+symbol+'. Please retry. No copper was used.'); }
+            catch(error) { if(error instanceof NasdaqHistoryError)throw new HttpError(503,error.message);throw new HttpError(503,'The price provider could not verify the complete trading-session history for '+symbol+'. Please retry. No copper was used.'); }
         }
         const active=await activeMarkets(signal);
         if(!active.length)throw new HttpError(503,'The exchange did not confirm its USD market list. Please try again.');
@@ -83,7 +89,7 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const issuedAt=Date.now();
     if(issuedAt-begin>=45_000)throw new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
     if(issuedAt>=anchor+DAY)throw new HttpError(503,'The daily cutoff changed during calculation. Please retry with the new day.');
-    return {result, prices, urls, provider, supplementalCount:'supplementalCount' in history?history.supplementalCount:0, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel};
+    return {result, prices, urls, provider, priceCrossCheck:'priceCrossCheck' in history?history.priceCrossCheck:undefined, supplementalCount:'supplementalCount' in history?history.supplementalCount:0, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel};
 }
 
 export async function computeEntForecast(symbol: Market, notify: Notify): Promise<EntForecast> {
@@ -98,9 +104,9 @@ export async function gatherCopperPanel(symbol:Market) {
 }
 
 async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify) {
-    const {result, prices, urls, provider, supplementalCount, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel} = await evaluateMarket(symbol,signal,notify);
+    const {result, prices, urls, provider, priceCrossCheck, supplementalCount, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel} = await evaluateMarket(symbol,signal,notify);
     const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:12,
-        ...(liquidity?{liquidity}:{}),...(supplementalCount?{supplementalSessions:supplementalCount}:{}),research,horizonUnit:isListedMarket(symbol)?'trading sessions':'calendar days',source:isListedMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
+        ...(priceCrossCheck?{priceCrossCheck}:{}),...(liquidity?{liquidity}:{}),...(supplementalCount?{supplementalSessions:supplementalCount}:{}),research,horizonUnit:isListedMarket(symbol)?'trading sessions':'calendar days',source:isListedMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
         dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isListedMarket(symbol)?listingMaturity(symbol,result.referenceAt):result.referenceAt+HORIZON*DAY };
     snapshot.publicConsensus = marketConsensus(symbol);
     snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research);

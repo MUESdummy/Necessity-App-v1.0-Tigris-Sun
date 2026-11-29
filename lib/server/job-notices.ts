@@ -18,7 +18,7 @@ export const enqueueWeeklySQL=`WITH active AS (
     SELECT j.*,MAX(j.started_at,p.weekly_since) AS anchor
     FROM copper_mail_preferences p JOIN demo_research_jobs j ON j.user_id=p.user_id
     JOIN demo_forecasts f ON f.id=j.id AND f.user_id=j.user_id AND f.status='held'
-    WHERE p.weekly=1 AND j.delivery='email' AND j.state IN ('researching','ready') AND j.matures_at>?1
+    WHERE p.weekly=1 AND p.progress_time IS NULL AND j.delivery='email' AND j.state IN ('researching','ready') AND j.matures_at>?1
 ), due AS (
     SELECT *,anchor+CAST((?1-anchor)/${WEEK} AS INTEGER)*${WEEK} AS period_at FROM active WHERE anchor+${WEEK}<=?1
 )

@@ -10,12 +10,14 @@ export type ContextResearch = {
 const company:Record<string,{cik:string;term:string}>={
     AAPL:{cik:'0000320193',term:'consumer electronics'},
     MSFT:{cik:'0000789019',term:'cloud computing'},
+    JPM:{cik:'0000019617',term:'banking'},
     NVDA:{cik:'0001045810',term:'semiconductors'},
 };
 const etfThemes:Record<string,string>={
     'CSPX.L':'equity markets', 'EIMI.L':'emerging market equities', '1306.T':'Japanese equities',
     '2800.HK':'Hong Kong equities', '2828.HK':'Chinese equities', 'XIU.TO':'Canadian equities', 'IOZ.AX':'Australian equities',
     SPY:'equity markets', QQQ:'technology sector', IWM:'small businesses',
+    XLP:'consumer staples', XLV:'health care', IEF:'Treasury securities',
     GLD:'gold market', XLE:'energy sector', TLT:'Treasury securities',
 };
 type Plan={kind:ContextRecord['kind'];source:string;url:string;cik?:string};

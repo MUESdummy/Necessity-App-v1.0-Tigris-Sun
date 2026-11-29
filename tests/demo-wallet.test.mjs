@@ -47,6 +47,11 @@ const hook=registerHooks({resolve(spec,ctx,next){
     if(spec==='@/lib/server/trial')return mock('export const session=async()=>({row:globalThis.__walletTest.legacy});');
     if(spec==='@/lib/server/ent-trial')return mock('export const trialRun=async()=>globalThis.__walletTest.legacyEnt;');
     if(spec==='./ent-trial')return mock('export const computeEntForecast=async m=>globalThis.__walletTest.model(m); export const gatherCopperPanel=async m=>globalThis.__walletTest.gather(m);');
+    // The transaction fixtures supply invented model rows. The audit's full numerical replay is exercised in ent-forecast.test.mjs.
+    if(spec==='../core/copper-audit'&&ctx.parentURL?.endsWith('/lib/server/demo-research.ts'))return mock(`export {abstainCopperAudit} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-audit.ts').href)};
+        import {auditCopperSources as realSources} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-audit.ts').href)};
+        export const auditCopperSources=async(...args)=>globalThis.__walletTest.realAuditSources?realSources(...args):({stage:'sources',status:'pass',detail:'Synthetic source fixture.'});
+        export const auditCopperReading=async(panel,lock,window,groups)=>({version:1,status:'pass',lock,reason:'Transaction fixture.',stages:[]});`);
     if(spec==='../core/copper-research')return mock(`export {MIN_COPPER_RESEARCH_MS,recordCopperCheck} from ${JSON.stringify(pathToFileURL(root+'lib/core/copper-research.ts').href)};export const runCopperCheck=(p,i)=>globalThis.__walletTest.check(p,i);`);
     if(spec==='./ent-data')return mock('export const getJSON=async url=>globalThis.__walletTest.feed(url);');
     if(spec==='./http'||spec==='@/lib/server/http')return {url:pathToFileURL(root+'lib/server/http.ts').href,shortCircuit:true};
@@ -593,7 +598,7 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
             assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
         }
         // Older reservations predate the ability to keep the original market panel.
-        db.prepare('UPDATE demo_research_jobs SET inputs=NULL WHERE user_id=?').run(user.userId);
+        db.prepare('UPDATE demo_research_jobs SET inputs=NULL,progress=NULL WHERE user_id=?').run(user.userId);
         gathers=0;
         const first=await advanceCopperResearch(user.userId);
         assert.deepEqual([first.advanced,first.pending,first.runnable,gathers],[1,2,2,1]);
@@ -614,6 +619,28 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
         assert.ok(rows().every(r=>r.checks>0));assert.equal(gathers,2);
     }finally{
         Date.now=dateNow;harness.gather=gather;harness.check=check;
+        db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('failed copper source audit returns the token and keeps the four-stage abstention after deleting frozen inputs',async()=>{
+    const user={userId:'audit-release',email:'audit-release@example.invalid'};
+    harness.user=user;harness.score=14;harness.realAuditSources=true;
+    try{
+        await post({action:'enroll',...accept});
+        const [status,q]=await tickQuote('BTC');assert.equal(status,200);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
+        const result=(await post({action:'advance'}))[1];
+        assert.deepEqual([result.available,result.held,result.returnedBeforeIssue,result.forecasts.length],[2,0,1,0]);
+        const job=result.jobs.find(j=>j.id===q.id);
+        assert.equal(job.audit.status,'abstain');
+        assert.deepEqual(job.audit.stages.map(s=>s.status),['abstain','not-run','not-run','not-run']);
+        assert.match(job.audit.stages[0].detail,/frozen source receipt/);
+        assert.match(job.audit.lock.panelHash,/^[a-f0-9]{64}$/);
+        assert.equal(db.prepare('SELECT inputs FROM demo_research_jobs WHERE id=?').get(q.id).inputs,null);
+        assert.deepEqual((await (await readWallet()).json()).jobs[0].audit,job.audit);
+    }finally{
+        delete harness.realAuditSources;
         db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
     }
 });

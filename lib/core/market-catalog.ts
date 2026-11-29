@@ -1,4 +1,5 @@
 import { ETF_LISTINGS, LISTED_MARKETS, MARKETS, VERIFIED_MARKETS, isListedMarket, listing, marketField, type Market, type MarketOption } from './forecast-markets.ts';
+import {checkedUSListings,isCheckedUSListing} from './nasdaq-close-check.ts';
 import { publishedTurnover } from './option-accuracy.ts';
 
 export type CatalogMarket = MarketOption & {
@@ -14,10 +15,12 @@ export function marketCatalog(ranked: MarketOption[] = []): CatalogMarket[] {
             !(row.medianDailyTurnoverUsd! > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(row.turnoverThrough ?? '')) continue;
         etfTurnover.set(row.symbol, row);
     }
+    const exchangeNames={PCX:'NYSE Arca',NGM:'Nasdaq Global Market',NYQ:'New York Stock Exchange'};
     const listed = (Object.keys(LISTED_MARKETS) as (keyof typeof LISTED_MARKETS)[]).map(symbol => {
         const {venue, currency} = listing(symbol);
+        const listingVenue=isCheckedUSListing(symbol)?exchangeNames[checkedUSListings[symbol].exchange]:venue;
         const row = etfTurnover.get(symbol);
-        return {symbol, name: MARKETS[symbol], group: marketField(symbol), listingVenue: venue, currency,
+        return {symbol, name: MARKETS[symbol], group: marketField(symbol), listingVenue, currency,
             ...(row && {medianDailyTurnoverUsd: row.medianDailyTurnoverUsd, turnoverThrough: row.turnoverThrough, fxAsOf: row.fxAsOf})};
     });
     const etfs = listed.filter(row => row.group === 'etfs').sort((a,b) =>

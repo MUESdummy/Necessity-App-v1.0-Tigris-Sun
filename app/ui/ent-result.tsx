@@ -1,17 +1,18 @@
 'use client';
 import type {ReactNode} from 'react';
-import { closeLabel, horizonLabel } from './market-interests';
+import { closeLabel } from './market-interests';
 import { ForecastOutcome } from './forecast-outcome';
 import { Button } from '@/components/ui/button';
-import { MARKETS, marketPrice, listingCurrency } from '@/lib/core/forecast-markets';
+import { MARKETS, marketPrice } from '@/lib/core/forecast-markets';
 import { trackRecord } from '@/lib/core/track-record';
-import { PriceOutlook } from './price-outlook';
+import { outcomeVenue } from '@/lib/core/forecast-outcome';
+import { PriceMarketContext, PriceOutlook } from './price-outlook';
 import { meccaTime, usdPrice } from '@/lib/core/predictions';
 import type { EntForecast } from '@/lib/core/ent-forecast';
 import { marketExplanation } from '@/lib/core/result-explanation';
 import { ResultExplanation } from './result-explanation';
 
-export function EntResult({forecast:f,onMethod,withWalletReceipt=false,children}:{forecast:EntForecast;onMethod:()=>void;withWalletReceipt?:boolean;children?:ReactNode}) {
+export function EntResult({forecast:f,onMethod,withWalletReceipt=false,walletContext,children}:{forecast:EntForecast;onMethod:()=>void;withWalletReceipt?:boolean;walletContext?:ReactNode;children?:ReactNode}) {
     const {ent,diagnostics}=f.backtest;
     const price=(value:number)=>marketPrice(f.instrument,value);
     const comparison=price(f.estimate)===price(f.referencePrice)?'about the same as':f.estimate>f.referencePrice?'above':'below';
@@ -20,12 +21,11 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false,children}
     return <section className="trial-result" aria-labelledby="ent-forecast-title">
         <h2 id="ent-forecast-title">{MARKETS[f.instrument]} forecast</h2>
         <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)}
+            marketContext={<PriceMarketContext symbol={f.instrument} source={f.historyProvider??outcomeVenue(f)} reference={closeLabel(f.instrument,f.referenceAt)} referenceLabel="Reference close" model="Experimental ENT forecast">{walletContext}</PriceMarketContext>}
             range={price(f.lower)+' to '+price(f.upper)}
             reading={<>The model expects {MARKETS[f.instrument]} to close around <strong>{price(f.estimate)}</strong>, {comparison} its last recorded close of {price(f.referencePrice)}.</>}
             publicConsensus={f.publicConsensus} coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>
         {children}
-        <div className="trial-result-heading"><span className="status-pill">Experimental ENT forecast</span><span>{f.instrument}/{listingCurrency(f.instrument)} · {f.historyProvider??'Coinbase Exchange'} · {horizonLabel(f.instrument)}</span></div>
-        <div className="forecast-meta"><div><span>Reference close</span><strong>{closeLabel(f.instrument,f.referenceAt)}</strong></div></div>
         <ResultExplanation explanation={marketExplanation(f)}/>
         <div className="backtest-summary">
             <h3>How did earlier forecasts perform?</h3>
@@ -39,6 +39,10 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false,children}
             <p>Sources checked at {meccaTime(f.research.checkedAt)}. These records give context. Their headlines do not enter the price equation.</p>
             <ul className="source-check-list">{f.research.checks.map(check=><li key={check.source}><a href={check.requestUrl} target="_blank" rel="noopener noreferrer">{check.source}</a> · {check.status==='unavailable'?'source unavailable':check.status==='empty'?'no matching records':check.count+' records'}</li>)}</ul>
             {f.research.records.length>0&&<ul className="source-check-list">{f.research.records.map(item=><li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a><small>{item.source} · {item.date}</small></li>)}</ul>}
+        </details>}
+        {f.priceCrossCheck&&<details className="research-detail"><summary>Closing price source check</summary>
+            <p>Nasdaq and Yahoo Finance reported closing prices within one cent on {f.priceCrossCheck.sessions} consecutive trading sessions, from {f.priceCrossCheck.from} through {f.priceCrossCheck.through}. Both can use the same exchange trades. This checks the price data used by the model.</p>
+            <a href={f.priceCrossCheck.url} target="_blank" rel="noreferrer">Nasdaq closing price history</a>
         </details>}
         {!withWalletReceipt&&<ForecastOutcome key={f.id} forecast={f}/>}
         <div className="result-actions"><Button variant="outline" onClick={download}>Download result</Button><button className="text-action" onClick={onMethod}>Method & evidence</button></div>

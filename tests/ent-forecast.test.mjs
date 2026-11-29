@@ -137,3 +137,44 @@ test('paid sensitivity replays use the same frozen history, neutralize an entire
     assert.notEqual(again.threshold,full.threshold);
     assert.deepEqual(recordCopperCheck(recordCopperCheck([],full),again).map(g=>[g.family,g.runs,g.cases]),[[null,2,full.cases]]);
 });
+
+test('paid four-stage audit checks actual frozen rows, memory, perturbations and historical controls, and identifies the failed stage',async()=>{
+    const {sha256}=await import('../lib/core/analysis.ts');
+    const {auditCopperReading,auditCopperSources,lockCopperPanel}=await import('../lib/core/copper-audit.ts');
+    const {modelFromPanel}=await import('../lib/core/ent-forecast.ts');
+    const stamped=await Promise.all(evidence.map(async item=>({...item,fingerprint:await sha256(item.points)})));
+    const prepared=prepareFeatures(prices,stamped);
+    const fit=modelFromPanel(prepared),rows=compactPanel(prepared.rows);
+    const base={...fit,id:'test',instrument:'BTC',issuedAt:fit.referenceAt+1000,maturesAt:fit.referenceAt+12*DAY,priceDays:prices.length,
+        historyProvider:'Coinbase Exchange',historyUrl:'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400',
+        marketFingerprint:await sha256(prices),sourceChecks:fit.sources.map(s=>({id:s.id,used:true}))};
+    const panel=async fields=>{const snapshot={...base,...fields};return {rows,receipt:{...snapshot,evidenceHash:await sha256(snapshot)}};};
+    const original=await panel({}),lock=await lockCopperPanel(original);
+    const windowFor=p=>({instrument:'BTC',referenceAt:base.referenceAt,maturesAt:base.maturesAt,startedAt:base.issuedAt+1000,sourceHash:p.receipt.evidenceHash});
+    const w=windowFor(original);
+    let groups=[];
+    for(let i=0;i<=new Set(fit.sources.map(s=>s.family)).size;i++)groups=recordCopperCheck(groups,runCopperCheck(original,i));
+    const audit=await auditCopperReading(original,lock,w,groups);
+    assert.deepEqual(audit.stages.slice(0,3).map(s=>s.status),['pass','pass','pass']);
+    assert.equal(audit.stages[3].metrics.heldOutCloses,fit.backtest.cases.length);
+    assert.equal(audit.stages[3].metrics.matchedPriceErrorPct,fit.backtest.standard.mape);
+    assert.equal(audit.stages[3].metrics.unchangedPriceErrorPct,fit.backtest.noChange.mape);
+    assert.equal(audit.stages[3].metrics.lowestFullReplayJointHits,groups[0].lowJointHits);
+    assert.equal(audit.lock.panelHash,await sha256(rows));
+    const changed=structuredClone(original);changed.rows.at(-1)[4]+=.1;
+    assert.equal((await auditCopperSources(changed,lock,w)).status,'abstain');
+    const future=await panel({sources:fit.sources.map((s,i)=>i?s:{...s,latest:base.referenceAt+DAY})});
+    assert.match((await auditCopperSources(future,await lockCopperPanel(future),windowFor(future))).detail,/release lags/);
+    const state=await panel({state:{...base.state,persistence:base.state.persistence+.1}});
+    const invalid=await auditCopperReading(state,await lockCopperPanel(state),windowFor(state),groups);
+    assert.deepEqual(invalid.stages.map(s=>s.status),['pass','abstain','not-run','not-run']);
+    const missing=await auditCopperReading(original,lock,w,groups.slice(1));
+    assert.deepEqual(missing.stages.map(s=>s.status),['pass','pass','abstain','not-run']);
+    const incomplete=await auditCopperReading(original,lock,w,groups.map(g=>g.family===null?{...g,lowJointHits:undefined}:g));
+    assert.deepEqual(incomplete.stages.map(s=>s.status),['pass','pass','abstain','not-run']);
+    const cases=structuredClone(base.backtest.cases);cases[0].trainingThrough=cases[0].resolvesAt;
+    const lookahead=await panel({backtest:{...base.backtest,cases}});
+    assert.match((await auditCopperReading(lookahead,await lockCopperPanel(lookahead),windowFor(lookahead),groups)).reason,/chronological/);
+    const floor=await auditCopperReading(original,lock,w,groups.map(g=>g.family===null?{...g,lowJointHits:0}:g));
+    assert.deepEqual(floor.stages.map(s=>s.status),['pass','pass','pass','abstain']);
+});

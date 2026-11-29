@@ -2,9 +2,10 @@ import { isListedMarket, isMarket, listingCurrency } from '../core/forecast-mark
 import { DAY } from '../core/trial.ts';
 import { realizedPriceScore, usesResearchTerms, usesScoreTerms } from '../core/demo-policy.ts';
 import { olderNoticesAllowed, readyAllowed, resultAllowed } from './notice-policies.ts';
+import { enqueueProgress } from './progress-schedule.ts';
 import { enqueueWeeklySQL } from './job-notices.ts';
 
-type Notice={id:string;kind:'ready'|'reminder'|'result'|'weekly'|'release';user_id:string;instrument:string;policy:string;
+type Notice={id:string;kind:'ready'|'reminder'|'result'|'daily'|'weekly'|'release';user_id:string;instrument:string;policy:string;
     status:string;observed:string|null;estimate:number|null;matures_at:number;attempts:number;report_at:number;checks:number;active_ms:number};
 type Bindings = {
     db:D1Database;now:()=>number;
@@ -23,17 +24,37 @@ const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.po
     LEFT JOIN copper_mail_preferences p ON p.user_id=f.user_id
     WHERE m.sent_at IS NULL AND f.matures_at>?1 AND f.status='held' AND j.state='ready' AND j.delivery='email' AND ${readyAllowed}
     UNION ALL
-    SELECT m.id,m.kind,m.attempts,j.user_id,j.instrument,m.job_state,'',NULL,j.matures_at,NULL,m.report_at,m.checks,m.active_ms,m.available_at,m.lease_until
+    SELECT m.id,m.kind,m.attempts,j.user_id,j.instrument,CASE WHEN m.kind='daily' THEN j.state ELSE m.job_state END,'',NULL,j.matures_at,NULL,m.report_at,CASE WHEN m.kind='daily' THEN j.checks ELSE m.checks END,m.active_ms,m.available_at,m.lease_until
     FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id JOIN copper_mail_preferences p ON p.user_id=j.user_id
     WHERE m.sent_at IS NULL AND j.delivery='email' AND ((m.kind='release' AND p.refund=1 AND j.state IN ('released','ineligible'))
-    OR (m.kind='weekly' AND p.weekly=1 AND j.state IN ('ready','researching') AND m.expires_at>?1
+    OR ((m.kind='weekly' AND p.weekly=1 OR m.kind='daily' AND p.daily=1) AND j.state IN ('ready','researching') AND m.expires_at>?1
     AND EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=j.id AND f.user_id=j.user_id AND f.status='held')))`;
 
 const fmtUTC=(stamp:number)=>new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC';
-// Include earlier releases' deliveries in the first rolling window after upgrade.
-const recentMail = `SELECT f.user_id FROM demo_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?3
-    UNION ALL SELECT f.user_id FROM demo_research_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?3
-    UNION ALL SELECT j.user_id FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id WHERE m.sent_at>?3`;
+// Resend deduplicates repeated requests for 24 hours. Allow time for clock differences and network transit.
+const retryHorizon=23*3600000;
+const lastMail=`SELECT user_id,MAX(sent_at) sent_at FROM (
+    SELECT f.user_id,m.sent_at FROM demo_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?1-${DAY}
+    UNION ALL SELECT f.user_id,m.sent_at FROM demo_research_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?1-${DAY}
+    UNION ALL SELECT j.user_id,m.sent_at FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id WHERE m.sent_at>?1-${DAY}
+) GROUP BY user_id`;
+function candidates() {
+    return `SELECT e.id,e.kind,e.user_id,e.available_at,a.attempted_at,a.body_hash,
+        CASE WHEN e.kind IN ('daily','weekly') THEN j.expires_at WHEN e.kind IN ('ready','reminder') THEN e.matures_at END AS expires_at,
+        MAX(e.available_at,e.lease_until,COALESCE(h.sent_at+${DAY},0),
+            CASE WHEN a.notice_id IS NULL THEN COALESCE(l.until,0) ELSE 0 END) AS wake_at
+        FROM (${events}) e LEFT JOIN notice_dispatch_attempts a ON a.notice_id=e.id AND a.user_id=e.user_id
+        LEFT JOIN copper_job_mail j ON j.id=e.id AND e.kind IN ('daily','weekly')
+        LEFT JOIN request_limits l ON l.key='forecast-email:'||e.user_id
+        LEFT JOIN (${lastMail}) h ON h.user_id=e.user_id
+        WHERE a.notice_id IS NULL OR a.attempted_at>?1-${retryHorizon}`;
+}
+
+export async function nextQueuedNoticeWake(d:D1Database,now:number,until:number) {
+    const row=await d.prepare(`SELECT MIN(MAX(wake_at,?1)) wake_at FROM (${candidates()}) WHERE wake_at<=?2 AND (expires_at IS NULL OR expires_at>MAX(wake_at,?1))`)
+        .bind(now,until).first<{wake_at:number|null}>();
+    return row?.wake_at??null;
+}
 function compose(r:Notice) {
     const currency=isMarket(r.instrument)?listingCurrency(r.instrument):'USD';
     const cutoff=fmtUTC(r.matures_at);
@@ -50,14 +71,20 @@ function compose(r:Notice) {
             headline='forecast reminder';
             message=target+' One demo copper is held while we wait for the verified close.';
             break;
+        case 'daily':
         case 'weekly': {
-            headline='weekly copper update';
+            headline=r.kind+' copper update';
             const stage=r.status==='ready'
                 ? 'Your forecast is ready. Your copper is reserved until we verify the closing price.'
                 : r.checks>0
                     ? 'Your copper is reserved. We’re checking how the forecast holds up when the inputs change.'
                     : 'Your copper is reserved for this research. The first checks are pending.';
-            message=`Update for ${fmtUTC(r.report_at).slice(0,10)}: ${stage} The closing-price check is due ${cutoff}.`;
+            let timing=`The closing-price check is due ${cutoff}.`;
+            if(r.report_at>=r.matures_at){
+                timing=r.status==='ready'?`The target closed at ${cutoff}. We are waiting for a verified outcome.`:
+                    `The research deadline passed at ${cutoff}. Your wallet is awaiting a check of this reservation.`;
+            }
+            message=`Update for ${fmtUTC(r.report_at).slice(0,10)}. ${stage} ${timing}`;
             break;
         }
         case 'release':
@@ -83,49 +110,86 @@ function compose(r:Notice) {
         text:message+'\n\nSign in to your Necessity wallet to see your activity or change email updates.'};
 }
 
-export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings,limit:number) {
+export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings,limit:number,claimBudgetMs=Infinity) {
     const now=clock(),bound=Math.max(1,Math.min(50,Math.trunc(limit)||1));
     await d.prepare(enqueueWeeklySQL).bind(now,bound).run();
+    await enqueueProgress(d,now,bound);
     const rows=await d.prepare(`WITH eligible AS (
-        SELECT e.*,ROW_NUMBER() OVER (PARTITION BY e.user_id ORDER BY e.available_at,e.id) AS position
-        FROM (${events}) e WHERE e.available_at<=?1 AND e.lease_until<=?1
-        AND NOT EXISTS (SELECT 1 FROM request_limits l WHERE l.key='forecast-email:'||e.user_id AND l.until>?1)
-        AND e.user_id NOT IN (${recentMail})
-    ) SELECT id,kind,user_id FROM eligible WHERE position=1 ORDER BY available_at,id LIMIT ?2`).bind(now,bound,now-DAY)
-        .all<Pick<Notice,'id'|'kind'|'user_id'>>();
+        SELECT c.*,ROW_NUMBER() OVER (PARTITION BY c.user_id ORDER BY c.available_at,
+            CASE c.kind WHEN 'daily' THEN 2 WHEN 'weekly' THEN 1 ELSE 0 END,c.id) AS position
+        FROM (${candidates()}) c WHERE c.wake_at<=?1
+    ) SELECT id,kind,user_id,attempted_at,body_hash FROM eligible WHERE position=1 ORDER BY available_at,id LIMIT ?2`)
+        .bind(now,bound).all<Pick<Notice,'id'|'kind'|'user_id'> & {attempted_at:number|null;body_hash:string|null}>();
     let accepted=0,retry=0;
     for(const row of rows.results){
-        const table=row.kind==='ready'?'demo_research_mail':row.kind==='weekly'||row.kind==='release'?'copper_job_mail':'demo_mail';
+        // Leave enough of the dispatcher's request lifetime to finish one provider request.
+        if(clock()-now>=claimBudgetMs)break;
+        const table=row.kind==='ready'?'demo_research_mail':row.kind==='result'||row.kind==='reminder'?'demo_mail':'copper_job_mail';
         const claimAt=clock(),lease=claimAt+60_000;
         const owned=await d.prepare(`UPDATE ${table} SET lease_until=?,attempts=attempts+1
             WHERE id=? AND sent_at IS NULL AND available_at<=? AND lease_until<=? RETURNING attempts`)
             .bind(lease,row.id,claimAt,claimAt).first<{attempts:number}>();
         if(!owned)continue;
+        // An unacknowledged request may have reached the provider at the end of its 10s timeout.
+        const key='forecast-email:'+row.user_id,reservedUntil=lease+10000+DAY;
+        const live=()=>d.prepare(`SELECT e.*,CASE WHEN e.kind IN ('daily','weekly') THEN j.expires_at
+            WHEN e.kind IN ('ready','reminder') THEN e.matures_at END AS expires_at FROM (${events}) e
+            LEFT JOIN copper_job_mail j ON j.id=e.id AND e.kind IN ('daily','weekly')
+            WHERE e.id=?2 AND e.user_id=?3 AND e.lease_until=?4 AND e.lease_until>?1 AND e.available_at<=?1`)
+            .bind(clock(),row.id,row.user_id,lease).first<Notice & {expires_at:number|null}>();
+        const releaseSlot=()=>d.prepare('DELETE FROM request_limits WHERE key=? AND until=?').bind(key,reservedUntil).run();
+        let markCreated=false;
         try{
             const address=await recipient(row.user_id);
             if(!address)throw Error('Contact unavailable');
-            const key='forecast-email:'+row.user_id;
-            // Reserve across all forecasts and outboxes before contacting the provider. If its
-            // response is lost, allow for acceptance anywhere during the dispatch lease.
-            const reservedUntil=lease+DAY;
-            const slot=await d.prepare(`INSERT INTO request_limits (key,until) VALUES (?,?)
-                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=? RETURNING key`)
-                .bind(key,reservedUntil,clock()).first();
-            if(!slot)continue;
-            const verified=await d.prepare(`SELECT * FROM (${events}) WHERE id=?2 AND user_id=?3 AND lease_until=?4 AND lease_until>?1`)
-                .bind(clock(),row.id,row.user_id,lease).first<Notice>();
-            if(!verified){
-                await d.prepare('DELETE FROM request_limits WHERE key=? AND until=?').bind(key,reservedUntil).run();
+            const snapshot=await live();
+            if(!snapshot)continue;
+            const message=compose(snapshot);
+            const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(message)));
+            const fingerprint=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+            if(row.attempted_at!==null && (clock()>=row.attempted_at+retryHorizon || fingerprint!==row.body_hash)){
+                // A changed or old message cannot be safely resubmitted after an uncertain handoff.
+                await d.prepare(`UPDATE ${table} SET lease_until=? WHERE id=? AND lease_until=?`)
+                    .bind(row.attempted_at+DAY,row.id,lease).run();
                 continue;
             }
-            const message=compose(verified);
+            // Only the same recent write-ahead record may retry inside the account-wide cooldown.
+            const slot=await d.prepare(`INSERT INTO request_limits (key,until) VALUES (?,?)
+                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=?
+                OR EXISTS(SELECT 1 FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=? AND attempted_at=? AND body_hash=?)
+                RETURNING key`).bind(key,reservedUntil,clock(),row.id,row.user_id,row.attempted_at,fingerprint).first();
+            if(!slot)continue;
+            if(row.attempted_at===null){
+                const marker=await d.prepare(`INSERT OR IGNORE INTO notice_dispatch_attempts(notice_id,user_id,attempted_at,body_hash)
+                    SELECT ?,user_id,?,? FROM demo_accounts WHERE user_id=? RETURNING notice_id`)
+                    .bind(row.id,clock(),fingerprint,row.user_id).first();
+                if(!marker)continue;
+                markCreated=true;
+            }
+            // Withdrawal, expiry, settlement, deletion or a changed message wins before provider handoff.
+            const final=await live();
+            if(!final || clock()>=lease || (final.expires_at!==null&&clock()>=final.expires_at) || JSON.stringify(compose(final))!==JSON.stringify(message)){
+                if(markCreated){
+                    await d.prepare('DELETE FROM notice_dispatch_attempts WHERE notice_id=?').bind(row.id).run();
+                    await releaseSlot();
+                }
+                continue;
+            }
             await send(address,message.subject,message.text,'demo-notice-'+row.id);
             accepted++;
             const acceptedAt=clock();
-            await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`).bind(acceptedAt,row.id,lease).run();
+            await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`)
+                .bind(acceptedAt,row.id,lease).run();
             await d.prepare('UPDATE request_limits SET until=? WHERE key=? AND until=?').bind(acceptedAt+DAY,key,reservedUntil).run();
-        }catch{
-            const delay=Math.min(6*3600000,60000*2**Math.min(9,owned.attempts-1));
+        }catch(cause){
+            const err=cause as {definitelyRejected?:boolean;retryAfterMs?:number};
+            if(err?.definitelyRejected===true && markCreated){
+                // A later rejection cannot disprove acceptance of an earlier ambiguous attempt.
+                await d.prepare('DELETE FROM notice_dispatch_attempts WHERE notice_id=?').bind(row.id).run();
+                await releaseSlot();
+            }
+            const backoff=Math.min(6*3600000,60000*2**Math.min(9,owned.attempts-1));
+            const delay=Math.max(backoff,err?.retryAfterMs||0);
             await d.prepare(`UPDATE ${table} SET lease_until=0,available_at=? WHERE id=? AND lease_until=?`)
                 .bind(clock()+delay,row.id,lease).run();retry++;
         }

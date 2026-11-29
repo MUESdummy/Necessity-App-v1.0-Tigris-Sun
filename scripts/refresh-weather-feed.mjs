@@ -16,7 +16,17 @@ export async function refreshWeatherFeed(previous,{now=Date.now,request=fetch,pl
                 const {record}=await validatedDailyReceipt(previous.forecasts?.[key],place,at);
                 forecasts[key]=record;
                 retained.push(key);
-            }catch{unavailable.push(key);}
+            }catch{
+                unavailable.push(key);
+                // Keep the original dated receipt for audit. The runtime still
+                // rejects it when its age or covered dates no longer qualify.
+                const record=previous?.schema===1?previous.forecasts?.[key]:null;
+                const original=Date.parse(record?.forecastCheckedAt);
+                if(Number.isFinite(original)&&original<=at){
+                    try{forecasts[key]=(await validatedDailyReceipt(record,place,original)).record;}
+                    catch{/* Incomplete or altered records are not republished. */}
+                }
+            }
         }
     }
     return {feed:{schema:1,forecasts},updated,retained,unavailable};
