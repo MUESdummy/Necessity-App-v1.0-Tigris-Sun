@@ -70,7 +70,7 @@ The November 2026 replay produced the following counts. Lower mean absolute erro
 
 Of 117 matched economies, 91 had eleven matched targets, 25 had five to ten, and one had a single target. Four lacked a matched held-out target. A country-level win on a handful of outcomes is weak evidence. The forecasts share world data and overlapping target years. The simple carry-forward rule deserves particular weight given its overall showing. This is a revised-data replay of the current implementation. Prospective forecasts and an untouched evaluation period are needed to establish any improvement in actual use.
 
-The API records wall-clock processing time. The histories contain tens of annual observations, the computations are bounded, and checked publications can be reused. A short response time is consistent with running these operations. No extra wait is added.
+The API includes the measured server interval when its clock advances. An edge worker can finish a calculation between clock updates, in which case the receipt leaves its duration unspecified. The histories contain tens of annual observations, the computations are bounded, and checked publications can be reused. A short response time is consistent with running these operations. No extra wait is added.
 
 ## Reproduce or update
 

@@ -82,7 +82,9 @@ export async function economicReport(code:SocietalCountry,issued:Date,signal:Abo
     const publicConsensus=await inflationConsensus(code,outlook.targetYear,outlook,issued.getTime(),signal);
     const saudiContext=code==='SAU'&&+issued>=Date.parse('2026-11-29T01:57:52Z')&&+issued<Date.UTC(2026,11,16)
         ?{month:'October 2026',annualChange:1.7,housing:3.5,checked:'2026-11-29',url:'https://datasaudi.sa/en',publisher:'GASTAT via DataSaudi'}:null;
-    return {processingMs:Math.round(performance.now()-started),theory:{revision:ENT_BUNDLE.revision,
+    // Edge clocks can stay fixed between I/O events, even when a calculation does real work.
+    const elapsed=Math.round(performance.now()-started);
+    return {processingMs:elapsed>0?elapsed:null,theory:{revision:ENT_BUNDLE.revision,
         practicalSha256:'b11e2d0fd80582e93a69255d9c6cae61b6c40d3bb0a24dffcd53a2b654e1659c'},
         saudiContext,externalSources:panels.map(p=>p.source),code,name:societalCountries[code],outlook,publicConsensus,mode,checked:mode==='archive'?publication.downloaded:issued.toISOString().slice(0,10),
         released:columns[0].released,sources:columns.map(({id,country,url,publicationUrl,fingerprint,observations})=>({id,country,url,publicationUrl,fingerprint,years:observations.size}))};

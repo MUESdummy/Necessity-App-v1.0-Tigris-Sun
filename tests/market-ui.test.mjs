@@ -369,7 +369,9 @@ test('financial and economic results explain the issued value before the model d
     const rows=Array.from({length:66},(_,i)=>({year:1960+i,prices:3,worldwide:2,production:4,currency:1.3}));
     const outlook=economicOutlook(rows,2026),report={name:'Saudi Arabia',code:'SAU',sources:[],checked:'2026-11-27',released:'2026-11-11'};
     for(const result of [outlook,{...outlook,version:undefined,paired:undefined,inputs:undefined}]){
-        const summary=reading(render(EconomicResult,{report:{...report,outlook:result}}));
+        const rendered=render(EconomicResult,{report:{...report,outlook:result,processingMs:0}});
+        assert.doesNotMatch(rendered,/took 0 milliseconds/);
+        const summary=reading(rendered);
         assert.match(summary,/3% higher/);
         assert.match(summary,/100 riyals/);
         assert.match(summary,/>103</);
