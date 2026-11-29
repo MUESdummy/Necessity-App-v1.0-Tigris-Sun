@@ -37,13 +37,17 @@ export function WalletOverview({wallet}:{wallet:DemoWallet}){
             <div><dt>Reserved</dt><dd>{wallet.held}</dd></div>
             <div><dt>Used</dt><dd>{wallet.consumed}</dd></div>
         </dl>
-        <p className="silver-outlook"><strong>Silver · planned</strong> A future silver token will cover a 24-day forecast. The goal is greater accuracy. We’ll publish the test results before launch.</p>
         <p>{wallet.returned>0?<><strong>{wallet.returned} {wallet.returned===1?'return':'returns'} so far.</strong> {wallet.returnedBeforeIssue} before a forecast was issued and {afterClose} after the market closed. Each return made one token available again.</>:'No copper has been returned yet.'}</p>
         <details className="research-detail"><summary>How copper works</summary>
             <ol><li>Choose a stock, ETF or cryptocurrency in Explore. Checking whether a market qualifies is free.</li>
             <li>Confirm a closing date to reserve one token. Research takes at least 10 minutes of active work. Sign back in with the same email to see your reading here. If the research falls short, the token returns.</li>
             <li>{newCopperTerms} Earlier receipts keep the settlement terms you accepted.</li></ol>
         </details>
+        <section className="token-outlook" aria-labelledby="future-token-title">
+            <h3 id="future-token-title">Longer forecasts after beta</h3>
+            <dl><div><dt>Silver</dt><dd>24-day forecast</dd></div><div><dt>Gold</dt><dd>48-day forecast</dd></div></dl>
+            <p>Silver and gold are planned for when the beta ends and token purchases open. Longer windows give slow-moving changes more time to show up. We’ll test whether that improves accuracy at each window.</p>
+        </section>
         <p>Buy more copper · Coming soon</p>
         <NotificationPreferences mailReady={wallet.mailReady}/>
     </section>;
@@ -87,8 +91,9 @@ export function QuoteReview({quote:q,wallet,onConfirm,onReset,busy}:{quote:DemoQ
             <label className="accept-line" htmlFor="copper-agreement"><input id="copper-agreement" type="checkbox" required checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>
                 <span>I agree to reserve one copper now. I get it back if research cannot issue a qualifying forecast or if the final price accuracy is below 70%. A score of exactly 70% or higher uses the copper.</span></label>
             <Button type="submit" className="calculate-button" disabled={busy||wallet.available<1} aria-haspopup="dialog">{busy?'Starting research…':'Review copper reservation'}</Button>
-            <dialog ref={confirmation} className="copper-confirmation" aria-labelledby="copper-confirm-title" aria-describedby="copper-confirm-terms">
+            <dialog ref={confirmation} className="copper-confirmation" aria-labelledby="copper-confirm-title" aria-describedby="copper-confirm-balance copper-confirm-terms">
                 <h3 id="copper-confirm-title">Use one copper token for a forecast covering at least 12 days?</h3>
+                <p id="copper-confirm-balance">{wallet.available>0?<>Available copper will go from <strong>{wallet.available}</strong> to <strong>{wallet.available-1}</strong> when you confirm.</>:<>You have no copper available to reserve.</>}</p>
                 <p id="copper-confirm-terms">This {q.instrument} forecast covers {horizonLabel(q.instrument)} from the reference close. Your token stays reserved until the closing price is verified. If the research cannot issue a forecast, it returns early.</p>
                 <p><strong>Target close</strong><br/>{closeLabel(q.instrument,q.maturesAt)}</p>
                 <div className="copper-confirm-actions">

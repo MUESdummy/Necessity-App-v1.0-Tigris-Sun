@@ -113,14 +113,22 @@ test('wallet totals include released research even when the recent receipt list 
     assert.match(html,/<dt>Reserved<\/dt><dd>0<\/dd>/);
     assert.match(html,/<dt>Used<\/dt><dd>1<\/dd>/);
     assert.match(html,/one-time grant of 2 copper tokens/);
-    assert.match(html,/Silver · planned/);
-    assert.match(html,/24-day forecast/);
+    assert.match(html,/<dt>Silver<\/dt><dd>24-day forecast<\/dd>/);
+    assert.match(html,/<dt>Gold<\/dt><dd>48-day forecast<\/dd>/);
+    assert.match(html,/when the beta ends and token purchases open/);
+    assert.match(html,/test whether that improves accuracy/);
     assert.match(html,/5 returns so far\.<\/strong> 4 before a forecast was issued and 1 after the market closed/);
     assert.match(html,/at least 10 minutes/i);
     assert.match(html,/free preview uses no copper/i);
 });
+test('the confirmation previews the next available balance and handles an emptied wallet',()=>{
+    const modal=available=>render(QuoteReview,{quote,wallet:{...wallet,available},busy:false,onConfirm(){},onReset(){}});
+    assert.match(modal(2),/Available copper will go from <strong>2<\/strong> to <strong>1<\/strong>/);
+    assert.match(modal(0),/You have no copper available to reserve/);
+});
 test('a qualifying quote can be agreed to even if email delivery is unavailable',()=>{
     const html=render(QuoteReview,{quote,wallet,busy:false,onConfirm(){},onReset(){}});
+    assert.match(html,/Available copper will go from <strong>1<\/strong> to <strong>0<\/strong>/);
     const consent=html.match(/<input[^>]*id="copper-agreement"[^>]*>/)?.[0];
     assert.match(consent,/type="checkbox"/);
     assert.match(consent,/required/);

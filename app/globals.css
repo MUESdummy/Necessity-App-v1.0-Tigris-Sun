@@ -135,5 +135,9 @@
 .copper-confirmation p { margin: .75rem 0; }
 .copper-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
 .copper-confirm-actions button { min-height: 44px; }
-.wallet-overview .silver-outlook { margin-block: .8rem; color: var(--muted-foreground); }
-.silver-outlook strong { display: block; color: var(--foreground); }
+.copper-reserved-notice, .token-outlook { padding: .9rem 1rem; margin-block: 1rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface); }
+.copper-reserved-notice { border-inline-start: 3px solid var(--primary); }
+.copper-reserved-notice strong, .token-outlook h3, .token-outlook dt { font-weight: 650; }
+.token-outlook dl { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-block: .65rem; }
+.token-outlook dd { font-variant-numeric: tabular-nums; }
+.wallet-overview .token-outlook p { margin: 0; color: var(--muted-foreground); }

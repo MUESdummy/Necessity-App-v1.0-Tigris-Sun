@@ -146,6 +146,9 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         }catch(err){if(mounted.current)setArchiveError((err as Error).message);}
         finally{if(mounted.current)setLoadingOlder(false);}
     }
+    const [confirmedId,setConfirmedId]=useState('');
+    const confirmedHold=wallet?.jobs?.find(job=>job.id===confirmedId&&job.status==='researching')
+        ??wallet?.forecasts.find(receipt=>receipt.id===confirmedId&&receipt.status==='held');
     const [readyId,setReadyId]=useState('');
     const priorJobs=useRef(new Set<string>());
     const readyReceipt=wallet?.forecasts.find(receipt=>receipt.id===readyId);
@@ -198,6 +201,9 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         setBranch(kind);
         setAsset(f.instrument);setReview(f);setView(destination);
     }
+    function showConfirmation(id:string){
+        setConfirmedId(id);setQuote(null);setOlder(null);setArchiveError('');setError('');setView('previous');
+    }
     async function run(kind:Action,delivery?:Delivery){
         if(lock.current)return;
         if(kind==='enroll'&&(!wallet||!accepted)||kind==='confirm'&&(!quote||!wallet||!delivery)||
@@ -214,22 +220,21 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
             }else if(kind==='quote'){
                 const q:DemoQuote=await api('/api/demo',{action:'quote',instrument:asset});
                 if(q.instrument!==asset)throw new Error('The returned check does not match this market. Please retry.');
-                if(mounted.current){setQuote(q);setReview(null);setAccepted(false);}
+                if(mounted.current){setConfirmedId('');setQuote(q);setReview(null);setAccepted(false);}
             }else if(kind==='confirm'&&quote){
                 const data:DemoWallet=await api('/api/demo',{action:'confirm',id:quote.id,accepted:true,delivery,policyVersion:quote.policyVersion});
                 if(!mounted.current)return;
-                updateWallet(data);setQuote(null);
-                const receipt=data.forecasts.find(r=>r.id===quote.id);
-                if(receipt)open(receipt.forecast);else setView('previous');
+                updateWallet(data);
+                if(data.email===wallet?.email)showConfirmation(quote.id);
             }
         }catch(err){
             if(!mounted.current)return;
             setError(err instanceof Error?err:'The request could not be completed.');
-            if(kind==='confirm'){
-                const data=await refresh(),issued=data?.forecasts.find(r=>r.id===quote?.id);
-                if(issued&&mounted.current)open(issued.forecast);
-                else if(data?.jobs?.some(job=>job.id===quote?.id)&&mounted.current){
-                    setQuote(null);setError('');setView('previous');
+            if(kind==='confirm'&&quote){
+                const data=await refresh();
+                if(mounted.current&&data&&data.email===wallet?.email&&
+                    (data.jobs.some(job=>job.id===quote.id)||data.forecasts.some(receipt=>receipt.id===quote.id))){
+                    showConfirmation(quote.id);
                 }
             }else if((err as {status?:number}).status===401)void refresh();
         }finally{lock.current=false;if(mounted.current)setBusy(null);}
@@ -253,6 +258,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         {atHome&&session==='anonymous'?signIn:session==='verified'?<button className="text-action" onClick={()=>setView('previous')}>{wallet?.enrolled?'My wallet · '+wallet.available+' copper':'Open demo wallet'}</button>:<span className="trial-balance"><Coin/>Research demo</span>}
     </div></header>
     <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
+    <div role="status" aria-atomic="true">{view==='previous'&&confirmedHold&&wallet&&<p className="copper-reserved-notice"><strong>1 copper reserved for {confirmedHold.instrument}.</strong> Available now: <strong>{wallet.available}</strong>. Total reserved: {wallet.held}.</p>}</div>
     {readyReceipt&&<div className="completed-trial-note" role="status">Your <strong>{MARKETS[readyReceipt.instrument]}</strong> copper forecast is ready. <button className="text-action" onClick={()=>open(readyReceipt.forecast)}>Read my forecast</button></div>}
     <TabsContent value="predict" forceMount={specialized?true:undefined} hidden={view!=='predict'}><div className={atHome?'trial-workspace explore-home':'trial-workspace'}><div className="trial-intro">
         {atHome
