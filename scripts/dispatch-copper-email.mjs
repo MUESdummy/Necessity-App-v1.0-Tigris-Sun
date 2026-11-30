@@ -2,16 +2,69 @@
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 const endpoint='https://enecessity.io/api/demo/dispatch-notices';
-async function dispatch(checkOnly){
-    const identityUrl=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+const backoffMs=[5000,10000];
+
+class TemporaryRequestError extends Error {
+    constructor(message,retryAfterMs=0){
+        super(message);
+        this.retryAfterMs=retryAfterMs;
+    }
+}
+
+function retryAfterMs(value){
+    if(!value)return 0;
+    if(/^\d+$/.test(value))return Number(value)*1000;
+    const date=Date.parse(value);
+    return Number.isFinite(date)?Math.max(0,date-Date.now()):0;
+}
+
+async function requestJson(stage,request,url,options){
+    try{
+        const response=await request(url,options);
+        if(!response.ok){
+            const message=stage+' HTTP '+response.status;
+            if([408,429,500,502,503,504].includes(response.status)){
+                throw new TemporaryRequestError(message,retryAfterMs(response.headers.get('retry-after')));
+            }
+            throw new Error(message);
+        }
+        // The same timeout also covers reading the response body.
+        try{return await response.json();}
+        catch(error){
+            if(error instanceof SyntaxError)throw new Error(stage+' returned invalid JSON');
+            throw error;
+        }
+    }catch(error){
+        if(error?.name==='TimeoutError')throw new TemporaryRequestError(stage+' timed out');
+        if(error instanceof TypeError && ['fetch failed','terminated'].includes(error.message)){
+            throw new TemporaryRequestError(stage+' network error');
+        }
+        throw error;
+    }
+}
+
+export async function dispatch(checkOnly,request=fetch,env=process.env){
+    const identityUrl=new URL(env.ACTIONS_ID_TOKEN_REQUEST_URL);
     identityUrl.searchParams.set('audience',endpoint);
-    const identity=await fetch(identityUrl,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(10000)});
-    if(!identity.ok)throw new Error('GitHub identity service HTTP '+identity.status);
-    const {value}=await identity.json();
+    const identity=await requestJson('GitHub identity service',request,identityUrl,{headers:{Authorization:'Bearer '+env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error',signal:AbortSignal.timeout(10000)});
+    const value=identity?.value;
     if(typeof value!=='string' || !value)throw new Error('Missing workflow identity');
-    const response=await fetch(endpoint+(checkOnly?'?mode=check':''),{method:'POST',headers:{Authorization:'Bearer '+value},redirect:'error',signal:AbortSignal.timeout(45000)});
-    if(!response.ok)throw new Error('Dispatcher HTTP '+response.status);
-    return response.json();
+    return requestJson('Dispatcher',request,endpoint+(checkOnly?'?mode=check':''),{method:'POST',headers:{Authorization:'Bearer '+value},redirect:'error',signal:AbortSignal.timeout(45000)});
+}
+
+async function withRecovery(call,wait){
+    for(let attempt=0;;attempt++){
+        try{return {result:await call(),recovered:attempt};}
+        catch(error){
+            if(!(error instanceof TemporaryRequestError) && error?.name!=='TimeoutError')throw error;
+            const backoff=backoffMs[attempt];
+            const delay=Math.max(backoff??0,error.retryAfterMs??0);
+            // Yield a prolonged outage to a later scheduled worker. Never replay
+            // an individual message or poll earlier than the server permits.
+            if(backoff===undefined||delay>30000)throw error;
+            await wait(delay);
+        }
+    }
 }
 const minute=60_000;
 const pollWindow=15*minute;
@@ -21,18 +74,24 @@ const maxPolls=220;
 
 export async function pollDueNotices({call=()=>dispatch(false),now=Date.now,wait=sleep}={}){
     const handoff=Math.ceil((now()+pollWindow)/minute)*minute+1000;
-    let accepted=0,retry=0;
+    let accepted=0,retry=0,recoveredPolls=0;
     for(let calls=0;calls<maxPolls;calls++){
-        const started=now();
-        const result=await call();
+        let started;
+        const {result,recovered}=await withRecovery(()=>{
+            started=now();
+            return call();
+        },wait);
+        recoveredPolls+=recovered;
         if(typeof result?.configured!=='boolean'||!Number.isSafeInteger(result.accepted)||result.accepted<0||
             !Number.isSafeInteger(result.retry)||result.retry<0)throw new Error('Invalid aggregate dispatch response');
         accepted+=result.accepted;
         retry+=result.retry;
-        if(!result.configured)return {configured:false,accepted,retry,skipped:'sender-unconfigured'};
+        const counts={configured:result.configured,accepted,retry};
+        if(recoveredPolls)counts.recoveredPolls=recoveredPolls;
+        if(!result.configured)return {...counts,skipped:'sender-unconfigured'};
         // Make one final call IN the handoff minute, even when the preceding call
         // started before the boundary and completed after it.
-        if(started>=handoff)return {configured:true,accepted,retry};
+        if(started>=handoff)return counts;
         const current=now();
         if(current>=handoff)continue;
         const due=Number.isSafeInteger(result.nextWake)?result.nextWake:Infinity;
@@ -46,8 +105,8 @@ export async function pollDueNotices({call=()=>dispatch(false),now=Date.now,wait
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     try{
         if(process.env.CHECK_ONLY==='true'){
-            const result=await dispatch(true);
-            if(result.authorized!==true||result.configured!==true)throw new Error('Timed delivery is not ready');
+            const {result}=await withRecovery(()=>dispatch(true),sleep);
+            if(result?.authorized!==true||result.configured!==true)throw new Error('Timed delivery is not ready');
             console.log('Workflow authorized and sender configured.');
         }else{
             const result=await pollDueNotices();

@@ -84,3 +84,69 @@ test('backlogged requests are bounded and an unconfigured sender exits immediate
     }),{configured:false,accepted:0,retry:0,skipped:'sender-unconfigured'});
     assert.equal(reads,1);
 });
+
+test('a timed-out handoff poll retries and includes only confirmed totals',async()=>{
+    const first=Date.UTC(2026,10,29,18,49);
+    const handoff=first+15*minute+1000;
+    let clock=first;
+    const handoffCalls=[];
+    const result=await pollDueNotices({
+        now:()=>clock,
+        wait:async ms=>{clock+=ms;},
+        call:async()=>{
+            if(clock<handoff)return clock===first?{...empty,accepted:2,retry:1}:empty;
+            handoffCalls.push(clock);
+            if(handoffCalls.length===1)throw new DOMException('Poll timed out','TimeoutError');
+            return {...empty,accepted:3,retry:2};
+        },
+    });
+    assert.deepEqual(handoffCalls,[handoff,handoff+5000]);
+    assert.deepEqual(result,{configured:true,accepted:5,retry:3,recoveredPolls:1});
+});
+
+test('three consecutive timeouts exhaust the poll after two bounded waits',async()=>{
+    let clock=0;
+    const calls=[];
+    await assert.rejects(pollDueNotices({
+        now:()=>clock,
+        wait:async ms=>{clock+=ms;},
+        call:async()=>{
+            calls.push(clock);
+            throw new DOMException('Poll timed out','TimeoutError');
+        },
+    }));
+    assert.deepEqual(calls,[0,5000,15000]);
+});
+
+test('a confirmed poll resets the consecutive timeout budget',async()=>{
+    let clock=0;
+    let attempts=0;
+    const result=await pollDueNotices({
+        now:()=>clock,
+        wait:async ms=>{clock+=ms;},
+        call:async()=>{
+            attempts++;
+            if([1,2,4,5].includes(attempts))throw new DOMException('Poll timed out','TimeoutError');
+            if(attempts===3)return {...empty,accepted:1};
+            return {...empty,configured:false};
+        },
+    });
+    assert.equal(attempts,6);
+    assert.deepEqual(result,{configured:false,accepted:1,retry:0,skipped:'sender-unconfigured',recoveredPolls:4});
+});
+
+test('generic errors and malformed aggregate responses fail without another poll',async()=>{
+    for(const failure of [new Error('Timed out'),{...empty,accepted:-1}]){
+        let attempts=0;
+        await assert.rejects(pollDueNotices({
+            now:()=>0,
+            wait:async()=>assert.fail('Unexpected retry delay'),
+            call:async()=>{
+                attempts++;
+                if(failure instanceof Error)throw failure;
+                return failure;
+            },
+        }),failure instanceof Error?error=>error===failure:/Invalid aggregate dispatch response/);
+        assert.equal(attempts,1);
+    }
+});
