@@ -7,6 +7,22 @@ import { researchReadyMailSQL } from '../lib/server/demo-sql.ts';
 import { PREVIOUS_COPPER_RESEARCH_POLICY as COPPER_RESEARCH_POLICY, researchEvidenceGate } from '../lib/core/demo-policy.ts';
 import { copperSettlementReason } from '../lib/core/copper-funding.ts';
 
+function noticeDatabase(db) {
+ function prepare(sql,args=[]) {
+  const query=db.prepare(sql);
+  return {bind:(...values)=>prepare(sql,values),first:()=>query.get(...args),
+   all:()=>({results:query.all(...args)}),run:()=>query.run(...args)};
+ }
+ return {prepare,batch(statements) {
+  db.exec('BEGIN');
+  try {
+   const results=statements.map(statement=>statement.all());
+   db.exec('COMMIT');
+   return results;
+  }catch(error){db.exec('ROLLBACK');throw error;}
+ }};
+}
+
 test('research eligibility counts past outcomes meeting both settlement conditions together',()=>{
  const tight={estimate:100,lower:99,upper:101};
  const wide={estimate:100,lower:80,upper:120};
@@ -48,7 +64,7 @@ test('outbox uses only enrolled email, skips stale reminders, retries on failure
   db.prepare('INSERT INTO demo_mail(id,forecast_id,kind,created_at,available_at) VALUES(?,?,?,0,0)').run(id+':'+kind,id,kind);
  }
  row('a','result','consumed',now-100,'BTC');row('b','result','refunded',Date.UTC(2026,10,26),'1306.T');row('c','reminder','held',Date.UTC(2026,10,28),'SPY');row('d','reminder','held',now-200,'ADA');
- const api={prepare(sql){return {bind(...args){const st=db.prepare(sql);return{all:async()=>({results:st.all(...args)}),first:async()=>st.get(...args),run:async()=>st.run(...args)}}}}};
+ const api=noticeDatabase(db);
  const messages=[],clock={value:now};
  const run=()=>processDueNotices({db:api,recipient:async()=>email,now:()=>clock.value,send:async(...args)=>{messages.push(args);if(args[3]==='demo-notice-b:result'&&messages.filter(x=>x[3]===args[3]).length===1)throw Error('temporary');}},5);
  const outcomes=await Promise.all([run(),run()]);
@@ -80,7 +96,7 @@ test('ready notifications are idempotent, opt-in, dated, and require a completed
   assert.equal(db.prepare(researchReadyMailSQL).run(id).changes,0);
  }
  assert.deepEqual(db.prepare('SELECT id,available_at FROM demo_research_mail').all().map(x=>[x.id,x.available_at]),[['ready:ready',now]]);
- const api={prepare(sql){return {bind(...args){const st=db.prepare(sql);return{all:async()=>({results:st.all(...args)}),first:async()=>st.get(...args),run:async()=>st.run(...args)}}}}};
+ const api=noticeDatabase(db);
  // The oldest item is sent first across both outboxes. A transient error on
  // ready delivery leaves the account receipt intact and retries the same message.
  db.prepare("INSERT INTO demo_mail(id,forecast_id,kind,created_at,available_at) VALUES('ready:reminder','ready','reminder',0,?)").run(now-1);

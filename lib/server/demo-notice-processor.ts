@@ -150,7 +150,17 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
             LEFT JOIN copper_job_mail j ON j.id=e.id AND e.kind IN ('daily','weekly')
             WHERE e.id=?2 AND e.user_id=?3 AND e.lease_until=?4 AND e.lease_until>?1 AND e.available_at<=?1`)
             .bind(clock(),row.id,row.user_id,lease).first<Notice & {expires_at:number|null}>();
-        const releaseSlot=()=>d.prepare('DELETE FROM request_limits WHERE key=? AND until=?').bind(key,reservedUntil).run();
+        const releaseStatements=()=>{
+            // Withdrawal can delete the row. A replacement lease or a receipt belongs to a newer claimant.
+            const superseded=`EXISTS(SELECT 1 FROM ${table} WHERE id=? AND (sent_at IS NOT NULL OR lease_until<>?))`;
+            return [
+                d.prepare(`DELETE FROM request_limits WHERE key=? AND until=? AND NOT ${superseded}
+                    AND EXISTS(SELECT 1 FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=?)`)
+                    .bind(key,reservedUntil,row.id,lease,row.id,row.user_id),
+                d.prepare(`DELETE FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=? AND NOT ${superseded}
+                    AND NOT EXISTS(SELECT 1 FROM request_limits WHERE key=?)`).bind(row.id,row.user_id,row.id,lease,key),
+            ];
+        };
         let markCreated=false;
         try{
             const address=await recipient(row.user_id);
@@ -167,25 +177,29 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
                 continue;
             }
             // Only the same recent write-ahead record may retry inside the account-wide cooldown.
-            const slot=await d.prepare(`INSERT INTO request_limits (key,until) VALUES (?,?)
-                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=?
-                OR EXISTS(SELECT 1 FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=? AND attempted_at=? AND body_hash=?)
-                RETURNING key`).bind(key,reservedUntil,clock(),row.id,row.user_id,row.attempted_at,fingerprint).first();
-            if(!slot)continue;
+            const reserveAt=clock(),attemptedAt=row.attempted_at??reserveAt;
+            const ownsLease=`EXISTS(SELECT 1 FROM ${table} WHERE id=? AND sent_at IS NULL AND lease_until=? AND lease_until>?)`;
+            const reserve=d.prepare(`INSERT INTO request_limits(key,until)
+                SELECT ?,? FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=? AND attempted_at=? AND body_hash=?
+                AND ${ownsLease}
+                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=? OR ? IS NOT NULL
+                RETURNING key`).bind(key,reservedUntil,row.id,row.user_id,attemptedAt,fingerprint,row.id,lease,reserveAt,reserveAt,row.attempted_at);
             if(row.attempted_at===null){
-                const marker=await d.prepare(`INSERT OR IGNORE INTO notice_dispatch_attempts(notice_id,user_id,attempted_at,body_hash)
-                    SELECT ?,user_id,?,? FROM demo_accounts WHERE user_id=? RETURNING notice_id`)
-                    .bind(row.id,clock(),fingerprint,row.user_id).first();
-                if(!marker)continue;
+                // A first attempt and its account slot must survive (or roll back) together.
+                const [marker,slot]=await d.batch([
+                    d.prepare(`INSERT INTO notice_dispatch_attempts(notice_id,user_id,attempted_at,body_hash)
+                        SELECT ?,user_id,?,? FROM demo_accounts WHERE user_id=? AND ${ownsLease} AND NOT EXISTS(
+                            SELECT 1 FROM request_limits WHERE key=? AND until>?) RETURNING notice_id`)
+                        .bind(row.id,attemptedAt,fingerprint,row.user_id,row.id,lease,reserveAt,key,reserveAt),
+                    reserve,
+                ]);
+                if(!marker.results.length||!slot.results.length)continue;
                 markCreated=true;
-            }
+            }else if(!await reserve.first())continue;
             // Withdrawal, expiry, settlement, deletion or a changed message wins before provider handoff.
             const final=await live();
             if(!final || clock()>=lease || (final.expires_at!==null&&clock()>=final.expires_at) || JSON.stringify(compose(final))!==JSON.stringify(message)){
-                if(markCreated){
-                    await d.prepare('DELETE FROM notice_dispatch_attempts WHERE notice_id=?').bind(row.id).run();
-                    await releaseSlot();
-                }
+                if(markCreated)await d.batch(releaseStatements());
                 continue;
             }
             await send(address,message.subject,message.text,'demo-notice-'+row.id,message.action);
@@ -196,15 +210,19 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
             await d.prepare('UPDATE request_limits SET until=? WHERE key=? AND until=?').bind(acceptedAt+DAY,key,reservedUntil).run();
         }catch(cause){
             const err=cause as {definitelyRejected?:boolean;retryAfterMs?:number};
-            if(err?.definitelyRejected===true && markCreated){
-                // A later rejection cannot disprove acceptance of an earlier ambiguous attempt.
-                await d.prepare('DELETE FROM notice_dispatch_attempts WHERE notice_id=?').bind(row.id).run();
-                await releaseSlot();
+            // A later rejection cannot disprove acceptance of an earlier ambiguous attempt.
+            const writes=err?.definitelyRejected===true && markCreated?releaseStatements():[];
+            const failedAt=clock(),retryAfter=err?.retryAfterMs??0;
+            if(retryAfter>0){
+                // The provider's deadline applies to this unsent notice even if another worker now owns its lease.
+                writes.push(d.prepare(`UPDATE ${table} SET available_at=MAX(available_at,?) WHERE id=? AND sent_at IS NULL`)
+                    .bind(failedAt+retryAfter,row.id));
             }
             const backoff=Math.min(6*3600000,60000*2**Math.min(9,owned.attempts-1));
-            const delay=Math.max(backoff,err?.retryAfterMs||0);
-            await d.prepare(`UPDATE ${table} SET lease_until=0,available_at=? WHERE id=? AND lease_until=?`)
-                .bind(clock()+delay,row.id,lease).run();retry++;
+            writes.push(d.prepare(`UPDATE ${table} SET lease_until=0,available_at=MAX(available_at,?)
+                WHERE id=? AND lease_until=? AND sent_at IS NULL`).bind(failedAt+backoff,row.id,lease));
+            await d.batch(writes);
+            retry++;
         }
     }
     return {configured:true,accepted,retry};
