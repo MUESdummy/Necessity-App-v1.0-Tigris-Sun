@@ -24,10 +24,124 @@ function fixture(t,id){
         return event+':result';
     }
     return {add,time:stamp=>{now=stamp;},
-        run:budget=>context.run({mail:true,headers:new Headers()},()=>processDueNotices({db:DB,now:()=>now,
-            recipient:async userId=>userId+'@example.invalid',send:sendMail},5,budget)),
+        run:(budget,recipient=async userId=>userId+'@example.invalid')=>context.run({mail:true,headers:new Headers()},
+            ()=>processDueNotices({db:DB,now:()=>now,recipient,send:sendMail},5,budget)),
         wake:span=>nextQueuedNoticeWake(DB,now,now+span)};
 }
+
+for(const table of ['request_limits','notice_dispatch_attempts']){
+    test('a failed insert into '+table+' leaves the account free to retry after backoff',async t=>{
+        const id='interrupted-'+table,f=fixture(t,id);
+        f.add('BTC');
+        let calls=0;
+        t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json({id:crypto.randomUUID()});});
+        sql(`CREATE TEMP TRIGGER fail_insert BEFORE INSERT ON ${table}
+            BEGIN SELECT RAISE(ABORT,'simulated database interruption'); END`).run();
+        try{
+            assert.equal((await f.run()).retry,1);
+            assert.equal(calls,0);
+            assert.equal(sql('SELECT count(*) n FROM request_limits WHERE key=?','forecast-email:'+id).first().n,0);
+            assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE user_id=?',id).first().n,0);
+        }finally{sql('DROP TRIGGER fail_insert').run();}
+        assert.equal(await f.wake(60_000),start+60_000);
+        f.time(start+60_000);
+        assert.equal((await f.run()).accepted,1);
+        assert.equal(calls,1);
+    });
+}
+
+test('two different notices claimed in the same millisecond can reserve only one account slot',async t=>{
+    const id='competing',f=fixture(t,id),first=f.add('BTC'),second=f.add('ETH');
+    const claimed=Promise.withResolvers(),proceed=Promise.withResolvers(),keys=[];
+    t.mock.method(globalThis,'fetch',async(_url,options)=>{
+        keys.push(options.headers['Idempotency-Key']);
+        return Response.json({id:crypto.randomUUID()});
+    });
+    const pending=f.run(undefined,async userId=>{
+        claimed.resolve();
+        await proceed.promise;
+        return userId+'@example.invalid';
+    });
+    await claimed.promise;
+    try{assert.equal((await f.run()).accepted,1);}
+    finally{proceed.resolve();}
+    assert.equal((await pending).accepted,0);
+    assert.deepEqual(keys,['demo-notice-'+second]);
+    assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',first).first().n,0);
+});
+
+for(const table of ['request_limits','notice_dispatch_attempts']){
+    test('a failed delete from '+table+' preserves a recoverable reservation after a rejection',async t=>{
+        const id='interrupted-release-'+table,f=fixture(t,id),event=f.add('BTC');
+        const keys=[];
+        t.mock.method(globalThis,'fetch',async(_url,options)=>{
+            keys.push(options.headers['Idempotency-Key']);
+            return keys.length===1?new Response(null,{status:429}):Response.json({id:crypto.randomUUID()});
+        });
+        sql(`CREATE TEMP TRIGGER fail_release BEFORE DELETE ON ${table}
+            BEGIN SELECT RAISE(ABORT,'simulated release interruption'); END`).run();
+        try{
+            await assert.rejects(f.run(),/simulated release interruption/);
+            assert.equal(sql('SELECT count(*) n FROM request_limits WHERE key=?','forecast-email:'+id).first().n,1);
+            assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',event).first().n,1);
+        }finally{sql('DROP TRIGGER fail_release').run();}
+        f.time(start+60_000);
+        assert.equal((await f.run()).accepted,1);
+        assert.deepEqual(keys,['demo-notice-'+event,'demo-notice-'+event]);
+    });
+}
+
+test('a superseded retry cannot shorten the newer ambiguous handoff cooldown',async t=>{
+    const id='superseded-retry',f=fixture(t,id);
+    f.add('BTC');
+    let calls=0;
+    t.mock.method(globalThis,'fetch',async()=>{calls++;throw Error('Lost acceptance reply');});
+    assert.equal((await f.run()).retry,1);
+
+    const paused=Promise.withResolvers(),resume=Promise.withResolvers();
+    const digest=crypto.subtle.digest.bind(crypto.subtle);
+    let shouldPause=true;
+    t.mock.method(crypto.subtle,'digest',async(...args)=>{
+        if(shouldPause){shouldPause=false;paused.resolve();await resume.promise;}
+        return digest(...args);
+    });
+    f.time(start+60_000);
+    const older=f.run();
+    await paused.promise;
+    let newerUntil;
+    const cooldown=()=>sql('SELECT until FROM request_limits WHERE key=?','forecast-email:'+id).first().until;
+    try{
+        f.time(start+120_000);
+        assert.equal((await f.run()).retry,1);
+        newerUntil=cooldown();
+    }finally{resume.resolve();}
+    assert.equal((await older).accepted,0);
+    assert.equal(calls,2);
+    assert.equal(cooldown(),newerUntil);
+});
+
+test('an expired initial claimant cannot release a later acceptance with the same cooldown expiry',async t=>{
+    const id='late-rejection',f=fixture(t,id),event=f.add('BTC');
+    const paused=Promise.withResolvers(),resume=Promise.withResolvers();
+    let calls=0;
+    t.mock.method(globalThis,'fetch',async()=>{
+        if(++calls===1){
+            paused.resolve();await resume.promise;
+            return new Response(null,{status:429});
+        }
+        f.time(start+70_000);
+        return Response.json({id:crypto.randomUUID()});
+    });
+    const first=f.run();
+    await paused.promise;
+    try{
+        f.time(start+60_000);
+        assert.equal((await f.run()).accepted,1);
+    }finally{resume.resolve();}
+    await first;
+    assert.equal(sql('SELECT until FROM request_limits WHERE key=?','forecast-email:'+id).first()?.until,start+70_000+DAY);
+    assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',event).first().n,1);
+});
 
 test('explicit provider rate limit honors Retry-After and successful dispatch holds all other notices for 24 hours',async t=>{
     const f=fixture(t,'rejected');
