@@ -31,6 +31,7 @@ const anonymousStatus = {
     news: {GET:401},
     preview: {GET:410, POST:410},
     research: {GET:401, POST:410},
+    'research/ticker': {GET:401},
     settings: {GET:401, POST:410},
     sky: {GET:400, POST:400},
     societal: {GET:410},

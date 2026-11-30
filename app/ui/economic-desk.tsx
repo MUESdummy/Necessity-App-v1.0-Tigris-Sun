@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import {readForecastResponse} from './forecast-response';
@@ -100,6 +101,7 @@ export function EconomicDesk(){
             <option value="">Choose an economy</option>{menu.options.map(x=><option value={x.code} key={x.code}>{x.name} · {x.hits}/{x.cases} in range</option>)}
         </select>
         <ForecastCutoff kind="economic" through={report?report.outlook.targetYear+"-12-31":undefined}/>
+        <LiveEvidence kind="economic" target={code}/>
         {choice&&<p className="muted-note">The range included {choice.hits} of {choice.cases} earlier outcomes through {choice.lastTest}. This score uses the edition checked through {menu.externalChecked.slice(0,10)}. New runs check publication dates.</p>}
         {available&&<Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run the cost-of-living outlook'}</Button>}
         <ForecastErrorMessage error={error}/>{report&&<EconomicResult report={report}/>}

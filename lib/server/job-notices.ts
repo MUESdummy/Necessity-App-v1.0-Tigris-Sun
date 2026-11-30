@@ -1,5 +1,5 @@
 import { DAY } from '../core/trial.ts';
-import { currentEmailPolicy } from './notice-policies.ts';
+import { currentEmail } from './notice-policies.ts';
 
 const WEEK=7*DAY;
 
@@ -9,7 +9,7 @@ export const releaseMailSQL=`INSERT OR IGNORE INTO copper_job_mail
     SELECT j.id||':release',j.id,'release',j.released_at,j.checks,j.active_ms,j.state,j.released_at
     FROM demo_research_jobs j JOIN demo_forecasts f ON f.id=j.id AND f.user_id=j.user_id
     JOIN copper_mail_preferences p ON p.user_id=j.user_id AND p.refund=1
-    WHERE j.id=? AND j.delivery='email' AND f.policy='${currentEmailPolicy}'
+    WHERE j.id=? AND j.delivery='email' AND ${currentEmail}
     AND j.state IN ('released','ineligible') AND j.released_at IS NOT NULL`;
 
 // Pick the current completed week only. Historical slots missed during downtime

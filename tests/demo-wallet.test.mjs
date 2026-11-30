@@ -9,6 +9,7 @@ import { readFileSync,readdirSync } from 'node:fs';
 import { pathToFileURL,fileURLToPath } from 'node:url';
 import { resolve,dirname } from 'node:path';
 import { DEMO_POLICY as version, COPPER_RESEARCH_POLICY as researchVersion, evidenceGate } from '../lib/core/demo-policy.ts';
+import { COPPER_TRIAL_POLICY } from '../lib/core/copper-funding.ts';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const db=new DatabaseSync(':memory:'); db.exec('PRAGMA foreign_keys=ON');
 for(const f of readdirSync(root+'drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(root+'drizzle/'+f,'utf8'));
@@ -534,25 +535,28 @@ test('the same observed close settles an old research reservation and a new one 
     const user={userId:'versioned-reservations',email:'terms@example.invalid'};
     harness.user=user;assert.equal((await post({action:'enroll',...accept}))[0],200);
     const day=86400000,maturity=Math.floor(Date.now()/day)*day;
-    for(const [policy,symbol] of [['demo-copper-research-v4','BTC'],[researchVersion,'ETH']]){
+    for(const [policy,symbol] of [['demo-copper-research-v4','BTC'],[researchVersion,'ETH'],[COPPER_TRIAL_POLICY,'SOL']]){
         const f={...model(symbol),maturesAt:maturity};
         db.prepare(`INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload)
             VALUES(?,?,?,?,?,?,?)`).run(f.id,user.userId,symbol,maturity,maturity-12*day,policy+'/wallet',JSON.stringify(f));
         db.prepare(`INSERT INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at)
             VALUES(?,?,?,?,?,'wallet',?)`).run(f.id,user.userId,symbol,maturity-12*day,maturity,maturity-12*day);
     }
-    assert.equal((await settleDue(2,user.userId)).checked,0);
+    assert.equal((await settleDue(3,user.userId)).checked,0);
     const before=await (await readWallet()).json();assert.equal(before.held,2);assert.equal(before.forecasts.length,0);
     db.prepare("UPDATE demo_research_jobs SET state='ready' WHERE user_id=?").run(user.userId);
     const oldActual=harness.actual;harness.actual=115;
     try{
-        assert.equal((await settleDue(2,user.userId)).verified,2);
+        assert.equal((await settleDue(3,user.userId)).verified,3);
         const after=await (await readWallet()).json();
         assert.deepEqual([after.available,after.held,after.consumed,after.returned],[1,0,1,1]);
         const old=after.forecasts.find(r=>r.instrument==='BTC'),current=after.forecasts.find(r=>r.instrument==='ETH');
         assert.equal(old.status,'refunded');assert.equal(old.usesScoreTerms,false);assert.equal(old.settlementReason,'outside_tolerance');
         assert.equal(current.status,'consumed');assert.equal(current.usesScoreTerms,true);
         assert.equal(current.realizedScore.exactFraction,'2000/23%');assert.equal(current.settlementReason,'met_terms');
+        const trial=after.forecasts.find(r=>r.instrument==='SOL');
+        assert.deepEqual([trial.funding,trial.status,trial.settlementReason,trial.realizedScore.met],['trial','consumed','met_terms',true]);
+        assert.deepEqual(after.trialCopper,{granted:1,available:0,held:0,used:1});
         assert.equal((await settleDue(2,user.userId)).checked,0);
     }finally{harness.actual=oldActual;}
 });
@@ -670,6 +674,90 @@ test('loss of a new research checkpoint cannot silently downgrade a confirmed ho
         assert.match(result.jobs[0].audit.reason,/checkpoint/);
         assert.deepEqual(result.jobs[0].audit.stages.map(s=>s.status),['abstain','not-run','not-run','not-run']);
     }finally{
+        db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('the signed-in trial needs its own accepted quote, runs copper research and expires after a verified miss',async()=>{
+    const user={userId:'trial-funding-wallet',email:'trial-funding@example.invalid'};
+    harness.user=user;
+    const previousActual=harness.actual;
+    const trialCommit={action:'confirm',accepted:true,delivery:'wallet',funding:'trial',policyVersion:COPPER_TRIAL_POLICY};
+    try{
+        harness.clock=Math.floor(dateNow()/86400000)*86400000+3600000;
+        Date.now=()=>harness.clock;
+        const enrolled=await post({action:'enroll',...accept});
+        assert.equal(enrolled[0],200);
+        assert.deepEqual(enrolled[1].trialCopper,{granted:1,available:1,held:0,used:0});
+        assert.equal(enrolled[1].available,2);
+        const trialQuote=async(instrument)=>{
+            db.prepare('DELETE FROM request_limits WHERE key=?').run(user.userId);
+            harness.clock+=61000;
+            const [code,review]=await post({action:'quote',instrument,funding:'trial'});
+            assert.equal(code,200);
+            assert.equal(review.policyVersion,COPPER_TRIAL_POLICY);
+            assert.equal(review.funding,'trial');
+            return review;
+        };
+        harness.score=13;
+        const rejected=await trialQuote('BTC');
+        assert.equal(rejected.eligible,false);
+        assert.equal((await post({...trialCommit,id:rejected.id}))[0],409);
+        harness.score=14;
+        const q=await trialQuote('ETH');
+        assert.equal(q.eligible,true);
+        assert.equal((await post({...trialCommit,id:q.id,accepted:false}))[0],400);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],409);
+        let [code,wallet]=await post({...trialCommit,id:q.id});
+        assert.equal(code,200);
+        assert.deepEqual(wallet.trialCopper,{granted:1,available:0,held:1,used:0});
+        assert.deepEqual([wallet.available,wallet.held,wallet.jobs[0].funding,wallet.forecasts.length],[2,0,'trial',0]);
+        assert.equal((await post({...trialCommit,id:q.id}))[0],200);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],409);
+        assert.equal((await post({action:'quote',funding:'trial',instrument:'SOL'}))[0],409);
+        harness.clock+=61000;
+        assert.equal((await post({action:'quote',instrument:'ETH'}))[0],409);
+        for(let i=0;i<80&&!wallet.forecasts.length;i++)[,wallet]=await post({action:'advance'});
+        assert.equal(wallet.forecasts.length,1);
+        assert.equal(wallet.forecasts[0].forecast.id,q.id);
+        assert.equal(wallet.forecasts[0].funding,'trial');
+        assert.equal(wallet.forecasts[0].forecast.copperResearch.funding,'trial');
+        assert.ok(wallet.forecasts[0].forecast.copperResearch.activeResearchMs>=600000);
+        assert.deepEqual(wallet.trialCopper,{granted:1,available:0,held:1,used:0});
+        harness.clock=q.maturesAt+3600000;
+        harness.actual=160; // An estimate of 100 scores below 70%.
+        assert.equal((await settleDue(1,user.userId)).verified,1);
+        wallet=await (await readWallet()).json();
+        assert.deepEqual([wallet.forecasts[0].status,wallet.forecasts[0].settlementReason,wallet.forecasts[0].realizedScore.met],['consumed','below_score',false]);
+        assert.deepEqual(wallet.trialCopper,{granted:1,available:0,held:0,used:1});
+        assert.deepEqual([wallet.available,wallet.held,wallet.consumed,wallet.returned],[2,0,0,0]);
+        assert.equal((await post({action:'enroll',...accept}))[1].trialCopper.available,0);
+        assert.equal((await post({action:'quote',funding:'trial',instrument:'BTC'}))[0],409);
+        assert.equal((await settleDue(1,user.userId)).verified,0);
+    }finally{
+        harness.actual=previousActual;harness.clock=null;Date.now=dateNow;
+        db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
+    }
+});
+
+test('failed pre-issue trial work restores that trial only and keeps the funding on its release record',async()=>{
+    const user={userId:'trial-release-wallet',email:'trial-release@example.invalid'};
+    harness.user=user;harness.score=14;harness.realAuditSources=true;
+    try{
+        await post({action:'enroll',...accept});
+        const [quoted,q]=await post({action:'quote',instrument:'BTC',funding:'trial'});
+        assert.equal(quoted,200);
+        const terms={action:'confirm',id:q.id,accepted:true,delivery:'wallet',funding:'trial',policyVersion:q.policyVersion};
+        assert.equal((await post(terms))[0],200);
+        const [status,wallet]=await post({action:'advance'});
+        assert.equal(status,200);
+        assert.deepEqual(wallet.trialCopper,{granted:1,available:1,held:0,used:0});
+        assert.deepEqual([wallet.available,wallet.returnedBeforeIssue,wallet.returned,wallet.forecasts.length],[2,0,0,0]);
+        assert.deepEqual([wallet.jobs[0].status,wallet.jobs[0].funding],['released','trial']);
+        assert.equal((await post(terms))[0],200);
+        assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],409);
+    }finally{
+        delete harness.realAuditSources;
         db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(user.userId);
     }
 });

@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
@@ -58,6 +59,7 @@ export function CommodityDesk(){
             <option value="">Choose a commodity</option>{commodityIds.map(k=><option value={k} key={k}>{commodityTargets[k].label}</option>)}
         </select>
         <ForecastCutoff kind="commodity" through={result?commodityTargetPeriod(result.targetMonth).through:undefined}/>
+        <LiveEvidence kind="commodity" target={id}/>
         {picked&&<details className="research-detail"><summary>Price history and source</summary>
             <p>{picked.series} · {picked.unit}. {picked.basis}</p>
             {selectedOption?.rangeReplay&&<p>The price range used in the {selectedOption.rangeReplay.issueDate} edition included {selectedOption.rangeReplay.hits} of {selectedOption.rangeReplay.count} monthly averages through {monthName(selectedOption.rangeReplay.through)}. A new forecast checks the inputs available today.</p>}

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copperSettlementReason,realizedPriceScore,usesScoreTerms,COPPER_RESEARCH_POLICY,PREVIOUS_COPPER_RESEARCH_POLICY } from '../lib/core/demo-policy.ts';
+import { realizedPriceScore, COPPER_RESEARCH_POLICY, PREVIOUS_COPPER_RESEARCH_POLICY } from '../lib/core/demo-policy.ts';
+import { copperSettlementReason, usesScoreTerms } from '../lib/core/copper-funding.ts';
 
 test('new copper settlement uses the verified actual close denominator and an inclusive unrounded 70%',()=>{
     for(const [estimate,actual,label,met] of [

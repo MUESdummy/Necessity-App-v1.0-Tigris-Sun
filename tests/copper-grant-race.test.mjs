@@ -9,6 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { COPPER_RESEARCH_POLICY } from '../lib/core/demo-policy.ts';
+import { COPPER_TRIAL_POLICY } from '../lib/core/copper-funding.ts';
 import { issueSQL, settleSQL } from '../lib/server/demo-sql.ts';
 
 const owner='simulated-verified-account',policy=COPPER_RESEARCH_POLICY;
@@ -16,14 +17,14 @@ const issuedAt=1000,maturity=2000;
 const fixtures=['BTC','ETH','DOGE'];
 
 if(!isMainThread){
-    const {path,action,id,status,at=issuedAt}=workerData;
+    const {path,action,id,status,at=issuedAt,quotePolicy=policy}=workerData;
     const db=new DatabaseSync(path);
     db.exec('PRAGMA busy_timeout=10000; PRAGMA foreign_keys=ON');
     parentPort.once('message',()=>{
         try{
             db.exec('BEGIN IMMEDIATE');
             const changes=action==='reserve' ?
-                db.prepare(issueSQL).run(at,'wallet',owner,id,policy,at,at).changes :
+                db.prepare(issueSQL).run(at,'wallet',owner,id,quotePolicy,at,at).changes :
                 db.prepare(settleSQL).run(status,'100','https://example.invalid/test-observation',maturity,id,maturity).changes;
             db.exec('COMMIT');
             parentPort.postMessage({id,changes});
@@ -78,6 +79,17 @@ if(!isMainThread){
                 VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,newId,'BTC',nextIssue+1000,nextIssue+100,policy);
             assert.equal((await compete(path,[{action:'reserve',id:newId,at:nextIssue}]))[0].changes,1);
             assert.deepEqual(accountState(),[['consumed',1],['held',1],['refunded',1]]);
+            // The two regular tokens are committed. Two trial confirmations still
+            // compete for exactly one separate grant across independent writers.
+            const trials=['ADA','SOL'].map(instrument=>({action:'reserve',id:crypto.randomUUID(),instrument,quotePolicy:COPPER_TRIAL_POLICY}));
+            for(const {id,instrument} of trials)db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
+                VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,id,instrument,maturity,issuedAt+100,COPPER_TRIAL_POLICY);
+            const trialResponses=await compete(path,trials);
+            assert.deepEqual(trialResponses.map(r=>r.changes).sort(),[0,1]);
+            const used=trialResponses.find(r=>r.changes===1);
+            assert.equal((await compete(path,[{action:'settle',id:used.id,status:'refunded'}]))[0].changes,1);
+            assert.equal(db.prepare('SELECT status FROM demo_forecasts WHERE id=?').get(used.id).status,'consumed');
+            assert.deepEqual((await compete(path,trials)).map(r=>r.changes),[0,0]);
         }finally{db.close();rmSync(dir,{recursive:true,force:true});}
     });
 }

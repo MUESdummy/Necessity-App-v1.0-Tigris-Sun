@@ -11,8 +11,8 @@ export const usePreviewAccess=()=>useContext(PreviewAccess);
 
 export function GuestCompletion({canOpenPrevious,onHistory}:{canOpenPrevious:boolean;onHistory:()=>void}){
     return <div className="preview-completion">
-        <strong>Free demo used</strong>
-        <p>Your forecast used no copper. <a className="text-action" href="/sign-in">Sign up with email for two copper tokens</a>.</p>
+        <strong>Free preview used</strong>
+        <p>Your forecast used no copper. <a className="text-action" href="/sign-in">Sign up for trial copper and two regular copper tokens</a> to start full market research.</p>
         {canOpenPrevious&&<button type="button" className="text-action" onClick={onHistory}>Open saved forecast</button>}
     </div>;
 }

@@ -56,6 +56,9 @@ jobs:
       - name: Copper confirmation and mobile wallet
         if: "!cancelled() && steps.browsers.outcome == 'success'"
         run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/wallet-tab-restore.cjs
+      - name: Prediction evidence countdown and explicit trial reservation
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/copper-live-browser.cjs
       - name: Forecast dates for each field
         if: "!cancelled() && steps.browsers.outcome == 'success'"
         run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/check-forecast-windows.cjs

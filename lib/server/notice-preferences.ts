@@ -2,7 +2,7 @@ import { db } from './db';
 import { HttpError } from './http';
 import { mailReady } from './mail';
 import { ensureProgressSchedules } from './progress-schedule';
-import { currentEmailPolicy, originalEmail } from './notice-policies';
+import { currentEmail, originalEmail } from './notice-policies';
 
 const columns={ready:'ready',result:'result',refund:'refund',daily:'daily',weekly:'weekly',legacy:'legacy'} as const;
 type Choice=keyof typeof columns;
@@ -37,10 +37,10 @@ export async function setNoticePreference(userId:string,kind:unknown,enabled:unk
         // Withdraw unsent work, including retries, so re-enabling never resurrects an old event.
         const own=`SELECT f.id FROM demo_forecasts f WHERE f.user_id=? AND `;
         if(column==='ready'||column==='legacy')writes.push(d.prepare(`DELETE FROM demo_research_mail WHERE sent_at IS NULL
-            AND forecast_id IN (${own}${column==='ready'?'f.policy=?':originalEmail})`).bind(...(column==='ready'?[userId,currentEmailPolicy]:[userId])));
+            AND forecast_id IN (${own}${column==='ready'?currentEmail:originalEmail})`).bind(userId));
         if(column==='result'||column==='refund'||column==='legacy'){
-            const filter=column==='legacy'?originalEmail:"f.policy=? AND f.status=?";
-            const args=column==='legacy'?[userId]:[userId,currentEmailPolicy,column==='result'?'consumed':'refunded'];
+            const filter=column==='legacy'?originalEmail:`${currentEmail} AND f.status=?`;
+            const args=column==='legacy'?[userId]:[userId,column==='result'?'consumed':'refunded'];
             writes.push(d.prepare(`DELETE FROM demo_mail WHERE sent_at IS NULL AND forecast_id IN (${own}${filter})`).bind(...args));
         }
         if(progress)writes.push(d.prepare(`UPDATE copper_progress_schedule SET ${column}_due=NULL

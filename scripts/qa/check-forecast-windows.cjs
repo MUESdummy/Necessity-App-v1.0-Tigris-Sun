@@ -18,7 +18,10 @@ async function main(){
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
     try{
         const page=await browser.newPage({viewport:{width:375,height:667}});
-        const errors=[],writes=[];
+        let signedIn=false;
+        const errors=[],writes=[],readings=[];
+        const wallet={email:'fixture@example.test',enrolled:true,available:2,granted:2,held:0,consumed:0,
+            returned:0,returnedBeforeIssue:0,trialCopper:{granted:1,available:1,held:0,used:0},forecasts:[],jobs:[]};
         page.on('pageerror',error=>errors.push(error.message));
         await page.clock.install({time:new Date('2026-11-29T19:00:00Z')});
         await page.route('**/*',route=>{
@@ -26,7 +29,14 @@ async function main(){
             if(request.method()!=='GET')writes.push(path);
             if(path==='/')return route.fulfill({contentType:'text/html',body:'<html class="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/ui.css"><div id="app"></div><script src="/ui.js"></script></html>'});
             if(path==='/ui.js'||path==='/ui.css')return route.fulfill({contentType:path.endsWith('.css')?'text/css':'application/javascript',body:built.outputFiles.find(f=>f.path.endsWith(path)).text});
-            if(path==='/api/demo')return route.fulfill({status:401,json:{error:'Sign in.'}});
+            if(path==='/api/demo')return signedIn?route.fulfill({json:wallet}):route.fulfill({status:401,json:{error:'Sign in.'}});
+            if(path==='/api/research/ticker'){
+                const params=new URL(request.url()).searchParams;
+                const selection=params.get('kind')+'/'+params.get('target');
+                readings.push(selection);
+                return route.fulfill({json:{checkedAt:'2026-11-29T19:00:00Z',readings:[{
+                    label:'Source observation',value:selection,period:'2026-11-29',source:'QA fixture',url:'https://fixture.test/'}]}});
+            }
             return route.fulfill({json:{preview:null,used:false,markets:[],options:[]}});
         });
         for(const [field,branch,id,value,expected] of [
@@ -58,9 +68,26 @@ async function main(){
                 await expect(page.locator('time')).toHaveAttribute('datetime','2026-12-07T06:00:00.000Z');
             }
         }
+        assert.deepEqual(readings,[], 'Guest selections must not issue ticker reads');
+        signedIn=true;
+        const ticker=page.getByRole('region',{name:'Live evidence'});
+        for(const [field,branch,id,value,kind] of [
+            ['markets','commodities','commodity-target','gold','commodity'],
+            ['events','politics','event-target','epa-proposals','events'],
+            ['events','geophysics','event-target','japan-m50','events'],
+            ['events','geopolitics','shipping-route','panama','shipping'],
+            ['events','economic','economic-country','SAU','economic'],
+            ['events','weather','weather-place','sydney','weather'],
+            ['events','sky','sky-target','moon','sky'],
+        ]){
+            await page.goto('http://fixture.test/?field='+field+'&branch='+branch);
+            await page.locator('#'+id).selectOption(value);
+            await expect(ticker).toContainText(kind+'/'+value);
+            await expect(ticker.getByRole('link',{name:'QA fixture'})).toHaveAttribute('href','https://fixture.test/');
+        }
         assert.deepEqual(errors,[]);
         assert.deepEqual(writes,[]);
-        console.log('All ten Explore branches, both sky questions and changed weather selections showed the exact orange cutoff without issuing a forecast.');
+        console.log('All ten Explore branches, both sky questions and changed weather selections showed the exact orange cutoff without issuing a forecast. Signed-in users also saw current source readings on each specialist desk.');
     }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

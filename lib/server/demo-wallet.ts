@@ -1,4 +1,5 @@
-import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, copperSettlementReason, realizedPriceScore, usesScoreTerms, usesResearchTerms } from '../core/demo-policy';
+import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, realizedPriceScore } from '../core/demo-policy';
+import { COPPER_TRIAL_POLICY, copperFunding, type CopperFunding, copperSettlementReason, usesScoreTerms, usesResearchTerms } from '../core/copper-funding';
 import type { EntForecast } from '../core/ent-forecast';
 import { isMarket, type Market } from '../core/forecast-markets';
 import { outcomeVenue, readClosingPrice } from '../core/forecast-outcome';
@@ -11,7 +12,7 @@ import { HttpError,rateLimit } from './http';
 import { emailOwnerKey, legacyEmailOwnerKey, normalizedEmail, accountEmail, findEmailAccount, prepareAccountEmail } from './email-session';
 import { ensureProgressSchedules } from './progress-schedule';
 import { mailReady } from './mail';
-import { issueSQL,settleSQL,resultMailSQL } from './demo-sql';
+import { issueSQL,settleSQL,resultMailSQL,trialForecast } from './demo-sql';
 import { walletJobs, walletJobsStatement } from './demo-research';
 
 type Visitor={userId:string; email:string};
@@ -52,19 +53,24 @@ export async function enroll(v:Visitor) {
         throw err;
     }
 }
-type WalletTotals = {created_at:number;held:number;consumed:number;refunded:number;released:number};
+type WalletTotals = {created_at:number;held:number;consumed:number;refunded:number;released:number;trial_held:number;trial_used:number};
 function walletTotalsStatement(userId:string) {
     return db().prepare(`SELECT a.created_at,
-        count(CASE WHEN f.status='held' THEN 1 END) AS held,
-        count(CASE WHEN f.status='consumed' THEN 1 END) AS consumed,
-        count(CASE WHEN f.status='refunded' THEN 1 END) AS refunded,
-        (SELECT count(*) FROM demo_research_jobs j WHERE j.user_id=a.user_id AND j.state IN ('released','ineligible')) AS released
+        count(CASE WHEN f.status='held' AND NOT (${trialForecast}) THEN 1 END) AS held,
+        count(CASE WHEN f.status='consumed' AND NOT (${trialForecast}) THEN 1 END) AS consumed,
+        count(CASE WHEN f.status='refunded' AND NOT (${trialForecast}) THEN 1 END) AS refunded,
+        count(CASE WHEN f.status='held' AND ${trialForecast} THEN 1 END) AS trial_held,
+        count(CASE WHEN f.status='consumed' AND ${trialForecast} THEN 1 END) AS trial_used,
+        (SELECT count(*) FROM demo_research_jobs j WHERE j.user_id=a.user_id AND j.state IN ('released','ineligible')
+            AND COALESCE(json_extract(j.progress,'$.funding'),'regular')='regular') AS released
         FROM demo_accounts a LEFT JOIN demo_forecasts f ON f.user_id=a.user_id
         WHERE a.user_id=? GROUP BY a.user_id`).bind(userId);
 }
 function balance(t?:WalletTotals) {
     const granted=t?DEMO_GRANT:0,held=t?.held??0,consumed=t?.consumed??0,returnedBeforeIssue=t?.released??0;
-    return {granted,held,consumed,available:Math.max(0,granted-held-consumed),returnedBeforeIssue,returned:returnedBeforeIssue+(t?.refunded??0)};
+    const trialGranted=t?1:0,trialHeld=t?.trial_held??0,trialUsed=t?.trial_used??0;
+    return {granted,held,consumed,available:Math.max(0,granted-held-consumed),returnedBeforeIssue,returned:returnedBeforeIssue+(t?.refunded??0),
+        trialCopper:{granted:trialGranted,held:trialHeld,used:trialUsed,available:Math.max(0,trialGranted-trialHeld-trialUsed)}};
 }
 async function readBalance(v:Visitor,t?:WalletTotals) {
     if(t&&await accountEmail(v.userId)!==canonicalEmail(v))throw new HttpError(409,'Your verified sign-in email has changed. Contact the demo operator before using this account.');
@@ -92,7 +98,7 @@ export async function wallet(v:Visitor,page=0) {
         const forecast=JSON.parse(r.payload) as EntForecast;
         const observed=r.observed==null?null:Number(r.observed);
         const research=usesResearchTerms(r.policy);
-        return {id:r.id,instrument:r.instrument,maturesAt:r.matures_at,forecast,status:r.status,confirmedAt:r.confirmed_at,settledAt:r.settled_at,observed,sourceUrl:r.source_url,
+        return {id:r.id,instrument:r.instrument,funding:copperFunding(r.policy),maturesAt:r.matures_at,forecast,status:r.status,confirmedAt:r.confirmed_at,settledAt:r.settled_at,observed,sourceUrl:r.source_url,
             policyVersion:r.policy, usesResearchTerms:research,usesScoreTerms:usesScoreTerms(r.policy),realizedScore:observed!=null&&Number.isFinite(forecast.estimate)&&forecast.estimate>0&&Number.isFinite(observed)&&observed>0?realizedPriceScore(forecast.estimate,observed):null,settlementReason:observed==null?null:research?copperSettlementReason(r.policy,forecast,observed):
                 r.status==='refunded'?'outside_tolerance':'met_terms',
             readyEmailStatus:!research?null:!r.ready_notice_id?'wallet_only':r.ready_sent_at!=null?'sent':
@@ -100,11 +106,14 @@ export async function wallet(v:Visitor,page=0) {
             emailStatus:!r.notice_id?'wallet_only':r.sent_at!=null?'sent':r.attempted?'unconfirmed':ready?'queued':'not_configured'};
     })};
 }
-export async function quote(v:Visitor,instrument:unknown) {
+export async function quote(v:Visitor,instrument:unknown,funding:CopperFunding='regular') {
     if(!isMarket(instrument))throw new HttpError(400,'Choose a supported market.');
     await requireAccount(v);
     const totals=await walletTotalsStatement(v.userId).first<WalletTotals>();
-    if(!totals||balance(totals).available<1)throw new HttpError(409,'No copper is available to reserve.');
+    const funds=balance(totals??undefined);
+    if(funding==='trial'&&funds.trialCopper.available<1)throw new HttpError(409,'Your trial copper is already reserved or used. Regular copper must be selected separately.');
+    if(funding==='regular'&&funds.available<1)throw new HttpError(409,'No regular copper is available to reserve.');
+    const policyVersion=funding==='trial'?COPPER_TRIAL_POLICY:COPPER_RESEARCH_POLICY;
     await rateLimit(v.userId); // Shares the private key erased by account deletion.
     const panel=await gatherCopperPanel(instrument),f=panel.receipt;
     if(!outcomeVenue(f))throw new HttpError(503,'The original settlement venue could not be verified. No copper was used.');
@@ -115,7 +124,7 @@ export async function quote(v:Visitor,instrument:unknown) {
         .bind(v.userId,instrument,f.maturesAt,v.userId,instrument,f.maturesAt).first();
     if(existing)throw new HttpError(409,'This account has already confirmed this market and target date.');
     // No pre-confirmation client access to the predicted price or signed snapshot.
-    const review={id:f.id,instrument,...g,expiresAt,policyVersion:COPPER_RESEARCH_POLICY,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
+    const review={id:f.id,instrument,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
     if(!g.eligible)return review;
     const packed=JSON.stringify({...panel,auditLock:await lockCopperPanel(panel)});
     if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');
@@ -124,29 +133,32 @@ export async function quote(v:Visitor,instrument:unknown) {
         d.prepare('DELETE FROM demo_pending_quotes WHERE id IN (SELECT id FROM demo_pending_quotes WHERE expires_at<=? ORDER BY expires_at LIMIT 100)').bind(Date.now()),
         d.prepare(`INSERT INTO demo_pending_quotes(id,user_id,instrument,matures_at,expires_at,eligible,policy,payload)
             SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM demo_pending_quotes WHERE user_id=? AND expires_at>?)<8`)
-            .bind(f.id,v.userId,instrument,f.maturesAt,expiresAt,Number(g.eligible),COPPER_RESEARCH_POLICY,packed,v.userId,Date.now()),
+            .bind(f.id,v.userId,instrument,f.maturesAt,expiresAt,Number(g.eligible),policyVersion,packed,v.userId,Date.now()),
     ]);
     if(!saved.meta.changes)throw new HttpError(429,'You already have eight open quotes. Confirm one or let it expire before requesting another.');
     return review;
 }
-export async function confirm(v:Visitor,id:unknown,delivery:unknown) {
+export async function confirm(v:Visitor,id:unknown,delivery:unknown,funding:CopperFunding='regular') {
     if(typeof id!=='string'||!/^[a-f\d-]{36}$/.test(id))throw new HttpError(400,'Choose the unexpired forecast quote to confirm.');
     await requireAccount(v);
     const d=db(),now=Date.now();
-    const owned=()=>d.prepare('SELECT id FROM demo_research_jobs WHERE user_id=? AND id=?').bind(v.userId,id).first();
+    const policyVersion=funding==='trial'?COPPER_TRIAL_POLICY:COPPER_RESEARCH_POLICY;
+    const owned=()=>d.prepare(`SELECT j.id FROM demo_research_jobs j LEFT JOIN demo_forecasts f ON f.id=j.id AND j.user_id=f.user_id
+        WHERE j.user_id=? AND j.id=? AND COALESCE(CASE WHEN f.id IS NOT NULL THEN CASE WHEN ${trialForecast} THEN 'trial' ELSE 'regular' END END,
+            json_extract(j.progress,'$.funding'),'regular')=?`).bind(v.userId,id,funding).first();
     if(await owned())return; // Idempotent even if the email provider is disconnected after issuance.
     if(delivery!=='wallet'&&delivery!=='email')
         throw new HttpError(400,'Choose your private wallet alone or your wallet plus email for this receipt.');
     if(delivery==='email'&&!mailReady())
         throw new HttpError(503,'Email delivery is unavailable. Choose wallet only to continue. No copper was locked.');
     await d.batch([
-        d.prepare(issueSQL).bind(now,delivery,v.userId,id,COPPER_RESEARCH_POLICY,now,now),
+        d.prepare(issueSQL).bind(now,delivery,v.userId,id,policyVersion,now,now),
         d.prepare(`INSERT OR IGNORE INTO demo_research_jobs(id,user_id,instrument,reference_at,matures_at,delivery,started_at,inputs,progress)
             SELECT f.id,f.user_id,f.instrument,CAST(json_extract(f.payload,'$.referenceAt') AS INTEGER),f.matures_at,?,f.confirmed_at,
                 CASE WHEN json_type(q.payload,'$.rows')='array' THEN q.payload END,
                 CASE WHEN json_type(q.payload,'$.auditLock')='object' THEN json_object('lock',json_extract(q.payload,'$.auditLock'),'groups',json('[]')) END
             FROM demo_forecasts f LEFT JOIN demo_pending_quotes q ON q.id=f.id AND q.user_id=f.user_id
-            WHERE f.id=? AND f.user_id=? AND f.policy=? AND f.status='held'`).bind(delivery,id,v.userId,COPPER_RESEARCH_POLICY+'/'+delivery),
+            WHERE f.id=? AND f.user_id=? AND f.policy=? AND f.status='held'`).bind(delivery,id,v.userId,policyVersion+'/'+delivery),
         d.prepare('DELETE FROM demo_pending_quotes WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM demo_research_jobs WHERE id=? AND user_id=?)').bind(id,v.userId,id,v.userId),
     ]);
     if(!await owned())throw new HttpError(409,'This quote expired, did not meet the 70% historical requirement, was already issued for this target, or has no copper available. No additional copper was locked.');

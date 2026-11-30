@@ -96,6 +96,9 @@
 .wallet-overview { margin-block: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; }
 .wallet-overview h2, .wallet-activity-title { font-size: 1.2rem; font-weight: 650; }
 .wallet-overview p { margin-block: .5rem; }
+.trial-copper-balance { margin-block: .8rem 1rem; padding: .8rem 1rem; border-inline-start: 3px solid var(--copper-available); border-radius: .45rem; background: var(--surface); }
+.trial-copper-balance h3, .wallet-overview > h3 { font-size: 1rem; font-weight: 650; }
+.trial-copper-status { color: var(--copper-available); }
 .wallet-balances { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-block: 1rem; }
 .wallet-balances div { padding: .65rem; border-radius: .5rem; background: var(--surface); }
 .wallet-balances dt { font-size: .85rem; }
@@ -146,6 +149,16 @@
 
 .copper-primary { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin: .75rem 0; }
 .copper-primary button { min-height: 44px; }
+.copper-funding-option {display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .65rem;}
+.copper-check-button {min-height:44px; white-space:normal; font-weight:650; border:1px solid currentColor; box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 22%,transparent);}
+.copper-check-button:not(:disabled):active {box-shadow:none; transform:translateY(1px);}
+.copper-primary .copper-action-hint {flex-basis:100%; margin:0; font-size:.875rem; color:var(--muted-foreground);}
+.copper-check-status {display:flex; align-items:flex-start; gap:.6rem;}
+.copper-spinner {flex:none; margin-top:.35rem; width:1rem; height:1rem; border-radius:50%; border:2px solid var(--border); border-top-color:var(--primary); animation:copper-spin .85s linear infinite;}
+@keyframes copper-spin {to {transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce) {.copper-spinner {animation:none;}}
+.copper-check-result {padding:.15rem 0; }
+.copper-alternatives button {margin:0 .35rem .35rem 0; min-height:44px;}
 .copper-primary .metal-icon { width: 1.35rem; height: 1.35rem; color: currentColor; }
 .copper-primary .metal-icon svg { width: 1.25rem!important; height: 1.25rem!important; }
 .copper-confirmation[open] { display: flex; flex-direction: column; width: min(32rem, calc(100% - 1.5rem)); padding: 0; max-height: calc(100dvh - 1.5rem); overflow: hidden; }
@@ -203,3 +216,19 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
 .price-market-context .result-wallet p + p { margin-top: .25rem; font-size: .9rem; }
 .copper-outcome-date dt { color: var(--foreground); }
 .copper-outcome-date strong { font-weight: 750; }
+
+/* Use the native disclosure marker and a visible action label on touch screens. */
+.trial-app details > summary {
+    min-height: 2.75rem;
+    padding-block: .55rem;
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: .2em;
+    cursor: pointer;
+}
+.trial-app details > summary:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: .25rem;
+}

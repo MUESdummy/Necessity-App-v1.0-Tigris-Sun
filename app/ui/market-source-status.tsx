@@ -32,6 +32,6 @@ export function MarketSourceStatus({asset}:{asset:Market}){
     if(!latest)return <>{getOptionAccuracy(asset)}</>;
     const m=latest.measured;
     return <>{latest.status==='unavailable'&&<>The check at {stamp(latest.checkedAt)} withheld a score. {latest.reason} </>}
-        {m&&<>The closing price landed inside the predicted range in {m.hits} of {m.cases} earlier tests. Both copper conditions held in {m.jointHits} of those {m.cases} tests. Checked {stamp(m.checkedAt)}. </>}
+        {m&&<>The closing price landed inside the predicted range in {m.hits} of {m.cases} earlier tests. Both copper conditions held in {m.jointHits} of those {m.cases} tests. Last published check {stamp(m.checkedAt)}. A fresh copper review can change eligibility as new closes arrive. </>}
         <a className="text-action" href={marketStatusURL} target="_blank" rel="noopener noreferrer">Public data check</a></>;
 }

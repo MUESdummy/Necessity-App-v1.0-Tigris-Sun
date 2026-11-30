@@ -1,0 +1,11 @@
+.panel{margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--border,currentColor);border-radius:.65rem;overflow-wrap:anywhere}
+.panel .heading,.status{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.panel .heading strong{font-size:1rem}
+.panel button{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;padding:.3rem .8rem;border:1px solid currentColor;border-radius:.45rem;color:inherit;background:transparent;cursor:pointer}
+.panel button:disabled{opacity:.65;cursor:wait}
+.panel button:focus-visible,.panel a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.panel ul{margin:.45rem 0;padding:0;list-style:none}
+.panel li{padding:.3rem 0}.panel li small{display:block}.panel a{text-decoration:underline}
+.panel p,.status,.panel small{font-size:.85rem;line-height:1.45}
+.panel p{margin:.35rem 0}.status{margin-top:.55rem;font-weight:600}
+.status [role=timer]{font-variant-numeric:tabular-nums}

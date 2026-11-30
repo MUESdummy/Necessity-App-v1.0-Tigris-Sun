@@ -171,7 +171,7 @@ export async function validatedDailyReceipt(value:unknown,location:WeatherLocati
     return {record:{forecastCheckedAt,forecastUrl,forecastRaw,forecastSha256,forecastReceiptSha256},selection};
 }
 
-async function readDailyCopy(key:string,location:WeatherLocation,now:number,request:typeof fetch,signal:AbortSignal){
+export async function readDailyCopy(key:string,location:WeatherLocation,now:number,request:typeof fetch,signal:AbortSignal){
     for(const endpoint of dailyEndpoints){
         try{
             const response=await request(new URL(endpoint),{redirect:'manual',

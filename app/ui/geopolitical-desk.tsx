@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
@@ -47,6 +48,7 @@ export function GeopoliticalDesk() {
             {(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}
         </select>
         <ForecastCutoff kind="shipping" through={report?.shipping.targetEnd}/>
+        <LiveEvidence kind="shipping" target={route}/>
         {available&&<Button className="calculate-button" type="button" disabled={!route||busy} onClick={run}>{busy?'Checking shipping records…':'Estimate next week’s crossings'}</Button>}
         <ForecastErrorMessage error={error}/>
         {report&&<ShippingResult report={report}/>}

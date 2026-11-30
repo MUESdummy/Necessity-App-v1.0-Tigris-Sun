@@ -13,7 +13,7 @@ import {loadGoldMarketBridge} from './gold-market-bridge';
 
 const sourceUrl='https://www.worldbank.org/en/research/commodity-markets';
 const knownWorkbook='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx';
-async function currentPanel(now:number,signal:AbortSignal){
+export async function currentPanel(now:number,signal:AbortSignal){
     async function download(downloadUrl:string):Promise<Panel>{
         const response=await fetch(downloadUrl,{signal:AbortSignal.any([signal,AbortSignal.timeout(12_000)]),redirect:'manual'});
         if(response.status<200||response.status>=300)throw new Error('Workbook unavailable');

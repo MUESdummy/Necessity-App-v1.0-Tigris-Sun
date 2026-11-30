@@ -195,6 +195,70 @@ async function reconcile() {
     return { ...total, uniqueResearchJobs: jobs.size };
 }
 
+// Quote and confirm using the same verified wallets after their regular-copper
+// reconciliation, including the wallets with both regular credits already held.
+async function exerciseTrialCopper() {
+    const modes = ['back', 'ineligible', 'wrongFunding', 'repeat', 'distinct'];
+    const scenarios = visitors.map((visitor, index) => ({ visitor, mode: modes[index % modes.length] }));
+    const trialQuote = async (visitor, instrument) => (await call(visitor, 'demo', {
+        action: 'quote', instrument, funding: 'trial',
+    })).data;
+    const reserve = (visitor, quote, expected, funding = 'trial') => call(visitor, 'demo', {
+        action: 'confirm', id: quote.id, funding, accepted: true, delivery: 'wallet', policyVersion: quote.policyVersion,
+    }, expected);
+
+    now += 6_001;
+    await Promise.all(scenarios.map(async scenario => {
+        const { visitor, mode } = scenario;
+        scenario.quote = await trialQuote(visitor, mode === 'ineligible' ? 'DOGE' : 'LTC');
+        assert.equal(scenario.quote.funding, 'trial');
+        assert.equal(scenario.quote.eligible, mode !== 'ineligible');
+    }));
+    now += 6_001;
+    await Promise.all(scenarios.filter(s => s.mode === 'distinct').map(async scenario => {
+        scenario.otherQuote = await trialQuote(scenario.visitor, 'NEAR');
+        assert.equal(scenario.otherQuote.eligible, true);
+    }));
+
+    await Promise.all(scenarios.map(async ({ visitor, mode, quote, otherQuote }) => {
+        if (mode === 'repeat') {
+            const results = await Promise.all([reserve(visitor, quote, [200]), reserve(visitor, quote, [200])]);
+            for (const result of results) assert.equal(result.data.trialCopper.held, 1);
+        } else if (mode === 'distinct') {
+            const results = await Promise.all([reserve(visitor, quote, [200, 409]), reserve(visitor, otherQuote, [200, 409])]);
+            assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+        } else if (mode === 'ineligible') {
+            await reserve(visitor, quote, [409]);
+        } else if (mode === 'wrongFunding') {
+            await reserve(visitor, quote, [400], 'regular');
+        }
+    }));
+
+    const trialJobs = new Set();
+    let trialAvailable = 0;
+    await Promise.all(scenarios.map(async ({ visitor, mode }) => {
+        const { data: wallet } = await call(visitor, 'demo');
+        const held = Number(mode === 'repeat' || mode === 'distinct');
+        assert.deepEqual(wallet.trialCopper, { granted: 1, available: 1 - held, held, used: 0 });
+        const jobs = wallet.jobs.filter(job => job.funding === 'trial');
+        assert.equal(jobs.length, held);
+        trialAvailable += wallet.trialCopper.available;
+        for (const job of jobs) {
+            assert.ok(!trialJobs.has(job.id), 'A trial job must belong to just one wallet.');
+            trialJobs.add(job.id);
+        }
+        assert.deepEqual(wallet.jobs.filter(job => job.funding === 'regular').map(job => job.id).sort(), [...visitor.expectedJobs].sort());
+        assert.equal(wallet.available, 2 - visitor.expectedJobs.size);
+        assert.equal(wallet.held, visitor.expectedJobs.size);
+    }));
+    assert.equal(trialJobs.size, 160);
+    assert.equal(trialAvailable, 240);
+    return {
+        cohorts: Object.fromEntries(modes.map(mode => [mode, scenarios.filter(s => s.mode === mode).length])),
+        granted: scenarios.length, available: trialAvailable, held: trialJobs.size, used: 0,
+    };
+}
+
 try {
     await prepare();
     measuring = true;
@@ -209,10 +273,11 @@ try {
     assert.equal(stats.mixedRequests, 750);
     assert.deepEqual(statuses, { 200: 650, 400: 50, 409: 50 });
     const accounting = await reconcile();
+    const trial = await exerciseTrialCopper();
     assert.equal(stats.interceptedEmails, 400);
     assert.equal(stats.unexpectedOutbound, 0);
     const cohorts = Object.fromEntries(actions.map(action => [action, visitors.filter(v => v.action === action).length]));
-    console.log(JSON.stringify({ result: 'passed', verifiedWallets: visitors.length, cohorts, statuses, ...stats, ...accounting, realEmailsSent: 0 }));
+    console.log(JSON.stringify({ result: 'passed', verifiedWallets: visitors.length, cohorts, trial, statuses, ...stats, ...accounting, totalResearchJobs: accounting.uniqueResearchJobs + trial.held, realEmailsSent: 0 }));
 } finally {
     hooks.deregister();
     mock.timers.reset();

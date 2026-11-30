@@ -84,9 +84,9 @@ async function exercise(browser, bundle, css, width) {
             } finally {release.resolve();await second.close();}
             await page.getByRole('tab',{name:'Explore'}).click();
         }else await page.getByRole('button',{name:'Check the lunar calendar'}).click();
-        const notice=page.getByText('Free demo used',{exact:true});
+        const notice=page.getByText('Free preview used',{exact:true});
         await expect(notice).toBeInViewport();
-        await expect(page.getByRole('link',{name:'Sign up with email for two copper tokens'})).toHaveAttribute('href','/sign-in');
+        await expect(page.getByRole('link',{name:'Sign up for trial copper and two regular copper tokens'})).toHaveAttribute('href','/sign-in');
         await expect(page.getByText('Your forecast used no copper.',{exact:false})).toBeVisible();
         await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toHaveCount(0);
         await expect(page.getByRole('heading',{name:'The next four Moon phases'})).toBeVisible();
@@ -113,7 +113,7 @@ async function exercise(browser, bundle, css, width) {
         await expect(header).toBeInViewport();
         await expect(page.getByRole('button',{name:'Signed in',exact:true})).toBeInViewport();
         await expect(notice).toHaveCount(0);
-        await expect(page.getByText('Included forecast used.',{exact:false})).toBeVisible();
+        await expect(page.getByText('Quick preview used.',{exact:false})).toBeVisible();
         await expect(page.getByRole('button',{name:'Check the outlook'})).toHaveCount(0);
         for(const dark of [false,true]){
             const colors=await header.evaluate((button,night)=>{
@@ -132,9 +132,9 @@ async function exercise(browser, bundle, css, width) {
         await page.reload();
         await page.locator('#sky-target').selectOption('moon');
         await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toBeEnabled();
-        await expect(page.getByText('Your account includes one forecast',{exact:false})).toBeVisible();
+        await expect(page.getByText('Your account includes one quick preview',{exact:false})).toBeVisible();
         await page.getByRole('button',{name:'Check the lunar calendar'}).click();
-        await expect(page.getByText('Included forecast used.',{exact:false})).toBeVisible();
+        await expect(page.getByText('Quick preview used.',{exact:false})).toBeVisible();
         await expect(notice).toHaveCount(0);
         await expect(header).toBeVisible();
         await page.getByRole('button',{name:'Signed in',exact:true}).click();

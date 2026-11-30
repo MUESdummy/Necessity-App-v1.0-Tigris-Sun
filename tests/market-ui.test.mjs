@@ -120,8 +120,8 @@ test('market selectors include every trial-supported instrument before any ranki
         const choices=[...select.matchAll(/<option value="([^"]+)"/g)].map(match=>match[1]);
         assert.deepEqual(choices.sort(),symbols.sort());
         if(branch==='crypto'){
-            assert.match(select,/>Bitcoin \(BTC\)[^<]*met minimum/i);
-            assert.match(select,/>Bitcoin Cash \(BCH\)[^<]*below minimum/i);
+            assert.match(select,/>Bitcoin \(BTC\)[^<]*met turnover minimum/i);
+            assert.match(select,/>Bitcoin Cash \(BCH\)[^<]*below turnover minimum/i);
         }
     }
 });
@@ -144,20 +144,21 @@ test('the event methods describe the catalog and validation for the chosen field
 });
 test('registration and wallet terms explain the one-time grant and independent preview',()=>{
     const signup=render(SignIn,{});
-    assert.match(signup,/two copper tokens/i);
+    assert.match(signup,/two regular copper tokens and one free demo trial copper/i);
     assert.match(signup,/same email/i);
     assert.match(signup,/type="email"/);
     const terms=render(CopperTerms,{});
-    assert.match(terms,/two copper tokens/i);
+    assert.match(terms,/two regular copper tokens and one free demo trial copper/i);
     assert.doesNotMatch(terms,/free preview/i);
-    assert.match(terms,/if the research cannot issue a qualifying forecast/i);
+    assert.match(terms,/ends without a forecast, the reserved token becomes available again/i);
+    assert.match(terms,/trial is used even if the final score is below 70%/i);
 });
 test('wallet totals include released research even when the recent receipt list is empty',()=>{
     const html=render(WalletOverview,{wallet:{granted:2,available:1,held:0,consumed:1,returned:5,returnedBeforeIssue:4,jobs:[],forecasts:[]}});
     assert.match(html,/<dt>Available<\/dt><dd>1<\/dd>/);
     assert.match(html,/<dt>Reserved<\/dt><dd>0<\/dd>/);
     assert.match(html,/<dt>Used<\/dt><dd>1<\/dd>/);
-    assert.match(html,/one-time grant of 2 copper tokens/);
+    assert.match(html,/receives 2 regular copper tokens once/);
     assert.match(html,/<dt>Silver<\/dt><dd>24-day forecast<\/dd>/);
     assert.match(html,/<dt>Gold<\/dt><dd>48-day forecast<\/dd>/);
     assert.match(html,/when the beta ends and token purchases open/);
@@ -166,11 +167,23 @@ test('wallet totals include released research even when the recent receipt list 
     assert.match(html,/at least 10 minutes/i);
     assert.doesNotMatch(html,/free preview/i);
 });
+
+test('the research trial is displayed separately from regular copper in every wallet state',()=>{
+    for(const [key,label] of [['available','1 trial copper available'],['held','1 trial copper reserved'],['used','Trial copper used']]){
+        const trialCopper={granted:1,available:0,held:0,used:0,[key]:1};
+        const wallet={granted:2,available:2,held:0,consumed:0,returned:0,returnedBeforeIssue:0,trialCopper};
+        const html=render(WalletOverview,{wallet,onExplore(){}});
+        assert.match(html,/Free demo trial copper/);
+        assert.ok(html.includes(label),label);
+        assert.equal(html.includes('Choose a market for trial copper'),key==='available');
+        assert.match(html,/<dt>Available<\/dt><dd>2<\/dd>/);
+    }
+});
 function renderReview(overrides={}){
-    return render(QuoteReview,{quote,instrument:'SPY',wallet,busy:false,onConfirm(){},onReset(){},...overrides});
+    return render(QuoteReview,{quote,instrument:'SPY',wallet,busy:false,onConfirm(){},onReset(){},onCheck(){},onChooseMarket(){},...overrides});
 }
 function confirmButton(html){
-    return [...html.matchAll(/<button\b[^>]*>Confirm<\/button>/g)][0]?.[0];
+    return [...html.matchAll(/<button\b[^>]*>Confirm reservation<\/button>/g)][0]?.[0];
 }
 test('paid review opens on a single explicit decision with price window, timezone and settlement terms',()=>{
     const html=renderReview();
@@ -178,16 +191,27 @@ test('paid review opens on a single explicit decision with price window, timezon
     assert.match(html,/>Back<\/button>/);
     assert.doesNotMatch(confirmButton(html),/ disabled=""/);
     const text=html.replace(/<[^>]+>/g,'');
-    for(const information of ['12 trading sessions','Forecast starts at the reference close','Target close','UTC','1 copper','from 1 to 0','at least 10 minutes','cannot undo','70% or higher uses','Below 70%, it returns','close is unavailable','14 of 20 past closes'])assert.ok(text.includes(information),information);
+    for(const information of ['12 trading sessions','Forecast starts at the reference close','Target close','UTC','1 regular copper','from 1 to 0','at least 10 minutes','cannot undo','70% or higher uses','Below 70%, it returns','close is unavailable','14 of 20 past closes'])assert.ok(text.includes(information),information);
     assert.doesNotMatch(html,/type="radio"|type="checkbox"/);
     assert.match(renderReview({quote:{...quote,instrument:'ETH'}}),/12 calendar days/);
 });
 test('a pending, stale, incomplete or failing market check and an empty wallet cannot be confirmed',()=>{
     for(const patch of [{quote:null},{quote:{...quote,eligible:false}},{quote:{...quote,jointHits:undefined}},{quote:{...quote,jointHits:13}},{quote:{...quote,cases:0,jointHits:0}},{quote:{...quote,expiresAt:Date.now()-1000}},{wallet:{...wallet,available:0}}]){
-        assert.match(confirmButton(renderReview(patch)),/ disabled=""/);
+        assert.equal(confirmButton(renderReview(patch)),undefined);
     }
     assert.match(renderReview({quote:null}),/Checking this market/);
     assert.match(renderReview({wallet:{...wallet,available:0}}),/no copper available/);
+    const declined=renderReview({quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:13}});
+    assert.match(declined,/13 of 21 earlier closes/);
+    assert.match(declined,/Choose another market/);
+    assert.match(declined,/>Check BTC</);
+    assert.match(renderReview({quote:null,error:'The market check timed out.'}),/Retry market check/);
+});
+test('a trial can be reviewed independently of the regular wallet and explains the issued outcome',()=>{
+    const trial=renderReview({funding:'trial',quote:{...quote,funding:'trial'},wallet:{...wallet,available:0,trialCopper:{granted:1,available:1,held:0,used:0}}});
+    assert.ok(confirmButton(trial));
+    assert.match(trial,/Reserve 1 demo trial copper/);
+    assert.match(trial,/trial stays reserved until the close is verified.*used even if the score is below 70%/);
 });
 test('email remains opt-in when available',()=>{
     const html=renderReview({wallet:{...wallet,mailReady:true}});
@@ -275,6 +299,20 @@ test('the receipt distinguishes terminal unconfirmed email from queued or accept
         assert.ok(text.includes('Result email: '+expected));
         assert.ok(text.includes('Forecast-ready email: '+expected));
     }
+});
+
+test('trial receipts explain the outcome without implying a regular copper debit or refund',()=>{
+    const base={id:'trial',instrument:'SPY',forecast:{maturesAt:quote.maturesAt},maturesAt:quote.maturesAt,
+        settledAt:Date.now(),observed:100,usesScoreTerms:true,emailStatus:'wallet_only',funding:'trial'};
+    const open=render(ReceiptStatus,{item:{...base,status:'held'}});
+    assert.match(open,/Trial forecast ready · awaiting close/);
+    assert.match(open,/trial stays used even if the forecast scores below 70%/);
+    const missed=render(ReceiptStatus,{item:{...base,status:'consumed',realizedScore:{met:false,label:'69%'}}});
+    assert.match(missed,/final score fell below 70%/);
+    assert.match(missed,/Trial copper used/);
+    assert.doesNotMatch(missed,/One copper was returned|one regular copper was used/i);
+    const hit=render(ReceiptStatus,{item:{...base,status:'consumed',realizedScore:{met:true,label:'70%'}}});
+    assert.match(hit,/regular copper balance was unaffected/);
 });
 
 test('each collectible picker has a separate text label linked to its select',()=>{
