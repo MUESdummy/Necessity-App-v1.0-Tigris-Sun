@@ -127,7 +127,7 @@ test('an expired initial claimant cannot release a later acceptance with the sam
     t.mock.method(globalThis,'fetch',async()=>{
         if(++calls===1){
             paused.resolve();await resume.promise;
-            return new Response(null,{status:429});
+            return new Response(null,{status:429,headers:{'Retry-After':'1800'}});
         }
         f.time(start+70_000);
         return Response.json({id:crypto.randomUUID()});
@@ -141,6 +141,67 @@ test('an expired initial claimant cannot release a later acceptance with the sam
     await first;
     assert.equal(sql('SELECT until FROM request_limits WHERE key=?','forecast-email:'+id).first()?.until,start+70_000+DAY);
     assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',event).first().n,1);
+    const receipt=sql('SELECT sent_at,available_at,lease_until FROM demo_mail WHERE id=?',event).first();
+    assert.deepEqual({...receipt},{sent_at:start+70_000,available_at:start,lease_until:0});
+});
+
+test('a late provider throttle defers a new claimant before it sends and preserves its lease',async t=>{
+    const id='late-throttle',f=fixture(t,id),event=f.add('BTC');
+    const handedOff=Promise.withResolvers(),reply=Promise.withResolvers();
+    const reclaimed=Promise.withResolvers(),proceed=Promise.withResolvers();
+    const retryAt=start+60_000+1_800_000,keys=[];
+    t.mock.method(globalThis,'fetch',async(_url,options)=>{
+        keys.push(options.headers['Idempotency-Key']);
+        if(keys.length===1){
+            handedOff.resolve();await reply.promise;
+            return new Response(null,{status:429,headers:{'Retry-After':'1800'}});
+        }
+        return Response.json({id:crypto.randomUUID()});
+    });
+    const first=f.run(undefined,async user=>{f.time(start+59_000);return user+'@example.invalid';});
+    await handedOff.promise;
+    f.time(start+60_000);
+    const next=f.run(undefined,async user=>{reclaimed.resolve();await proceed.promise;return user+'@example.invalid';});
+    await reclaimed.promise;
+    try{
+        reply.resolve();
+        assert.equal((await first).retry,1);
+        const row=sql('SELECT available_at,lease_until FROM demo_mail WHERE id=?',event).first();
+        assert.deepEqual({...row},{available_at:retryAt,lease_until:start+120_000});
+    }finally{proceed.resolve();}
+    assert.equal((await next).accepted,0);
+    f.time(retryAt-1);
+    assert.equal(await f.wake(0),null);
+    assert.equal((await f.run()).accepted,0);
+    assert.deepEqual(keys,['demo-notice-'+event]);
+    f.time(retryAt);
+    assert.equal((await f.run()).accepted,1);
+    assert.deepEqual(keys,['demo-notice-'+event,'demo-notice-'+event]);
+});
+
+test('a newer ambiguous provider response preserves an earlier long Retry-After',async t=>{
+    const id='inflight-throttle',f=fixture(t,id),event=f.add('BTC');
+    const handedOff=[Promise.withResolvers(),Promise.withResolvers()],reply=[Promise.withResolvers(),Promise.withResolvers()];
+    let calls=0;
+    t.mock.method(globalThis,'fetch',async()=>{
+        const i=calls++;
+        handedOff[i].resolve();await reply[i].promise;
+        if(i===0)return new Response(null,{status:429,headers:{'Retry-After':'1800'}});
+        throw Error('Unconfirmed handoff');
+    });
+    const first=f.run(undefined,async user=>{f.time(start+59_000);return user+'@example.invalid';});
+    await handedOff[0].promise;
+    f.time(start+60_000);
+    const next=f.run();
+    await handedOff[1].promise;
+    reply[0].resolve();
+    try{assert.equal((await first).retry,1);}
+    finally{reply[1].resolve();}
+    assert.equal((await next).retry,1);
+    const row=sql('SELECT available_at,sent_at FROM demo_mail WHERE id=?',event).first();
+    assert.deepEqual({...row},{available_at:start+1_860_000,sent_at:null});
+    assert.equal(sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',event).first().n,1);
+    assert.equal(calls,2);
 });
 
 test('explicit provider rate limit honors Retry-After and successful dispatch holds all other notices for 24 hours',async t=>{
