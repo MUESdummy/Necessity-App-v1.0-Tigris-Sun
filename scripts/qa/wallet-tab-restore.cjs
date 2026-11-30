@@ -99,12 +99,15 @@ async function exercise(browser, bundle, css, scenario) {
                     await releaseLateQuote.promise;
                     return scenario==='lateError'?reply({error:'Abandoned market check failed.'},503):reply({...quote,instrument:'BTC',id:'abandoned'});
                 }
+                assert.equal(input.funding,'regular');
                 await releaseQuote.promise;
                 quotes++;
                 if(quotes===1&&(scenario==='expiredNegative'||scenario==='expiredOpen')){
                     const negative=scenario==='expiredNegative';
                     return reply({...quote,jointHits:negative?10:15,eligible:!negative,expiresAt:Date.now()+1500});
                 }
+                if(scenario==='alternative'&&quotes===1)return reply({...quote,eligible:false,cases:21,jointHits:13});
+                if(scenario==='alternative'&&input.instrument==='BTC')return reply({...quote,instrument:'BTC',id:'b8f3670b-b598-4728-808b-ebce4347bcaa'});
                 return reply(quote);
             }
             if (input.action === 'advance' || input.action === 'settle') return reply(wallet);
@@ -141,8 +144,8 @@ async function exercise(browser, bundle, css, scenario) {
             await expect(value).toHaveText(String(count));
         }
     }
-    const paidAction = page.getByRole('button', {name:'Use 1 copper',exact:true});
-    const confirmAction = dialog.getByRole('button',{name:'Confirm',exact:true});
+    const paidAction = page.getByRole('button', {name:'Check copper eligibility',exact:true});
+    const confirmAction = dialog.getByRole('button',{name:'Confirm reservation',exact:true});
     const inViewport = locator => locator.evaluate(el=>{
         const box=el.getBoundingClientRect();
         return box.width>0&&box.height>0&&box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight;
@@ -157,17 +160,18 @@ async function exercise(browser, bundle, css, scenario) {
         assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)), 'Keyboard stays in modal');
     }
     try {
+        if(scenario==='timeout')await page.clock.install();
         await page.goto('http://test.invalid/');
         await expect(header(initial.available)).toBeVisible();
         await page.locator('#market-selector').selectOption('BCH');
-        await expect(paidAction).toBeDisabled();
-        await expect(page.getByRole('button',{name:'Recheck eligibility for free'})).toBeVisible();
+        await expect(paidAction).toBeEnabled();
+        await expect(page.locator('#copper-action-hint')).toContainText('last check did not qualify');
         if(cancelWhileLoading){
             await page.locator('#market-selector').selectOption('BTC');
             const request=page.waitForRequest(req=>req.method()==='POST'&&req.postDataJSON()?.instrument==='BTC');
             await paidAction.click();
             await request;
-            await expect(confirmAction).toBeDisabled();
+            await expect(confirmAction).toHaveCount(0);
             await dialog.getByRole('button',{name:'Back',exact:true}).click();
             await expect(page.locator('#market-selector')).toBeEnabled();
         }
@@ -176,23 +180,43 @@ async function exercise(browser, bundle, css, scenario) {
         assert.ok(await inViewport(paidAction),'Paid action must be visible at the top of Explore: '+JSON.stringify({bounds:await paidAction.boundingBox(),viewport:page.viewportSize()}));
         await paidAction.click();
         await expect(dialog).toContainText('Checking this market');
-        await expect(confirmAction).toBeDisabled();
+        await expect(confirmAction).toHaveCount(0);
         await checkModal();
+        if(scenario==='timeout'){
+            await page.clock.fastForward(55_100);
+            await expect(dialog.getByRole('alert')).toContainText('timed out');
+            await expect(confirmAction).toHaveCount(0);
+            assert.equal(attempts.length,0);
+            await dialog.getByRole('button',{name:'Retry market check'}).click();
+        }
         releaseQuote.resolve();
+        if(scenario==='alternative'){
+            await expect(dialog.getByRole('status')).toContainText('13 of 21 earlier closes');
+            await expect(confirmAction).toHaveCount(0);
+            await dialog.getByRole('button',{name:'Check BTC',exact:true}).click();
+            await expect(dialog).toHaveAccessibleName('Reserve 1 regular copper for Bitcoin?');
+            await expect(confirmAction).toBeEnabled();
+            assert.equal(attempts.length,0,'Checking a measured alternative must never reserve a token');
+            await dialog.getByRole('button',{name:'Back',exact:true}).click();
+            await expect(page.locator('#market-selector')).toHaveValue('BTC');
+            await page.locator('#market-selector').selectOption('ETH');
+            await paidAction.click();
+        }
         if(scenario==='expiredNegative'){
             await expect(dialog).toContainText('below the 70% historical minimum');
-            await dialog.getByRole('button',{name:'Back',exact:true}).click();
-            await expect(paidAction).toBeDisabled();
-            await expect(paidAction).toBeEnabled();
+            await expect(confirmAction).toHaveCount(0);
+            await expect(dialog.getByRole('button',{name:'Check BTC',exact:true})).toBeVisible();
+            await dialog.getByRole('button',{name:'Choose another market',exact:true}).click();
+            await expect(page.locator('#market-selector')).toBeFocused();
+            await page.locator('#market-selector').selectOption('ETH');
             await paidAction.click();
         }
         if(scenario==='expiredOpen'){
             await expect(confirmAction).toBeEnabled();
             await expect(dialog).toContainText('This check expired');
-            await expect(confirmAction).toBeDisabled();
+            await expect(confirmAction).toHaveCount(0);
             await expect(dialog).not.toContainText('Target close');
-            await dialog.getByRole('button',{name:'Back',exact:true}).click();
-            await paidAction.click();
+            await dialog.getByRole('button',{name:'Retry market check',exact:true}).click();
         }
         await expect(confirmAction).toBeEnabled();
         if(cancelWhileLoading){
@@ -200,7 +224,7 @@ async function exercise(browser, bundle, css, scenario) {
             releaseLateQuote.resolve();
             await (await late).finished();
             await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-            await expect(dialog).toHaveAccessibleName('Reserve 1 copper for Ethereum?');
+            await expect(dialog).toHaveAccessibleName('Reserve 1 regular copper for Ethereum?');
             await expect(dialog.getByRole('alert')).toHaveCount(0);
         }
         await expect(dialog).toContainText('from '+initial.available+' to '+confirmed.available);
@@ -217,7 +241,7 @@ async function exercise(browser, bundle, css, scenario) {
         if(scenario==='emailOutage'){
             await dialog.getByRole('radio',{name:'Apply my wallet email preferences'}).check();
         }
-        await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+        await dialog.getByRole('button', { name: 'Confirm reservation', exact: true }).click();
         if (restoringSession) {
             await expect.poll(() => attempts.length).toBe(1);
             restoring = true;
@@ -247,7 +271,7 @@ async function exercise(browser, bundle, css, scenario) {
             await expect.poll(() => recoveryReads).toBe(1);
             await expect(notice).toHaveCount(0);
             await expect(dialog).toContainText('from '+initial.available+' to '+confirmed.available);
-            await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+            await dialog.getByRole('button', { name: 'Confirm reservation', exact: true }).click();
         }
         if (scenario === 'signedOut') {
             await expect(page.getByRole('link', { name: 'Sign up or sign in with email' }).first()).toBeVisible();
@@ -287,7 +311,7 @@ async function exercise(browser, bundle, css, scenario) {
             }
         }
         assert.ok(committed);
-        const confirm = { action: 'confirm', id: quote.id, accepted: true, delivery: 'wallet', policyVersion: quote.policyVersion };
+        const confirm = { action: 'confirm', funding:'regular', id: quote.id, accepted: true, delivery: 'wallet', policyVersion: quote.policyVersion };
         const expectedAttempts = scenario==='emailOutage'
             ? [{...confirm,delivery:'email'},confirm]
             : scenario==='retry' ? [confirm, confirm] : [confirm];
@@ -340,11 +364,11 @@ async function exercisePriceResult(browser,bundle,css,width){
     try{
         await page.goto('http://test.invalid/');
         await page.locator('#market-selector').selectOption('ETH');
-        await page.getByRole('button',{name:'Use my included forecast'}).click();
+        await page.getByRole('button',{name:'Run my quick preview'}).click();
         const metadata=page.getByRole('region',{name:'Market and forecast details'});
         await expect(metadata).toContainText('ETH/USD · Kraken · 12 calendar days');
         await expect(metadata).toContainText('Reference close');
-        await expect(metadata).toContainText('2 available · 0 reserved · 0 used');
+        await expect(metadata).toContainText('2 regular available · 0 reserved · 0 used');
         await expect(metadata).toContainText('check this market’s eligibility for free');
         await expect(page.getByText('Your copper wallet',{exact:true})).toHaveCount(1);
         assert.ok(await metadata.evaluate(el=>el.previousElementSibling?.classList.contains('plain-reading')));
@@ -361,7 +385,7 @@ async function exercisePriceResult(browser,bundle,css,width){
             const [l1,l2]=[light(colors[0]),light(colors[2])].sort((a,b)=>b-a);
             assert.ok((l1+.05)/(l2+.05)>=4.5,'Metadata and balance must have readable text contrast');
         }
-        const paid=page.getByRole('button',{name:'Use 1 copper',exact:true});
+        const paid=page.getByRole('button',{name:'Check copper eligibility',exact:true});
         await page.evaluate(()=>window.scrollTo(0,0));
         const box=await paid.boundingBox();
         assert.ok(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height,'Fresh result retains a visible reservation action');
@@ -372,7 +396,7 @@ async function exercisePriceResult(browser,bundle,css,width){
         await page.locator('#market-selector').selectOption('BTC');
         await page.getByRole('tab',{name:'Previous predictions'}).click();
         await expect(metadata).toContainText('ETH/USD · Kraken · 12 calendar days');
-        await expect(metadata).toContainText('2 available · 0 reserved · 0 used');
+        await expect(metadata).toContainText('2 regular available · 0 reserved · 0 used');
         await expect(metadata).not.toContainText('eligibility');
         await expect(paid).toHaveCount(0);
         assert.deepEqual(quotes,['ETH']);
@@ -400,7 +424,7 @@ async function main() {
             await exercisePriceResult(browser,js,css,width);
             console.log('Passed signed-in price metadata at '+width+'px');
         }
-        for (const scenario of ['emailOutage', 'accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
+        for (const scenario of ['emailOutage', 'timeout','alternative','accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
             await exercise(browser, js, css, scenario);
             console.log('Passed copper reservation scenario '+scenario);
         }

@@ -1,17 +1,18 @@
 import {abstainCopperAudit,auditCopperSources,auditCopperReading,type CopperAudit,type CopperAuditLock,type CopperAuditStage} from '../core/copper-audit';
 import { sha256 } from '../core/analysis';
 import { DEMO_FLOOR, researchEvidenceGate, evidenceGate } from '../core/demo-policy';
+import { copperFunding, type CopperFunding } from '../core/copper-funding';
 import { MIN_COPPER_RESEARCH_MS, recordCopperCheck, runCopperCheck, type CopperPanel, type CopperReading } from '../core/copper-research';
 import type { EntForecast } from '../core/ent-forecast';
 import { outcomeVenue } from '../core/forecast-outcome';
 import type { Market } from '../core/forecast-markets';
 import { db } from './db';
 import { releaseMailSQL } from './job-notices';
-import { reminderSQL, researchReadyMailSQL } from './demo-sql';
+import { reminderSQL, researchReadyMailSQL, trialForecast } from './demo-sql';
 import { gatherCopperPanel } from './ent-trial';
 
 type Job = {id:string;user_id:string;instrument:Market;delivery:'email'|'wallet';reference_at:number;matures_at:number;started_at:number;released_at:number|null;
-    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number;anchor_price?:number|null;anchor_url?:string|null;anchor_provider?:string|null;audit_receipt?:string|null};
+    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number;funding?:CopperFunding;anchor_price?:number|null;anchor_url?:string|null;anchor_provider?:string|null;audit_receipt?:string|null};
 type Checkpoint={lock:CopperAuditLock;groups:CopperReading['groups'];sources?:CopperAuditStage};
 const HOUR=3_600_000;
 const eligible="state='researching' AND next_at<=? AND lease_until<=?";
@@ -19,6 +20,7 @@ const owned="id=? AND state='researching' AND lease_id=?";
 export function walletJobsStatement(userId:string,offset=0) {
     return db().prepare(`SELECT j.id,j.instrument,j.delivery,j.reference_at,j.matures_at,j.started_at,
         j.released_at,j.state,j.reason,j.checks,j.active_ms,
+        CASE WHEN ${trialForecast} OR json_extract(j.progress,'$.funding')='trial' THEN 'trial' ELSE 'regular' END AS funding,
         json_extract(f.payload,'$.referencePrice') AS anchor_price,
         json_extract(f.payload,'$.historyUrl') AS anchor_url,
         json_extract(f.payload,'$.historyProvider') AS anchor_provider,
@@ -29,14 +31,17 @@ export function walletJobsStatement(userId:string,offset=0) {
         ORDER BY (j.state='researching') DESC,j.started_at DESC,j.id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
 }
 export function walletJobs(rows:unknown[]) {
-    return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
+    return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,funding:j.funding??'regular',maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
         referenceAt:j.reference_at,referencePrice:j.anchor_price??null,venue:outcomeVenue({instrument:j.instrument,historyUrl:j.anchor_url??'',historyProvider:j.anchor_provider??undefined}),reason:j.reason,audit:j.audit_receipt?JSON.parse(j.audit_receipt) as CopperAudit:null,completedChecks:j.checks,activeResearchMs:j.active_ms,minimumResearchMs:MIN_COPPER_RESEARCH_MS}));
 }
 
 async function release(job:Job, lease:string,reason:string,state:'released'|'ineligible',activeMs:number,audit:CopperAudit) {
     const d=db();
     const [updated]=await d.batch([
-        d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,progress=?,lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,JSON.stringify(audit),job.id,lease),
+        // Keep funding with the release audit when the provisional forecast is removed.
+        d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,
+            progress=json_set(?,'$.funding',CASE WHEN EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND ${trialForecast}) THEN 'trial' ELSE 'regular' END),
+            lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,JSON.stringify(audit),job.id,lease),
         d.prepare(releaseMailSQL).bind(job.id),
         d.prepare("DELETE FROM demo_forecasts WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state IN ('released','ineligible'))").bind(job.id,job.user_id),
     ]);
@@ -128,7 +133,9 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
                 !evidenceGate({count:full.cases,rangeHits:full.lowHits,toleranceHits:full.lowToleranceHits}).eligible)
                 return fail('Repeated ENT checks on the full evidence did not consistently meet the 70% research minimum. Your copper was returned.','ineligible',activeMs);
             const {evidenceHash:sourceEvidenceHash,...base}=panel.receipt;
-            const reading:CopperReading={method:'family-neutralization-and-null-replay-v1',startedAt:job.started_at,evidenceAt:base.issuedAt,sourceEvidenceHash,jointHits:researchEvidenceGate(panel.receipt.backtest).jointHits,completedAt,
+            const reservation=await d.prepare("SELECT policy FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'").bind(job.id,job.user_id).first<{policy:string}>();
+            if(!reservation)return fail('The original reservation could not be verified before issuance.');
+            const reading:CopperReading={method:'family-neutralization-and-null-replay-v1',funding:copperFunding(reservation.policy),startedAt:job.started_at,evidenceAt:base.issuedAt,sourceEvidenceHash,jointHits:researchEvidenceGate(panel.receipt.backtest).jointHits,completedAt,
                 activeResearchMs:activeMs,completedChecks:checks,groups,...(audit?{audit}:{})};
             const receipt={...base,id:job.id,issuedAt:completedAt,copperResearch:reading};
             const payload=JSON.stringify({...receipt,evidenceHash:await sha256(receipt)});

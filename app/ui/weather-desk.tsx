@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
@@ -88,6 +89,7 @@ export function WeatherDesk() {
             <p>Use up to five decimal places. Coordinate searches use UTC days.</p>
         </fieldset>}
         {place&&<ForecastCutoff kind="weather" timeZone={result&&'kind' in result?'UTC':place.timezone} through={result?.days.at(-1)?.date}/>}
+        {place&&<LiveEvidence kind="weather" target={target} lat={lat} lon={lon}/>}
         <p className="muted-note">If only one forecast is available, you’ll see its temperatures and rainfall. A local warm-spell assessment needs both models and local history.</p>
         {available&&<Button className="calculate-button" onClick={run} disabled={busy||!weatherLocation(target,lat,lon)}>{busy?'Checking both models and the climate record…':'Check the next seven days'}</Button>}
         <ForecastErrorMessage error={error}/>

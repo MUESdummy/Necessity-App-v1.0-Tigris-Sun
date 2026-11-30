@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {solarPeriodEnd} from '@/lib/core/forecast-period';
 import {ForecastCutoff,LunarCutoff} from './forecast-cutoff';
@@ -70,6 +71,7 @@ export function SkyDesk() {
             <option value="moon">When are the next four Moon phases?</option>
         </select>
         {target==='moon'?<LunarCutoff lastPhaseAt={result?.kind==='moon'?result.phases.at(-1)?.at:undefined}/>:target==='sunspots'&&<ForecastCutoff kind="sunspots" through={result?.kind==='sunspots'?solarPeriodEnd(result.target):undefined}/>}
+        <LiveEvidence kind="sky" target={target}/>
         {target&&<p>{target==='moon'?'This shows four dates from NASA’s orbital calendar. The same phase happens everywhere at the same instant.':'Compare decades of sunspot measurements with solar radio observations to estimate next month’s activity.'}</p>}
         {available&&<Button className="calculate-button" disabled={!target||busy} onClick={run}>{busy?'Checking observatory records…':target==='moon'?'Check the lunar calendar':'Check the outlook'}</Button>}
         <ForecastErrorMessage error={error}/>

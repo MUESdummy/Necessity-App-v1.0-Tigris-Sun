@@ -1,7 +1,8 @@
 import type {MailAction} from './mail-template.ts';
 import { isListedMarket, isMarket, listingCurrency } from '../core/forecast-markets.ts';
 import { DAY } from '../core/trial.ts';
-import { realizedPriceScore, usesResearchTerms, usesScoreTerms } from '../core/demo-policy.ts';
+import { realizedPriceScore } from '../core/demo-policy.ts';
+import { COPPER_TRIAL_POLICY, copperFunding, usesResearchTerms, usesScoreTerms } from '../core/copper-funding.ts';
 import { olderNoticesAllowed, readyAllowed, resultAllowed } from './notice-policies.ts';
 import { enqueueProgress } from './progress-schedule.ts';
 import { enqueueWeeklySQL } from './job-notices.ts';
@@ -25,11 +26,15 @@ const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.po
     LEFT JOIN copper_mail_preferences p ON p.user_id=f.user_id
     WHERE m.sent_at IS NULL AND f.matures_at>?1 AND f.status='held' AND j.state='ready' AND j.delivery='email' AND ${readyAllowed}
     UNION ALL
-    SELECT m.id,m.kind,m.attempts,j.user_id,j.instrument,CASE WHEN m.kind='daily' THEN j.state ELSE m.job_state END,'',NULL,j.matures_at,NULL,m.report_at,CASE WHEN m.kind='daily' THEN j.checks ELSE m.checks END,m.active_ms,m.available_at,m.lease_until
+    SELECT m.id,m.kind,m.attempts,j.user_id,j.instrument,CASE WHEN m.kind='daily' THEN j.state ELSE m.job_state END,
+        COALESCE(f.policy,CASE WHEN json_valid(j.progress) THEN
+            CASE WHEN json_extract(j.progress,'$.funding')='trial' THEN '${COPPER_TRIAL_POLICY}' END END,''),
+        NULL,j.matures_at,NULL,m.report_at,CASE WHEN m.kind='daily' THEN j.checks ELSE m.checks END,m.active_ms,m.available_at,m.lease_until
     FROM copper_job_mail m JOIN demo_research_jobs j ON j.id=m.job_id JOIN copper_mail_preferences p ON p.user_id=j.user_id
+    LEFT JOIN demo_forecasts f ON f.id=j.id AND f.user_id=j.user_id
     WHERE m.sent_at IS NULL AND j.delivery='email' AND ((m.kind='release' AND p.refund=1 AND j.state IN ('released','ineligible'))
     OR ((m.kind='weekly' AND p.weekly=1 AND j.matures_at>?1 OR m.kind='daily' AND p.daily=1) AND j.state IN ('ready','researching') AND m.expires_at>?1
-    AND EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=j.id AND f.user_id=j.user_id AND f.status='held')))`;
+    AND f.status='held'))`;
 
 const fmtUTC=(stamp:number)=>new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC';
 // Resend deduplicates repeated requests for 24 hours. Allow time for clock differences and network transit.
@@ -57,6 +62,7 @@ export async function nextQueuedNoticeWake(d:D1Database,now:number,until:number)
     return row?.wake_at??null;
 }
 function compose(r:Notice) {
+    const trial=copperFunding(r.policy)==='trial';
     const currency=isMarket(r.instrument)?listingCurrency(r.instrument):'USD';
     const cutoff=fmtUTC(r.matures_at);
     const target=isListedMarket(r.instrument)
@@ -65,8 +71,9 @@ function compose(r:Notice) {
     let headline:string,message:string;
     switch(r.kind){
         case 'ready':
-            headline='copper forecast is ready';
+            headline=trial?'trial copper forecast is ready':'copper forecast is ready';
             message='Your research is complete. Sign in with the same email to see the forecast, its price range and the evidence.\n\n'+target;
+            if(trial)message+=' Your trial copper stays reserved until the verified outcome and is then used, even if the forecast misses.';
             break;
         case 'reminder':
             headline='forecast reminder';
@@ -74,7 +81,7 @@ function compose(r:Notice) {
             break;
         case 'daily':
         case 'weekly': {
-            headline=r.kind+' copper update';
+            headline=r.kind+(trial?' trial copper update':' copper update');
             const stage=r.status==='ready'
                 ? 'Your forecast is ready. Your copper is reserved until we verify the closing price.'
                 : r.checks>0
@@ -86,18 +93,22 @@ function compose(r:Notice) {
                     `The research deadline passed at ${cutoff}. Your wallet is awaiting a check of this reservation.`;
             }
             message=`Update for ${fmtUTC(r.report_at).slice(0,10)}. ${stage} ${timing}`;
+            if(trial)message+=' This forecast uses your one-time trial copper.';
             break;
         }
         case 'release':
-            headline='copper returned';
-            message='The research ended before a forecast could be issued. One copper was returned to your account. Your wallet shows the reason and your available balance.';
+            headline=trial?'trial copper available again':'copper returned';
+            message=trial?'The research ended before a forecast could be issued. Your trial copper is available to try again. Your wallet shows the reason.':
+                'The research ended before a forecast could be issued. One copper was returned to your account. Your wallet shows the reason and your available balance.';
             break;
         case 'result':
             headline=r.status==='refunded'?'verified result · copper returned':'verified forecast result';
             message=target+` The original exchange reported ${currency} ${r.observed}.`;
             if(usesScoreTerms(r.policy)){
                 const score=realizedPriceScore(Number(r.estimate),Number(r.observed));
-                message+=` Your forecast scored ${score.label}. ${r.status==='refunded'?'The score fell below 70%. One copper was returned to your account.':'The score met the 70% threshold. One copper was used.'}`;
+                message+=` Your forecast scored ${score.label}. `;
+                if(trial)message+=(score.met?'The score met the 70% threshold.':'The score fell below 70%.')+' This was your one-time trial copper. It is used after either outcome.';
+                else message+=r.status==='refunded'?'The score fell below 70%. One copper was returned to your account.':'The score met the 70% threshold. One copper was used.';
             }else if(usesResearchTerms(r.policy)){
                 message+=r.status==='refunded'?' The close missed the forecast range or the ±12% limit around the estimate. One copper was returned to your account. Your receipt shows which limit was missed.':
                     ' The close was inside the forecast range and within ±12% of the estimate. One copper was used.';

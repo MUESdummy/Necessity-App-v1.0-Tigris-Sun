@@ -5,9 +5,11 @@ import {performance} from 'node:perf_hooks';
 import {publicReplay} from './isolated-runtime.mjs';
 
 const [, , folder, symbol, ...flags] = process.argv;
-if (!folder || !symbol || flags.some(flag => flag !== '--capture')) {
-    throw Error('Usage: node --use-env-proxy scripts/qa/check-copper-clock.mjs RECORDINGS_DIRECTORY SYMBOL [--capture]');
+if (!folder || !symbol || flags.some(flag => !['--capture','--trial'].includes(flag))) {
+    throw Error('Usage: node --use-env-proxy scripts/qa/check-copper-clock.mjs RECORDINGS_DIRECTORY SYMBOL [--capture] [--trial]');
 }
+const trial = flags.includes('--trial');
+const funding = trial ? 'trial' : 'regular';
 const replay = publicReplay(folder);
 if (!flags.includes('--capture')) replay.seal();
 
@@ -17,16 +19,22 @@ const {MIN_COPPER_RESEARCH_MS} = await import('../../lib/core/copper-research.ts
 const {sha256} = await import('../../lib/core/analysis.ts');
 const visitor = {userId:'isolated-clock-check', email:'clock-check@example.invalid'};
 await enroll(visitor);
-const selected = await quote(visitor, symbol);
+const selected = await quote(visitor, symbol, funding);
 replay.seal();
-console.log(JSON.stringify({symbol, jointHits:selected.jointHits, cases:selected.cases, eligible:selected.eligible}));
+console.log(JSON.stringify({symbol, funding, jointHits:selected.jointHits, cases:selected.cases, eligible:selected.eligible}));
+assert.equal(selected.funding, funding);
 assert.ok(selected.eligible, 'Select a market that meets the current evidence minimum to exercise paid research.');
 assert.ok(100 * selected.jointHits >= 70 * selected.cases);
 assert.equal((await wallet(visitor)).available, 2);
 const start = performance.now();
-await confirm(visitor, selected.id, 'wallet');
+await confirm(visitor, selected.id, 'wallet', funding);
 const reserved = await wallet(visitor);
-assert.deepEqual([reserved.available, reserved.held, reserved.forecasts.length, reserved.jobs[0].activeResearchMs], [1, 1, 0, 0]);
+function checkHeld(state) {
+    assert.deepEqual([state.available, state.held], trial ? [2,0] : [1,1]);
+    assert.deepEqual([state.trialCopper.available,state.trialCopper.held,state.trialCopper.used], trial ? [0,1,0] : [1,0,0]);
+}
+checkHeld(reserved);
+assert.deepEqual([reserved.forecasts.length, reserved.jobs[0].activeResearchMs, reserved.jobs[0].funding], [0, 0, funding]);
 
 let terminal = false;
 let lastMinute = -1;
@@ -47,7 +55,8 @@ while (performance.now() - start < 15 * 60_000) {
         assert.equal(receipt.referenceAt, selected.referenceAt);
         assert.equal(receipt.maturesAt, selected.maturesAt);
         assert.equal(receipt.id, selected.id);
-        assert.deepEqual([state.available, state.held, state.jobs.length, state.forecasts.length], [1, 1, 0, 1]);
+        checkHeld(state);
+        assert.deepEqual([state.jobs.length, state.forecasts.length, state.forecasts[0].funding], [0,1,funding]);
         const audit=receipt.copperResearch.audit;
         assert.equal(audit?.status,'pass');
         assert.equal(audit.lock.sourceHash,receipt.copperResearch.sourceEvidenceHash);
@@ -65,13 +74,15 @@ while (performance.now() - start < 15 * 60_000) {
         break;
     }
     if (step.released) {
-        assert.deepEqual([state.available, state.held, state.returnedBeforeIssue, state.forecasts.length], [2, 0, 1, 0]);
+        assert.deepEqual([state.available, state.held, state.returnedBeforeIssue, state.forecasts.length], [2,0,trial ? 0 : 1,0]);
+        assert.deepEqual([state.trialCopper.available,state.trialCopper.held,state.trialCopper.used], [1,0,0]);
         assert.equal(state.jobs[0].status, 'released');
         console.log(JSON.stringify({reason:state.jobs[0].reason,audit:state.jobs[0].audit}));
         terminal = true;
         break;
     }
-    assert.deepEqual([state.available, state.held, state.forecasts.length], [1, 1, 0]);
+    checkHeld(state);
+    assert.equal(state.forecasts.length, 0);
     assert.ok(step.runnable > 0 && step.advanced > 0, 'Expected unfinished research to make progress.');
 }
 assert.ok(terminal, 'Real-clock research did not reach issuance or release within the test budget.');

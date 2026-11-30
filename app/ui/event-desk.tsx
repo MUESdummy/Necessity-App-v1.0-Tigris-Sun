@@ -1,4 +1,5 @@
 'use client';
+import {LiveEvidence} from './live-evidence';
 import { usePreviewAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
@@ -57,6 +58,7 @@ function EventForm({domain}:{domain:EventDomain}) {
             {targets.map(key => <option key={key} value={key}>{eventTargets[key].title}</option>)}
         </select>
         <ForecastCutoff kind="events" through={result?.targetEnd}/>
+        <LiveEvidence kind="events" target={target}/>
         {target&&<p className="muted-note">In the last check, {snapshot.options[target].hits} of {snapshot.options[target].weeks} weekly counts fell in the predicted range. Checked {snapshot.checked}.</p>}
         {available&&<Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>}
         <div aria-live="polite" aria-busy={busy}>

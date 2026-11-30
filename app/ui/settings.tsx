@@ -50,12 +50,12 @@ export function Settings({ balance, mailReady, emailAddress, theme, setTheme }: 
             <div className="flex flex-wrap gap-2"><Button variant="outline" asChild><a href="/sign-in?view=settings">Switch account</a></Button>
             <Button variant="outline" disabled={busy} onClick={signOut}>Sign out</Button></div></>:<Button asChild variant="outline"><a href="/sign-in?view=settings">Sign up or sign in by email</a></Button>}{error&&!dialog&&<p role="alert">{error}</p>}</div>
         <div className="settings-group danger-zone"><h2>Delete account</h2>
-            <p>Deletion permanently removes your private predictions, account settings and remaining copper. You can export your records first.</p>
+            <p>Deletion permanently removes your private predictions, settings, regular copper and any trial copper. You can export your records first.</p>
             <p className="muted-note">A closed-account record prevents the same email from claiming the welcome copper again. Other accounts on this network keep their access.</p>
             {emailAddress?<AlertDialog open={dialog} onOpenChange={open=>{if(!busy){setDialog(open);setError('');if(open)setSent(false);}}}>
                 <AlertDialogTrigger asChild><Button variant="outline"><Trash2/>Delete Necessity account</Button></AlertDialogTrigger>
                 <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{sent?'Check your email':'Are you sure?'}</AlertDialogTitle>
-                    <AlertDialogDescription>{sent?<>We sent a deletion link to <strong>{emailAddress}</strong>. Open it within ten minutes and choose whether to permanently delete your account. To keep your account, ignore the email.</>:<>Request a deletion link for <strong>{emailAddress}</strong>? Confirming on the linked page permanently deletes your history and the {balance} available copper in this account.</>}</AlertDialogDescription></AlertDialogHeader>
+                    <AlertDialogDescription>{sent?<>We sent a deletion link to <strong>{emailAddress}</strong>. Open it within ten minutes and choose whether to permanently delete your account. To keep your account, ignore the email.</>:<>Request a deletion link for <strong>{emailAddress}</strong>? Confirming on the linked page permanently deletes your history, your {balance} available regular copper and any trial copper.</>}</AlertDialogDescription></AlertDialogHeader>
                     {error&&<p role="alert" className="error">{error}</p>}
                     <AlertDialogFooter><AlertDialogCancel disabled={busy}>{sent?'Done':'Cancel'}</AlertDialogCancel>
                         {!sent&&<Button disabled={busy} onClick={requestDeletion}>{busy?'Sending…':'Send deletion email'}</Button>}

@@ -4,7 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { readdirSync,readFileSync } from 'node:fs';
 import { processDueNotices } from '../lib/server/demo-notice-processor.ts';
 import { researchReadyMailSQL } from '../lib/server/demo-sql.ts';
-import { copperSettlementReason,PREVIOUS_COPPER_RESEARCH_POLICY as COPPER_RESEARCH_POLICY,researchEvidenceGate } from '../lib/core/demo-policy.ts';
+import { PREVIOUS_COPPER_RESEARCH_POLICY as COPPER_RESEARCH_POLICY, researchEvidenceGate } from '../lib/core/demo-policy.ts';
+import { copperSettlementReason } from '../lib/core/copper-funding.ts';
 
 test('research eligibility counts past outcomes meeting both settlement conditions together',()=>{
  const tight={estimate:100,lower:99,upper:101};
