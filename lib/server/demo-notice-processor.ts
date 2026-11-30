@@ -39,6 +39,8 @@ const events=`SELECT m.id,m.kind,m.attempts,f.user_id,f.instrument,f.status,f.po
 const fmtUTC=(stamp:number)=>new Date(stamp).toISOString().slice(0,16).replace('T',' ')+' UTC';
 // Resend deduplicates repeated requests for 24 hours. Allow time for clock differences and network transit.
 const retryHorizon=23*3600000;
+// An unacknowledged request may reach the provider at the end of its 10s timeout.
+const reservationTail=10000+DAY;
 const lastMail=`SELECT user_id,MAX(sent_at) sent_at FROM (
     SELECT f.user_id,m.sent_at FROM demo_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?1-${DAY}
     UNION ALL SELECT f.user_id,m.sent_at FROM demo_research_mail m JOIN demo_forecasts f ON f.id=m.forecast_id WHERE m.sent_at>?1-${DAY}
@@ -138,21 +140,25 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
         // Leave enough of the dispatcher's request lifetime to finish one provider request.
         if(clock()-now>=claimBudgetMs)break;
         const table=row.kind==='ready'?'demo_research_mail':row.kind==='result'||row.kind==='reminder'?'demo_mail':'copper_job_mail';
-        const claimAt=clock(),lease=claimAt+60_000;
-        const owned=await d.prepare(`UPDATE ${table} SET lease_until=?,attempts=attempts+1
-            WHERE id=? AND sent_at IS NULL AND available_at<=? AND lease_until<=? RETURNING attempts`)
-            .bind(lease,row.id,claimAt,claimAt).first<{attempts:number}>();
+        const claimAt=clock(),key='forecast-email:'+row.user_id;
+        // Preferences can recreate an unsent row with the same ID and a zero lease.
+        // A retry must have a distinct lease even when the two claims share a millisecond.
+        const owned=await d.prepare(`UPDATE ${table} SET lease_until=MAX(?,COALESCE(
+            (SELECT until-?+1 FROM request_limits WHERE key=?),0)),attempts=attempts+1
+            WHERE id=? AND sent_at IS NULL AND available_at<=? AND lease_until<=? RETURNING attempts,lease_until`)
+            .bind(claimAt+60_000,reservationTail,row.attempted_at===null?null:key,row.id,claimAt,claimAt)
+            .first<{attempts:number;lease_until:number}>();
         if(!owned)continue;
-        // An unacknowledged request may have reached the provider at the end of its 10s timeout.
-        const key='forecast-email:'+row.user_id,reservedUntil=lease+10000+DAY;
+        const lease=owned.lease_until,reservedUntil=lease+reservationTail;
         const live=()=>d.prepare(`SELECT e.*,CASE WHEN e.kind IN ('daily','weekly') THEN j.expires_at
             WHEN e.kind IN ('ready','reminder') THEN e.matures_at END AS expires_at FROM (${events}) e
             LEFT JOIN copper_job_mail j ON j.id=e.id AND e.kind IN ('daily','weekly')
             WHERE e.id=?2 AND e.user_id=?3 AND e.lease_until=?4 AND e.lease_until>?1 AND e.available_at<=?1`)
             .bind(clock(),row.id,row.user_id,lease).first<Notice & {expires_at:number|null}>();
         const releaseStatements=()=>{
-            // Withdrawal can delete the row. A replacement lease or a receipt belongs to a newer claimant.
-            const superseded=`EXISTS(SELECT 1 FROM ${table} WHERE id=? AND (sent_at IS NOT NULL OR lease_until<>?))`;
+            // Withdrawal can remove the row or leave a fresh unclaimed replacement.
+            const superseded=`EXISTS(SELECT 1 FROM ${table} WHERE id=? AND (sent_at IS NOT NULL
+                OR (lease_until<>? AND (lease_until<>0 OR attempts<>0))))`;
             return [
                 d.prepare(`DELETE FROM request_limits WHERE key=? AND until=? AND NOT ${superseded}
                     AND EXISTS(SELECT 1 FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=?)`)
@@ -182,7 +188,8 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
             const reserve=d.prepare(`INSERT INTO request_limits(key,until)
                 SELECT ?,? FROM notice_dispatch_attempts WHERE notice_id=? AND user_id=? AND attempted_at=? AND body_hash=?
                 AND ${ownsLease}
-                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=? OR ? IS NOT NULL
+                ON CONFLICT(key) DO UPDATE SET until=excluded.until WHERE request_limits.until<=?
+                OR (? IS NOT NULL AND request_limits.until<excluded.until)
                 RETURNING key`).bind(key,reservedUntil,row.id,row.user_id,attemptedAt,fingerprint,row.id,lease,reserveAt,reserveAt,row.attempted_at);
             if(row.attempted_at===null){
                 // A first attempt and its account slot must survive (or roll back) together.
@@ -205,9 +212,10 @@ export async function processDueNotices({db:d,now:clock,send,recipient}:Bindings
             await send(address,message.subject,message.text,'demo-notice-'+row.id,message.action);
             accepted++;
             const acceptedAt=clock();
-            await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=?`)
-                .bind(acceptedAt,row.id,lease).run();
-            await d.prepare('UPDATE request_limits SET until=? WHERE key=? AND until=?').bind(acceptedAt+DAY,key,reservedUntil).run();
+            const recorded=await d.prepare(`UPDATE ${table} SET sent_at=?,lease_until=0 WHERE id=? AND lease_until=? RETURNING id`)
+                .bind(acceptedAt,row.id,lease).first();
+            // If timing changed in flight, retain the reservation protecting the unrecorded receipt.
+            if(recorded)await d.prepare('UPDATE request_limits SET until=? WHERE key=? AND until=?').bind(acceptedAt+DAY,key,reservedUntil).run();
         }catch(cause){
             const err=cause as {definitelyRejected?:boolean;retryAfterMs?:number};
             // A later rejection cannot disprove acceptance of an earlier ambiguous attempt.

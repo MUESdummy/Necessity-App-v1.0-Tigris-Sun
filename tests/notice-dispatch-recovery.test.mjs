@@ -6,6 +6,8 @@ import {DAY} from '../lib/core/trial.ts';
 import {nextQueuedNoticeWake,processDueNotices} from '../lib/server/demo-notice-processor.ts';
 const {env:{DB}}=await import('cloudflare:workers');
 const {sendMail}=await import('../lib/server/mail.ts');
+const {setProgressTime}=await import('../lib/server/notice-preferences.ts');
+const {enqueueProgress}=await import('../lib/server/progress-schedule.ts');
 const sql=(query,...values)=>DB.prepare(query).bind(...values);
 const start=Date.UTC(2027,0,4,12);
 
@@ -27,6 +29,75 @@ function fixture(t,id){
         run:(budget,recipient=async userId=>userId+'@example.invalid')=>context.run({mail:true,headers:new Headers()},
             ()=>processDueNotices({db:DB,now:()=>now,recipient,send:sendMail},5,budget)),
         wake:span=>nextQueuedNoticeWake(DB,now,now+span)};
+}
+
+for(const replacement of ['unclaimed','in-flight','ambiguous then recreated','accepted','accepted after recreation']){
+    test('weekly timing change during a reservation with replacement '+replacement,async t=>{
+        const id='rescheduled-'+replacement.replaceAll(' ','-'),job=id+'-job',week=start+7*DAY;
+        fixture(t,id);
+        const event=job+':weekly:'+week,address=id+'@example.invalid',end=start+21*DAY;
+        sql("INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload) VALUES(?,?,'BTC',?,?,'demo-copper-2026-11-27','{}')",job,id,end,start).run();
+        sql("INSERT INTO demo_research_jobs(id,user_id,instrument,delivery,reference_at,matures_at,started_at,state) VALUES(?,?,'BTC','email',?,?,?,'ready')",job,id,start,end,start).run();
+        sql("INSERT INTO copper_mail_preferences(user_id,weekly,weekly_since) VALUES(?,1,?)",id,start).run();
+        const setTime=(time,zone,now)=>context.run({now},()=>setProgressTime(id,time,zone));
+        await setTime('12:00','UTC',start);
+        const marked=Promise.withResolvers(),resume=Promise.withResolvers();
+        const pausedDB={...DB,async batch(statements){
+            const results=await DB.batch(statements);
+            if(results[0]?.results?.[0]?.notice_id===event){marked.resolve();await resume.promise;}
+            return results;
+        }};
+        const senders=[];
+        let now=week;
+        const dispatch=(db,send)=>processDueNotices({db,now:()=>now,recipient:async()=>address,send},5);
+        const original=dispatch(pausedDB,async()=>{senders.push('original');});
+        await marked.promise;
+        await setTime('13:00','Europe/Paris',week);
+        await enqueueProgress(DB,week,5);
+        const queue=()=>sql('SELECT attempts,lease_until,sent_at FROM copper_job_mail WHERE id=?',event).first();
+        assert.deepEqual({...queue()},{attempts:0,lease_until:0,sent_at:null});
+        const entered=Promise.withResolvers(),finish=Promise.withResolvers();
+        let other;
+        if(replacement!=='unclaimed'){
+            other=dispatch(DB,async()=>{
+                senders.push('replacement');entered.resolve();
+                if(replacement==='in-flight'||replacement==='accepted after recreation')await finish.promise;
+                if(replacement==='ambiguous then recreated')throw Error('Unknown provider outcome');
+            });
+            await entered.promise;
+            if(replacement==='accepted after recreation'){
+                // The replacement's receipt arrives exactly when its confirmed cooldown
+                // would equal the original reservation. Its outbox row has already gone.
+                await setTime('12:00','Europe/London',week);
+                await enqueueProgress(DB,week,5);
+                now=week+70_000;
+                finish.resolve();
+            }
+            if(replacement!=='in-flight')await other;
+            if(replacement==='ambiguous then recreated'){
+                await setTime('12:00','Europe/London',week);
+                await enqueueProgress(DB,week,5);
+                assert.deepEqual({...queue()},{attempts:0,lease_until:0,sent_at:null});
+            }
+        }
+        resume.resolve();
+        try{assert.equal((await original).accepted,0);}
+        finally{finish.resolve();}
+        if(other)await other;
+        const slots=sql('SELECT count(*) n FROM request_limits WHERE key=?','forecast-email:'+id).first().n;
+        const markers=sql('SELECT count(*) n FROM notice_dispatch_attempts WHERE notice_id=?',event).first().n;
+        if(replacement==='unclaimed'){
+            assert.deepEqual(senders,[]);
+            assert.equal(slots,0);
+            assert.equal(markers,0);
+            assert.equal((await dispatch(DB,async()=>{senders.push('replacement');})).accepted,1);
+        }else{
+            assert.equal(slots,1);
+            assert.equal(markers,1);
+        }
+        assert.deepEqual(senders,['replacement']);
+        assert.equal(queue().sent_at,['ambiguous then recreated','accepted after recreation'].includes(replacement)?null:week);
+    });
 }
 
 for(const table of ['request_limits','notice_dispatch_attempts']){
