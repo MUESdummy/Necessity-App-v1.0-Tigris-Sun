@@ -22,6 +22,12 @@ Each of the 75 financial selections went through the copper quote route. Seven E
 
 The menu retains all 75 symbols. It reads the current checked publication, and a more recent direct quote supersedes an older suggestion for the same symbol. Wallet refresh gives immediate feedback, preserves the current balance during a request, and identifies a balance change, an unchanged response or a retryable failure. The evidence ticker distinguishes a changed observation, a fresh check with unchanged readings, and a cached check.
 
+## Full timed research
+
+All 11 qualifying markets issued a forecast in isolated wallets. Each completed at least ten minutes of recorded research and passed the source, structure, stress and validation audits. The jobs recorded 70,620 checks across 2800.HK, 2828.HK, AAPL, BTC, DOGE, EIMI.L, GLD, IOZ.AX, JPM, SPY and XLV.
+
+XLV used the full trial token. The other ten used regular copper. The tests checked each wallet after issuance or release, reconciled the issued receipt hashes and confirmed that a forecast could not settle before its target close. Actual December closing outcomes were still in the future.
+
 ## Twelve versus fifteen periods
 
 Using the same checksummed public source recordings, the experiment reproduced the production 12-period backtests before refitting the 15-period estimator. Thirty markets supported a paired comparison. Forty were below the liquidity cutoff and five more had insufficient history at 15 periods. The 90 paired forecasts shared nine distinct forecast-origin dates. Markets were weighted equally.
