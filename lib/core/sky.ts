@@ -91,4 +91,4 @@ export function forecastSunspots(series:SolarMonth[],now:Date) {
 }
 
 export type LunarPhase = {at:string; phase:string};
-export type SkyResult = ReturnType<typeof forecastSunspots> | {kind:'moon';phases:LunarPhase[]};
+export type SkyResult = (ReturnType<typeof forecastSunspots> & {sunspotSource?:'silso'|'noaa'}) | {kind:'moon';phases:LunarPhase[]};

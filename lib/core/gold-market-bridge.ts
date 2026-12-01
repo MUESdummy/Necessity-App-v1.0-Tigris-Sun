@@ -38,7 +38,7 @@ const iso = (at:number) => new Date(at).toISOString().slice(0,10);
 
 /** Compare a completed GLD close with its own preceding full-month average. Only
  * relative moves cross the boundary between ETF shares and the gold benchmark. */
-export function goldBridgeSnapshot(raw:unknown,now:number,fingerprint:string):GoldBridgeSnapshot {
+export function goldBridgeSnapshot(raw:unknown,now:number,fingerprint:string,publicationLag:0|1=0):GoldBridgeSnapshot {
     const chart=(raw as Chart|null)?.chart, item=chart?.result?.[0], meta=item?.meta;
     if(chart?.error!==null || chart.result?.length!==1 || meta?.symbol!=='GLD' || meta.exchangeName!=='PCX'
         || meta.currency!=='USD' || meta.instrumentType!=='ETF' || meta.dataGranularity!=='1d'
@@ -60,17 +60,18 @@ export function goldBridgeSnapshot(raw:unknown,now:number,fingerprint:string):Go
         if(typeof close==='number'&&Number.isFinite(close)&&close>0)prices.set(at,close);
     }
     const moves:[number,number][]=[]; let through='';
-    for(let origin=key(launch)+1;origin<key(today);origin++){
-        const issueStart=monthStart(origin+1);
+    for(let origin=key(launch)+1;origin<key(today)-publicationLag;origin++){
+        const referenceEnd=monthStart(origin+1);
+        const issueStart=monthStart(origin+1+publicationLag);
         // Replay the same calendar day as today's request, clipped to month-end.
-        const cutoff=Math.min(issueStart+(issueDay-1)*DAY,monthStart(origin+2)-DAY);
+        const cutoff=Math.min(issueStart+(issueDay-1)*DAY,monthStart(origin+2+publicationLag)-DAY);
         // Leave one full UTC day for reporting and apply the same lag in every replay.
         let asOf=cutoff-2*DAY;
-        while(asOf>=issueStart && !isHistoricalUSSession(asOf))asOf-=DAY;
+        while(asOf>=referenceEnd && !isHistoricalUSSession(asOf))asOf-=DAY;
         const proxy=prices.get(asOf);
-        if(asOf<issueStart || proxy===undefined)continue;
+        if(asOf<referenceEnd || proxy===undefined)continue;
         let sum=0,count=0,complete=true;
-        for(let at=monthStart(origin);at<issueStart;at+=DAY) {
+        for(let at=monthStart(origin);at<referenceEnd;at+=DAY) {
             if(!isHistoricalUSSession(at))continue;
             const price=prices.get(at);
             if(price===undefined){complete=false;break;}
@@ -78,7 +79,7 @@ export function goldBridgeSnapshot(raw:unknown,now:number,fingerprint:string):Go
         }
         if(!complete||!count)continue;
         moves.push([origin,Math.log(proxy/(sum/count))]);
-        if(origin===key(today)-1)through=iso(asOf);
+        if(origin===key(today)-1-publicationLag)through=iso(asOf);
     }
     if(!through || !moves.length)throw new Error('A verified gold fund close is unavailable for this issue date.');
     return {issueDate:iso(today),through,sourceUrl:goldTapeUrl(now),fingerprint,moves};

@@ -51,6 +51,30 @@ test('a secondary radio outage still produces a measured sunspot result and is d
     await assert.rejects(runSky('sunspots',now,async()=>new Response('',{status:503})),/Observatory unavailable/);
 });
 
+test('a SILSO outage uses the observed international series from NOAA at the month boundary', async()=>{
+    const issue=new Date('2026-12-01T00:00:01Z');
+    const noaa=Array.from({length:661},(_,i)=>{
+        const month=series[0].month+i;
+        return {'time-tag':new Date(Date.UTC(Math.floor(month/12),month%12,1)).toISOString().slice(0,7),
+            ssn:42,'observed_swpc_ssn':98,'smoothed_ssn':100,'f10.7':-1};
+    });
+    noaa.push({'time-tag':'2026-12',ssn:999,'observed_swpc_ssn':999,'smoothed_ssn':999,'f10.7':170});
+    const lookup=rows=>async url=>url===skySources.sunspots
+        ?new Response('',{status:503}):Response.json(rows);
+    const r=await runSky('sunspots',issue,lookup(noaa));
+    assert.equal(r.latest,'November 2026');
+    assert.equal(r.target,'January 2027');
+    assert.equal(r.sunspotSource,'noaa');
+    assert.equal(r.latestSpots,42);
+    assert.equal(r.flux,null);
+    assert.equal(r.tests,240);
+    assert.equal(r.hits,240);
+    for(const invalid of [noaa.filter((_,i)=>i!==150),[...noaa.slice(0,120),noaa[119],...noaa.slice(120)],
+        noaa.map((row,i)=>i===200?{...row,ssn:-1}:row),noaa.slice(0,-5)]){
+        await assert.rejects(runSky('sunspots',issue,lookup(invalid)));
+    }
+});
+
 test('a blend selected during a radio outage is identified by the inputs that produced it',()=>{
     let seed=1000, level=50;
     const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)-.5;

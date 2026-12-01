@@ -89,6 +89,9 @@ async function exercise(browser, bundle, css, scenario) {
         if (path === '/api/demo/preview') return reply({preview:null,used:scenario==='lateError',canOpenPrevious:scenario==='lateError'});
         if (path === '/api/demo/preferences') return reply({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
         if (path === '/api/market-monitor') return reply({observation:new URL(request.url()).searchParams.get('symbol')==='ETH'?observation:null});
+        if(path==='/api/trial/markets'&&new URL(request.url()).searchParams.has('copper')){
+            return reply({screens:{BTC:{state:'passed',checkedAt:0,validUntil:Date.UTC(2090,0)}}});
+        }
         if (path === '/api/trial/markets') return reply({ markets: [{ symbol: 'ETH', name: 'Ethereum' }] });
         if (path === '/api/research') return reply({ research: [] });
         if (path !== '/api/demo') return route.abort();
@@ -163,6 +166,9 @@ async function exercise(browser, bundle, css, scenario) {
         if(scenario==='timeout')await page.clock.install();
         await page.goto('http://test.invalid/');
         await expect(header(initial.available)).toBeVisible();
+        const selector=page.locator('#market-selector');
+        await expect(selector.locator('optgroup[label="Passed the latest copper check"] option[value="BTC"]')).toHaveCount(1);
+        await expect(selector.locator('optgroup[label="Other available markets"] option[value="BCH"]')).toHaveCount(1);
         await page.locator('#market-selector').selectOption('BCH');
         await expect(paidAction).toBeEnabled();
         await expect(page.locator('#copper-action-hint')).toContainText('last check did not qualify');

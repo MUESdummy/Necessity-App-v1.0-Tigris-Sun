@@ -86,7 +86,7 @@ export function ShippingResult({report}:{report:ShippingReport&WithConsensus}) {
         </details>}
         <details className="research-detail"><summary>Economic and newspaper context</summary>
             <p>These checks help interpret the route. They carry no weight in the numerical ship-count estimate.</p>
-            {report.context.map(c=><p key={c.title}><a href={c.url} target="_blank" rel="noopener noreferrer">{report.economy} · {c.title}</a>. {c.value===null?'No recent value was verified.':c.value.toLocaleString('en',{maximumFractionDigits:1})+'% in '+c.year+'.'} {c.meaning}</p>)}
+            {report.context.map(c=><p key={c.title}><a href={c.url} target="_blank" rel="noopener noreferrer">{report.economy} · {c.title}</a>. {c.value===null?'No recent value was verified.':c.value.toLocaleString('en',{maximumFractionDigits:1})+'% in '+c.year+'.'} {c.archivedRelease&&'From the World Bank release dated '+c.archivedRelease+'. '} {c.meaning}</p>)}
             <p>{report.press?report.press.description:'The newspaper index was unavailable for this run.'} <a href="https://www.matteoiacoviello.com/gpr.htm" target="_blank" rel="noopener noreferrer">How the newspaper sample is chosen</a></p>
         </details>
     </div>;

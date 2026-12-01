@@ -19,11 +19,11 @@ import {PriceOutlook} from './price-outlook';
 import type {WithConsensus} from '@/lib/core/public-consensus';
 import {CopperScope} from './public-consensus';
 
-type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|null;updated:string;retrievedAt:string};
+type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|null;updated:string;retrievedAt:string;leadMonths?:2|3};
 export type CommodityReport=CommodityEstimate&Provenance&WithConsensus&{publishedForecast?:PublishedCommodityForecast;precision?:CommodityPrecision;bridgeEvidence?:GoldBridgeEvidence;macroEvidence?:GoldMacroEvidence;updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
 type Option={id:Commodity;referenceMonth:string;rangeReplay?:{issueDate:string;through:string;hits:number;count:number}|null};
 export function CommodityDesk(){
-    const {available,recordUsed}=usePreviewAccess();
+    const {available,status,recordUsed}=usePreviewAccess();
     const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
     const [catalogError,setCatalogError]=useState(''),[forecastError,setForecastError]=useState<Error|null>(null);
     const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
@@ -65,8 +65,14 @@ export function CommodityDesk(){
             {selectedOption?.rangeReplay&&<p>The price range used in the {selectedOption.rangeReplay.issueDate} edition included {selectedOption.rangeReplay.hits} of {selectedOption.rangeReplay.count} monthly averages through {monthName(selectedOption.rangeReplay.through)}. A new forecast checks the inputs available today.</p>}
             {provenance?.sourceMode==='archived-publication'&&<p>The live World Bank download was unavailable. The app used the verified copy retrieved {provenance.retrievedAt.slice(0,10)}. {provenance.archiveUrl&&<a href={provenance.archiveUrl} target="_blank" rel="noopener noreferrer">Open the verified price history</a>}</p>}
         </details>}
-        {selectedOption&&<p className="muted-note">Latest monthly price: {monthName(selectedOption.referenceMonth)}.{provenance?.sourceMode==='archived-publication'?' Using an archived World Bank publication.':''}</p>}
+        {selectedOption&&<p className="muted-note">Latest verified monthly price: {monthName(selectedOption.referenceMonth)}.{provenance?.sourceMode==='archived-publication'?' Using an archived World Bank publication.':''}
+            {provenance?.leadMonths===3&&' The previous calendar month’s benchmark is still unverified. This outlook uses the older price and tests the same three-month gap on past prices.'}</p>}
         {available&&<Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price'}</Button>}
+        {picked&&status?.used&&!result&&<div className="preview-completion">
+            <strong>Your monthly forecast preview has been used.</strong>
+            <p>Monthly commodities use the quick preview. You can still check this benchmark’s published price.{status.canOpenPrevious&&<> <a href="/?view=previous">Open your saved forecast</a>.</>}</p>
+            <CopperScope gold={id==='gold'}/>
+        </div>}
         <span className="sr-only" role="status">{busy?'Preparing the forecast.':result?'Forecast ready for '+commodityTargets[result.id].label+'.':''}</span>
         {catalogError&&<p role="alert" className="error">{catalogError} <button className="text-action" onClick={()=>{setLoading(true);setCatalogError('');reload(n=>n+1);}}>Refresh histories</button></p>}
         {forecastError&&<ForecastErrorMessage error={forecastError}/>}
@@ -149,7 +155,7 @@ function commodityExplanation(result:CommodityReport):ResultEvidence {
     const macro=precision.macroDrivers.map(d=>d.label);
     const bridgeDate=precision.bridgeDate;
     const bridge=bridgeDate&&precision.bridgeForecast!==null
-        ?' Shares in a gold-backed fund (GLD) supplied a newer reading on '+bridgeDate+'. Applying the fund’s price change since the last full month to the gold benchmark gives '+usd(precision.bridgeForecast)+' per troy ounce. The forecast gives that update and the estimate from monthly patterns equal weight.'
+        ?' Shares in a gold-backed fund (GLD) supplied a newer reading on '+bridgeDate+'. Applying the fund’s price change since the benchmark reference month to the gold benchmark gives '+usd(precision.bridgeForecast)+' per troy ounce. The forecast gives that update and the estimate from monthly patterns equal weight.'
         :'';
     const confidenceCheck='To allow for a run of good or bad months, the model also repeated the test by sampling groups of six consecutive forecasts. It shows the outer ends of those results and a standard 95% interval for the historical hit rate, rounded out to whole percentages.';
     const dynamics=precision.entDynamics;

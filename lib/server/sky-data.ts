@@ -30,6 +30,23 @@ export function attachRadio(months:SolarMonth[],response:string) {
     return months.map(m=>({...m,flux:radio.get(m.month)??null}));
 }
 
+// NOAA republishes SILSO's international series as "ssn". The smoothed
+// series and the SWPC station count are different observables.
+export function parseNOAASunspots(response:string,now:Date):SolarMonth[] {
+    const records:unknown=JSON.parse(response);
+    if(!Array.isArray(records))throw Error('Invalid NOAA solar observations.');
+    const current=monthIndex(now);
+    return records.flatMap(row=>{
+        if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(row?.['time-tag']))throw Error('Invalid NOAA observation month.');
+        const [year,number]=row['time-tag'].split('-').map(Number);
+        const month=year*12+number-1;
+        if(month>=current)return [];
+        if(typeof row.ssn!=='number'||!Number.isFinite(row.ssn)||row.ssn<0)throw Error('Missing international sunspot number.');
+        const flux=row['f10.7'];
+        return [{month,spots:row.ssn,flux:typeof flux==='number'&&Number.isFinite(flux)&&flux>0?flux:null}];
+    });
+}
+
 const phaseNames=['New moon','First quarter','Full moon','Last quarter'];
 const monthAbbr=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export function nextPhases(page:string,now:Date):LunarPhase[] {
@@ -69,9 +86,29 @@ async function read(url:string,signal:AbortSignal,request:typeof fetch) {
 export function runSky(target:'sunspots'|'moon',now=new Date(),request:typeof fetch=fetch) {
     return withinResearchBudget(30_000,async signal=>{
         if(target==='moon')return {kind:'moon' as const,phases:nextPhases(await read(skySources.moon,signal,request),now)};
-        const [sunspots,radio]=await Promise.all([read(skySources.sunspots,signal,request),read(skySources.radio,AbortSignal.any([signal,AbortSignal.timeout(15_000)]),request).catch(()=>null)]);
-        let months=parseSunspotCSV(sunspots,now);
-        if(radio){try{months=attachRadio(months,radio);}catch{/* Missing corroboration disables the radio-confirmed trend branch. */}}
-        return forecastSunspots(months,now);
+        const sourceSignal=AbortSignal.any([signal,AbortSignal.timeout(15_000)]);
+        const [sunspots,radio]=await Promise.all([
+            read(skySources.sunspots,sourceSignal,request).catch(()=>null),
+            read(skySources.radio,sourceSignal,request).catch(()=>null),
+        ]);
+        let direct:ReturnType<typeof forecastSunspots>|undefined;
+        if(sunspots){
+            try{
+                let months=parseSunspotCSV(sunspots,now);
+                if(radio){try{months=attachRadio(months,radio);}catch{/* A missing radio series disables that input. */}}
+                direct=forecastSunspots(months,now);
+                if(months.at(-1)!.month===monthIndex(now)-1)return {...direct,sunspotSource:'silso' as const};
+            }catch{/* Try the other publisher's complete copy. */}
+        }
+        if(radio){
+            try{
+                const months=parseNOAASunspots(radio,now);
+                if(!direct||months.at(-1)?.month===monthIndex(now)-1){
+                    return {...forecastSunspots(months,now),sunspotSource:'noaa' as const};
+                }
+            }catch{/* Neither malformed nor stale observations can replace a valid direct series. */}
+        }
+        if(direct)return {...direct,sunspotSource:'silso' as const};
+        throw Error('Observatory unavailable.');
     },()=>Error('The observatory check timed out.'));
 }

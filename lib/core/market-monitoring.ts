@@ -4,6 +4,7 @@ import { isCheckedUSListing, nasdaqHistoryUrl, type PriceCrossCheck } from './na
 import { DEMO_FLOOR } from './demo-policy.ts';
 import { listingReference, shiftListingSession } from './listing-sessions.ts';
 import { DAY } from './trial.ts';
+import type {CopperScreens} from './copper-availability.ts';
 
 export const marketStatusURL='https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/weather-data/market-status.json';
 export type MarketObservation={
@@ -76,4 +77,24 @@ export function currentObservation(id:Market,feed:MarketStatusFeed,now:number){
     try{if(o.referenceAt!==(isListedMarket(id)?listingReference(id,anchor):anchor))return;}catch{return;}
     const {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory}=o;
     return {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory};
+}
+
+export function copperScreensFromPublication(feed:MarketStatusFeed|null,now:number):CopperScreens {
+    const result:CopperScreens={};
+    if(!feed||feed.checkedAt>now||now-feed.checkedAt>=DAY)return result;
+    for(const [symbol,row] of Object.entries(feed.markets)){
+        if(!isMarket(symbol)||!row)continue;
+        const observed=currentObservation(symbol,feed,now);
+        const checkedAt=observed?.checkedAt??feed.checkedAt;
+        const validUntil=Math.min(checkedAt+DAY,Math.floor(now/DAY)*DAY+DAY);
+        let state:NonNullable<CopperScreens[Market]>['state']='unavailable';
+        if(observed&&row.lastMeasured)state=row.lastMeasured.copperEligible?'passed':'below';
+        else if(row.status==='measured')state='awaiting-check';
+        else if(row.status==='unavailable'&&Math.floor(feed.checkedAt/DAY)===Math.floor(now/DAY)){
+            if(row.reason==='Below the live liquidity threshold.')state='low-turnover';
+            if(row.reason==='Too little verified price history for separate training, range checks and testing.')state='short-history';
+        }
+        result[symbol]={checkedAt,validUntil,state};
+    }
+    return result;
 }

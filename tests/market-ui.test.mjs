@@ -201,10 +201,14 @@ test('a pending, stale, incomplete or failing market check and an empty wallet c
     }
     assert.match(renderReview({quote:null}),/Checking this market/);
     assert.match(renderReview({wallet:{...wallet,available:0}}),/no copper available/);
-    const declined=renderReview({quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:13}});
+    const declined=renderReview({screens:{BTC:{state:'passed',checkedAt:Date.now(),validUntil:Date.now()+60_000},QNT:{state:'below',checkedAt:Date.now(),validUntil:Date.now()+60_000}},
+        quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:13}});
     assert.match(declined,/13 of 21 earlier closes/);
     assert.match(declined,/Choose another market/);
     assert.match(declined,/>Check BTC</);
+    assert.match(declined,/at least 15 of 21/);
+    assert.doesNotMatch(declined,/>Check QNT</);
+    assert.doesNotMatch(renderReview({quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:14}}),/>Check BTC</);
     assert.match(renderReview({quote:null,error:'The market check timed out.'}),/Retry market check/);
 });
 test('a trial can be reviewed independently of the regular wallet and explains the issued outcome',()=>{

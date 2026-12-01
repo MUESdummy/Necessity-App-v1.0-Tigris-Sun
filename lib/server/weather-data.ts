@@ -158,6 +158,13 @@ export async function captureWeatherReceipt(location:WeatherLocation,now=Date.no
     return forecast;
 }
 
+/** A live check requires the user's seven local dates; the nine-day rule is for reusable copies. */
+export async function currentWeatherWeek(location:WeatherLocation,now:number,request:typeof fetch,signal:AbortSignal){
+    const record=await fetchForecast(location,now,request,signal,7);
+    const {start,end}=forecastWindow(location,now,7);
+    return {record,selection:forecastReadings(record.forecastRaw,location,start,end,start,7)};
+}
+
 export async function validatedDailyReceipt(value:unknown,location:WeatherLocation,now:number) {
     const record=value as ForecastReceipt|null;
     if(!record||typeof record.forecastReceiptSha256!=='string'||!record.forecastReceiptSha256||
@@ -175,7 +182,7 @@ export async function readDailyCopy(key:string,location:WeatherLocation,now:numb
     for(const endpoint of dailyEndpoints){
         try{
             const response=await request(new URL(endpoint),{redirect:'manual',
-                signal:AbortSignal.any([signal,AbortSignal.timeout(3500)]),
+                signal:AbortSignal.any([signal,AbortSignal.timeout(8500)]),
                 headers:{accept:'application/vnd.github.raw+json','user-agent':'NecessityApp/1.0'}});
             if(response.status<200||response.status>=300)continue;
             const feed=JSON.parse(await boundedText(response,300_000));

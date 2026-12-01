@@ -8,7 +8,8 @@ import {HeldMarketUpdate} from './held-market-update';
 import { Coin } from './brand';
 import { meccaTime } from '@/lib/core/predictions';
 import { priceWindow } from '@/lib/core/forecast-window';
-import { publishedCopperAlternatives } from '@/lib/core/option-accuracy';
+import {copperAlternatives,type CopperScreens} from '@/lib/core/copper-availability';
+import {DEMO_FLOOR} from '@/lib/core/demo-policy';
 import { MARKETS, marketPrice, type Market } from '@/lib/core/forecast-markets';
 import type { wallet, quote } from '@/lib/server/demo-wallet';
 
@@ -102,10 +103,10 @@ function OutcomeTerms({trial=false}:{trial?:boolean}){
     return <p>If research cannot issue a forecast, your copper returns early. Once the source publishes the closing price, a price accuracy score of <strong>70% or higher uses the copper</strong>. <strong>Below 70%, it returns</strong> to your wallet. If the close is unavailable, your copper stays reserved until it can be verified.</p>;
 }
 
-export function QuoteReview({quote:q,instrument,wallet,funding='regular',onConfirm,onReset,onCheck,onChooseMarket,busy,error=''}:{
+export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens={},onConfirm,onReset,onCheck,onChooseMarket,busy,error=''}:{
     quote:DemoQuote|null;instrument:Market;wallet:DemoWallet;funding?:CopperFunding;
     onConfirm:(mode:Delivery)=>void;onReset:()=>void;onCheck:(instrument:Market)=>void;onChooseMarket:()=>void;
-    busy:boolean;error?:string|Error;
+    busy:boolean;error?:string|Error;screens?:CopperScreens;
 }){
     const [mode,setMode]=useState<Delivery>('wallet');
     const delivery=wallet.mailReady?mode:'wallet';
@@ -115,12 +116,12 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',onConfi
     const available=trial?(wallet.trialCopper?.available??0):wallet.available;
     const expired=!!q&&Date.now()>=q.expiresAt;
     const hasJointCheck=!!q&&Number.isInteger(q.cases)&&q.cases>0&&Number.isInteger(q.jointHits)&&q.jointHits>=0&&q.jointHits<=q.cases;
-    const eligible=q?.eligible&&hasJointCheck&&100*q.jointHits>=70*q.cases;
+    const eligible=q?.eligible&&hasJointCheck&&100*q.jointHits>=DEMO_FLOOR*q.cases;
     const symbol=q?.instrument??instrument;
     const blocked=!!q&&!eligible&&!expired;
     const checking=!q&&!error;
     const canConfirm=!!q&&eligible&&!expired&&available>0;
-    const examples=blocked?publishedCopperAlternatives(symbol):null;
+    const examples=blocked?copperAlternatives(symbol,screens):[];
     const title=checking?'Checking '+MARKETS[symbol]:blocked?'This market did not qualify':canConfirm?'Reserve 1 '+token+' for '+MARKETS[symbol]+'?':'Copper eligibility check';
     return <CopperDialog title={title} actions={<>
         <Button type="button" variant="outline" disabled={busy} onClick={onReset}>Back</Button>
@@ -133,11 +134,11 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',onConfi
         {q&&<>
             {blocked?<div role="status" className="copper-check-result"><strong>Your copper is still available.</strong>
                 <p>{hasJointCheck
-                    ?`${q.jointHits} of ${q.cases} earlier closes met both copper conditions. ${100*q.jointHits<70*q.cases?'This market fell below the 70% historical minimum.':'The full source and eligibility checks did not pass.'}`
+                    ?`${q.jointHits} of ${q.cases} earlier closes met both copper conditions. ${100*q.jointHits<DEMO_FLOOR*q.cases?`This market fell below the ${DEMO_FLOOR}% historical minimum, which requires at least ${Math.ceil(DEMO_FLOOR*q.cases/100)} of ${q.cases}.`:'The full source and eligibility checks did not pass.'}`
                     :'The full historical check is unavailable.'} No copper was reserved.</p>
-                {examples&&examples.symbols.length>0&&<div className="copper-alternatives">
-                    <p>These markets passed the published check on {examples.date}. Select one to check it again for free.</p>
-                    {examples.symbols.map(m=><Button key={m} type="button" variant="outline" onClick={()=>onCheck(m)}>Check {m}</Button>)}
+                {examples.length>0&&<div className="copper-alternatives">
+                    <p>These alternatives passed their latest check. Choose one for a fresh, free review.</p>
+                    {examples.map(m=><Button key={m} type="button" variant="outline" onClick={()=>onCheck(m)}>Check {m}</Button>)}
                 </div>}
             </div>:expired?<p role="status">This check expired. Request a fresh check to see the latest closing date.</p>:
             available<1?<p role="status">You have no copper available for this reservation.</p>:

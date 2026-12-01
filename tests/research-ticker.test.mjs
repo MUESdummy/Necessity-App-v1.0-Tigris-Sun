@@ -16,11 +16,34 @@ function virtualClock(){
             at=due[1].when;timers.delete(due[0]);due[1].job();
         }at=end;}};
 }
-function fixture(){
+function fixture(kind='market'){
     const clock=virtualClock(),reads=[],states=[];
-    const poll=evidencePolling(signal=>new Promise((ok,fail)=>reads.push({signal,ok,fail})),s=>states.push(s),clock);
+    const poll=evidencePolling(signal=>new Promise((ok,fail)=>reads.push({signal,ok,fail})),s=>states.push(s),clock,kind);
     return {clock,reads,states,poll,latest:()=>states.at(-1)};
 }
+test('cached checks, new checks with the same readings, and changed readings are distinct',async()=>{
+    const {poll,reads,latest}=fixture();
+    poll.visibility(true);reads[0].ok(snapshot);await flush();
+    assert.equal(latest().result,'first');
+    poll.refresh();reads[1].ok(structuredClone(snapshot));await flush();
+    assert.equal(latest().result,'cached');
+    const nextCheck={...snapshot,checkedAt:new Date(start+30_000).toISOString()};
+    poll.refresh();reads[2].ok(nextCheck);await flush();assert.equal(latest().result,'unchanged');
+    const updated={...nextCheck,checkedAt:new Date(start+60_000).toISOString(),
+        readings:[{...snapshot.readings[0],value:'$1,630'}]};
+    poll.refresh();reads[3].ok(updated);await flush();assert.equal(latest().result,'changed');
+    poll.refresh();reads[4].ok(snapshot);await flush();
+    assert.equal(latest().data,updated,'An older server cache must not replace newer evidence');
+    assert.equal(latest().result,'cached');
+    poll.dispose();
+});
+test('publication checks wait for the five-minute source cache between automatic reads',async()=>{
+    const {poll,reads,clock,latest}=fixture('commodity');
+    poll.visibility(true);reads[0].ok(snapshot);await flush();
+    clock.advance(299_999);assert.equal(reads.length,1);
+    clock.advance(1);assert.equal(reads.length,2);assert.equal(latest().seconds,5);
+    poll.dispose();
+});
 
 test('the foreground countdown freezes at 5 and issues exactly one read until it settles',async()=>{
     const {clock,reads,latest,poll}=fixture();
