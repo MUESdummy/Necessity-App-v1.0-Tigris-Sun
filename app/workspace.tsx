@@ -20,9 +20,12 @@ import { GuestCompletion, PreviewAccess, type PreviewStatus } from './ui/preview
 import { DemoPreviewHistory } from './ui/demo-preview-history';
 import { GeopoliticalDesk } from './ui/geopolitical-desk';
 import {MarketSourceStatus} from './ui/market-source-status';
+import {useCopperScreens} from './ui/use-copper-screens';
+import {copperScreenLabels} from '@/lib/core/copper-availability';
 import { marketForecastUnavailable } from '@/lib/core/option-accuracy';
 import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
 import {EvidenceScope,LiveEvidence} from './ui/live-evidence';
+import {WalletRefresh} from './ui/wallet-refresh';
 import {ForecastCutoff} from './ui/forecast-cutoff';
 import { BranchPicker, MarketInterests, appRepository, interests, closeLabel, horizonLabel, type Branch, type Interest } from './ui/market-interests';
 import { WalletOverview, ClosingCountdown, CopperTerms, CopperResearchTerms, CopperJobCard, CopperEvidence, CopperReserved, QuoteReview, ReceiptStatus, receiptStatusLabel, type Delivery, type CopperFunding, type DemoReceipt, type DemoQuote, type DemoWallet } from './ui/copper-wallet';
@@ -57,7 +60,9 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         } catch(err){
             if(current!==revision.current||signal?.aborted)return null;
             const failure=err as Error&{status?:number;guestView?:string};
-            if(signal&&failure.status!==401){setProgressError('We could not refresh your wallet. Try again.');return null;}
+            if(signal&&(!failure.status||failure.status>=500||failure.status===408||failure.status===429)){
+                setProgressError('We could not refresh your wallet. Try again.');return null;
+            }
             selectOwner('',failure.guestView);setWallet(null);
             if(failure.status===401){setSession('anonymous');setCheckError('');}
             else {setSession('error');setCheckError(failure.message);}
@@ -123,6 +128,7 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         let active=true,timer=0;
         const advance=async()=>{
             if(document.hidden||!active)return;
+            if(checkingIdentity.current){timer=window.setTimeout(advance,2000);return;}
             const current=revision.current;
             let delay=2000;
             try {
@@ -150,7 +156,7 @@ export default function Workspace({initialField='',initialBranch='',initialView=
         const poll=async()=>{
             if(!active||document.hidden)return;
             const current=revision.current;
-            if(Date.now()>=nextClose){
+            if(Date.now()>=nextClose&&!checkingIdentity.current){
                 try {
                     const next:DemoWallet=await api('/api/demo',{action:'settle'});
                     if(active&&current===revision.current)updateWallet(next);
@@ -222,18 +228,21 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const canRequestPreview=(session==='anonymous'||session==='verified')&&preview?.used===false;
     const guest=session==='anonymous';
     const [older,setOlder]=useState<DemoWallet|null>(null),[loadingOlder,setLoadingOlder]=useState(false),[archiveError,setArchiveError]=useState('');
+    const historyRequest=useRef(0);
     const activity=older?.email===wallet?.email&&older?older:wallet;
     const activeJob=activity?.jobs?.find(job=>job.status==='researching');
     const selected=wallet?.forecasts.find(r=>r.id===review?.id)??older?.forecasts.find(r=>r.id===review?.id);
     async function loadPage(page:number){
-        if(!page){setOlder(null);setArchiveError('');return;}
+        const current=++historyRequest.current;
+        if(!page){setOlder(null);setArchiveError('');setLoadingOlder(false);return;}
         setLoadingOlder(true);setArchiveError('');
         try{
             const history:DemoWallet=await api('/api/demo?page='+page);
-            if(mounted.current&&history.email===wallet?.email)setOlder(history);
-            else if(mounted.current)void refresh();
-        }catch(err){if(mounted.current)setArchiveError((err as Error).message);}
-        finally{if(mounted.current)setLoadingOlder(false);}
+            if(!mounted.current||current!==historyRequest.current)return;
+            if(history.email===wallet?.email)setOlder(history);
+            else void refresh();
+        }catch(err){if(mounted.current&&current===historyRequest.current)setArchiveError((err as Error).message);}
+        finally{if(mounted.current&&current===historyRequest.current)setLoadingOlder(false);}
     }
     const [confirmation,setConfirmation]=useState<{id:string;email:string}|null>(null);
     const confirmedItem=confirmation&&confirmation.email===wallet?.email
@@ -249,11 +258,23 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     },[wallet]);
     const financialField=field==='markets'&&(branch==='etfs'||branch==='equities'||branch==='crypto')?branch:null;
     const financial=!!financialField;
+    const {screens,recordQuote}=useCopperScreens(financial&&view==='predict');
     const specialized=field==='events'||branch==='commodities';
     const choices=markets.filter(m=>financialField===m.group);
+    const qualifiedChoices=choices.filter(m=>screens[m.symbol]?.state==='passed');
+    const otherChoices=choices.filter(m=>screens[m.symbol]?.state!=='passed');
+    function marketOptions(items:typeof choices){
+        return items.map(m=>{
+            const screen=screens[m.symbol];
+            const lastTurnover=!screen&&m.turnoverCheck
+                ? ' · '+(m.turnoverCheck.meetsMinimum?'Met turnover minimum':'Below turnover minimum')+' on '+m.turnoverCheck.checkedOn : '';
+            return <option key={m.symbol} value={m.symbol}>{m.name} ({m.symbol}) · {screen?copperScreenLabels[screen.state]:'Check eligibility'}{lastTurnover}</option>;
+        });
+    }
     const selectedMarket=choices.find(m=>m.symbol===asset);
     const turnoverCheck=selectedMarket?.turnoverCheck;
-    const previouslyShortHistory=!!asset&&marketForecastUnavailable(asset);
+    const screen=asset?screens[asset]:undefined;
+    const previouslyShortHistory=screen?screen.state==='short-history':!!asset&&marketForecastUnavailable(asset);
     function changeTheme(t:Theme){setTheme(t);applyTheme(t);}
     useEffect(()=>{
         mounted.current=true;
@@ -329,6 +350,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
             const q:DemoQuote=await api('/api/demo',{action:'quote',instrument:symbol,funding:choice},controller.signal);
             if(controller.signal.aborted||quoteRequest.current!==controller)return;
             if(q.instrument!==symbol||(q.funding??'regular')!==choice)throw new Error('This check did not match your selection. Please retry.');
+            recordQuote(q);
             setQuote(q);
         } catch(err) {
             if(controller.signal.aborted||quoteRequest.current!==controller)return;
@@ -388,7 +410,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     const signInDestination=view==='previous'?'/sign-in?view=previous':'/sign-in';
     const signIn=<Button asChild variant="outline"><a href={signInDestination}>Sign up or sign in with email</a></Button>;
     const lastCheck=quote?.instrument===asset&&Date.now()<quote.expiresAt?quote:null;
-    const copperUnavailable=lastCheck?!lastCheck.eligible:turnoverCheck?.meetsMinimum===false||previouslyShortHistory;
+    const copperUnavailable=lastCheck?!lastCheck.eligible:screen?['below','low-turnover','short-history'].includes(screen.state):turnoverCheck?.meetsMinimum===false||previouslyShortHistory;
     const currentMarketResult=!!review&&!selected&&financial&&review.instrument===asset&&review.id===currentResultId;
     const trial=wallet?.trialCopper;
     const trialAvailable=!!trial?.available;
@@ -419,13 +441,13 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
         </div>:guest?<Button asChild variant="outline"><a href={signInDestination} aria-label="Sign up or sign in with email">Sign up or sign in</a></Button>:<span className="account-check" role="status">{session==='loading'?'Checking sign-in…':'Account unavailable'}</span>}
     </div></header>
     <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
-    {reservationOpen&&asset&&wallet&&<QuoteReview quote={quote} instrument={asset} wallet={wallet} funding={funding} busy={busy==='confirm'} error={reservationError||error}
+    {reservationOpen&&asset&&wallet&&<QuoteReview quote={quote} instrument={asset} wallet={wallet} funding={funding} screens={screens} busy={busy==='confirm'} error={reservationError||error}
         onConfirm={delivery=>void run('confirm',delivery)} onReset={closeReservation} onCheck={symbol=>void beginReservation(symbol,funding,true)} onChooseMarket={chooseAnotherMarket}/>}
     {confirmedItem&&wallet&&<CopperReserved item={confirmedItem} wallet={wallet} onDone={()=>{
         setConfirmation(null);requestAnimationFrame(()=>document.getElementById('wallet-balance-title')?.focus());
     }}/>}
     {readyReceipt&&<div className="completed-trial-note" role="status">Your <strong>{MARKETS[readyReceipt.instrument]}</strong> {readyReceipt.funding==='trial'?'trial copper':'copper'} forecast is ready. <button className="text-action" onClick={()=>open(readyReceipt.forecast)}>Read my forecast</button></div>}
-    <PreviewAccess.Provider value={{available:canRequestPreview,recordUsed}}>
+    <PreviewAccess.Provider value={{available:canRequestPreview,recordUsed,status:preview}}>
     <EvidenceScope.Provider value={session==='verified'&&view==='predict'}>
     <TabsContent value="predict" forceMount={specialized?true:undefined} hidden={view!=='predict'}><div className={atHome?'trial-workspace explore-home':'trial-workspace'}><div className="trial-intro">
         {atHome
@@ -456,13 +478,14 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
      field==='markets'&&branch==='commodities'?<CommodityDesk/>:
      financial?<section className="trial-composer"><label className="market-label" htmlFor="market-selector">{financialField==='crypto'?'Cryptocurrency':financialField==='etfs'?'Exchange-traded fund':'Listed company'}</label>
         <select id="market-selector" className="market-selector" value={asset} onChange={e=>{closeReservation();setAsset(e.target.value as Market|'');setQuote(null);}} disabled={!!busy}><option value="">Select a market</option>
-            {choices.map(m=><option key={m.symbol} value={m.symbol}>{m.name} ({m.symbol}){m.group==='crypto'&&(' · '+(m.turnoverCheck?(m.turnoverCheck.meetsMinimum?'Met turnover minimum':'Below turnover minimum'):'Turnover unverified'))}</option>)}</select>
+            {qualifiedChoices.length>0?<><optgroup label="Passed the latest copper check">{marketOptions(qualifiedChoices)}</optgroup>
+                {otherChoices.length>0&&<optgroup label="Other available markets">{marketOptions(otherChoices)}</optgroup>}</>:marketOptions(choices)}</select>
         {memberCopperAction}
         {(asset||financialField==='crypto')&&<ForecastCutoff kind="market" symbol={asset||'BTC'} quote={quote?.instrument===asset?quote:undefined}/>}
         <LiveEvidence kind="market" target={asset} job={activity?.jobs?.find(job=>job.status==='researching'&&job.instrument===asset)}/>
-        {financialField==='crypto'&&<p className="muted-note">The turnover label shows whether the pair traded at least $1 million on a typical day over 30 completed days. Copper also requires at least 70% of earlier forecasts to meet both the price range and accuracy targets.</p>}
+        <p className="muted-note">Copper requires at least 70% of earlier closes to fall inside the forecast range and within 12% of the estimate. The menu shows the latest available screening. Confirming requires a fresh quote.{financialField==='crypto'?' Crypto pairs also need at least $1 million in median daily trading value over 30 completed days.':''}</p>
         {turnoverCheck&&<p className="muted-note" aria-live="polite">The check on {turnoverCheck.checkedOn} measured a median of ${Math.round(turnoverCheck.medianDailyNotionalUSD).toLocaleString('en-US')} per day{turnoverCheck.provider?' on '+turnoverCheck.provider:''}.</p>}
-        {showEtfs&&<p className="muted-note" role="status">{rankingStatus==='loading'?'Checking the latest ETF trading values. You can choose a fund now.':rankingStatus==='available'?'Funds with comparable data appear first, ordered by median daily trading value in US dollars.':'Comparable trading values are unavailable. All supported funds are listed alphabetically.'} {rankingStatus==='unavailable'&&<button className="text-action" onClick={()=>setRankingAttempt(n=>n+1)}>Retry trading values</button>}</p>}
+        {showEtfs&&<p className="muted-note" role="status">{rankingStatus==='loading'?'Checking the latest ETF trading values. You can choose a fund now.':rankingStatus==='available'?'Within each group, funds with comparable data appear first, ordered by median daily trading value in US dollars.':'Comparable trading values are unavailable. Funds appear alphabetically within each group.'} {rankingStatus==='unavailable'&&<button className="text-action" onClick={()=>setRankingAttempt(n=>n+1)}>Retry trading values</button>}</p>}
         {showEtfs&&selectedMarket&&<p className="muted-note">{selectedMarket.listingVenue} · prices in {selectedMarket.currency}. {selectedMarket.medianDailyTurnoverUsd!=null?'Typical daily trading value '+new Intl.NumberFormat('en',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(selectedMarket.medianDailyTurnoverUsd)+' over 30 sessions through '+selectedMarket.turnoverThrough+'.':rankingStatus==='available'?'Comparable trading value is unavailable for this listing.':''}</p>}
         {canRequestPreview&&<p className="trial-kind">{guest?'Your free preview uses no copper.':'Your quick preview uses no copper. Choose a copper research option above for a full market forecast.'}</p>}
         {asset&&<p className="muted-note" aria-live="polite"><MarketSourceStatus key={asset} asset={asset}/>{previouslyShortHistory?' You can check again with the latest prices. If the history is still too short, your balance stays available.':''}</p>}
@@ -473,7 +496,7 @@ function Desk({initialField,initialBranch,initialView,wallet,session,accountErro
     </div></TabsContent></EvidenceScope.Provider></PreviewAccess.Provider>
     <TabsContent value="previous"><div className="demo-history"><div className="page-title"><span className="eyebrow">YOUR WALLET</span><h1>Previous predictions</h1><p>Check the progress of your copper research or open a finished forecast to see its estimate, target date and outcome.</p></div>
     {wallet?.enrolled?<><WalletOverview wallet={wallet} onExplore={()=>{changeField('markets');setBranch('equities');setView('predict');}}/>
-        <Button variant="outline" onClick={()=>{setOlder(null);void refresh();}}>Refresh wallet</Button>
+        <WalletRefresh wallet={wallet} refresh={refresh} onSuccess={()=>void loadPage(0)}/>
         {(activity!.jobs.length>0||activity!.forecasts.length>0)&&<h2 className="wallet-activity-title">Recent copper activity</h2>}
         {wallet.asOf&&<p className="muted-note">Wallet updated {meccaTime(wallet.asOf)}. Held forecasts refresh after the verification cutoff.</p>}
         {(wallet.hasOlder||older)&&<div><button className="text-action" disabled={loadingOlder||!older} onClick={()=>loadPage((activity!.historyPage??0)-1)}>Newer activity</button>

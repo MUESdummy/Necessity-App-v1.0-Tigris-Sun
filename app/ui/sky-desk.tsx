@@ -14,10 +14,12 @@ import {trackRecord} from '@/lib/core/track-record';
 import { ResultExplanation } from './result-explanation';
 import { PlainReading } from './plain-reading';
 
-const spotSource={label:'WDC-SILSO, Royal Observatory of Belgium, Brussels · monthly measurements',url:skySources.sunspots};
 const radioSource={label:'NOAA Space Weather Prediction Center · 10.7 cm radio flux',url:skySources.radio};
 const moonSource={label:'NASA Goddard · Moon phase calendar, Universal Time',url:skySources.moon};
 function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus}) {
+    const spotSource=r.sunspotSource==='noaa'
+        ?{label:'WDC-SILSO international sunspot number · republished by NOAA SWPC',url:skySources.radio}
+        :{label:'WDC-SILSO, Royal Observatory of Belgium, Brussels · monthly measurements',url:skySources.sunspots};
     const direction=r.latestSpots>r.previousSpots?'rose':r.latestSpots<r.previousSpots?'fell':'held steady';
     const narrow=r.lower===r.upper;
     const range=narrow?String(r.lower):r.lower+' to '+r.upper;

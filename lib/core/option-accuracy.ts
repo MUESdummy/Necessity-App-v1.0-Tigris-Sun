@@ -1,18 +1,7 @@
 import current from '../../public/validation/market-accuracy-2026-11-29-expanded.json' with { type: 'json' };
 import archive from '../../public/validation/option-accuracy.json' with { type: 'json' };
-import {isMarket, MARKETS, marketField, type Market} from './forecast-markets.ts';
 
 export const publicFinanceCodeHash=current.financeCodeHash;
-
-/** These are dated examples. A reservation always requires a separate live quote. */
-export function publishedCopperAlternatives(instrument:Market) {
-    const symbols=Object.keys(MARKETS).filter(isMarket).filter(symbol=>{
-        if(symbol===instrument || marketField(symbol)!==marketField(instrument))return false;
-        const item=current.options[symbol as keyof typeof current.options];
-        return item && 'copperEligible' in item && item.copperEligible===true;
-    });
-    return {date:current.checkedOn,symbols:symbols.slice(0,3)};
-}
 
 type Liquidity = { medianDailyNotionalUSD:number; minimumUSD:number; checkedOn?:string; provider?:string };
 type Measurement =

@@ -1,20 +1,30 @@
 import {publicFinanceCodeHash} from '../core/option-accuracy.ts';
-import {checkedMarketFeed,currentObservation,type MarketObservation,type MarketStatusFeed} from '../core/market-monitoring.ts';
+import {checkedMarketFeed,currentObservation,copperScreensFromPublication,type MarketObservation,type MarketStatusFeed} from '../core/market-monitoring.ts';
 import type {Market} from '../core/forecast-markets.ts';
 import {boundedText} from './response-size.ts';
 export type {MarketObservation} from '../core/market-monitoring.ts';
 
-const endpoint='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-status.json';
+// Keep both transports inside the ticker's 14-second total deadline.
+const endpoints=[
+    {url:'https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-status.json',timeout:5000},
+    {url:'https://api.github.com/repos/MUESdummy/Necessity-App-v1.0-Tigris-Sun/contents/market-status.json?ref=weather-data',timeout:8000},
+];
 export function marketFeedReader(request:typeof fetch=fetch,now:()=>number=Date.now){
     let cached:MarketStatusFeed|null=null,retryAfter=0,pending:Promise<MarketStatusFeed|null>|undefined;
     async function read(){
-        try{
-            const response=await request(endpoint,{redirect:'manual',signal:AbortSignal.timeout(15000)});
-            if(!response.ok)throw Error('Public market observations are unavailable.');
-            const data=await checkedMarketFeed(JSON.parse(await boundedText(response,400_000)),now());
-            if(data.financeCodeHash!==publicFinanceCodeHash)throw Error('Different financial model edition.');
-            cached=data;retryAfter=now()+5*60000;
-        }catch{retryAfter=now()+60000;}
+        for(const {url,timeout} of endpoints){
+            try{
+                const response=await request(url,{redirect:'manual',signal:AbortSignal.timeout(timeout),
+                    headers:{accept:'application/vnd.github.raw+json','user-agent':'NecessityApp/1.0'}});
+                if(!response.ok)continue;
+                const data=await checkedMarketFeed(JSON.parse(await boundedText(response,400_000)),now());
+                if(data.financeCodeHash!==publicFinanceCodeHash||now()-data.checkedAt>=24*3600000||
+                    (cached&&data.checkedAt<cached.checkedAt))continue;
+                cached=data;retryAfter=now()+5*60000;
+                return cached;
+            }catch{ /* The second transport serves the same checksummed publication. */ }
+        }
+        retryAfter=now()+60000;
         return cached&&now()-cached.checkedAt<=24*3600000?cached:null;
     }
     return async()=>{
@@ -23,7 +33,11 @@ export function marketFeedReader(request:typeof fetch=fetch,now:()=>number=Date.
         return pending;
     };
 }
-const readPublicFeed=marketFeedReader((input,init)=>fetch(input,init),()=>Date.now());
+export const readPublicFeed=marketFeedReader((input,init)=>fetch(input,init),()=>Date.now());
+export async function latestCopperScreens(){
+    const feed=await readPublicFeed();
+    return copperScreensFromPublication(feed,Date.now());
+}
 export async function latestMarketObservations(symbols:Market[]):Promise<Partial<Record<Market,MarketObservation>>>{
     if(!symbols.length)return {};
     const feed=await readPublicFeed(),result:Partial<Record<Market,MarketObservation>>={};

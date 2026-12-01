@@ -1,7 +1,8 @@
 export type EvidenceKind='market'|'weather'|'events'|'shipping'|'commodity'|'economic'|'sky';
 export type EvidenceReading={label:string;value:string;period:string;source:string;url:string};
 export type EvidenceSnapshot={checkedAt:string;readings:EvidenceReading[];note?:string};
-export type RefreshState={phase:'checking'|'waiting'|'failed'|'paused'|'signed-out';seconds:number;data:EvidenceSnapshot|null};
+type EvidenceResult='first'|'cached'|'unchanged'|'changed';
+export type RefreshState={phase:'checking'|'waiting'|'failed'|'paused'|'signed-out';seconds:number;data:EvidenceSnapshot|null;result?:EvidenceResult};
 export const sessionExpired='Sign in again to resume updates.';
 
 export function isEvidenceSnapshot(value:unknown):value is EvidenceSnapshot{
@@ -15,12 +16,22 @@ export function isEvidenceSnapshot(value:unknown):value is EvidenceSnapshot{
 type Clock={now:()=>number;later:(job:()=>void,ms:number)=>ReturnType<typeof setTimeout>;cancel:(id:ReturnType<typeof setTimeout>)=>void};
 const clock:Clock={now:()=>Date.now(),later:(job,ms)=>setTimeout(job,ms),cancel:id=>clearTimeout(id)};
 
+function compareReadings(previous:EvidenceSnapshot|null,next:EvidenceSnapshot):EvidenceResult {
+    if(!previous)return 'first';
+    const same=previous.readings.length===next.readings.length&&previous.readings.every((a,i)=>{
+        const b=next.readings[i];
+        return a.label===b.label&&a.value===b.value&&a.period===b.period&&a.source===b.source&&a.url===b.url;
+    });
+    if(!same)return 'changed';
+    return next.checkedAt===previous.checkedAt?'cached':'unchanged';
+}
+
 /** One timer and at most one active read per visible selection. Nothing here issues a forecast. */
-export function evidencePolling(read:(signal:AbortSignal)=>Promise<EvidenceSnapshot>,publish:(s:RefreshState)=>void,time:Clock=clock){
+export function evidencePolling(read:(signal:AbortSignal)=>Promise<EvidenceSnapshot>,publish:(s:RefreshState)=>void,time:Clock=clock,kind:EvidenceKind='market'){
     let state:RefreshState={phase:'paused',seconds:0,data:null};
     let timer:ReturnType<typeof setTimeout>|undefined, timeout:ReturnType<typeof setTimeout>|undefined;
     let active:AbortController|null=null,visible=false,failures=0,deadline=0;
-    const emit=(phase:RefreshState['phase'],seconds:number,data=state.data)=>{state={phase,seconds,data};publish(state);};
+    const emit=(phase:RefreshState['phase'],seconds:number,data=state.data)=>{state={...state,phase,seconds,data};publish(state);};
     function clear(){
         if(timer!==undefined)time.cancel(timer);
         if(timeout!==undefined)time.cancel(timeout);
@@ -52,8 +63,14 @@ export function evidencePolling(read:(signal:AbortSignal)=>Promise<EvidenceSnaps
         void read(controller.signal).then(data=>{
             if(active!==controller)return;
             clear();active=null;failures=0;
-            state={...state,data};
-            schedule(30,'waiting');
+            const previous=state.data;
+            if(previous&&Date.parse(data.checkedAt)<Date.parse(previous.checkedAt)){
+                state={...state,result:'cached'};
+            }else{
+                state={...state,data,result:compareReadings(previous,data)};
+            }
+            // Publication sources are cached for five minutes. Trigger when the countdown reaches five.
+            schedule(kind==='market'?30:305,'waiting');
         },err=>{
             if(active!==controller)return;
             if(err instanceof Error&&err.message===sessionExpired){

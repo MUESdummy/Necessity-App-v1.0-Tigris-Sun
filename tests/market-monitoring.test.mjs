@@ -3,13 +3,16 @@ import test from 'node:test';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {buildMarketFeed} from '../scripts/refresh-market-status.mjs';
-import {checkedMarketFeed,currentObservation,marketFeedHash} from '../lib/core/market-monitoring.ts';
+import {checkedMarketFeed,currentObservation,marketFeedHash,copperScreensFromPublication} from '../lib/core/market-monitoring.ts';
+import {currentCopperScreens,copperAlternatives} from '../lib/core/copper-availability.ts';
 import {publicFinanceCodeHash} from '../lib/core/option-accuracy.ts';
 import {marketFeedReader} from '../lib/server/market-monitoring.ts';
 import {nasdaqHistoryUrl} from '../lib/core/nasdaq-close-check.ts';
 
 const hour=3600000,day=24*hour,check=Date.UTC(2026,10,29,3);
 const unavailable={metric:'unavailable',reason:'No verified source close.'};
+const rawURL='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-status.json';
+const contentsURL='https://api.github.com/repos/MUESdummy/Necessity-App-v1.0-Tigris-Sun/contents/market-status.json?ref=weather-data';
 function measured(id,at=check){
     const referenceAt=Date.UTC(2026,10,id==='JPM'?28:29);
     const o={instrument:id,referenceAt,referencePrice:123.5,barDate:new Date(referenceAt-day).toISOString().slice(0,10),
@@ -20,6 +23,31 @@ function measured(id,at=check){
     return {metric:'range-coverage',hits:8,cases:10,jointHits:7,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
 }
 const build=(rows,now=check,prior=null)=>buildMarketFeed({financeCodeHash:publicFinanceCodeHash,checkedOn:new Date(now).toISOString().slice(0,10),options:rows},prior,{now,symbols:Object.keys(rows)});
+test('copper picker and alternatives use current closes, newer direct checks and same-field candidates',async()=>{
+    const publication=await build({BTC:measured('BTC'),ETH:measured('ETH'),QNT:measured('QNT')});
+    const now=check+60000;
+    const current=copperScreensFromPublication(publication.feed,now);
+    assert.deepEqual(copperAlternatives('ETH',current),['BTC','QNT']);
+    const quotes={QNT:{checkedAt:now,validUntil:now+hour,state:'below'}};
+    assert.deepEqual(copperAlternatives('ETH',currentCopperScreens(current,quotes,now)),['BTC']);
+    assert.equal(currentCopperScreens(current,{BTC:{...quotes.QNT,checkedAt:check-1}},now).BTC.state,'passed');
+    const later=await build({QNT:unavailable,BTC:measured('BTC',now),ETH:measured('ETH',now)},now,publication);
+    assert.deepEqual(copperAlternatives('ETH',copperScreensFromPublication(later.feed,now)),['BTC']);
+    assert.deepEqual(copperAlternatives('ETH',copperScreensFromPublication(later.feed,now+23*hour)),[]);
+    assert.deepEqual(copperScreensFromPublication(null,now),{});
+    assert.deepEqual(copperAlternatives('SPY',current),[]);
+});
+test('current liquidity and history gates remain distinguishable from provider failures',async()=>{
+    const publication=await build({BTC:measured('BTC'),QNT:{...unavailable,reason:'Below the live liquidity threshold.'},ETH:unavailable,
+        SOL:{...unavailable,reason:'Too little verified price history for separate training, range checks and testing.'}});
+    const current=copperScreensFromPublication(publication.feed,check);
+    assert.equal(current.QNT.state,'low-turnover');
+    assert.equal(current.SOL.state,'short-history');
+    assert.equal(current.ETH.state,'unavailable');
+    const afterNextClose=copperScreensFromPublication(publication.feed,check+22*hour);
+    assert.equal(afterNextClose.QNT.state,'unavailable');
+    assert.equal(afterNextClose.BTC.state,'awaiting-check');
+});
 test('an archival replay cannot become a new live publication',async()=>{
     await assert.rejects(buildMarketFeed({replay:{kind:'sealed-public-source-replay'}},null),/archival replay/);
 });
@@ -67,18 +95,30 @@ test('all requests share one bounded public fetch, failures never extend the sou
     const envelope=await build({ETH:measured('ETH')});
     let now=check,reads=0,offline=false;
     const read=marketFeedReader(async(url,init)=>{
-        assert.ok(url.endsWith('/weather-data/market-status.json'));assert.equal(init.redirect,'manual');reads++;
+        assert.ok([rawURL,contentsURL].includes(url));assert.equal(init.redirect,'manual');reads++;
         return offline?new Response(null,{status:503}):Response.json(envelope);
     },()=>now);
     const [one,two]=await Promise.all([read(),read()]);
     assert.deepEqual(one,two);assert.equal(reads,1);
     offline=true;now+=7*60000;
     assert.equal((await read()).checkedAt,check);
-    assert.equal(reads,2);
+    assert.equal(reads,3);
     now=check+day+1;assert.equal(await read(),null);
     const older=structuredClone(envelope);older.feed.financeCodeHash='8'.repeat(64);older.feed.markets.ETH.lastMeasured.financeCodeHash=older.feed.financeCodeHash;
     older.sha256=await marketFeedHash(older.feed);
     assert.equal(await marketFeedReader(async()=>Response.json(older),()=>check)(),null);
+});
+test('a cold market picker recovers the same validated edition through the GitHub contents API',async()=>{
+    const envelope=await build({ETH:measured('ETH')});
+    const attempts=[];
+    const read=marketFeedReader(async(url,init)=>{
+        attempts.push(url);
+        if(url===rawURL)return new Response(null,{status:503});
+        assert.equal(init.headers.accept,'application/vnd.github.raw+json');
+        return Response.json(envelope);
+    },()=>check);
+    assert.equal((await read()).markets.ETH.lastMeasured.jointHits,7);
+    assert.deepEqual(attempts,[rawURL,contentsURL]);
 });
 
 test('the Worker reads the verified feed and never follows an upstream redirect',async t=>{
@@ -103,11 +143,10 @@ test('the Worker reads the verified feed and never follows an upstream redirect'
             return Response.json(publication);
         }});
     t.after(()=>worker.dispose());
-    const url='https://raw.githubusercontent.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/weather-data/market-status.json';
     const checked=await worker.dispatchFetch('https://fixture.invalid/monitor');
     assert.deepEqual(await checked.json(),publication.feed.markets.ETH.lastMeasured.observation);
     redirect=true;
     const refused=await worker.dispatchFetch('https://fixture.invalid/monitor');
     assert.equal(await refused.json(),null);
-    assert.deepEqual(requests,[url,url]);
+    assert.deepEqual(requests,[rawURL,rawURL,contentsURL]);
 });

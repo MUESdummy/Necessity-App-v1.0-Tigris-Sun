@@ -25,6 +25,13 @@ test('incomplete denominator or absent eligible close prevents using the bridge'
     for(const date of ['2026-10-14','2026-11-25'])assert.throws(()=>goldBridgeSnapshot(tape({[date]:null}),now,fingerprint),/unavailable/);
     assert.throws(()=>goldBridgeSnapshot(tape(),dateOf('2026-11-02'),fingerprint),/unavailable/);
 });
+test('a delayed benchmark aligns the current proxy and each replay to the actual reference month',()=>{
+    const december=dateOf('2026-12-01');
+    const actual=goldBridgeSnapshot(tape({'2026-11-27':112}),december,fingerprint,1);
+    assert.equal(actual.through,'2026-11-27');
+    assert.deepEqual(actual.moves,[[2026*12+9,Math.log(1.12)]]);
+    assert.throws(()=>goldBridgeSnapshot(tape({'2026-10-14':null}),december,fingerprint,1),/unavailable/);
+});
 test('wrong listing and discontinuous or duplicate prices cannot yield an update',()=>{
     const mutate=f=>{const raw=tape();f(raw.chart.result[0]);return ()=>goldBridgeSnapshot(raw,now,fingerprint);};
     assert.throws(mutate(r=>{r.meta.symbol='IAU';}),/listing/);

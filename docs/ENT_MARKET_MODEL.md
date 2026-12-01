@@ -1,5 +1,19 @@
 # Necessity · ENT financial forecast specification
 
+## Twelve versus fifteen periods
+
+On 1 December 2026, we tested both horizons on all 75 financial listings. Forty crypto pairs fell below their venue’s minimum trading value. Five ETFs with enough history for the 12-period model lacked the 615 usable observations required for the 15-period model. The other 30 listings each supplied three forecast dates that both models could evaluate independently on their normal walk-forward schedules. The 90 matched pairs span nine distinct origin dates.
+
+| Measure, equally weighted across the 30 listings | 12 periods | 15 periods |
+| --- | ---: | ---: |
+| Mean absolute percentage error of the point estimate | 5.78% | 7.82% |
+| Mean interval score divided by reference price, lower is better | 0.309 | 0.381 |
+| Closing prices both inside the range and within 12% of the estimate | 72.22% | 68.89% |
+
+The 15-period estimate had lower point error on 10 of the 30 listings. We retained the 12-period horizon. The comparison uses trading sessions for listed securities and calendar days for crypto. Each pair shares the same origin and starting price. Its two observations resolve on different dates. For example, the 15-period model sees a different subsequent price move than the 12-period model. The historical series were retrieved in December and can include revisions. Markets also share dates and shocks. The observed differences have limited precision and do not establish prospective accuracy.
+
+The source recording directory was collected from 21:27 to 21:33 UTC. The replay used a fixed clock of 21:30 UTC and disabled external requests. It rebuilt every scored 12-period test case and checked that it matched the production model exactly. For the 15-period refit, the model used its normal horizon-dependent volatility scaling, label embargo, threshold null blocks, calibration schedule and disjoint test windows. The published pairs include the reference price and each horizon’s observed price, estimate and interval so readers can recalculate the scores. [Per-market observations and scores](../public/validation/market-horizon-comparison-2026-12-01.json) · [Replay script](../scripts/qa/compare-market-horizons.mjs)
+
 The current financial model, `ent-market-regimes-v5`, estimates a future closing price for a selected exchange listing or an eligible cryptocurrency. Each result names its venue, currency, reference date and target date.
 
 ## What enters a financial forecast

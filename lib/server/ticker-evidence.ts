@@ -1,9 +1,9 @@
 import {isMarket,isListedMarket,listing,type Market} from '../core/forecast-markets';
-import {marketReading,tradeURL} from '../core/ticker-market';
+import {readMarketTrade} from '../core/ticker-market';
 import {evidenceCache} from '../core/evidence-cache';
 import archivedMarket from '../../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
 import {marketStatusURL} from '../core/market-monitoring';
-import {marketFeedReader} from './market-monitoring';
+import {readPublicFeed} from './market-monitoring';
 import {boundedText} from './response-size';
 import {HttpError} from './http';
 import {withinResearchBudget} from './research-deadline';
@@ -24,13 +24,11 @@ import {publishedPhases} from '../core/lunar-calendar';
 import {skySources,monthIndex} from '../core/sky';
 import {parseSunspotCSV} from './sky-data';
 import {weatherLocation,weatherLocations} from '../core/weather';
-import {captureWeatherReceipt,readDailyCopy,validatedDailyReceipt} from './weather-data';
+import {currentWeatherWeek,readDailyCopy,validatedDailyReceipt} from './weather-data';
 import weatherCopy from './weather-publication.json' with {type:'json'};
 
 const day=86400000;
 const date=(n:number)=>new Date(n).toISOString().slice(0,10);
-const readPublicFeed=marketFeedReader((url,init)=>fetch(url,{...init,
-    signal:AbortSignal.any([AbortSignal.timeout(2500),...(init?.signal?[init.signal]:[])])}));
 async function sourceText(url:string|URL,signal:AbortSignal,limit:number){
     const res=await fetch(url,{signal,redirect:'manual',cache:'no-store'});
     if(!res.ok)throw Error('Publisher unavailable.');
@@ -40,7 +38,7 @@ const invalid=()=>new HttpError(400,'Choose a supported prediction subject.');
 type Observations={readings:EvidenceReading[];note?:string};
 async function market(target:Market,signal:AbortSignal):Promise<Observations>{
     const [trade,publication]=await Promise.allSettled([
-        sourceText(tradeURL(target),signal,96_000).then(text=>marketReading(target,JSON.parse(text),Date.now())),
+        readMarketTrade(target,async(url,deadline)=>JSON.parse(await sourceText(url,deadline,96_000)),signal),
         readPublicFeed(),
     ]);
     const readings:EvidenceReading[]=[];
@@ -74,25 +72,28 @@ async function observe(p:URLSearchParams,now:number,signal:AbortSignal):Promise<
     if(kind==='weather'){
         const place=weatherLocation(target,p.get('lat'),p.get('lon'));
         if(!place)throw invalid();
-        let mode='current';
-        let data;
-        try{data=await validatedDailyReceipt(await captureWeatherReceipt(place,now,fetch,AbortSignal.any([signal,AbortSignal.timeout(3200)])),place,now);}
-        catch(e){
-            try{
-                if(!Object.hasOwn(weatherLocations,target))throw e;
-                try{data=await validatedDailyReceipt(weatherCopy[target as keyof typeof weatherCopy],place,now);}
-                catch{data=await readDailyCopy(target,place,now,fetch,AbortSignal.any([signal,AbortSignal.timeout(2300)]));}
-                mode='published';
-            }catch{
-                const met=await runMetWeather(place,fetch,now,signal),d=met.days[0];
-                return {readings:[{label:'Forecast high',value:d.high+' °C',period:d.date+' UTC',source:'MET Norway',url:met.sourceUrl}],
-                    note:'One weather model is available. Issued '+met.issuedAt.slice(0,16).replace('T',' ')+' UTC.'};
-            }
+        const pair=(data:Awaited<ReturnType<typeof currentWeatherWeek>>,mode:'current'|'published')=>{
+            const d=data.selection.days[0];
+            const readings=[{model:'ECMWF IFS',high:d.european},{model:'NOAA GFS',high:d.american}].map(({model,high})=>({
+                label:model+' forecast high',value:high+' °C',period:d.date,source:model+' via Open-Meteo',url:data.record.forecastUrl}));
+            return {readings,note:'Forecasts for '+place.name+' from the '+mode+' model file checked '+date(Date.parse(data.record.forecastCheckedAt))+'.'};
+        };
+        try{
+            return pair(await currentWeatherWeek(place,now,fetch,AbortSignal.any([signal,AbortSignal.timeout(3500)])),'current');
+        }catch{signal.throwIfAborted();}
+        const known=Object.hasOwn(weatherLocations,target);
+        if(known){
+            try{return pair(await validatedDailyReceipt(weatherCopy[target as keyof typeof weatherCopy],place,now),'published');}
+            catch{signal.throwIfAborted();}
         }
-        const d=data.selection.days[0];
-        const readings=[{model:'ECMWF IFS',high:d.european},{model:'NOAA GFS',high:d.american}].map(({model,high})=>({
-            label:model+' forecast high',value:high+' °C',period:d.date,source:model+' via Open-Meteo',url:data.record.forecastUrl}));
-        return {readings,note:'Forecasts for '+place.name+' from the '+mode+' model file checked '+date(Date.parse(data.record.forecastCheckedAt))+'.'};
+        const stop=new AbortController(),fallback=AbortSignal.any([signal,stop.signal]);
+        try{
+            const met=runMetWeather(place,fetch,now,fallback).then(result=>({
+                readings:[{label:'Forecast high',value:result.days[0].high+' °C',period:result.days[0].date+' UTC',source:'MET Norway',url:result.sourceUrl}],
+                note:'MET Norway forecast issued '+result.issuedAt.slice(0,16).replace('T',' ')+' UTC.'}));
+            if(!known)return await met;
+            return await Promise.any([readDailyCopy(target,place,now,fetch,fallback).then(data=>pair(data,'published')),met]);
+        }finally{stop.abort();}
     }
     if(kind==='events'&&Object.hasOwn(eventTargets,target)){
         const id=target as EventTarget,end=Math.floor(now/day)*day,start=end-7*day;
@@ -112,8 +113,10 @@ async function observe(p:URLSearchParams,now:number,signal:AbortSignal):Promise<
     if(kind==='commodity'&&isCommodity(target)){
         const data=await resolveCommodityPanel(now,()=>currentPanel(now,signal)),row=data.rows.at(-1)!;
         const spec=commodityTargets[target];
+        const sourceNote=data.sourceMode==='provider'?'World Bank monthly publication.':'Verified copy of the World Bank monthly publication.';
+        const lagNote=data.leadMonths===3?' The previous month’s benchmark is still unverified.':'';
         return {readings:[{label:spec.label+' monthly benchmark',value:row.values[target].toLocaleString('en',{maximumFractionDigits:3})+' '+spec.unit,
-            period:monthLabel(row.month),source:'World Bank Pink Sheet',url:data.downloadUrl}],note:data.sourceMode==='provider'?'Monthly publication.':'Showing the archived monthly publication.'};
+            period:monthLabel(row.month),source:'World Bank Pink Sheet',url:data.downloadUrl}],note:sourceNote+lagNote};
     }
     if(kind==='economic'&&Object.hasOwn(societalCountries,target)){
         const code=target as SocietalCountry,year=new Date(now).getUTCFullYear();
@@ -161,7 +164,8 @@ export async function readTicker(params:URLSearchParams):Promise<EvidenceSnapsho
     if(custom&&!weatherLocation(target,params.get('lat'),params.get('lon')))throw invalid();
     const key=JSON.stringify([kind,target,custom?Number(params.get('lat')):null,custom?Number(params.get('lon')):null]);
     return cachedRead(key,kind==='market'?20_000:5*60_000,async()=>{
-        const result=await withinResearchBudget(14_000,deadline=>observe(params,Date.now(),AbortSignal.any([deadline,AbortSignal.timeout(8000)])),
+        const requestMs=kind==='market'?13_000:8000;
+        const result=await withinResearchBudget(14_000,deadline=>observe(params,Date.now(),kind==='weather'?deadline:AbortSignal.any([deadline,AbortSignal.timeout(requestMs)])),
             ()=>Error('Source check timed out.'));
         return {...result,checkedAt:new Date().toISOString()};
     });

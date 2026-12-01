@@ -35,7 +35,9 @@ async function run(browser, fixture, width) {
     const ticker = page.getByRole('region',{name:'Live evidence'});
     const quotes = [], confirmations = [], requests = [], errors = [];
     const waitForSecond = Promise.withResolvers(), releaseStale = Promise.withResolvers();
-    let signedIn = false, failNext = false, wallet = structuredClone(fresh);
+    const walletResponse = Promise.withResolvers();
+    let walletRead='normal',manualReads=0;
+    let signedIn = false, failNext = false, repeatReading = '', wallet = structuredClone(fresh);
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.install({time:new Date(time)});
     await page.clock.pauseAt(new Date(time+1000));
@@ -59,10 +61,24 @@ async function run(browser, fixture, width) {
                 if(symbol==='ETH' && count===2) await waitForSecond.promise;
                 if(symbol==='ETH' && count===4) await releaseStale.promise;
                 if(failNext){failNext=false;return reply({error:'Source temporarily unavailable.'},503);}
+                if(repeatReading){
+                    const result=reading(symbol,3);
+                    if(repeatReading==='unchanged')result.checkedAt=new Date(time+30_000).toISOString();
+                    repeatReading='';
+                    return reply(result);
+                }
                 return reply(reading(symbol,count));
             }
             case '/api/demo': {
-                if(request.method()==='GET') return signedIn?reply(wallet):reply({error:'Sign in.',guestView:'guest-view'},401);
+                if(request.method()==='GET'){
+                    if(!signedIn)return reply({error:'Sign in.',guestView:'guest-view'},401);
+                    if(!url.search&&walletRead!=='normal'){
+                        manualReads++;
+                        if(walletRead==='slow')await walletResponse.promise;
+                        if(walletRead==='fail')return reply({error:'Temporary read failure'},503);
+                    }
+                    return reply({...wallet,asOf:time});
+                }
                 const body=request.postDataJSON();
                 if(body.action==='advance'||body.action==='settle') return reply(wallet);
                 if(body.action==='quote'){
@@ -149,6 +165,12 @@ async function run(browser, fixture, width) {
         await expect(ticker).toContainText('BTC observation 1');
         await ticker.getByRole('button',{name:'Retry now'}).click();
         await expect(ticker).toContainText('BTC observation 3');
+        repeatReading='cached';
+        await ticker.getByRole('button',{name:'Refresh now'}).click();
+        await expect(ticker.getByRole('status')).toHaveText('Showing the latest saved source check.');
+        repeatReading='unchanged';
+        await ticker.getByRole('button',{name:'Refresh now'}).click();
+        await expect(ticker.getByRole('status')).toHaveText('Checked again. The source readings are unchanged.');
         assert.equal(quotes.length,0);
         assert.equal(confirmations.length,0);
 
@@ -181,10 +203,26 @@ async function run(browser, fixture, width) {
         await expect(ticker).toContainText('3 completed checks');
         await expect(ticker).toContainText('0m 12s of recorded work');
         await expect(ticker).toContainText('BTC observation');
+        const refreshWallet=page.getByRole('button',{name:'Refresh wallet',exact:true});
+        walletRead='slow';
+        await refreshWallet.click();
+        await expect(page.getByRole('button',{name:'Refreshing wallet…'})).toBeDisabled();
+        await expect(page.getByText('Checking your balance and recent research…')).toBeVisible();
+        await page.clock.runFor(3_000);
+        assert.equal(manualReads,1,'The active research worker must not replace an in-flight wallet check');
+        walletResponse.resolve();
+        await expect(page.getByText(/Wallet checked at .*Balance unchanged/)).toBeVisible();
+        walletRead='fail';
+        await refreshWallet.click();
+        await expect(page.getByText(/Wallet refresh did not finish/)).toBeVisible();
+        await expect(page.getByRole('region',{name:'Free demo trial copper'})).toBeVisible();
+        walletRead='normal';wallet={...wallet,available:1,held:1};
+        await refreshWallet.click();
+        await expect(page.getByText(/Balance updated\. 1 regular copper available/)).toBeVisible();
         assert.equal(confirmations.length,1);
         assert.deepEqual(errors,[]);
-        console.log('Passed trial funding, timed GET, hidden tab, retry and explicit spend at '+width+'px');
-    } finally {waitForSecond.resolve();releaseStale.resolve();await page.close();}
+        console.log('Passed wallet refresh, evidence freshness, trial funding, hidden tab, retry and explicit spend at '+width+'px');
+    } finally {waitForSecond.resolve();releaseStale.resolve();walletResponse.resolve();await page.close();}
 }
 
 async function main() {

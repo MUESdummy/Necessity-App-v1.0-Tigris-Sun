@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 
 export type PreviewStatus={used:boolean;canOpenPrevious:boolean};
 
-export const PreviewAccess=createContext<{available:boolean;recordUsed:(readable:boolean)=>void}>({
+export const PreviewAccess=createContext<{available:boolean;status?:PreviewStatus|null;recordUsed:(readable:boolean)=>void}>({
     available:true,
     recordUsed:()=>undefined,
 });
