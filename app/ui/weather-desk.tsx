@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
@@ -54,7 +54,7 @@ export function WeatherOutlook({result:r}:{result:WeatherReading&WithConsensus})
 }
 
 export function WeatherDesk() {
-    const {available,recordUsed}=usePreviewAccess();
+    const {available,recordResult}=usePublicOutlookAccess();
     const [target,setTarget]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState('');
     const [result,setResult]=useState<WeatherReading|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
@@ -71,7 +71,7 @@ export function WeatherDesk() {
             const res=await fetch('/api/weather?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const data=await readForecastResponse<WeatherReading>(res,'The weather sources are unavailable. Please try again.');
             if(!Array.isArray(data.days)||data.days.length!==7||!data.location||('kind' in data?data.kind!=='met':!data.runs))throw new Error('The seven-day outlook is incomplete.');
-            if(!current.signal.aborted){setResult(data);recordUsed(true);}
+            if(!current.signal.aborted){setResult(data);recordResult();}
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'Could not fetch temperatures.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }

@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {solarPeriodEnd} from '@/lib/core/forecast-period';
 import {ForecastCutoff,LunarCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
@@ -48,7 +48,7 @@ function SunspotResult({r}:{r:Extract<SkyResult,{kind:'sunspots'}>&WithConsensus
 }
 
 export function SkyDesk() {
-    const {available,recordUsed}=usePreviewAccess();
+    const {available,recordResult}=usePublicOutlookAccess();
     const [target,select]=useState(''),[result,setResult]=useState<SkyResult|null>(null);
     const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const controller=useRef<AbortController|null>(null);
@@ -62,7 +62,7 @@ export function SkyDesk() {
             const response=await fetch('/api/sky?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const payload=await readForecastResponse<SkyResult>(response,'The observatory record could not be read. Please try again.');
             if(payload.kind!==target)throw new Error('The observatory returned a different event. Please try again.');
-            if(!current.signal.aborted){setResult(payload);recordUsed(true);}
+            if(!current.signal.aborted){setResult(payload);recordResult();}
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'The observatory is unavailable.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }

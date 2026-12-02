@@ -1,8 +1,9 @@
 import {sha256} from './analysis.ts';
 import type {CopperPanel,CopperReading} from './copper-research.ts';
+import {copperConfidence} from './copper-confidence.ts';
 import {DEMO_FLOOR,researchEvidenceGate} from './demo-policy.ts';
 import {HALF_LIFE,modelFromPanel} from './ent-forecast.ts';
-import {entState,HORIZON,MIN_DOMAINS} from './forecast-evidence.ts';
+import {entState,MIN_DOMAINS} from './forecast-evidence.ts';
 import {outcomeVenue} from './forecast-outcome.ts';
 import {DAY} from './trial.ts';
 
@@ -62,7 +63,7 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
         const rows=panel.rows.map(([at,block,close,scale,trend,volume,stress,...scores])=>({
             at,block,close,scale,trend,stress,scores,x:[trend,volume,stress,...scores],...entState(trend,volume,stress,scores,families),
         }));
-        const run=modelFromPanel({rows,used:f.sources,families,excluded:[]});
+        const run=modelFromPanel({rows,used:f.sources,families,excluded:[]},undefined,f.days);
         requireAudit(f.fit.protocol==='rolling-origin'&&f.fit.thresholdMethod==='family-block-null-maxima'&&run.state.threshold>1&&
             (Object.keys(run.state) as (keyof typeof run.state)[]).every(k=>same(run.state[k],f.state[k]))&&
             same(run.estimate,f.estimate)&&same(run.lower,f.lower)&&same(run.upper,f.upper),'The fitted boundary, memory or frozen forecast could not be reproduced.');
@@ -86,20 +87,26 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
         const cases=f.backtest.cases,index=new Map(rows.map((r,i)=>[r.at,i]));
         requireAudit(cases.length===run.backtest.cases.length&&cases.every((c,i)=>{
             const k=index.get(c.at),newCase=run.backtest.cases[i];
-            return k!==undefined&&c.at===newCase.at&&c.resolvesAt===newCase.resolvesAt&&rows[k+HORIZON]?.at===c.resolvesAt&&
+            return k!==undefined&&c.at===newCase.at&&c.resolvesAt===newCase.resolvesAt&&rows[k+f.days]?.at===c.resolvesAt&&
                 c.trainingThrough===newCase.trainingThrough&&c.trainingThrough!==undefined&&c.trainingThrough<=c.at&&
                 c.calibrationFrom===newCase.calibrationFrom&&c.calibrationFrom!==undefined&&c.calibrationFrom<c.at&&
                 c.at<c.resolvesAt&&c.resolvesAt<=f.referenceAt&&(i===0||cases[i-1].resolvesAt<=c.at)&&
-                same(c.actual,rows[k+HORIZON].close)&&same(c.reference,rows[k].close)&&
+                same(c.actual,rows[k+f.days].close)&&same(c.reference,rows[k].close)&&
                 (['ent','standard','noChange'] as const).every(method=>(['estimate','lower','upper'] as const).every(key=>same(c[method][key],newCase[method][key])));
         }),'Held-out closes, chronological separation or the two matched controls could not be reproduced.');
         requireAudit((['ent','standard','noChange'] as const).every(k=>(['mape','rangeHits','toleranceHits','intervalLoss','count'] as const)
             .every(metric=>same(f.backtest[k][metric],run.backtest[k][metric]))),'Published control or model scores differ from the chronological replay.');
-        const g=researchEvidenceGate(run.backtest),full=groups.find(group=>group.family===null)!;
+        const strict=f.days===15;
+        if(strict){
+            const saved=f.backtest.rollingOrigins,replayed=run.backtest.rollingOrigins;
+            requireAudit(saved&&replayed&&saved.count===replayed.count&&saved.jointHits===replayed.jointHits&&
+                saved.firstOrigin===replayed.firstOrigin&&saved.lastOrigin===replayed.lastOrigin,'The rolling historical study could not be reproduced.');
+        }
+        const g=researchEvidenceGate(run.backtest,strict),full=groups.find(group=>group.family===null)!;
         const metrics={heldOutCloses:g.cases,heldOutRangeHits:run.backtest.ent.rangeHits,heldOutToleranceHits:run.backtest.ent.toleranceHits,jointHits:g.jointHits,lowestFullReplayJointHits:full.lowJointHits,
             entPriceErrorPct:run.backtest.ent.mape,matchedPriceErrorPct:run.backtest.standard.mape,unchangedPriceErrorPct:run.backtest.noChange.mape};
-        if(!g.eligible||100*full.lowJointHits<DEMO_FLOOR*full.cases){
-            const detail='The full-data historical checks did not consistently meet the 70% joint minimum.';
+        if(!g.eligible||(strict?!copperConfidence(full.lowJointHits,full.cases,run.backtest.rollingOrigins).eligible:100*full.lowJointHits<DEMO_FLOOR*full.cases)){
+            const detail='The historical checks fell short of the required copper confidence.';
             return abstainCopperAudit(detail,lock,[...done,{stage:current,status:'abstain',detail,metrics}]);
         }
         const advantage=run.backtest.ent.mape<Math.min(run.backtest.standard.mape,run.backtest.noChange.mape);

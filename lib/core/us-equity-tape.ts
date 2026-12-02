@@ -2,6 +2,7 @@ import {checkedUSListings,checkNasdaqCloses,isCheckedUSListing,nasdaqHistoryUrl,
 import { HISTORY_DAYS, type MarketDay } from './forecast-evidence.ts';
 import { listing, marketField, type ListedMarket } from './forecast-markets.ts';
 import { historicalHongKongBars } from './hk-market-history.ts';
+import { HORIZON, type MarketHorizon } from './market-horizon.ts';
 import { DAY } from './trial.ts';
 import { listingReference, listingSession, shiftListingSession } from './listing-sessions.ts';
 export { lastUSReference, usMaturity } from './us-sessions.ts';
@@ -108,11 +109,11 @@ export async function usPriceTape(symbol:ListedMarket,anchor:number,fetchJSON:JS
     return {prices,urls,provider:'Yahoo Finance' as const,supplementalCount,priceCrossCheck};
 }
 
-export async function usClosingPrice(symbol:ListedMarket,closesAt:number,now:number,fetchJSON:JSONReader) {
+export async function usClosingPrice(symbol:ListedMarket,closesAt:number,now:number,fetchJSON:JSONReader,horizon:MarketHorizon=HORIZON) {
     const target=closesAt-DAY;
     const {calendar,zone}=listing(symbol);
     if(now<closesAt || !listingSession(calendar,target))throw new Error('Target is not a completed trading session.');
-    const reference=shiftListingSession(calendar,target,-12);
+    const reference=shiftListingSession(calendar,target,-horizon);
     // Include splits after the target, since historical close data is restated for splits.
     const url=api+symbol+'?'+new URLSearchParams({period1:String((reference-DAY)/1000),period2:String(Math.ceil(now/1000)),interval:'1d',events:'splits'});
     const raw=await fetchJSON(url), item=verifiedChart(raw,symbol);

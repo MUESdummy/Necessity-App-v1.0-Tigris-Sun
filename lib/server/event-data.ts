@@ -91,8 +91,9 @@ async function readEvents(target:EventTarget, request:typeof fetch, now:number, 
     const end = Math.floor(now / EVENT_DAY) * EVENT_DAY;
     const start = end - EVENT_DAYS * EVENT_DAY;
     // Each slice must be complete. A quiet day may count as zero only inside a verified response.
-    const chunks=Array.from({length:Math.ceil(EVENT_DAYS/185)},(_,i)=>{
-        const from=start+i*185*EVENT_DAY, until=Math.min(end,from+185*EVENT_DAY);
+    const chunkDays=365;
+    const chunks=Array.from({length:Math.ceil(EVENT_DAYS/chunkDays)},(_,i)=>{
+        const from=start+i*chunkDays*EVENT_DAY, until=Math.min(end,from+chunkDays*EVENT_DAY);
         return {from,until,url:catalogURL(target,from,until)};
     });
     const batches=await Promise.all(chunks.map(async({from,until,url})=>{

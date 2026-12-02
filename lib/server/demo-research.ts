@@ -1,10 +1,12 @@
 import {abstainCopperAudit,auditCopperSources,auditCopperReading,type CopperAudit,type CopperAuditLock,type CopperAuditStage} from '../core/copper-audit';
 import { sha256 } from '../core/analysis';
+import { copperConfidence } from '../core/copper-confidence';
 import { DEMO_FLOOR, researchEvidenceGate, evidenceGate } from '../core/demo-policy';
 import { copperFunding, type CopperFunding } from '../core/copper-funding';
 import { MIN_COPPER_RESEARCH_MS, recordCopperCheck, runCopperCheck, type CopperPanel, type CopperReading } from '../core/copper-research';
 import type { EntForecast } from '../core/ent-forecast';
 import { outcomeVenue } from '../core/forecast-outcome';
+import type { MarketHorizon } from '../core/market-horizon';
 import type { Market } from '../core/forecast-markets';
 import { db } from './db';
 import { releaseMailSQL } from './job-notices';
@@ -12,7 +14,7 @@ import { reminderSQL, researchReadyMailSQL, trialForecast } from './demo-sql';
 import { gatherCopperPanel } from './ent-trial';
 
 type Job = {id:string;user_id:string;instrument:Market;delivery:'email'|'wallet';reference_at:number;matures_at:number;started_at:number;released_at:number|null;
-    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number;funding?:CopperFunding;anchor_price?:number|null;anchor_url?:string|null;anchor_provider?:string|null;audit_receipt?:string|null};
+    state:'researching'|'released'|'ready'|'ineligible';reason:string|null;checks:number;active_ms:number;inputs:string|null;progress:string|null;retries:number;funding?:CopperFunding;horizon_days?:MarketHorizon;anchor_price?:number|null;anchor_url?:string|null;anchor_provider?:string|null;audit_receipt?:string|null};
 type Checkpoint={lock:CopperAuditLock;groups:CopperReading['groups'];sources?:CopperAuditStage};
 const HOUR=3_600_000;
 const eligible="state='researching' AND next_at<=? AND lease_until<=?";
@@ -21,6 +23,7 @@ export function walletJobsStatement(userId:string,offset=0) {
     return db().prepare(`SELECT j.id,j.instrument,j.delivery,j.reference_at,j.matures_at,j.started_at,
         j.released_at,j.state,j.reason,j.checks,j.active_ms,
         CASE WHEN ${trialForecast} OR json_extract(j.progress,'$.funding')='trial' THEN 'trial' ELSE 'regular' END AS funding,
+        COALESCE(json_extract(f.payload,'$.days'),json_extract(j.progress,'$.days'),12) AS horizon_days,
         json_extract(f.payload,'$.referencePrice') AS anchor_price,
         json_extract(f.payload,'$.historyUrl') AS anchor_url,
         json_extract(f.payload,'$.historyProvider') AS anchor_provider,
@@ -31,7 +34,7 @@ export function walletJobsStatement(userId:string,offset=0) {
         ORDER BY (j.state='researching') DESC,j.started_at DESC,j.id DESC LIMIT 25 OFFSET ?`).bind(userId,offset);
 }
 export function walletJobs(rows:unknown[]) {
-    return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,delivery:j.delivery,funding:j.funding??'regular',maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
+    return (rows as Job[]).map(j=>({id:j.id,instrument:j.instrument,days:j.horizon_days??12,delivery:j.delivery,funding:j.funding??'regular',maturesAt:j.matures_at,startedAt:j.started_at,releasedAt:j.released_at,status:j.state==='researching'?'researching' as const:'released' as const,
         referenceAt:j.reference_at,referencePrice:j.anchor_price??null,venue:outcomeVenue({instrument:j.instrument,historyUrl:j.anchor_url??'',historyProvider:j.anchor_provider??undefined}),reason:j.reason,audit:j.audit_receipt?JSON.parse(j.audit_receipt) as CopperAudit:null,completedChecks:j.checks,activeResearchMs:j.active_ms,minimumResearchMs:MIN_COPPER_RESEARCH_MS}));
 }
 
@@ -40,7 +43,7 @@ async function release(job:Job, lease:string,reason:string,state:'released'|'ine
     const [updated]=await d.batch([
         // Keep funding with the release audit when the provisional forecast is removed.
         d.prepare(`UPDATE demo_research_jobs SET state=?,reason=?,released_at=?,active_ms=MAX(active_ms,?),inputs=NULL,
-            progress=json_set(?,'$.funding',CASE WHEN EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND ${trialForecast}) THEN 'trial' ELSE 'regular' END),
+            progress=json_set(?,'$.days',COALESCE((SELECT json_extract(f.payload,'$.days') FROM demo_forecasts f WHERE f.id=demo_research_jobs.id),12),'$.funding',CASE WHEN EXISTS(SELECT 1 FROM demo_forecasts f WHERE f.id=demo_research_jobs.id AND ${trialForecast}) THEN 'trial' ELSE 'regular' END),
             lease_id=NULL,lease_until=0 WHERE ${owned}`).bind(state,reason,Date.now(),activeMs,JSON.stringify(audit),job.id,lease),
         d.prepare(releaseMailSQL).bind(job.id),
         d.prepare("DELETE FROM demo_forecasts WHERE id=? AND user_id=? AND status='held' AND EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=demo_forecasts.id AND j.state IN ('released','ineligible'))").bind(job.id,job.user_id),
@@ -84,13 +87,15 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
         if(!job.inputs) {
             if(lock)return fail('The confirmed input matrix is unavailable. Your copper was returned.');
             stats.gathered=true;
-            panel=await gatherCopperPanel(job.instrument);
-            const f=panel.receipt;
             const quoted=await d.prepare("SELECT payload FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'").bind(job.id,job.user_id).first<{payload:string}>();
-            if(!quoted||!outcomeVenue(f)||outcomeVenue(f)!==outcomeVenue(JSON.parse(quoted.payload) as EntForecast)
+            if(!quoted)return fail('The original reservation could not be verified before research began.');
+            const original=JSON.parse(quoted.payload) as EntForecast;
+            panel=await gatherCopperPanel(job.instrument,original.days??12);
+            const f=panel.receipt;
+            if(!outcomeVenue(f)||outcomeVenue(f)!==outcomeVenue(original)
                 ||f.referenceAt!==job.reference_at||f.maturesAt!==job.matures_at||f.instrument!==job.instrument)
                 return fail('The original market window or settlement source changed before research could be frozen. Your copper was returned.');
-            if(!researchEvidenceGate(f.backtest).eligible)return fail('The latest historical evidence fell below the 70% research minimum. Your copper was returned.','ineligible');
+            if(!researchEvidenceGate(f.backtest,f.days===15).eligible)return fail('The latest historical evidence fell below the required historical confidence. Your copper was returned.','ineligible');
             packed=JSON.stringify(panel);
             if(new TextEncoder().encode(packed).length>1_800_000)return fail('The complete evidence could not be saved for replay. Your copper was returned.');
         } else {
@@ -129,9 +134,10 @@ async function advanceSlice(userId:string|undefined,replaysOnly:boolean) {
             const completedAt=Date.now();
             if(completedAt>=deadline)return fail('The deadline passed before the reading could be issued. Your copper was returned.','released',activeMs,abstainCopperAudit('The deadline passed before issuance.',lock,audit?.stages));
             const full=groups.find(group=>group.family===null);
-            if(!full || 100*full.lowJointHits<DEMO_FLOOR*full.cases ||
+            const strict=panel.receipt.days===15;
+            if(!full || (strict?!copperConfidence(full.lowJointHits,full.cases,panel.receipt.backtest.rollingOrigins).eligible:100*full.lowJointHits<DEMO_FLOOR*full.cases) ||
                 !evidenceGate({count:full.cases,rangeHits:full.lowHits,toleranceHits:full.lowToleranceHits}).eligible)
-                return fail('Repeated ENT checks on the full evidence did not consistently meet the 70% research minimum. Your copper was returned.','ineligible',activeMs);
+                return fail('Repeated ENT checks on the full evidence did not consistently meet the required historical confidence. Your copper was returned.','ineligible',activeMs);
             const {evidenceHash:sourceEvidenceHash,...base}=panel.receipt;
             const reservation=await d.prepare("SELECT policy FROM demo_forecasts WHERE id=? AND user_id=? AND status='held'").bind(job.id,job.user_id).first<{policy:string}>();
             if(!reservation)return fail('The original reservation could not be verified before issuance.');

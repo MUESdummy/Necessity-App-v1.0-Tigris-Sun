@@ -1,3 +1,4 @@
+import {HORIZON, type MarketHorizon} from './market-horizon.ts';
 import { DAY } from './trial.ts';
 
 // US cash-market full-day closures. Early closes still produce a daily observation.
@@ -49,4 +50,4 @@ export function shiftUSSession(at:number, steps:number) {
 }
 // Daily observations use the next UTC midnight as their cutoff, including half-days.
 export const lastUSReference=(anchor:number)=>shiftUSSession(anchor,-1)+DAY;
-export const usMaturity=(referenceAt:number)=>shiftUSSession(referenceAt-DAY,12)+DAY;
+export const usMaturity=(referenceAt:number,horizon:MarketHorizon=HORIZON)=>shiftUSSession(referenceAt-DAY,horizon)+DAY;

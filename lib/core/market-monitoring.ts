@@ -1,7 +1,9 @@
 import { isMarket, isListedMarket, type Market } from './forecast-markets.ts';
 import { outcomeVenue } from './forecast-outcome.ts';
 import { isCheckedUSListing, nasdaqHistoryUrl, type PriceCrossCheck } from './nasdaq-close-check.ts';
-import { DEMO_FLOOR } from './demo-policy.ts';
+import { copperConfidence } from './copper-confidence.ts';
+import { HORIZON } from './market-horizon.ts';
+import type { RollingOrigins } from './ent-forecast.ts';
 import { listingReference, shiftListingSession } from './listing-sessions.ts';
 import { DAY } from './trial.ts';
 import type {CopperScreens} from './copper-availability.ts';
@@ -12,21 +14,30 @@ export type MarketObservation={
     barDate:string;state?:string;ratio?:number;threshold?:number;memory?:number;
 };
 export type MarketMeasurement={
+    horizon:typeof HORIZON;rollingOrigins:RollingOrigins;confidenceScore:number|null;
     financeCodeHash:string;hits:number;cases:number;jointHits:number;copperEligible:boolean;through:string;
     tapeHash:string;receiptHash:string;observation:MarketObservation;sourceConfirmation?:PriceCrossCheck;
 };
 export type MarketStatus={status:'measured'|'unavailable';reason?:string;lastMeasured?:MarketMeasurement};
-export type MarketStatusFeed={schema:1;checkedAt:number;financeCodeHash:string;markets:Partial<Record<Market,MarketStatus>>};
+export type MarketStatusFeed={schema:2;checkedAt:number;financeCodeHash:string;markets:Partial<Record<Market,MarketStatus>>};
 const hash=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 export async function marketFeedHash(feed:MarketStatusFeed){
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(feed)));
     return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-export function validMeasurement(id:Market,m:MarketMeasurement,at:number){
+export function validMeasurement(id:Market,value:unknown,at:number):value is MarketMeasurement{
+    const m=value as MarketMeasurement|null;
     if(!m||!hash(m.financeCodeHash)||!hash(m.receiptHash)||!hash(m.tapeHash)||
         !Number.isSafeInteger(m.cases)||m.cases<1||!Number.isSafeInteger(m.hits)||m.hits<0||m.hits>m.cases||
-        !Number.isSafeInteger(m.jointHits)||m.jointHits<0||m.jointHits>m.hits||m.copperEligible!==(100*m.jointHits>=DEMO_FLOOR*m.cases)||
+        !Number.isSafeInteger(m.jointHits)||m.jointHits<0||m.jointHits>m.hits||m.horizon!==HORIZON||
         typeof m.through!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.through))return false;
+    const r=m.rollingOrigins;
+    if(!r||!Number.isSafeInteger(r.count)||r.count<1||r.count>256||!Number.isSafeInteger(r.jointHits)||r.jointHits<0||r.jointHits>r.count||
+        !Number.isSafeInteger(r.firstOrigin)||!Number.isSafeInteger(r.lastOrigin)||r.firstOrigin>r.lastOrigin||
+        r.lastOrigin>=Date.parse(m.through)||r.lastOrigin-r.firstOrigin<(r.count-1)*DAY||
+        ![r.pointErrorPercent,r.matchedPointErrorPercent,r.noChangePointErrorPercent].every(n=>Number.isFinite(n)&&n>=0))return false;
+    const decision=copperConfidence(m.jointHits,m.cases,r);
+    if(m.copperEligible!==decision.eligible||m.confidenceScore!==decision.confidenceScore)return false;
     const o=m.observation;
     if(!o||o.instrument!==id||!Number.isSafeInteger(o.referenceAt)||o.referenceAt<=0||o.referenceAt%DAY!==0||
         !Number.isSafeInteger(o.checkedAt)||o.checkedAt<o.referenceAt||o.checkedAt>at||
@@ -60,7 +71,7 @@ export function validMeasurement(id:Market,m:MarketMeasurement,at:number){
 }
 export async function checkedMarketFeed(envelope:{feed:MarketStatusFeed;sha256:string},now:number){
     const f=envelope?.feed;
-    if(!f||f.schema!==1||!hash(f.financeCodeHash)||!Number.isSafeInteger(f.checkedAt)||f.checkedAt<=0||f.checkedAt>now||
+    if(!f||f.schema!==2||!hash(f.financeCodeHash)||!Number.isSafeInteger(f.checkedAt)||f.checkedAt<=0||f.checkedAt>now||
         !f.markets||typeof f.markets!=='object'||Array.isArray(f.markets)||await marketFeedHash(f)!==envelope.sha256)throw Error('Invalid financial publication.');
     for(const [id,row] of Object.entries(f.markets)){
         if(!isMarket(id)||!row||!['measured','unavailable'].includes(row.status)||

@@ -175,6 +175,13 @@ export function publicReplay(folder) {
             if(recovered)db.exec('DELETE FROM feed_cache');
             return recovered;
         },
+        publicSourceManifest(){
+            const responses=[...observed].sort().map(key=>{
+                const {url,status,sha256}=JSON.parse(readFileSync(join(folder,key+'.json'),'utf8'));
+                return [url,status,sha256];
+            });
+            return {publicGETs:responses.length,sha256:createHash('sha256').update(JSON.stringify(responses)).digest('hex')};
+        },
         stats(){return {observedUrls:observed.size,attemptsOutsideRecording:blockedNetwork};},
     };
 }

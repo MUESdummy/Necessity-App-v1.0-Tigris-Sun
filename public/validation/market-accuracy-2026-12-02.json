@@ -1,0 +1,2033 @@
+{
+  "checkedOn": "2026-12-02",
+  "financeModel": "ent-market-regimes-v6",
+  "theoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "financeCodeHash": "45e5607e22c70b004dfdc8ab09709814793d5bb8ff6a4accf9f7800d2ee10e76",
+  "financeFiles": [
+    "public/ent-bundle/market-application-v1.json",
+    "lib/core/market-horizon.ts",
+    "lib/core/copper-confidence.ts",
+    "lib/core/forecast-diagnostics.ts",
+    "lib/core/financial-evidence-review.ts",
+    "lib/core/nasdaq-close-check.ts",
+    "lib/core/demo-policy.ts",
+    "lib/core/analysis.ts",
+    "lib/core/transmission.ts",
+    "lib/core/ent-bundle.ts",
+    "lib/core/context-feeds.ts",
+    "lib/core/market-context.ts",
+    "lib/server/market-context.ts",
+    "lib/server/nasdaq-transport.ts",
+    "lib/server/feeds.ts",
+    "lib/server/feed-cache.ts",
+    "lib/server/response-size.ts",
+    "lib/server/research-deadline.ts",
+    "lib/core/ent-forecast.ts",
+    "lib/core/forecast-evidence.ts",
+    "lib/core/forecast-markets.ts",
+    "lib/core/market-sources.ts",
+    "lib/core/price-tape.ts",
+    "lib/core/us-equity-tape.ts",
+    "lib/core/hk-market-history.ts",
+    "lib/core/us-sessions.ts",
+    "lib/core/listing-sessions.ts",
+    "lib/core/listing-closures.json",
+    "lib/core/liquidity.ts",
+    "lib/core/forecast-outcome.ts",
+    "lib/core/predictions.ts",
+    "lib/core/token-policy.ts",
+    "lib/core/trial.ts",
+    "lib/core/gpr.ts",
+    "lib/core/eu-survey.ts",
+    "lib/server/ent-data.ts",
+    "lib/server/ent-trial.ts"
+  ],
+  "financialMetric": "15-period, expanding-window fits. Copper requires at least 200 distinct rolling origins and above 70% on both their joint hit rate and the one-sided 95% Wilson lower bound from disjoint outcomes. Overlapping starts are not independent studies.",
+  "options": {
+    "1306.T": {
+      "metric": "unavailable",
+      "reason": "Too little verified price history for separate training, range checks and testing."
+    },
+    "2800.HK": {
+      "metric": "unavailable",
+      "reason": "Too little verified price history for separate training, range checks and testing."
+    },
+    "2828.HK": {
+      "metric": "unavailable",
+      "reason": "Too little verified price history for separate training, range checks and testing."
+    },
+    "AAPL": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 14,
+      "jointHits": 13,
+      "copperEligible": true,
+      "confidenceScore": 73.44243270276763,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 172,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 5.039889004820155,
+        "matchedPointErrorPercent": 5.052836824063047,
+        "noChangePointErrorPercent": 4.875095846784185
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "AAPL",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 351.19000244140625,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5y&interval=1d",
+        "checkedAt": 1796214847107,
+        "ratio": 0.5912046069337625,
+        "threshold": 1.4778926383132387,
+        "memory": -0.6669980198592034
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4778926383132387,
+      "pointMapePercent": 4.767562417895902,
+      "matchedMapePercent": 4.7100428693577046,
+      "noChangeMapePercent": 4.401967440402096,
+      "tapeHash": "fd4d94c5957dd0b3c2cf6329d947cc11da36ee49d38196e3a07e603deea1713f",
+      "receiptHash": "26950e26dcb85e76d71743b9695adda4787445e447017e040a7eebc1291c16b5"
+    },
+    "AAVE": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 13,
+      "copperEligible": false,
+      "confidenceScore": 31.935946821435113,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 115,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 15.33482724484902,
+        "matchedPointErrorPercent": 15.199645748655621,
+        "noChangePointErrorPercent": 13.807321273490142
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "AAVE",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 96.94,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/AAVE-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214963255,
+        "ratio": 0.5421178851019262,
+        "threshold": 1.359428622825993,
+        "memory": -0.6784103435293201
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.359428622825993,
+      "pointMapePercent": 15.535632162668575,
+      "matchedMapePercent": 15.558637083461182,
+      "noChangeMapePercent": 12.701890350113088,
+      "tapeHash": "e298f91426b4f8a4ce5df59da056da242b82ef78cbba1a0935e2b9553998f1ff",
+      "receiptHash": "6c1762c4c6d420c61e15fc7cc1971604676d9f97421e314d842c4c9202e439cf",
+      "liquidity": {
+        "medianDailyNotionalUSD": 3641071.9643,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ADA": {
+      "metric": "range-coverage",
+      "hits": 17,
+      "cases": 28,
+      "jointHits": 9,
+      "copperEligible": false,
+      "confidenceScore": 19.764236424994422,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 118,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 14.438652123776052,
+        "matchedPointErrorPercent": 14.544642538168489,
+        "noChangePointErrorPercent": 11.73491585416545
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "ADA",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.14816,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/ADA-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214902715,
+        "ratio": 0.5675154377640016,
+        "threshold": 1.256519405130874,
+        "memory": -0.6220810951547391
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.256519405130874,
+      "pointMapePercent": 19.109246221700488,
+      "matchedMapePercent": 19.15008658652168,
+      "noChangeMapePercent": 13.049019191384978,
+      "tapeHash": "ce94a71513391dca2859db0dae95d2d4d9573662fc888ab4e23da96f614495ef",
+      "receiptHash": "350aa2760da051fb5acfaa1a8dbfa809ebdd95abce977500512bc2ed2dd02ef3",
+      "liquidity": {
+        "medianDailyNotionalUSD": 7690827.145945212,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ALGO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 720248.1274349999,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ANKR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 44674.4108712,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "APE": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 209822.87114930002,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "API3": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 45477.72741685,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ARB": {
+      "metric": "range-coverage",
+      "hits": 21,
+      "cases": 28,
+      "jointHits": 17,
+      "copperEligible": false,
+      "confidenceScore": 45.2423995707315,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 117,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 17.270368325907747,
+        "matchedPointErrorPercent": 17.38419031530089,
+        "noChangePointErrorPercent": 16.892127608695525
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "ARB",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.11635,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/ARB-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214990287,
+        "ratio": 0.5505840729019719,
+        "threshold": 1.3622671229343375,
+        "memory": -0.6800401912407839
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.3622671229343375,
+      "pointMapePercent": 16.39558611295598,
+      "matchedMapePercent": 16.613093427114926,
+      "noChangeMapePercent": 16.224476270658112,
+      "tapeHash": "9ff2a7314b782cd503e18960a973d0b3b1e1fbba1c1e55d32271bffe1ffcf467",
+      "receiptHash": "1baa06cfeda0fd76d59802925248311a468501cfc2a50ba31ff9104cad8c94d7",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1023390.8397017999,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ATOM": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 734857.0382635,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "AUDIO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 23833.456597850003,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "AVAX": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 14,
+      "copperEligible": false,
+      "confidenceScore": 35.15812167203613,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 163,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 11.948609770554688,
+        "matchedPointErrorPercent": 11.959780756973757,
+        "noChangePointErrorPercent": 10.472641453085796
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "AVAX",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 6.501,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/AVAX-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214895273,
+        "ratio": 0.5262821846028981,
+        "threshold": 1.320206011205082,
+        "memory": -0.6492792179075162
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.320206011205082,
+      "pointMapePercent": 15.871686131190296,
+      "matchedMapePercent": 16.00563373009905,
+      "noChangeMapePercent": 12.73477266429145,
+      "tapeHash": "5a0de35cc14de166830ccd87a71cedae501e18ba8626d204f856b959a2183959",
+      "receiptHash": "a9bf75fec4ee69d7c62c62219a9355232f54c85b50786c4b80a8098d685bbc29",
+      "liquidity": {
+        "medianDailyNotionalUSD": 4285690.271476757,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "AXS": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 124890.67822149998,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "BAL": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 4260.752434240941,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "BAT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 188921.61652480002,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "BCH": {
+      "metric": "range-coverage",
+      "hits": 18,
+      "cases": 28,
+      "jointHits": 14,
+      "copperEligible": false,
+      "confidenceScore": 35.15812167203613,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 128,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 17.647187072942057,
+        "matchedPointErrorPercent": 17.540136978457657,
+        "noChangePointErrorPercent": 14.688420118282352
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "BCH",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 212.33,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/BCH-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214912956,
+        "ratio": 0.6677193802430798,
+        "threshold": 1.2274934346524577,
+        "memory": -0.5878537806568825
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2274934346524577,
+      "pointMapePercent": 15.065794428210975,
+      "matchedMapePercent": 14.96200271355827,
+      "noChangeMapePercent": 12.48770816141325,
+      "tapeHash": "b9376003d54fe4b1b10510ccc6fc93a94b6b9f775dc9ff145912eca9dcd99eb5",
+      "receiptHash": "0df4b4b44153f5d3a8505d2dea79a49fbec8cdc05f27398f2ee993aa0c813b4e",
+      "liquidity": {
+        "medianDailyNotionalUSD": 2128624.131963587,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "BLUR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 121272.3054028,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "BTC": {
+      "metric": "range-coverage",
+      "hits": 18,
+      "cases": 28,
+      "jointHits": 18,
+      "copperEligible": false,
+      "confidenceScore": 48.748180345118456,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 168,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 7.881044933924275,
+        "matchedPointErrorPercent": 7.964318542381223,
+        "noChangePointErrorPercent": 7.2293055058736035
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "BTC",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 59626.54,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214799908,
+        "ratio": 0.5657225558420746,
+        "threshold": 1.2933429262510159,
+        "memory": -0.6512229357581787
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2933429262510159,
+      "pointMapePercent": 9.08413337148772,
+      "matchedMapePercent": 9.227303774885455,
+      "noChangeMapePercent": 7.175904898821309,
+      "tapeHash": "1adb0cbfe53cf14e39d06f2e06afe32f00041f915a7eba53bc69245d6d940cb2",
+      "receiptHash": "30629c4a2a8982ff78efb49c1e0db501f481992ca44381e660446c4d7f4e8315",
+      "liquidity": {
+        "medianDailyNotionalUSD": 776859849.2903367,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "CHZ": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 20771.278592000002,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "COMP": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 82658.1558,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "COTI": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 123427.77511109998,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "CRV": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 836255.316907,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "CSPX.L": {
+      "metric": "unavailable",
+      "reason": "Too little verified price history for separate training, range checks and testing."
+    },
+    "CVX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 368369.518415,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "DASH": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 568850.2569577994,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "DOGE": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 18,
+      "copperEligible": false,
+      "confidenceScore": 48.748180345118456,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 158,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 10.43507663769981,
+        "matchedPointErrorPercent": 10.554395976724908,
+        "noChangePointErrorPercent": 9.561599421653463
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "DOGE",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.05866,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/DOGE-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214888040,
+        "ratio": 0.6718534602467011,
+        "threshold": 1.293989661420156,
+        "memory": -0.6344657551153032
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.293989661420156,
+      "pointMapePercent": 14.531293445149569,
+      "matchedMapePercent": 14.64222825621154,
+      "noChangeMapePercent": 10.317245483385683,
+      "tapeHash": "619337362d77acd906750de481bf17ebbf4badebbab4b13018a9878babc8ec1b",
+      "receiptHash": "8f67cf4913e3d50540732ec9912c2b48f1340a4bd7c6376079769dd6aeca15ed",
+      "liquidity": {
+        "medianDailyNotionalUSD": 7103762.515736999,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "DOT": {
+      "metric": "range-coverage",
+      "hits": 13,
+      "cases": 18,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 36.85288954992954,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 154,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 10.997831032497682,
+        "matchedPointErrorPercent": 10.986452257470178,
+        "noChangePointErrorPercent": 11.594905949867448
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "DOT",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.6676,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/DOT-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214922556,
+        "ratio": 0.5730072031263,
+        "threshold": 1.2399919041405771,
+        "memory": -0.5976658538389124
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 716,
+      "fitThreshold": 1.2399919041405771,
+      "pointMapePercent": 11.213692563040063,
+      "matchedMapePercent": 11.253162331101645,
+      "noChangeMapePercent": 9.981618744340985,
+      "tapeHash": "46ead1e36b37dcd958e52c4409f29ead5e43ff27bbf57b7160b1c240d65f6961",
+      "receiptHash": "f935b1894864ac1a06ccbc07478ed704fff4eebd6bb2e4677005b2943cb66cc0",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1133685.2771123108,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "EIMI.L": {
+      "metric": "unavailable",
+      "reason": "Too little verified price history for separate training, range checks and testing."
+    },
+    "ENS": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 85459.7056545,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ETC": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 270584.16683864617,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ETH": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 15,
+      "copperEligible": false,
+      "confidenceScore": 38.449428672000586,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 158,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 10.570914599593792,
+        "matchedPointErrorPercent": 10.645720707260661,
+        "noChangePointErrorPercent": 9.35627755935465
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "ETH",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 1661.6,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/ETH-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214882545,
+        "ratio": 0.6020395907938977,
+        "threshold": 1.2843032852638383,
+        "memory": -0.6430166578796419
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2843032852638383,
+      "pointMapePercent": 13.138410182379118,
+      "matchedMapePercent": 13.270736656419052,
+      "noChangeMapePercent": 9.756601711506434,
+      "tapeHash": "f12f87cc65486e7f53948ca4f3243badd72038c2fce23850490980a1dc758a87",
+      "receiptHash": "cd20a1d6076794e5b500f4a68703b298bced8596016d066e7652d4561feab677",
+      "liquidity": {
+        "medianDailyNotionalUSD": 284692831.83243155,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "FIL": {
+      "metric": "range-coverage",
+      "hits": 19,
+      "cases": 28,
+      "jointHits": 16,
+      "copperEligible": false,
+      "confidenceScore": 41.81035538853205,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 129,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 14.032818733657837,
+        "matchedPointErrorPercent": 14.123681683175132,
+        "noChangePointErrorPercent": 12.88130522617264
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "FIL",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.5165,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/FIL-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214972328,
+        "ratio": 0.5205305832703268,
+        "threshold": 1.278512027777445,
+        "memory": -0.6310177488849236
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.278512027777445,
+      "pointMapePercent": 14.511068942146801,
+      "matchedMapePercent": 14.726823147065215,
+      "noChangeMapePercent": 14.485518247601972,
+      "tapeHash": "ae84e2edf2be054f9a08c13c60e312f7e389acb747bf705b9bceaa8f49fa9da0",
+      "receiptHash": "32929504182a5ae05b85c498a5309e4ef31198a568c1eab1d4f5749faa7f93ea",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1016818.3133753999,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "GLD": {
+      "metric": "range-coverage",
+      "hits": 9,
+      "cases": 14,
+      "jointHits": 9,
+      "copperEligible": false,
+      "confidenceScore": 42.55074533419055,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 131,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 8.54734151855867,
+        "matchedPointErrorPercent": 8.553510891104477,
+        "noChangePointErrorPercent": 5.175470814776647
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "GLD",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 330.6199951171875,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?range=5y&interval=1d",
+        "checkedAt": 1796214828595,
+        "ratio": 0.4922167987475917,
+        "threshold": 1.4963723221936174,
+        "memory": -0.7140047167730342
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4963723221936174,
+      "pointMapePercent": 7.76258258713559,
+      "matchedMapePercent": 7.7609369647179,
+      "noChangeMapePercent": 4.832920638989605,
+      "tapeHash": "e09a07fda41fa4bc7affaeebaf93fdb6852dc97ce0f532564c7503b0f1236eac",
+      "receiptHash": "9ddba900355f464e4b4a364b4efaa735a995bea1c2cc81bfc3c5b4b9c7e4a60a"
+    },
+    "GMT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 8649.682065050001,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "GRT": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 281848.07525959,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ICP": {
+      "metric": "range-coverage",
+      "hits": 19,
+      "cases": 28,
+      "jointHits": 12,
+      "copperEligible": false,
+      "confidenceScore": 28.783391687401092,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 126,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 12.809364098045057,
+        "matchedPointErrorPercent": 12.567375752538076,
+        "noChangePointErrorPercent": 10.966978624678584
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "ICP",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 1.9422,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/ICP-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214952318,
+        "ratio": 0.5792625982418794,
+        "threshold": 1.1819107391903583,
+        "memory": -0.5906616380307907
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.1819107391903583,
+      "pointMapePercent": 17.25717146599731,
+      "matchedMapePercent": 17.298877893234234,
+      "noChangeMapePercent": 16.01666940656506,
+      "tapeHash": "5c6954ebc9656ab9293b2c95cc65e1e27b35dd5a69952e781dc54fe4433d2ee2",
+      "receiptHash": "b3428827c2f2e7fbea039e7651edeff950b805059e7410206377ac4bf8eee2a9",
+      "liquidity": {
+        "medianDailyNotionalUSD": 1989409.636444095,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "IEF": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 14,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 49.44962194951345,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 136,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 1.2956671501449502,
+        "matchedPointErrorPercent": 1.299786062236437,
+        "noChangePointErrorPercent": 1.0595236773920265
+      },
+      "horizon": 15,
+      "sourceConfirmation": {
+        "source": "Nasdaq",
+        "url": "https://api.nasdaq.com/api/quote/IEF/historical?assetclass=etf&fromdate=2026-11-13&todate=2026-12-02&limit=40",
+        "from": "2026-11-17",
+        "through": "2026-12-01",
+        "sessions": 10,
+        "maxDifferenceUsd": 0
+      },
+      "observation": {
+        "instrument": "IEF",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 90.5199966430664,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IEF?range=5y&interval=1d",
+        "checkedAt": 1796214827285,
+        "ratio": 0.5249049913196224,
+        "threshold": 1.5579971247224778,
+        "memory": -0.7036143262729236
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5579971247224778,
+      "pointMapePercent": 1.3983868561590296,
+      "matchedMapePercent": 1.4070006487221465,
+      "noChangeMapePercent": 1.1554359154581044,
+      "tapeHash": "01815bcd5451b22def25c0c48e83770cfca4238bd113cd2a49afbc314473f902",
+      "receiptHash": "fda70dfdf851d9012cf7d52e2accf9b1922859dd0597de72adc0fdafca1f5bf8"
+    },
+    "IMX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 131189.70926029998,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "IOZ.AX": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 12,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": null,
+      "rollingOrigins": {
+        "count": 175,
+        "jointHits": 137,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794355200000,
+        "pointErrorPercent": 2.2154152199673622,
+        "matchedPointErrorPercent": 2.228414982681159,
+        "noChangePointErrorPercent": 1.9184591811565148
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "IOZ.AX",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 36.11000061035156,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IOZ.AX?range=5y&interval=1d",
+        "checkedAt": 1796214879006,
+        "ratio": 0.4486792493054808,
+        "threshold": 1.5072775360007438,
+        "memory": -0.7048628136969468
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1079,
+      "alignedDays": 633,
+      "fitThreshold": 1.5072775360007438,
+      "pointMapePercent": 2.0725236576179316,
+      "matchedMapePercent": 2.1226201821832325,
+      "noChangeMapePercent": 1.8592605982634556,
+      "tapeHash": "4b1ca6937d97fdef3fa298a20666848b08b8bc79c0e42f9ec8ffe928ff9d2e54",
+      "receiptHash": "b387067f5420564c90ef05461a88c83d398ad20c2f0586faf511fe779920f8fa"
+    },
+    "IWM": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 14,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 49.44962194951345,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 149,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 2.8899313917246325,
+        "matchedPointErrorPercent": 2.8553978742602193,
+        "noChangePointErrorPercent": 3.1721290009025225
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "IWM",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 275.5199890136719,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/IWM?range=5y&interval=1d",
+        "checkedAt": 1796214809445,
+        "ratio": 0.5403458526417151,
+        "threshold": 1.4586075924915098,
+        "memory": -0.6877270359213143
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4586075924915098,
+      "pointMapePercent": 2.850857744294494,
+      "matchedMapePercent": 2.8129742160451667,
+      "noChangeMapePercent": 3.446525919272663,
+      "tapeHash": "b07ed6bdda1ea0fad8ccf27659dfe56f28ba9f1b1e45661e468b90cce64e7d29",
+      "receiptHash": "b84506e9536838ce8abce4b1f2537461ffbd9346f3736bf4a7af8c7fcabd0e0d"
+    },
+    "JPM": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 14,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 49.44962194951345,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 168,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 3.4963277072970165,
+        "matchedPointErrorPercent": 3.4466118722085546,
+        "noChangePointErrorPercent": 3.863502611758551
+      },
+      "horizon": 15,
+      "sourceConfirmation": {
+        "source": "Nasdaq",
+        "url": "https://api.nasdaq.com/api/quote/JPM/historical?assetclass=stocks&fromdate=2026-11-13&todate=2026-12-02&limit=40",
+        "from": "2026-11-17",
+        "through": "2026-12-01",
+        "sessions": 10,
+        "maxDifferenceUsd": 0
+      },
+      "observation": {
+        "instrument": "JPM",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 324.1099853515625,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=5y&interval=1d",
+        "checkedAt": 1796214852524,
+        "ratio": 0.5401080626992033,
+        "threshold": 1.4430197368186994,
+        "memory": -0.6809365662102669
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4430197368186994,
+      "pointMapePercent": 4.397282904570536,
+      "matchedMapePercent": 4.349723749514417,
+      "noChangeMapePercent": 4.068884122047546,
+      "tapeHash": "2c87b1e4713e1e4d2409fcd63610b680799376098bec6666a7415134463c0cd7",
+      "receiptHash": "0aaac01deed67c2e0fbf45cfe46e78f1d73afa643506e40fd0c51fc2aebf84f7"
+    },
+    "LDO": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 151913.068821,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "LINK": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 13,
+      "copperEligible": false,
+      "confidenceScore": 31.935946821435113,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 148,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 11.533683438410346,
+        "matchedPointErrorPercent": 11.510995304500629,
+        "noChangePointErrorPercent": 9.674630011177271
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "LINK",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 8.903,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/LINK-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214910377,
+        "ratio": 0.5459527486064796,
+        "threshold": 1.2651024431202065,
+        "memory": -0.621808501684993
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2651024431202065,
+      "pointMapePercent": 14.902824524781716,
+      "matchedMapePercent": 14.88669317493101,
+      "noChangeMapePercent": 10.4804355454777,
+      "tapeHash": "258ccc8ddc860771cdaddf79e5397268625a81bdc56670d8f5f8b6e80a4880d9",
+      "receiptHash": "141193b84896b3e8406064be80ecf45e51196be710d24df9be9a8a062e515233",
+      "liquidity": {
+        "medianDailyNotionalUSD": 7419748.88265,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "LRC": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5629.853849200561,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Kraken",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "LTC": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 17,
+      "copperEligible": false,
+      "confidenceScore": 45.2423995707315,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 147,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 9.596169452000092,
+        "matchedPointErrorPercent": 9.65844577792474,
+        "noChangePointErrorPercent": 8.673442392728749
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "LTC",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 42.813,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/LTC-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214920480,
+        "ratio": 0.7489448484830822,
+        "threshold": 1.2334993940975,
+        "memory": -0.571474794765962
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2334993940975,
+      "pointMapePercent": 10.812130179530604,
+      "matchedMapePercent": 10.754279027167431,
+      "noChangeMapePercent": 8.828482960397766,
+      "tapeHash": "ec02e2ccef361296c492f548b71ba12e3644091c21adfdf43c64863e7a8b6aaa",
+      "receiptHash": "892688b61c4ba55e407fe0d96ca6cf5796024ef054ed2dcca0275eb828b5b304",
+      "liquidity": {
+        "medianDailyNotionalUSD": 7258035.519507548,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "MANA": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 36829.7544895,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "MASK": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 26419.13558815,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "MSFT": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 14,
+      "jointHits": 11,
+      "copperEligible": false,
+      "confidenceScore": 56.79507254010008,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 149,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 7.380940956763795,
+        "matchedPointErrorPercent": 7.346951515574761,
+        "noChangePointErrorPercent": 6.649250521682035
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "MSFT",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 475.4599914550781,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=5y&interval=1d",
+        "checkedAt": 1796214845884,
+        "ratio": 0.5343740678910956,
+        "threshold": 1.5259759901454666,
+        "memory": -0.7267409721642534
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5259759901454666,
+      "pointMapePercent": 7.367163914833334,
+      "matchedMapePercent": 7.361722352057671,
+      "noChangeMapePercent": 6.8193141939593165,
+      "tapeHash": "ed92d2af313b730d430c9cf80f2ada5ffc58bee5af76fbaeb32b9f789c1da5e3",
+      "receiptHash": "363226c8991c7d1c4df60ff250bf05337cd8232a71b3efb99636d5f1c1cb3d05"
+    },
+    "NEAR": {
+      "metric": "range-coverage",
+      "hits": 20,
+      "cases": 28,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 22.694252942856558,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 67,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 21.354600609367388,
+        "matchedPointErrorPercent": 21.290207422575012,
+        "noChangePointErrorPercent": 16.344795303666558
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "NEAR",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 3.1464,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/NEAR-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214954806,
+        "ratio": 0.5627613500024843,
+        "threshold": 1.328806846307797,
+        "memory": -0.6557762359668319
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.328806846307797,
+      "pointMapePercent": 20.02495364771156,
+      "matchedMapePercent": 19.977153865801093,
+      "noChangeMapePercent": 14.692326642004536,
+      "tapeHash": "012f95d2c14447b422d4a8133805588e0d5d84166efc8b342e9e4f5aa4306030",
+      "receiptHash": "7945aaf1d1b58c102a6c402693969738c3b53de07d51183798a58cb29017041a",
+      "liquidity": {
+        "medianDailyNotionalUSD": 25459030.1201967,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "NMR": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 182325.64107,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "NVDA": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 14,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 49.44962194951345,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 141,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 8.853575069238556,
+        "matchedPointErrorPercent": 8.795977326325916,
+        "noChangePointErrorPercent": 7.615997324773929
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "NVDA",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 156.6699981689453,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=5y&interval=1d",
+        "checkedAt": 1796214853705,
+        "ratio": 0.609598004064807,
+        "threshold": 1.4813144017794264,
+        "memory": -0.7322712339345888
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4813144017794264,
+      "pointMapePercent": 8.509347359921323,
+      "matchedMapePercent": 8.428407714384305,
+      "noChangeMapePercent": 7.016467723937671,
+      "tapeHash": "39fee1f924d9cf988ff973b57fec136b710c6ded227480cb3838b1cf1fe50a80",
+      "receiptHash": "1af3bce213aa2be9fce93c4c5a17e57e07c2ecc8232906ef05adc760c95eadfc"
+    },
+    "OP": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 415539.64685170003,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "QNT": {
+      "metric": "range-coverage",
+      "hits": 21,
+      "cases": 28,
+      "jointHits": 14,
+      "copperEligible": false,
+      "confidenceScore": 35.15812167203613,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 154,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 14.323447668271774,
+        "matchedPointErrorPercent": 14.60434622245153,
+        "noChangePointErrorPercent": 12.888068255767177
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "QNT",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 143.38,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/QNT-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796215007856,
+        "ratio": 0.5592223204069009,
+        "threshold": 1.2478995984109065,
+        "memory": -0.5928393659113416
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2478995984109065,
+      "pointMapePercent": 15.010338534033387,
+      "matchedMapePercent": 15.257723433670597,
+      "noChangeMapePercent": 11.791067348378224,
+      "tapeHash": "cb8155a0fc445e05b8f9e54eb577998bc536489133589cc8a0390f0110d22a72",
+      "receiptHash": "d5b7648a5714e901ee836e0a942305c1c2860cc9823d871fa9fec24bb7afc799",
+      "liquidity": {
+        "medianDailyNotionalUSD": 5698757.3922850005,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "QQQ": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 14,
+      "jointHits": 11,
+      "copperEligible": false,
+      "confidenceScore": 56.79507254010008,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 124,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 5.408482036548836,
+        "matchedPointErrorPercent": 5.319829654213629,
+        "noChangePointErrorPercent": 4.178728483255038
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "QQQ",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 670.010009765625,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?range=5y&interval=1d",
+        "checkedAt": 1796214808201,
+        "ratio": 0.6055695274494145,
+        "threshold": 1.4963700657323005,
+        "memory": -0.7208822597446066
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.4963700657323005,
+      "pointMapePercent": 5.208382446768183,
+      "matchedMapePercent": 5.136927791135404,
+      "noChangeMapePercent": 3.6004222856597887,
+      "tapeHash": "4294f3e89681839dc9f5978f9c0267c9e646d429bfa7fb8ebf52c8eb66d1e397",
+      "receiptHash": "74d353d34900be63a4e6d75c5b6928f49568b3385c93ec7398dd5f360b89b77a"
+    },
+    "SAND": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 85778.5948655,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "SHIB": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 331620.33201321005,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "SNX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 58814.576322990004,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "SOL": {
+      "metric": "range-coverage",
+      "hits": 21,
+      "cases": 28,
+      "jointHits": 16,
+      "copperEligible": false,
+      "confidenceScore": 41.81035538853205,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 145,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 11.854453992462831,
+        "matchedPointErrorPercent": 11.88138359703638,
+        "noChangePointErrorPercent": 10.498874775362035
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "SOL",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 72.4,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/SOL-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214886215,
+        "ratio": 0.592957797410881,
+        "threshold": 1.3910947622323728,
+        "memory": -0.6803432566310804
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.3910947622323728,
+      "pointMapePercent": 13.805154884712698,
+      "matchedMapePercent": 13.995099415776133,
+      "noChangeMapePercent": 10.880561849176106,
+      "tapeHash": "b266aa4757d406b1567e179bc7fbf594e764ccbb57fa670ed0d64705c2fbdb68",
+      "receiptHash": "563b759dbd9fe753c8237701ade86769e3830a78a11333dfa7ae23540dab0dcf",
+      "liquidity": {
+        "medianDailyNotionalUSD": 85156610.53797534,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "SPY": {
+      "metric": "range-coverage",
+      "hits": 12,
+      "cases": 14,
+      "jointHits": 12,
+      "copperEligible": false,
+      "confidenceScore": 64.70626062241375,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 153,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 2.6922256334051236,
+        "matchedPointErrorPercent": 2.667710360333578,
+        "noChangePointErrorPercent": 2.4947549209222877
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "SPY",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 739.0499877929688,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=5y&interval=1d",
+        "checkedAt": 1796214790546,
+        "ratio": 0.5770966669149865,
+        "threshold": 1.5469838675593965,
+        "memory": -0.7494159063910657
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5469838675593965,
+      "pointMapePercent": 2.5845260805781676,
+      "matchedMapePercent": 2.550169851534358,
+      "noChangeMapePercent": 2.1289991579253713,
+      "tapeHash": "7bb8d2895b49b402aa8b37600b5c5b96480899e141a3096542ded5bdd09e4313",
+      "receiptHash": "52c579227a3fc59bb277f0519c69a1b027d110c6198b830a449ffeb0220252b5"
+    },
+    "STX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 436501.52150200005,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "SUI": {
+      "metric": "range-coverage",
+      "hits": 19,
+      "cases": 28,
+      "jointHits": 11,
+      "copperEligible": false,
+      "confidenceScore": 25.701954019035078,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 133,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 14.252197354784265,
+        "matchedPointErrorPercent": 14.288969850653812,
+        "noChangePointErrorPercent": 12.826774661001858
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "SUI",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.6674,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/SUI-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214981323,
+        "ratio": 0.5508178581460121,
+        "threshold": 1.339654811812293,
+        "memory": -0.6707072259066104
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.339654811812293,
+      "pointMapePercent": 18.64433919475805,
+      "matchedMapePercent": 18.827185410041295,
+      "noChangeMapePercent": 15.807444642522972,
+      "tapeHash": "dd98a4fd48706143d12bfa73b7a630431dcae533b9e8a5ddbaecf505cac13671",
+      "receiptHash": "64e618338380687ce3197bfd0880bcea9ec3f1e4ed6a23a7653e4ab4f4c04376",
+      "liquidity": {
+        "medianDailyNotionalUSD": 8123732.57569,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "TLT": {
+      "metric": "range-coverage",
+      "hits": 10,
+      "cases": 14,
+      "jointHits": 10,
+      "copperEligible": false,
+      "confidenceScore": 49.44962194951345,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 129,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 2.3517711545554736,
+        "matchedPointErrorPercent": 2.3537797364032462,
+        "noChangePointErrorPercent": 2.00472982675861
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "TLT",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 79.87999725341797,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?range=5y&interval=1d",
+        "checkedAt": 1796214838040,
+        "ratio": 0.5951447948071391,
+        "threshold": 1.5374075250879788,
+        "memory": -0.6998693321676626
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5374075250879788,
+      "pointMapePercent": 2.423444403907402,
+      "matchedMapePercent": 2.416120690407804,
+      "noChangeMapePercent": 2.101226987983048,
+      "tapeHash": "1a5a9315b037f250712e1c4c72e9f5c2aab633e1a596230cd76194037eb4ed95",
+      "receiptHash": "cb271deefebdfa3c42e4b7c4c2db90375a25aa9a2a14a6325537ab6b51d5ad40"
+    },
+    "UMA": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 16760.449180575,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "UNI": {
+      "metric": "range-coverage",
+      "hits": 18,
+      "cases": 28,
+      "jointHits": 9,
+      "copperEligible": false,
+      "confidenceScore": 19.764236424994422,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 98,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 17.46001014752317,
+        "matchedPointErrorPercent": 17.428447210454916,
+        "noChangePointErrorPercent": 16.628151758545894
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "UNI",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 4.8081,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/UNI-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214930558,
+        "ratio": 0.5711244147355462,
+        "threshold": 1.3539513785568755,
+        "memory": -0.6743820602614835
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.3539513785568755,
+      "pointMapePercent": 18.8947712646679,
+      "matchedMapePercent": 18.802135117988776,
+      "noChangeMapePercent": 15.984600996715209,
+      "tapeHash": "92d4150412fc5ba2215a3231fef8e5b8104066d855089130bab79802f162fa04",
+      "receiptHash": "fc6469b0d43f8550d2cb1d9b144f2be99a7df9a8f5a482b5a221f3d0e4c4f34d",
+      "liquidity": {
+        "medianDailyNotionalUSD": 6659707.434683951,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "XIU.TO": {
+      "metric": "range-coverage",
+      "hits": 9,
+      "cases": 14,
+      "jointHits": 9,
+      "copperEligible": false,
+      "confidenceScore": 42.55074533419055,
+      "rollingOrigins": {
+        "count": 208,
+        "jointHits": 149,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794355200000,
+        "pointErrorPercent": 2.321919193840131,
+        "matchedPointErrorPercent": 2.3477849115203804,
+        "noChangePointErrorPercent": 2.2147628595142748
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "XIU.TO",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 52.33000183105469,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XIU.TO?range=5y&interval=1d",
+        "checkedAt": 1796214872305,
+        "ratio": 0.5767906189292898,
+        "threshold": 1.5113749536571568,
+        "memory": -0.7329573709069201
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 657,
+      "fitThreshold": 1.5113749536571568,
+      "pointMapePercent": 2.4075166579896146,
+      "matchedMapePercent": 2.4160682896211974,
+      "noChangeMapePercent": 2.190289387397213,
+      "tapeHash": "0730c79be002604c557a345c20a6231ab2ac0bdbd3f55d8168cfac814c546bb2",
+      "receiptHash": "886d250faab278e8bf5e061904097d54f87d19009427e0d10390c6a8e8ed7477"
+    },
+    "XLE": {
+      "metric": "range-coverage",
+      "hits": 8,
+      "cases": 14,
+      "jointHits": 8,
+      "copperEligible": false,
+      "confidenceScore": 36.037044294240545,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 121,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 7.110198897682737,
+        "matchedPointErrorPercent": 6.941613111306547,
+        "noChangePointErrorPercent": 5.54211832424127
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "XLE",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 63.09000015258789,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLE?range=5y&interval=1d",
+        "checkedAt": 1796214836975,
+        "ratio": 0.5831178321158663,
+        "threshold": 1.5359094677991314,
+        "memory": -0.7324327769960203
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5359094677991314,
+      "pointMapePercent": 6.974301037006944,
+      "matchedMapePercent": 6.794279759958282,
+      "noChangeMapePercent": 5.809557639995193,
+      "tapeHash": "d5b115912ff05272eec33f711c6cddcf36538800148d7ce769593468a82de81d",
+      "receiptHash": "3985c4fc1c41320d35e2bdb298bb4c541714cc09190856bb18e09cee1e18fe8b"
+    },
+    "XLM": {
+      "metric": "range-coverage",
+      "hits": 22,
+      "cases": 28,
+      "jointHits": 14,
+      "copperEligible": false,
+      "confidenceScore": 35.15812167203613,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 143,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 14.65615751178623,
+        "matchedPointErrorPercent": 14.492141088850166,
+        "noChangePointErrorPercent": 10.956999795895324
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "XLM",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 0.123452,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/XLM-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796214933335,
+        "ratio": 0.7125065470904135,
+        "threshold": 1.2963974995672356,
+        "memory": -0.6334660844924501
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.2963974995672356,
+      "pointMapePercent": 17.832907356989548,
+      "matchedMapePercent": 17.970134074576187,
+      "noChangeMapePercent": 11.96725058798379,
+      "tapeHash": "488ef3f656acbc4ecee58b97722ee5fa734a8510534980679786cbaefaeaa97b",
+      "receiptHash": "ad7f4d6f26621c8f4d1dfe92ae173391dcbb8f4a8a80efb49a25d3bb8d887393",
+      "liquidity": {
+        "medianDailyNotionalUSD": 6531296.708132466,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "XLP": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 14,
+      "jointHits": 11,
+      "copperEligible": false,
+      "confidenceScore": 56.79507254010008,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 146,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 3.7217845242222345,
+        "matchedPointErrorPercent": 3.7092016997095123,
+        "noChangePointErrorPercent": 2.8762577977897688
+      },
+      "horizon": 15,
+      "sourceConfirmation": {
+        "source": "Nasdaq",
+        "url": "https://api.nasdaq.com/api/quote/XLP/historical?assetclass=etf&fromdate=2026-11-13&todate=2026-12-02&limit=40",
+        "from": "2026-11-17",
+        "through": "2026-12-01",
+        "sessions": 10,
+        "maxDifferenceUsd": 0
+      },
+      "observation": {
+        "instrument": "XLP",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 90.5199966430664,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLP?range=5y&interval=1d",
+        "checkedAt": 1796214817792,
+        "ratio": 0.6260970350021384,
+        "threshold": 1.5481881779191617,
+        "memory": -0.6808028045585514
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.5481881779191617,
+      "pointMapePercent": 3.5750093278545956,
+      "matchedMapePercent": 3.560744610547937,
+      "noChangeMapePercent": 2.884093792374269,
+      "tapeHash": "5b273be7489876856ef1bb6fa7ceb9db0a77dc32c672a1a0067267635726badd",
+      "receiptHash": "2b942014439a5bb00842b834329183ea45e2d0f63f1337b3b28eaacded08fcfc"
+    },
+    "XLV": {
+      "metric": "range-coverage",
+      "hits": 11,
+      "cases": 14,
+      "jointHits": 11,
+      "copperEligible": false,
+      "confidenceScore": 56.79507254010008,
+      "rollingOrigins": {
+        "count": 207,
+        "jointHits": 161,
+        "firstOrigin": 1768435200000,
+        "lastOrigin": 1794268800000,
+        "pointErrorPercent": 3.122242236273921,
+        "matchedPointErrorPercent": 3.1147829429268414,
+        "noChangePointErrorPercent": 3.155125249849697
+      },
+      "horizon": 15,
+      "sourceConfirmation": {
+        "source": "Nasdaq",
+        "url": "https://api.nasdaq.com/api/quote/XLV/historical?assetclass=etf&fromdate=2026-11-13&todate=2026-12-02&limit=40",
+        "from": "2026-11-17",
+        "through": "2026-12-01",
+        "sessions": 10,
+        "maxDifferenceUsd": 0
+      },
+      "observation": {
+        "instrument": "XLV",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 180.7899932861328,
+        "venue": "Yahoo Finance",
+        "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/XLV?range=5y&interval=1d",
+        "checkedAt": 1796214818931,
+        "ratio": 0.4898342868587635,
+        "threshold": 1.6096455045414677,
+        "memory": -0.7451932265969377
+      },
+      "through": "2026-12-02",
+      "source": "Yahoo Finance",
+      "priceDays": 1080,
+      "alignedDays": 656,
+      "fitThreshold": 1.6096455045414677,
+      "pointMapePercent": 3.1772543658021855,
+      "matchedMapePercent": 3.1729492497235485,
+      "noChangeMapePercent": 3.173028109639928,
+      "tapeHash": "a4b90cb8e32e92b43d0827773df0262ea19e6eb46070067288a12c652228bfa1",
+      "receiptHash": "3258e5755dca68acc4a3200fa71a5c7827768ade308421349e203bcce8185d33"
+    },
+    "XTZ": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 92577.7000575,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "YFI": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 98722.61850613,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ZEC": {
+      "metric": "range-coverage",
+      "hits": 22,
+      "cases": 28,
+      "jointHits": 9,
+      "copperEligible": false,
+      "confidenceScore": 19.764236424994422,
+      "rollingOrigins": {
+        "count": 256,
+        "jointHits": 78,
+        "firstOrigin": 1772841600000,
+        "lastOrigin": 1794873600000,
+        "pointErrorPercent": 28.739932826913773,
+        "matchedPointErrorPercent": 28.971451913573127,
+        "noChangePointErrorPercent": 20.069000257558795
+      },
+      "horizon": 15,
+      "observation": {
+        "instrument": "ZEC",
+        "referenceAt": 1796169600000,
+        "barDate": "2026-12-01",
+        "referencePrice": 826,
+        "venue": "Coinbase Exchange",
+        "sourceUrl": "https://api.exchange.coinbase.com/products/ZEC-USD/candles?granularity=86400&start=2024-04-16T00:00:00Z&end=2024-12-12T00:00:00Z",
+        "checkedAt": 1796215066351,
+        "ratio": 0.6588447971956147,
+        "threshold": 1.228831398895756,
+        "memory": -0.6175066150766574
+      },
+      "through": "2026-12-02",
+      "source": "Coinbase Exchange",
+      "priceDays": 960,
+      "alignedDays": 868,
+      "fitThreshold": 1.228831398895756,
+      "pointMapePercent": 32.651157992590946,
+      "matchedMapePercent": 32.82080263464329,
+      "noChangeMapePercent": 23.712439212432848,
+      "tapeHash": "b56526aa94a8a82ee3c5f8497339f2faf2befa03999a4e80c966d9f2f54622d3",
+      "receiptHash": "48673ac0fd2e557705e2541e180962f1d819edf3f4855bb0cc830686149cefd4",
+      "liquidity": {
+        "medianDailyNotionalUSD": 105082659.77356218,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    "ZRX": {
+      "metric": "unavailable",
+      "reason": "Below the live liquidity threshold.",
+      "liquidity": {
+        "medianDailyNotionalUSD": 96644.52131796573,
+        "minimumUSD": 1000000,
+        "sessions": 30,
+        "provider": "Coinbase Exchange",
+        "checkedOn": "2026-12-02"
+      }
+    }
+  },
+  "transientRetries": [],
+  "replay": {
+    "publicGETs": 490,
+    "sourceManifestSha256": "ef72abd08ce92888fa1bc3da4fe79358dad61ea2e8226057441f782eb6b7cadd",
+    "firstRetrievedAt": "2026-12-02T12:28:24.235Z",
+    "lastRetrievedAt": "2026-12-02T12:38:46.959Z",
+    "method": "Same-day provider responses with verified SHA-256 digests. Forecast starts share the source panel available at retrieval."
+  }
+}

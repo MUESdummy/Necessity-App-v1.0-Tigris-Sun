@@ -1,5 +1,5 @@
 import {isListedMarket,listing,type Market} from './forecast-markets.ts';
-import {HORIZON} from './forecast-evidence.ts';
+import {HORIZON, type MarketHorizon} from './market-horizon.ts';
 import {listingReference,listingMaturity} from './listing-sessions.ts';
 import {DAY} from './trial.ts';
 import {addWeatherDays} from './weather.ts';
@@ -8,12 +8,15 @@ export {monthlyTarget,nextWeek} from './forecast-period.ts';
 const englishDay = new Intl.DateTimeFormat('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
 export const fullDate=(isoDate:string)=>englishDay.format(new Date(isoDate+'T12:00:00Z'));
 
-export function priceMaturity(symbol:Market,referenceAt:number) {
-    return isListedMarket(symbol)?listingMaturity(symbol,referenceAt):referenceAt+HORIZON*DAY;
+export function priceMaturity(symbol:Market,referenceAt:number,horizon:MarketHorizon=HORIZON) {
+    return isListedMarket(symbol)?listingMaturity(symbol,referenceAt,horizon):referenceAt+horizon*DAY;
+}
+export function projectedReferenceClose(symbol:Market,now:number) {
+    const anchor=Math.floor(now/DAY)*DAY;
+    return isListedMarket(symbol)?listingReference(symbol,anchor):anchor;
 }
 export function projectedPriceMaturity(symbol:Market,now:number) {
-    const anchor=Math.floor(now/DAY)*DAY;
-    return priceMaturity(symbol,isListedMarket(symbol)?listingReference(symbol,anchor):anchor);
+    return priceMaturity(symbol,projectedReferenceClose(symbol,now));
 }
 export function fullTime(at:number,timeZone='UTC') {
     const format=new Intl.DateTimeFormat('en-GB',{timeZone,weekday:'long',year:'numeric',month:'long',day:'numeric',
@@ -30,7 +33,7 @@ export function priceWindow(symbol:Market,cutoff:number) {
     return {time:fullTime(cutoff,'Asia/Riyadh'),at:cutoff,closingSession,
         label:listed?'Closing price verification cutoff':'Daily closing price cutoff',
         detail:closingSession?closingSession+'. Verification can follow once the closing price is published.':
-            'The 12-calendar-day forecast ends at the close of the exchange’s UTC day.'};
+            'The forecast ends at the close of the exchange’s UTC day.'};
 }
 
 export function selectedPriceWindow(symbol:Market,now:number,quote?:{expiresAt:number;maturesAt:number}){

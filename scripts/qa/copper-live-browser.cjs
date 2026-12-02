@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { resolve } = require('node:path');
 const { chromium, expect } = require('playwright/test');
-const { buildWorkspaceFixture } = require('./workspace-browser-fixture.cjs');
+const { buildWorkspaceFixture,quoteEvidence } = require('./workspace-browser-fixture.cjs');
 
 const root = resolve(__dirname, '../..');
 const time = Date.UTC(2026, 10, 30, 12);
@@ -82,11 +82,12 @@ async function run(browser, fixture, width) {
                 const body=request.postDataJSON();
                 if(body.action==='advance'||body.action==='settle') return reply(wallet);
                 if(body.action==='quote'){
+                    assert.equal(body.days,15);
                     assert.ok(['regular','trial'].includes(body.funding||'regular'));
                     const funding=body.funding||'regular';
                     const quote={funding,id:'94a03608-f214-4db2-87a3-00000000000'+(quotes.length+1),
-                        instrument:body.instrument,eligible:true,jointHits:16,cases:21,rangeCoverage:80,toleranceCoverage:80,
-                        expiresAt:time+60*60_000,referenceAt:time-day/2,maturesAt:time-day/2+12*day,
+                        instrument:body.instrument,...quoteEvidence(),rangeCoverage:95,toleranceCoverage:95,
+                        expiresAt:time+60*60_000,referenceAt:time-day/2,maturesAt:time-day/2+15*day,
                         policyVersion:funding==='trial'?'demo-copper-research-trial-v1':'demo-copper-research-v5'};
                     quotes.push(quote);
                     return reply(quote);
@@ -124,6 +125,11 @@ async function run(browser, fixture, width) {
         await expect(ticker).toContainText('ETH observation 1');
         const trialAction=page.getByRole('button',{name:'Check demo trial copper',exact:true});
         const regularAction=page.getByRole('button',{name:'Check regular copper',exact:true});
+        const windowChoice=page.locator('#copper-window');
+        await expect(windowChoice).toHaveValue('');
+        await expect(trialAction).toBeDisabled();
+        await expect(regularAction).toBeDisabled();
+        await windowChoice.selectOption('15');
         await expect(trialAction).toBeEnabled();
         await expect(regularAction).toBeEnabled();
         for(const button of [trialAction,regularAction]){
@@ -155,6 +161,8 @@ async function run(browser, fixture, width) {
         await ticker.getByRole('button',{name:'Refresh now'}).click();
         await expect.poll(()=>requests.filter(s=>s==='ETH').length).toBe(4);
         await market.selectOption('BTC');
+        await expect(windowChoice).toHaveValue('');
+        await expect(regularAction).toBeDisabled();
         await expect(ticker).toContainText('BTC observation 1');
         releaseStale.resolve();
         await page.clock.runFor(1000);
@@ -175,6 +183,7 @@ async function run(browser, fixture, width) {
         assert.equal(confirmations.length,0);
 
         const dialog=page.getByRole('dialog');
+        await windowChoice.selectOption('15');
         await regularAction.click();
         const confirm=dialog.getByRole('button',{name:'Confirm reservation',exact:true});
         await expect(confirm).toBeEnabled();

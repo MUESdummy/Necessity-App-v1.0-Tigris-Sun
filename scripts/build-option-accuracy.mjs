@@ -1,5 +1,6 @@
 // Use Node 24.5+: node --use-env-proxy scripts/build-option-accuracy.mjs [output-path] [specific option IDs...]
 // Outputs public aggregate scores and dated public reference observations. The process uses an isolated feed cache.
+import {validationInputs} from './qa/validation-inputs.mjs';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
@@ -27,6 +28,7 @@ if(process.env.NECESSITY_PUBLIC_NASDAQ_RECEIPT){
     };
 }
 
+const capture=process.env.NECESSITY_VALIDATION_INPUTS?validationInputs(process.env.NECESSITY_VALIDATION_INPUTS,process.env.NECESSITY_VALIDATION_MODE??'replay'):null;
 const day = time => new Date(time).toISOString().slice(0,10);
 const database = new DatabaseSync(':memory:');
 database.exec('CREATE TABLE feed_cache(key TEXT PRIMARY KEY, payload TEXT, fetched_at INTEGER NOT NULL, lease_until INTEGER NOT NULL)');
@@ -71,7 +73,7 @@ function codeHash(files) {
     return hash.digest('hex');
 }
 const financeFiles=[
-    'lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts','lib/core/nasdaq-close-check.ts','lib/core/demo-policy.ts',
+    'public/ent-bundle/market-application-v1.json','lib/core/market-horizon.ts','lib/core/copper-confidence.ts','lib/core/forecast-diagnostics.ts','lib/core/financial-evidence-review.ts','lib/core/nasdaq-close-check.ts','lib/core/demo-policy.ts',
     'lib/core/analysis.ts','lib/core/transmission.ts','lib/core/ent-bundle.ts','lib/core/context-feeds.ts','lib/core/market-context.ts',
     'lib/server/market-context.ts','lib/server/nasdaq-transport.ts','lib/server/feeds.ts','lib/server/feed-cache.ts','lib/server/response-size.ts','lib/server/research-deadline.ts',
     'lib/core/ent-forecast.ts','lib/core/forecast-evidence.ts','lib/core/forecast-markets.ts','lib/core/market-sources.ts',
@@ -82,7 +84,7 @@ const started=Date.now();
 const summary={
     checkedOn:day(started), financeModel:ENT_MODEL, theoryRevision:THEORY_REVISION, financeCodeHash:codeHash(financeFiles),
     financeFiles,
-    financialMetric:'Historical target closes inside the issued range, from non-overlapping walk-forward cases.',
+    financialMetric:'15-period, expanding-window fits. Copper requires at least 200 distinct rolling origins and above 70% on both their joint hit rate and the one-sided 95% Wilson lower bound from disjoint outcomes. Overlapping starts are not independent studies.',
     options:{},
 };
 async function measure(id) {
@@ -102,11 +104,12 @@ async function measure(id) {
     const {cases,ent,standard,noChange}=forecast.backtest;
     const hits=cases.filter(row=>row.actual>=row.ent.lower && row.actual<=row.ent.upper).length;
     if (!cases.length || ent.rangeHits!==hits || ent.count!==cases.length) throw new Error('Range totals do not reproduce.');
-    const gate=researchEvidenceGate(forecast.backtest);
+    const gate=researchEvidenceGate(forecast.backtest,true);
     const observation={instrument:id,referenceAt:forecast.referenceAt,barDate:day(forecast.referenceAt-86400000),
         referencePrice:forecast.referencePrice,venue:forecast.historyProvider,sourceUrl:forecast.historyUrl,checkedAt:forecast.issuedAt,
         ratio:forecast.state.tau,threshold:forecast.state.threshold,memory:forecast.state.persistence};
-    return {metric:'range-coverage',hits,cases:ent.count,jointHits:gate.jointHits,copperEligible:gate.eligible,
+    return {metric:'range-coverage',hits,cases:ent.count,jointHits:gate.jointHits,copperEligible:gate.eligible,confidenceScore:gate.confidenceScore,
+        rollingOrigins:forecast.backtest.rollingOrigins,horizon:forecast.days,
         ...(forecast.priceCrossCheck?{sourceConfirmation:forecast.priceCrossCheck}:{}),observation,through:day(cases.at(-1).resolvesAt),source:forecast.historyProvider,
         priceDays:forecast.priceDays, alignedDays:forecast.datasetDays, fitThreshold:forecast.state.threshold,
         pointMapePercent:ent.mape,matchedMapePercent:standard.mape,noChangeMapePercent:noChange.mape,
@@ -155,6 +158,7 @@ if(retryIds.length){
     await batch(retryIds);
 }
 summary.transientRetries=retryIds;
+if(capture)summary.replay=capture();
 if (day(Date.now())!==summary.checkedOn) throw new Error('UTC cutoff changed, rerun with the new data day.');
 if (codeHash(financeFiles)!==summary.financeCodeHash) throw new Error('Model sources changed during validation; rerun from the final checkout.');
 // A broad provider outage cannot establish that every member failed a data criterion.

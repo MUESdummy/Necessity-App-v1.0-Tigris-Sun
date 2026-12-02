@@ -1,7 +1,7 @@
 import {isMarket,isListedMarket,listing,type Market} from '../core/forecast-markets';
 import {readMarketTrade} from '../core/ticker-market';
 import {evidenceCache} from '../core/evidence-cache';
-import archivedMarket from '../../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
+import archivedMarket from '../../public/validation/market-accuracy-2026-12-02.json' with {type:'json'};
 import {marketStatusURL} from '../core/market-monitoring';
 import {readPublicFeed} from './market-monitoring';
 import {boundedText} from './response-size';
@@ -53,8 +53,9 @@ async function market(target:Market,signal:AbortSignal):Promise<Observations>{
         const unit=isListedMarket(target)?listing(target).currency:'USD';
         readings.push({label:'Last measured close',value:new Intl.NumberFormat('en',{style:'currency',currency:unit,maximumFractionDigits:o.referencePrice<1?8:2}).format(o.referencePrice),
             period:o.barDate,source:o.venue,url:o.sourceUrl});
-        const editionURL=latest?marketStatusURL:'https://enecessity.io/validation/market-accuracy-2026-11-29-expanded.json';
-        readings.push({label:'Historical copper checks',value:row.jointHits+' of '+row.cases+' met both conditions',
+        const editionURL=latest?marketStatusURL:'https://enecessity.io/validation/market-accuracy-2026-12-02.json';
+        readings.push({label:'Historical copper evidence',value:row.rollingOrigins.count+' forecast starts · '+
+            (typeof row.confidenceScore==='number'?Math.floor(row.confidenceScore*10)/10+'% conservative score':'insufficient for a copper score'),
             period:new Date(o.checkedAt).toISOString(),source:'Published research',url:editionURL});
         if(typeof o.ratio==='number'&&Number.isFinite(o.ratio)&&typeof o.threshold==='number'&&o.threshold>0)
             readings.push({label:'Last measured ENT ratio',value:o.ratio.toFixed(2)+' (threshold '+o.threshold.toFixed(2)+')',

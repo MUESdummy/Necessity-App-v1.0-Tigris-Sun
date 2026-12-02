@@ -53,7 +53,8 @@ function reading(html) {
     assert.doesNotMatch(after,/In plain language/);
     return html.slice(start,end);
 }
-const quote={id:'test-quote',instrument:'SPY',eligible:true,cases:20,jointHits:14,jointCoverage:70,toleranceCoverage:75,rangeCoverage:80,referenceAt:Date.now(),maturesAt:Date.now()+18*86400000,expiresAt:Date.now()+60000};
+const {copperConfidence}=await import('../lib/core/copper-confidence.ts');
+const quote={...copperConfidence(18,20,{count:200,jointHits:180}),days:15,id:'test-quote',instrument:'SPY',eligible:true,cases:20,jointHits:18,jointCoverage:90,toleranceCoverage:90,rangeCoverage:90,referenceAt:Date.now(),maturesAt:Date.now()+18*86400000,expiresAt:Date.now()+60000};
 const wallet={available:1,mailReady:false};
 
 test('every field opens a genuine destination before client hydration',()=>{
@@ -120,10 +121,24 @@ test('market selectors include every trial-supported instrument before any ranki
         const choices=[...select.matchAll(/<option value="([^"]+)"/g)].map(match=>match[1]);
         assert.deepEqual(choices.sort(),symbols.sort());
         if(branch==='crypto'){
-            assert.match(select,/>Bitcoin \(BTC\)[^<]*met turnover minimum/i);
-            assert.match(select,/>Bitcoin Cash \(BCH\)[^<]*below turnover minimum/i);
+            const {publishedTurnover}=await import('../lib/core/option-accuracy.ts');
+            for(const symbol of symbols){
+                const record=publishedTurnover(symbol);
+                if(!record)continue;
+                const label=select.match(new RegExp('<option value="'+symbol+'">([^<]+)</option>'))?.[1];
+                assert.ok(label?.includes((record.meetsMinimum?'Met turnover minimum':'Below turnover minimum')+' on '+record.checkedOn),symbol);
+            }
         }
     }
+});
+test('a fresh passing copper screen appears in the first render of the stock selector',async t=>{
+    const {default:Workspace}=await import('../app/workspace.tsx');
+    const publication=await import('../public/validation/market-accuracy-2026-12-02.json',{with:{type:'json'}});
+    const now=Date.parse(publication.default.replay.lastRetrievedAt)+60000;
+    t.mock.method(Date,'now',()=>now);
+    const {catalogCopperScreens}=await import('../lib/server/market-monitoring.ts');
+    const html=render(Workspace,{initialField:'markets',initialBranch:'equities',initialScreens:catalogCopperScreens(null,now)});
+    assert.match(html,/<optgroup label="Passed the latest copper check"><option value="AAPL">[^<]*Passed copper check/);
 });
 test('the financial method lists the selected market inputs and links to the pinned ENT source inventory',()=>{
     for(const [field,market] of [['equities','MSFT'],['crypto','ETH']]){
@@ -159,10 +174,10 @@ test('wallet totals include released research even when the recent receipt list 
     assert.match(html,/<dt>Reserved<\/dt><dd>0<\/dd>/);
     assert.match(html,/<dt>Used<\/dt><dd>1<\/dd>/);
     assert.match(html,/receives 2 regular copper tokens once/);
-    assert.match(html,/<dt>Silver<\/dt><dd>24-day forecast<\/dd>/);
+    assert.match(html,/<dt>Silver<\/dt><dd>Research requiring more than 30 days<\/dd>/);
     assert.match(html,/<dt>Gold<\/dt><dd>48-day forecast<\/dd>/);
-    assert.match(html,/when the beta ends and token purchases open/);
-    assert.match(html,/test whether that improves accuracy/);
+    assert.match(html,/once the measures prove useful and token purchases open/);
+    assert.match(html,/Each forecast window needs its own accuracy test/);
     assert.match(html,/5 returns so far\.<\/strong> 4 before a forecast was issued and 1 after the market closed/);
     assert.match(html,/at least 10 minutes/i);
     assert.doesNotMatch(html,/free preview/i);
@@ -191,9 +206,9 @@ test('paid review opens on a single explicit decision with price window, timezon
     assert.match(html,/>Back<\/button>/);
     assert.doesNotMatch(confirmButton(html),/ disabled=""/);
     const text=html.replace(/<[^>]+>/g,'');
-    for(const information of ['12 trading sessions','Forecast starts at the reference close','Target close','UTC','1 regular copper','from 1 to 0','at least 10 minutes','cannot undo','70% or higher uses','Below 70%, it returns','close is unavailable','14 of 20 past closes'])assert.ok(text.includes(information),information);
+    for(const information of ['15 trading sessions','Forecast starts at the reference close','Target close','UTC','1 regular copper','from 1 to 0','at least 10 minutes','cannot undo','70% or higher uses','Below 70%, it returns','close is unavailable','18 of 20 separate, nonoverlapping windows','200 dated forecasts','Historical confidence score'])assert.ok(text.includes(information),information);
     assert.doesNotMatch(html,/type="radio"|type="checkbox"/);
-    assert.match(renderReview({quote:{...quote,instrument:'ETH'}}),/12 calendar days/);
+    assert.match(renderReview({quote:{...quote,instrument:'ETH'}}),/15 calendar days/);
 });
 test('a pending, stale, incomplete or failing market check and an empty wallet cannot be confirmed',()=>{
     for(const patch of [{quote:null},{quote:{...quote,eligible:false}},{quote:{...quote,jointHits:undefined}},{quote:{...quote,jointHits:13}},{quote:{...quote,cases:0,jointHits:0}},{quote:{...quote,expiresAt:Date.now()-1000}},{wallet:{...wallet,available:0}}]){
@@ -202,11 +217,11 @@ test('a pending, stale, incomplete or failing market check and an empty wallet c
     assert.match(renderReview({quote:null}),/Checking this market/);
     assert.match(renderReview({wallet:{...wallet,available:0}}),/no copper available/);
     const declined=renderReview({screens:{BTC:{state:'passed',checkedAt:Date.now(),validUntil:Date.now()+60_000},QNT:{state:'below',checkedAt:Date.now(),validUntil:Date.now()+60_000}},
-        quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:13}});
-    assert.match(declined,/13 of 21 earlier closes/);
+        quote:{...quote,...copperConfidence(13,21,{count:200,jointHits:130}),instrument:'ETH',eligible:false,cases:21,jointHits:13}});
+    assert.match(declined,/13 of 21 separate, nonoverlapping windows/);
     assert.match(declined,/Choose another market/);
     assert.match(declined,/>Check BTC</);
-    assert.match(declined,/at least 15 of 21/);
+    assert.match(declined,/above 70%/);
     assert.doesNotMatch(declined,/>Check QNT</);
     assert.doesNotMatch(renderReview({quote:{...quote,instrument:'ETH',eligible:false,cases:21,jointHits:14}}),/>Check BTC</);
     assert.match(renderReview({quote:null,error:'The market check timed out.'}),/Retry market check/);

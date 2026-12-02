@@ -1,3 +1,4 @@
+import { HORIZON } from '@/lib/core/market-horizon';
 import { DEMO_POLICY, COPPER_RESEARCH_POLICY } from '@/lib/core/demo-policy';
 import { COPPER_TRIAL_POLICY } from '@/lib/core/copper-funding';
 import { enroll, wallet, quote, confirm, settleDue } from '@/lib/server/demo-wallet';
@@ -23,7 +24,10 @@ export async function POST(req:Request){
         if(input.action==='advance'){await advanceCopperResearch(user.userId);return json(await wallet(user));}
         const funding=input.funding===undefined?'regular':input.funding;
         if(funding!=='regular'&&funding!=='trial')throw new HttpError(400,'Choose trial or regular copper.');
-        if(input.action==='quote')return json(await quote(user,input.instrument,funding));
+        if(input.action==='quote'){
+            if(input.days!==HORIZON)throw new HttpError(400,'Select the 15-period date window for this market before checking copper.');
+            return json(await quote(user,input.instrument,funding));
+        }
         if(input.action!=='enroll'&&input.action!=='confirm')throw new HttpError(400,'Choose a supported demo action.');
         const terms=funding==='trial'?COPPER_TRIAL_POLICY:COPPER_RESEARCH_POLICY;
         if(input.accepted!==true||input.policyVersion!==(input.action==='confirm'?terms:DEMO_POLICY))throw new HttpError(400,'Read the current copper terms and confirm explicitly.');

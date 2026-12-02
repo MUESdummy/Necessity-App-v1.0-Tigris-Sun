@@ -16,7 +16,7 @@ export function TrialResult({forecast:f,onMethod,walletContext,children}:{foreca
  return <section className="trial-result" aria-labelledby="forecast-title">
   <h2 id="forecast-title">{ASSETS[f.instrument]} forecast</h2>
   <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)} range={usd(f.lower)+' to '+usd(f.upper)}
-    marketContext={<PriceMarketContext symbol={f.instrument} source={outcomeVenue(f)} reference={meccaTime(f.referenceAt??f.issuedAt)}
+    marketContext={<PriceMarketContext symbol={f.instrument} days={f.days??12} source={outcomeVenue(f)} reference={meccaTime(f.referenceAt??f.issuedAt)}
         referenceLabel={f.referenceAt!=null?'Reference quote':'Calculated'} model="Experimental statistical forecast">{walletContext}</PriceMarketContext>}
     reading={<>The model put {ASSETS[f.instrument]}’s closing price around <strong>{usd(f.estimate)}</strong>, {comparison} the starting price of {usd(f.referencePrice)}.</>}
     comparison={<>The model built this range to contain 95% of its simulated outcomes. {tested?'The historical check uses actual later closing prices.':'This saved result contains no range hit count.'}</>}

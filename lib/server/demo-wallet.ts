@@ -117,16 +117,17 @@ export async function quote(v:Visitor,instrument:unknown,funding:CopperFunding='
     await rateLimit(v.userId); // Shares the private key erased by account deletion.
     const panel=await gatherCopperPanel(instrument),f=panel.receipt;
     if(!outcomeVenue(f))throw new HttpError(503,'The original settlement venue could not be verified. No copper was used.');
-    const g=researchEvidenceGate(f.backtest),expiresAt=Math.min(f.issuedAt+10*60*1000,(Math.floor(f.issuedAt/DAY)+1)*DAY,f.maturesAt);
+    if(f.days!==15)throw new HttpError(409,'The forecast window changed. Request a fresh 15-day check.');
+    const g=researchEvidenceGate(f.backtest,true),expiresAt=Math.min(f.issuedAt+10*60*1000,(Math.floor(f.issuedAt/DAY)+1)*DAY,f.maturesAt);
     if(expiresAt<=Date.now())throw new HttpError(409,'The daily cutoff changed. Please calculate again.');
     const existing=await db().prepare(`SELECT id FROM demo_forecasts WHERE user_id=? AND instrument=? AND matures_at=?
         UNION ALL SELECT id FROM demo_research_jobs WHERE user_id=? AND instrument=? AND matures_at=? AND state='ineligible'`)
         .bind(v.userId,instrument,f.maturesAt,v.userId,instrument,f.maturesAt).first();
     if(existing)throw new HttpError(409,'This account has already confirmed this market and target date.');
     // No pre-confirmation client access to the predicted price or signed snapshot.
-    const review={id:f.id,instrument,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
+    const review={id:f.id,instrument,days:f.days,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
     if(!g.eligible)return review;
-    const packed=JSON.stringify({...panel,auditLock:await lockCopperPanel(panel)});
+    const packed=JSON.stringify({...panel,authorization:{method:'copper-confidence-v1',jointHits:g.jointHits,confidenceScore:g.confidenceScore},auditLock:await lockCopperPanel(panel)});
     if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');
     const d=db();
     const [,saved]=await d.batch([
@@ -161,7 +162,7 @@ export async function confirm(v:Visitor,id:unknown,delivery:unknown,funding:Copp
             WHERE f.id=? AND f.user_id=? AND f.policy=? AND f.status='held'`).bind(delivery,id,v.userId,policyVersion+'/'+delivery),
         d.prepare('DELETE FROM demo_pending_quotes WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM demo_research_jobs WHERE id=? AND user_id=?)').bind(id,v.userId,id,v.userId),
     ]);
-    if(!await owned())throw new HttpError(409,'This quote expired, did not meet the 70% historical requirement, was already issued for this target, or has no copper available. No additional copper was locked.');
+    if(!await owned())throw new HttpError(409,'This quote expired, did not clear the confidence requirement above 70%, was already issued for this target, or has no copper available. No additional copper was locked.');
     if(delivery==='email'){
         // The reservation is already committed. A sender tick repairs an interrupted reminder setup.
         await ensureProgressSchedules(d,now,50,v.userId).catch(()=>console.error('Progress reminder setup deferred'));
@@ -184,7 +185,7 @@ export async function settleDue(limit=3,userId?:string) {
         try{f=JSON.parse(row.payload) as EntForecast;}catch{deferred++;continue;}
         const venue=f&&outcomeVenue(f);
         if(!venue||f.id!==row.id||f.instrument!==row.instrument||f.maturesAt!==row.matures_at){deferred++;continue;}
-        const close=await readClosingPrice(row.instrument,venue,row.matures_at,now,getJSON);
+        const close=await readClosingPrice(row.instrument,venue,row.matures_at,now,getJSON,f.days??12);
         if(close.status!=='observed'){deferred++;continue;}
         let hit:boolean;
         try{hit=copperSettlementReason(row.policy,f,close.close)==='met_terms';}

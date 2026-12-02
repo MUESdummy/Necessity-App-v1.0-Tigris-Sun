@@ -27,6 +27,8 @@ jobs:
         run: npm run check
       - name: Verify paired market interval scores from the frozen cases
         run: node scripts/qa/check-market-intervals.mjs verify public/validation/market-accuracy-2026-11-29-expanded.json
+      - name: Recalculate every published 15-period copper score and benchmark
+        run: node scripts/qa/check-market-origins.mjs verify public/validation/market-accuracy-2026-12-02.json
       - name: Verify 400 concurrent synthetic email signups
         run: node scripts/simulate-users.mjs --signup-burst-only
       - name: Verify 400 varied offline account journeys
@@ -59,7 +61,7 @@ jobs:
       - name: Prediction evidence countdown and explicit trial reservation
         if: "!cancelled() && steps.browsers.outcome == 'success'"
         run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/copper-live-browser.cjs
-      - name: Forecast dates for each field
+      - name: Forecast dates, public policy outlooks and earthquake wallet access
         if: "!cancelled() && steps.browsers.outcome == 'success'"
         run: NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node scripts/qa/check-forecast-windows.cjs
       - name: Guest and signed-in navigation

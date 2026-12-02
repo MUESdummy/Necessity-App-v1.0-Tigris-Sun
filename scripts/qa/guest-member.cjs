@@ -52,7 +52,8 @@ async function exercise(browser, bundle, css, width) {
                 if(route.request().method()==='GET')return route.fulfill({json:{refreshAt:Date.parse(phases[0].at),endsAt:Date.parse(phases[3].at)}});
                 issues++;
                 if(width<500&&issues===1){started.resolve();await release.promise;}
-                used=true;return route.fulfill({json:result});
+                if(!member)used=true;
+                return route.fulfill({json:result});
             default:return route.fulfill({status:404,json:{error:'Unsupported fixture request'}});
         }
     });
@@ -113,8 +114,8 @@ async function exercise(browser, bundle, css, width) {
         await expect(header).toBeInViewport();
         await expect(page.getByRole('button',{name:'Signed in',exact:true})).toBeInViewport();
         await expect(notice).toHaveCount(0);
-        await expect(page.getByText('Quick preview used.',{exact:false})).toBeVisible();
-        await expect(page.getByRole('button',{name:'Check the outlook'})).toHaveCount(0);
+        await expect(page.getByRole('region',{name:'Forecast options'})).toBeVisible();
+        await expect(page.getByRole('button',{name:'Check the outlook'})).toBeDisabled();
         for(const dark of [false,true]){
             const colors=await header.evaluate((button,night)=>{
                 document.documentElement.classList.toggle('dark',night);
@@ -132,9 +133,11 @@ async function exercise(browser, bundle, css, width) {
         await page.reload();
         await page.locator('#sky-target').selectOption('moon');
         await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toBeEnabled();
-        await expect(page.getByText('Your account includes one quick preview',{exact:false})).toBeVisible();
+        await expect(page.getByRole('region',{name:'Forecast options'})).toBeVisible();
         await page.getByRole('button',{name:'Check the lunar calendar'}).click();
-        await expect(page.getByText('Quick preview used.',{exact:false})).toBeVisible();
+        await expect(page.getByRole('heading',{name:'The next four Moon phases'})).toBeVisible();
+        await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toBeEnabled();
+        assert.equal(used,false);
         await expect(notice).toHaveCount(0);
         await expect(header).toBeVisible();
         await page.getByRole('button',{name:'Signed in',exact:true}).click();

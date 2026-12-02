@@ -1,4 +1,5 @@
 import { coinbaseUrl, krakenOHLC, hasKrakenTrades } from './price-tape.ts';
+import { HORIZON, type MarketHorizon } from './market-horizon.ts';
 import { DAY } from './trial.ts';
 import { accuracy } from './predictions.ts';
 import { PRICE_SCORE_METRIC } from './token-policy.ts';
@@ -34,7 +35,7 @@ export function outcomeVenue(f: Pick<EntForecast, 'instrument'|'historyUrl'> & {
 }
 
 export async function readClosingPrice(instrument: Market, venue: OutcomeVenue, closesAt: number, now: number,
-    fetchJSON: (url: string) => Promise<unknown>): Promise<ClosingPrice> {
+    fetchJSON: (url: string) => Promise<unknown>, horizon:MarketHorizon=HORIZON): Promise<ClosingPrice> {
     if (now < closesAt) return { status: 'pending', message: 'The target daily candle is still open.' };
     const start = closesAt - DAY;
     const noCandle: ClosingPrice = { status: 'unavailable', message: 'The original exchange did not confirm a unique, completed candle for this target.' };
@@ -43,7 +44,7 @@ export async function readClosingPrice(instrument: Market, venue: OutcomeVenue, 
         let rows: unknown;
         if (venue === 'Yahoo Finance') {
             if (!isListedMarket(instrument)) return noCandle;
-            return {status:'observed',venue,instrument,closesAt,...await usClosingPrice(instrument,closesAt,now,fetchJSON)};
+            return {status:'observed',venue,instrument,closesAt,...await usClosingPrice(instrument,closesAt,now,fetchJSON,horizon)};
         }
         if (isListedMarket(instrument)) return noCandle;
         if (venue === 'Kraken') {

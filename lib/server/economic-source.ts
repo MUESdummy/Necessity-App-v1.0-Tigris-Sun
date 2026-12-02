@@ -9,9 +9,10 @@ import {societalCountries,type SocietalCountry} from './societal-countries.ts';
 
 type Column={id:string;country:string;url:string;released:string;fingerprint:string;publicationUrl:string;observations:Map<number,number>};
 const firstYear=1960;
-function sourceUrl(country:string,id:string,lastYear:number){
-    return 'https://api.worldbank.org/v2/country/'+country+'/indicator/'+id+
-        '?source=2&format=json&per_page=100&date='+firstYear+':'+lastYear;
+function sourceUrl(country:string,id:string,lastYear?:number){
+    const series='https://api.worldbank.org/v2/country/'+country+'/indicator/'+id;
+    return lastYear===undefined?series+'?format=json&per_page=100':
+        series+'?source=2&format=json&per_page=100&date='+firstYear+':'+lastYear;
 }
 function specifications(country:string){
     return [[country,economicIndicators.prices],[country,economicIndicators.production],
@@ -40,19 +41,31 @@ export function archivedEconomy(code:SocietalCountry,issueYear:number) {
     return economicOutlook(rowsOf(archiveColumns(code),issueYear-1,archivedExternal(new Date(economicSnapshotDate),code)),issueYear);
 }
 export async function readEconomicColumn(country:string,id:string,year:number,signal:AbortSignal):Promise<Column>{
-    const url=sourceUrl(country,id,year-1);
-    const response=await fetch(url,{signal,redirect:'manual',headers:{Accept:'application/json'}});
+    let url=sourceUrl(country,id);
+    const request=(url:string,deadline:AbortSignal)=>fetch(url,{signal:deadline,redirect:'manual',headers:{Accept:'application/json'}});
+    let response:Response|null;
+    try{response=await request(url,AbortSignal.any([signal,AbortSignal.timeout(3_500)]));}
+    catch{signal.throwIfAborted();response=null;}
+    if(!response||response.status>=500){
+        if(response?.body)await response.body.cancel();
+        url=sourceUrl(country,id,year-1);
+        response=await request(url,signal);
+    }
     if(response.status<200||response.status>=300)throw new Error('The annual series could not be read.');
     const raw=await boundedText(response,135000);
     const [meta,records]=JSON.parse(raw);
     if(String(meta?.sourceid)!=='2'||Number(meta?.pages)!==1||Number(meta.page)!==1||!Array.isArray(records)||
         Number(meta.total)!==records.length||!/^\d{4}-\d{2}-\d{2}$/.test(meta.lastupdated))throw new Error('Incomplete annual publication.');
+    const released=Date.parse(meta.lastupdated+'T00:00:00Z');
+    if(!Number.isFinite(released)||new Date(released).toISOString().slice(0,10)!==meta.lastupdated)throw new Error('Invalid annual publication date.');
     const observations=new Map<number,number>(),seen=new Set<number>();
     for(const r of records){
         const at=Number(r?.date);
         if(r?.countryiso3code!==country||r.indicator?.id!==id||!/^\d{4}$/.test(r.date)||
-            at<firstYear||at>=year||seen.has(at))throw new Error('Unexpected annual observation.');
+            at<firstYear||seen.has(at))throw new Error('Unexpected annual observation.');
         seen.add(at);
+        // A full WDI series can include the current calendar year. Its value is never a completed annual input.
+        if(at>=year)continue;
         if(r.value===null||r.obs_status)continue;
         if(!Number.isFinite(r.value))throw new Error('Unreadable annual value.');
         observations.set(at,r.value);

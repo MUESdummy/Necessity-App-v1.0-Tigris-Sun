@@ -40,6 +40,28 @@ test('research eligibility counts past outcomes meeting both settlement conditio
  assert.throws(()=>researchEvidenceGate({ent:{count:11,rangeHits:7,toleranceHits:7},cases}),/incomplete/);
 });
 
+test('confidence uses hundreds of dated starts and disjoint outcomes at full precision',()=>{
+ const day=86_400_000;
+ const rows=Array.from({length:20},(_,i)=>({at:(i+1)*15*day,resolvesAt:(i+2)*15*day,
+    actual:i<18?100:140,ent:{estimate:100,lower:90,upper:110}}));
+ const input={cases:rows,ent:{count:20,rangeHits:18,toleranceHits:18},
+    rollingOrigins:{count:200,jointHits:141,firstOrigin:day,lastOrigin:200*day}};
+ const run=(patch={})=>researchEvidenceGate({...input,...patch},true);
+ const passed=run();
+ assert.equal(passed.eligible,true);
+ assert.ok(Math.abs(passed.confidenceScore-73.834)<0.02);
+ assert.equal(run({rollingOrigins:{...input.rollingOrigins,jointHits:140}}).eligible,false);
+ for(const invalid of [undefined,{...input.rollingOrigins,count:199},{...input.rollingOrigins,jointHits:201},
+     {...input.rollingOrigins,lastOrigin:day}]){
+    const gate=run({rollingOrigins:invalid});assert.equal(gate.eligible,false);assert.equal(gate.confidenceScore,null);
+ }
+ const weaker={...rows[17],actual:140};
+ const low=run({ent:{count:20,rangeHits:17,toleranceHits:17},cases:rows.with(17,weaker)});
+ assert.equal(low.eligible,false);assert.ok(low.confidenceScore<70);
+ const overlap={...rows[1],at:rows[0].resolvesAt-1};
+ assert.throws(()=>run({cases:rows.with(1,overlap)}),/overlapping/);
+});
+
 test('one close is checked against its frozen terms with inclusive endpoints',()=>{
  const legacy='demo-copper-single-v3/wallet', policy=COPPER_RESEARCH_POLICY+'/email';
  const tight={lower:96,upper:104,estimate:100}, wide={lower:80,upper:120,estimate:100};

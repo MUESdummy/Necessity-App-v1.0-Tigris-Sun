@@ -51,6 +51,34 @@ test('a secondary radio outage still produces a measured sunspot result and is d
     await assert.rejects(runSky('sunspots',now,async()=>new Response('',{status:503})),/Observatory unavailable/);
 });
 
+test('transient failures at both observatories recover during the same forecast request',async()=>{
+    const counts=new Map();
+    const csv=series.map(r=>[Math.floor(r.month/12),String(r.month%12+1).padStart(2,'0'),0,r.spots,5,500,1].join(';')).join('\n');
+    const result=await runSky('sunspots',now,async url=>{
+        const attempt=(counts.get(url)??0)+1;
+        counts.set(url,attempt);
+        if(attempt===1)return new Response(null,{status:503});
+        return url===skySources.sunspots?new Response(csv):Response.json([]);
+    });
+    assert.deepEqual([...counts.values()],[2,2]);
+    assert.equal(result.sunspotSource,'silso');
+    assert.deepEqual([result.estimate,result.tests],[50,240]);
+});
+
+test('the complete solar forecast times out at thirty seconds even if both providers hang',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const signals=[];
+    const pending=runSky('sunspots',now,async(_url,{signal})=>{
+        signals.push(signal);
+        return new Promise(()=>{});
+    });
+    const checked=assert.rejects(pending,/observatory check timed out/);
+    t.mock.timers.tick(30_000);
+    await checked;
+    assert.equal(signals.length,2);
+    assert.ok(signals.every(signal=>signal.aborted));
+});
+
 test('a SILSO outage uses the observed international series from NOAA at the month boundary', async()=>{
     const issue=new Date('2026-12-01T00:00:01Z');
     const noaa=Array.from({length:661},(_,i)=>{

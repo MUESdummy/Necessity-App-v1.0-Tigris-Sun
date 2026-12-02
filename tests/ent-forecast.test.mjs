@@ -15,7 +15,7 @@ const prices=Array.from({length:1060},(_,i)=>{
 });
 const evidence=LENSES.map((lens,j)=>({lens,points:Array.from({length:1100},(_,i)=>({at:t+(i-35)*DAY,value:40+j+i*.002+Math.sin(i/(12+j)+j)*4+Math.sin(i/30)*2})),retrievedAt:t,requestUrl:lens.sourceUrl,fingerprint:'test-only'}));
 
-test('listed holdouts cover exactly 12 exchange sessions and never bridge missing prices or unit breaks',()=>{
+test('listed holdouts cover exactly 15 exchange sessions and never bridge missing prices or unit breaks',()=>{
     const dates=Array.from({length:1600},(_,i)=>t+i*DAY).filter(at=>listingSession('US',at)).slice(0,1060);
     const panel=evidence.map((d,j)=>({...d,points:Array.from({length:1800},(_,i)=>({at:t+(i-35)*DAY,value:40+j+i*.002+Math.sin(i/(12+j)+j)*4}))}));
     const listed=prices.map((p,i)=>({...p,at:dates[i]}));
@@ -65,7 +65,7 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
     assert.equal(f.state.resilience,f.state.tau/f.state.threshold);
     let k=0;for(let i=0;i<7;i++)k=persistenceStep(k,2,1);
     assert.ok(Math.abs(k-Math.tanh(1)/2)<1e-12);
-    assert.equal(f.backtest.cases.length,36);
+    assert.equal(f.backtest.cases.length,35);
     assert.equal(f.fit.calibrationCount,20);
     assert.equal(f.fit.protocol,'rolling-origin');
     assert.equal(f.fit.thresholdMethod,'family-block-null-maxima');
@@ -112,8 +112,19 @@ test('ENT is numerical, causally aligned, and compared without changing shared i
     assert.notEqual(z.estimate,f.estimate);
 });
 
+test('a frozen v5 panel retains the original twelve-period threshold, prices and held-out dates',()=>{
+    // Values recorded from v5 with this deterministic price/evidence fixture.
+    const fit=modelFromEvidence(prices,evidence,'daily',12);
+    assert.equal(fit.backtest.rollingOrigins,undefined);
+    assert.equal(fit.backtest.ent.count,36);
+    assert.deepEqual([fit.backtest.cases[0].at,fit.backtest.cases[0].resolvesAt],[1726790400000,1727827200000]);
+    for(const [actual,expected] of [[fit.estimate,192.3124638341451],[fit.lower,176.1995387688219],
+        [fit.upper,209.229628707407],[fit.state.threshold,1.0304724993456784],[fit.state.persistence,-0.09288985516433182],
+        [fit.backtest.ent.mape,5.631595166843225]])assert.ok(Math.abs(actual-expected)<1e-9);
+});
+
 test('old forecast records keep their original model identity',()=>{
-    for(const model of ['ent-market-regimes-v1','ent-market-regimes-v2','ent-market-regimes-v3','ent-market-regimes-v4']){
+    for(const model of ['ent-market-regimes-v1','ent-market-regimes-v2','ent-market-regimes-v3','ent-market-regimes-v4','ent-market-regimes-v5']){
         const record={id:'issued',model,estimate:100};
         assert.ok(isForecast(record));
         assert.ok(isEnt(record));
@@ -124,7 +135,7 @@ test('old forecast records keep their original model identity',()=>{
 test('paid sensitivity replays use the same frozen history, neutralize an entire family, and retain actual case counts',()=>{
     const prepared=prepareFeatures(prices,evidence,'daily');
     const receipt=modelFromEvidence(prices,evidence);
-    const panel={receipt,rows:compactPanel(prepared.rows)};
+    const panel={receipt:{...receipt,days:HORIZON},rows:compactPanel(prepared.rows)};
     const full=runCopperCheck(panel,0),neutral=runCopperCheck(panel,1);
     assert.equal(full.family,null);
     assert.equal(neutral.family,receipt.sources[0].family);
@@ -145,7 +156,7 @@ test('paid four-stage audit checks actual frozen rows, memory, perturbations and
     const stamped=await Promise.all(evidence.map(async item=>({...item,fingerprint:await sha256(item.points)})));
     const prepared=prepareFeatures(prices,stamped);
     const fit=modelFromPanel(prepared),rows=compactPanel(prepared.rows);
-    const base={...fit,id:'test',instrument:'BTC',issuedAt:fit.referenceAt+1000,maturesAt:fit.referenceAt+12*DAY,priceDays:prices.length,
+    const base={...fit,id:'test',instrument:'BTC',days:HORIZON,issuedAt:fit.referenceAt+1000,maturesAt:fit.referenceAt+HORIZON*DAY,priceDays:prices.length,
         historyProvider:'Coinbase Exchange',historyUrl:'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400',
         marketFingerprint:await sha256(prices),sourceChecks:fit.sources.map(s=>({id:s.id,used:true}))};
     const panel=async fields=>{const snapshot={...base,...fields};return {rows,receipt:{...snapshot,evidenceHash:await sha256(snapshot)}};};

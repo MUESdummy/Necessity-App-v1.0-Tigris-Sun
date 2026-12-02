@@ -24,7 +24,7 @@ replay.seal();
 console.log(JSON.stringify({symbol, funding, jointHits:selected.jointHits, cases:selected.cases, eligible:selected.eligible}));
 assert.equal(selected.funding, funding);
 assert.ok(selected.eligible, 'Select a market that meets the current evidence minimum to exercise paid research.');
-assert.ok(100 * selected.jointHits >= 70 * selected.cases);
+assert.ok(selected.confidenceScore > 70 && selected.studyCount >= 200 && 100 * selected.studyHits > 70 * selected.studyCount);
 assert.equal((await wallet(visitor)).available, 2);
 const start = performance.now();
 await confirm(visitor, selected.id, 'wallet', funding);

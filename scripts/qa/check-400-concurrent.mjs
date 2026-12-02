@@ -83,7 +83,12 @@ function assertWallet(wallet, visitor, held) {
 }
 
 async function signUp(visitor) {
-    const request = await call(visitor, 'auth/email', { action: 'request', email: visitor.email });
+    if (visitor.action==='receiptAndSettingsRead') {
+        await call(visitor,'demo/preview');
+        visitor.receipt=(await call(visitor,'sky?target=moon',{})).data;
+        assert.equal(visitor.receipt.kind,'moon');
+    }
+    const request = await call(visitor, 'auth/email', { action: 'request', email: visitor.email, savePreview:!!visitor.receipt });
     assert.equal(request.data.sent, true);
     const token = new URLSearchParams(visitor.confirmationLink.hash.slice(1)).get('confirm');
     assert.ok(token);
@@ -98,16 +103,11 @@ async function prepare() {
         await Promise.all(visitors.slice(i, i + 50).map(signUp));
         now += 60_001;
     }
-    const readers = visitors.filter(v => v.action === 'receiptAndSettingsRead');
-    await Promise.all(readers.map(async v => {
-        v.receipt = (await call(v, 'sky?target=moon', {})).data;
-        assert.equal(v.receipt.kind, 'moon');
-    }));
     const reviewing = new Set(['cancelEligibleQuote', 'confirmAndReplay', 'threeIdenticalConfirms', 'uncheckedThenConfirm', 'threeDistinctConfirms']);
     for (const instrument of ['BTC', 'SOL', 'ETH']) {
         const selected = visitors.filter(v => instrument === 'BTC' ? reviewing.has(v.action) : v.action === 'threeDistinctConfirms');
         await Promise.all(selected.map(async v => {
-            const { data: quote } = await call(v, 'demo', { action: 'quote', instrument });
+            const { data: quote } = await call(v, 'demo', { action: 'quote', days:15, instrument });
             assert.equal(quote.eligible, true);
             v.quotes.push(quote);
         }));
@@ -201,7 +201,7 @@ async function exerciseTrialCopper() {
     const modes = ['back', 'ineligible', 'wrongFunding', 'repeat', 'distinct'];
     const scenarios = visitors.map((visitor, index) => ({ visitor, mode: modes[index % modes.length] }));
     const trialQuote = async (visitor, instrument) => (await call(visitor, 'demo', {
-        action: 'quote', instrument, funding: 'trial',
+        action: 'quote', days:15, instrument, funding: 'trial',
     })).data;
     const reserve = (visitor, quote, expected, funding = 'trial') => call(visitor, 'demo', {
         action: 'confirm', id: quote.id, funding, accepted: true, delivery: 'wallet', policyVersion: quote.policyVersion,

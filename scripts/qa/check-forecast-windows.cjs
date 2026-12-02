@@ -40,9 +40,9 @@ async function main(){
             return route.fulfill({json:{preview:null,used:false,markets:[],options:[]}});
         });
         for(const [field,branch,id,value,expected] of [
-            ['markets','crypto','market-selector','ETH','2026-12-11T00:00:00.000Z'],
-            ['markets','equities','market-selector','MSFT','2026-12-16T00:00:00.000Z'],
-            ['markets','etfs','market-selector','2800.HK','2026-12-16T00:00:00.000Z'],
+            ['markets','crypto','market-selector','ETH','2026-12-14T00:00:00.000Z'],
+            ['markets','equities','market-selector','MSFT','2026-12-19T00:00:00.000Z'],
+            ['markets','etfs','market-selector','2800.HK','2026-12-19T00:00:00.000Z'],
             ['markets','commodities','commodity-target','gold','2027-01-01T00:00:00.000Z'],
             ['events','politics','event-target','epa-proposals','2026-12-07T00:00:00.000Z'],
             ['events','geophysics','event-target','japan-m50','2026-12-07T00:00:00.000Z'],
@@ -54,6 +54,13 @@ async function main(){
         ]){
             await page.goto('http://fixture.test/?field='+field+'&branch='+branch);
             await page.locator('#'+id).selectOption(value);
+            if (id==='market-selector') {
+                const window=page.getByLabel('Choose your forecast window');
+                await expect(window).toHaveValue('');
+                await expect(page.getByRole('button',{name:'Make my forecast'})).toBeDisabled();
+                await window.selectOption('15');
+                await expect(page.getByRole('button',{name:'Make my forecast'})).toBeEnabled();
+            }
             const time=page.locator('time[datetime="'+expected+'"]');
             await expect(time).toBeVisible();
             const zone=branch==='weather'?'Australia/Sydney':field==='markets'&&branch!=='commodities'?'Asia/Riyadh':'UTC';
@@ -85,9 +92,11 @@ async function main(){
             await expect(ticker).toContainText(kind+'/'+value);
             await expect(ticker.getByRole('link',{name:'QA fixture'})).toHaveAttribute('href','https://fixture.test/');
         }
-        assert.deepEqual(errors,[]);
         assert.deepEqual(writes,[]);
-        console.log('All ten Explore branches, both sky questions and changed weather selections showed the exact orange cutoff without issuing a forecast. Signed-in users also saw current source readings on each specialist desk.');
+        const {verifyPublicOutlooks}=await import('./public-outlooks-browser.mjs');
+        await verifyPublicOutlooks(page,expect);
+        assert.deepEqual(errors,[]);
+        console.log('All ten Explore branches, both sky questions and changed weather selections showed the exact orange cutoff without issuing a forecast. A verified wallet with one copper reran earthquake outlooks, opened all six public geopolitical outlooks and inspected the ENT method. Its saved guest preview and balance were preserved.');
     }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

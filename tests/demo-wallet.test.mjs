@@ -13,13 +13,13 @@ import { COPPER_TRIAL_POLICY } from '../lib/core/copper-funding.ts';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const db=new DatabaseSync(':memory:'); db.exec('PRAGMA foreign_keys=ON');
 for(const f of readdirSync(root+'drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(root+'drizzle/'+f,'utf8'));
-const harness={user:null,score:14,cases:20,actual:112,feedWorks:true,env:{EMAIL_PRIVACY_KEY:"11".repeat(32)}};
+const harness={user:null,score:18,cases:20,actual:112,feedWorks:true,env:{EMAIL_PRIVACY_KEY:"11".repeat(32)}};
 globalThis.__walletTest=harness;
 function model(instrument){
     const day=86400000,ref=Math.floor(Date.now()/day)*day;
-    return {id:crypto.randomUUID(),instrument,sources:[{family:'rates'}],evidenceHash:'public-input-fixture',issuedAt:Date.now(),referenceAt:ref,maturesAt:ref+12*day,model:'test-data',estimate:100,lower:80,upper:120,
+    return {id:crypto.randomUUID(),instrument,sources:[{family:'rates'}],evidenceHash:'public-input-fixture',issuedAt:Date.now(),referenceAt:ref,days:15,maturesAt:ref+15*day,model:'test-data',estimate:100,lower:80,upper:120,
         historyProvider:'Coinbase Exchange',historyUrl:'https://api.exchange.coinbase.com/products/'+instrument+'-USD/candles?granularity=86400',
-        backtest:{ent:{count:harness.cases,rangeHits:harness.score,toleranceHits:harness.score},cases:Array.from({length:harness.cases},(_,i)=>({actual:i<harness.score?100:150,ent:{estimate:100,lower:80,upper:120}}))},confidence:{status:'no-added-skill'},comparison:{standard:{estimate:95},noChange:{estimate:90}}};
+        backtest:{rollingOrigins:{count:200,jointHits:10*harness.score,firstOrigin:ref-214*day,lastOrigin:ref-15*day},ent:{count:harness.cases,rangeHits:harness.score,toleranceHits:harness.score},cases:Array.from({length:harness.cases},(_,i)=>({at:ref-(harness.cases-i)*15*day,resolvesAt:ref-(harness.cases-i-1)*15*day,actual:i<harness.score?100:150,ent:{estimate:100,lower:80,upper:120}}))},confidence:{status:'no-added-skill'},comparison:{standard:{estimate:95},noChange:{estimate:90}}};
 }
 harness.model=model;
 harness.gather=m=>({receipt:model(m),rows:[[1]]});
@@ -75,10 +75,10 @@ const req=(obj,ip='8.8.8.8',extra={})=>new Request('https://site.test/api/demo',
 const accept={accepted:true,policyVersion:version,delivery:'email'};
 const commit={...accept,policyVersion:researchVersion};
 const post=async(obj,ip,extra)=>{let r=await api.POST(req(obj,ip,extra));return [r.status,await r.json()]};
-const tickQuote=async instrument=>{db.prepare('DELETE FROM request_limits').run();return post({action:'quote',instrument})};
+const tickQuote=async instrument=>{db.prepare('DELETE FROM request_limits').run();return post({action:'quote',days:15,instrument})};
 const enableMail=()=>Object.assign(harness.env,{MAIL_FROM:'demo@example.test',RESEND_API_KEY:'test-fixture'});
 const dateNow=Date.now.bind(Date);
-test('strict confidence and floating-point boundary',()=>{
+test('legacy marginal evidence gate retains its original inclusive threshold',()=>{
     assert.equal(evidenceGate({count:1000,rangeHits:699,toleranceHits:900}).eligible,false);
     assert.equal(evidenceGate({count:20,rangeHits:18,toleranceHits:14}).eligible,true);
     assert.throws(()=>evidenceGate({count:1,rangeHits:2,toleranceHits:1}));
@@ -98,16 +98,23 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
     harness.user={userId:'duplicate',email:'trial@example.org'};assert.equal((await post({action:'enroll',...accept},'1.1.1.1'))[0],409);
     assert.equal(db.prepare("select count(*) n from accounts where user_id='duplicate'").get().n,0);
     harness.user=alice;
+    for(const days of [undefined,12,30,'15']){
+        const [status,error]=await post({action:'quote',instrument:'BTC',days});
+        assert.equal(status,400);assert.match(error.error,/date window/);
+    }
     harness.score=13;let [,rejected]=await tickQuote('BTC');assert.equal(rejected.eligible,false);assert.equal(rejected.estimate,undefined);
     // Provider must also be configured even if the calculation passed.
-    harness.score=14;let [,q0]=await tickQuote('SOL');assert.equal(q0.eligible,true);assert.equal((await post({action:'confirm',id:q0.id,...commit}))[0],503);
+    harness.score=18;let [,q0]=await tickQuote('SOL');assert.equal(q0.eligible,true);assert.equal((await post({action:'confirm',id:q0.id,...commit}))[0],503);
     assert.equal((await post({action:'confirm',id:q0.id,...commit,delivery:null}))[0],400);
     harness.score=13;[,rejected]=await tickQuote('BTC');assert.equal((await post({action:'confirm',id:rejected.id,...commit,delivery:'wallet'}))[0],409);
-    harness.score=14;let [,q1]=await tickQuote('SOL');assert.equal(q1.eligible,true);assert.equal((await post({action:'confirm',id:q1.id,...commit,accepted:false}))[0],400);
-    // An unexpired quote from before the additive multi-device migration still confirms.
+    harness.score=18;let [,q1]=await tickQuote('SOL');assert.equal(q1.eligible,true);assert.equal((await post({action:'confirm',id:q1.id,...commit,accepted:false}))[0],400);
+    // A quote issued under the former rule must be checked again before a new reservation.
     db.prepare(`INSERT INTO demo_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
         SELECT user_id,id,instrument,matures_at,expires_at,eligible,policy,json_extract(payload,'$.receipt') FROM demo_pending_quotes WHERE id=?`).run(q1.id);
     db.prepare('DELETE FROM demo_pending_quotes WHERE id=?').run(q1.id);
+    assert.equal((await post({action:'confirm',id:q1.id,...commit,delivery:'wallet'}))[0],409);
+    assert.equal((await (await readWallet()).json()).available,2);
+    [,q1]=await tickQuote('SOL');
     [status,state]=await post({action:'confirm',id:q1.id,...commit,delivery:'wallet'});assert.equal(status,200);assert.equal(state.held,1);assert.equal(state.available,1);
     assert.equal(state.forecasts.length,0);assert.equal(state.jobs[0].status,'researching');assert.equal(state.jobs[0].activeResearchMs,0);
     enableMail();
@@ -136,8 +143,7 @@ test('authenticated transactions across enroll, abstain, hold, mature, return an
         const {sha256}=await import('../lib/core/analysis.ts');
         for(const {forecast:{evidenceHash,...signedFields}} of progress.forecasts){
             assert.equal(evidenceHash,await sha256(signedFields));
-            if(signedFields.id===q1.id)assert.equal(signedFields.copperResearch.audit,undefined);
-            else assert.equal(signedFields.copperResearch.audit.lock.sourceHash,signedFields.copperResearch.sourceEvidenceHash);
+            assert.equal(signedFields.copperResearch.audit.lock.sourceHash,signedFields.copperResearch.sourceEvidenceHash);
         }
         assert.equal(progress.forecasts.find(f=>f.id===q1.id).emailStatus,'wallet_only');
         assert.equal(db.prepare("select count(*) n from demo_research_mail").get().n,1);
@@ -413,9 +419,9 @@ test('research gate releases a reserved copper, keeps the exact rejected target 
     harness.user={userId:'gate-study',email:'study@example.invalid'};
     const [status]=await post({action:'enroll',...accept});
     assert.equal(status,200);
-    harness.score=14;
+    harness.score=18;
     const [quoted,q]=await tickQuote('BTC');
-    assert.equal(quoted,200);assert.equal(q.jointHits,14);
+    assert.equal(quoted,200);assert.equal(q.jointHits,18);
     assert.equal((await post({action:'confirm',id:q.id,...accept}))[0],400);
     assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[1].available,1);
     try {
@@ -434,6 +440,34 @@ test('research gate releases a reserved copper, keeps the exact rejected target 
     }finally{harness.retestHits=null;harness.clock=null;Date.now=dateNow;}
 });
 
+test('confirm fails closed on missing, stale or insufficient frozen confidence for either funding source',async()=>{
+    harness.user={userId:'confidence-wallet',email:'confidence@example.invalid'};harness.score=18;
+    assert.equal((await post({action:'enroll',...accept}))[0],200);
+    for(const funding of ['regular','trial']){
+        for(const corrupt of [
+            p=>delete p.authorization,
+            p=>{p.receipt.days=12;},
+            p=>{p.receipt.backtest.rollingOrigins.count=199;},
+            p=>{p.receipt.backtest.rollingOrigins.jointHits=140;},
+            p=>{p.authorization.jointHits=17;p.authorization.confidenceScore=99;},
+            p=>{p.authorization.confidenceScore=70;},
+        ]){
+            db.prepare('DELETE FROM request_limits').run();
+            const [status,q]=await post({action:'quote',days:15,instrument:'BTC',funding});
+            assert.equal(status,200);assert.equal(q.eligible,true);assert.ok(q.confidenceScore>70);
+            const payload=JSON.parse(db.prepare('SELECT payload FROM demo_pending_quotes WHERE id=?').get(q.id).payload);
+            corrupt(payload);
+            db.prepare('UPDATE demo_pending_quotes SET payload=? WHERE id=?').run(JSON.stringify(payload),q.id);
+            const [code]=await post({action:'confirm',id:q.id,...commit,policyVersion:q.policyVersion,delivery:'wallet',funding});
+            assert.equal(code,409);
+            const wallet=await (await readWallet()).json();
+            assert.deepEqual([wallet.available,wallet.held,wallet.trialCopper.available,wallet.trialCopper.held],[2,0,1,0]);
+            db.prepare('DELETE FROM demo_pending_quotes WHERE id=?').run(q.id);
+        }
+    }
+    db.prepare('DELETE FROM demo_accounts WHERE user_id=?').run(harness.user.userId);
+});
+
 test('open eligible quotes are bounded per wallet while rejected or expired checks free capacity',async()=>{
     harness.user={userId:'quote-limits',email:'limits@example.invalid'};
     assert.equal((await post({action:'enroll',...accept}))[0],200);
@@ -441,7 +475,7 @@ test('open eligible quotes are bounded per wallet while rejected or expired chec
     harness.score=13;
     for(let i=0;i<9;i++)assert.equal((await tickQuote('BTC'))[1].eligible,false);
     assert.equal(open(),0);
-    harness.score=14;
+    harness.score=18;
     for(let i=0;i<8;i++)assert.equal((await tickQuote('BTC'))[1].eligible,true);
     assert.equal((await tickQuote('SOL'))[0],429);
     assert.equal(open(),8);assert.equal((await (await readWallet()).json()).available,2);
@@ -467,7 +501,7 @@ test('a scheduled maintenance run advances a closed-tab wallet and returns aggre
     const {workerStatus}=await import('../lib/server/demo-worker-status.ts');
     const send=input=>maintenance.POST(req(input));
     const user={userId:'offline-wallet-fixture',email:'offline-wallet@example.invalid'};
-    harness.user=user;harness.score=14;
+    harness.user=user;harness.score=18;
     assert.equal((await post({action:'enroll',...accept}))[0],200);
     const [status,q]=await tickQuote('BTC');assert.equal(status,200);
     assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],200);
@@ -566,7 +600,7 @@ test('an overnight first wallet wake researches the original quote and accrues o
     const originalGather=harness.gather,day=86_400_000;
     const start=Math.floor(dateNow()/day)*day+18*3_600_000;
     try{
-        harness.user=user;harness.score=14;harness.clock=start;Date.now=()=>harness.clock;
+        harness.user=user;harness.score=18;harness.clock=start;Date.now=()=>harness.clock;
         assert.equal((await post({action:'enroll',...accept}))[0],200);
         const [status,q]=await tickQuote('BTC');assert.equal(status,200);
         const pending=db.prepare('SELECT payload FROM demo_pending_quotes WHERE id=?').get(q.id);
@@ -599,7 +633,7 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
     const {advanceCopperResearch}=await import('../lib/server/demo-research.ts');
     const user={userId:'research-slice-budget',email:'slice-budget@example.invalid'};
     harness.user=user;
-    harness.score=14;
+    harness.score=18;
     const gather=harness.gather,check=harness.check;
     let clock=dateNow(),gathers=0;
     const rows=()=>db.prepare('SELECT id,inputs IS NOT NULL AS frozen,checks FROM demo_research_jobs WHERE user_id=?').all(user.userId);
@@ -641,7 +675,7 @@ test('a research tick gathers one legacy job alone and later ticks fairly replay
 
 test('failed copper source audit returns the token and keeps the four-stage abstention after deleting frozen inputs',async()=>{
     const user={userId:'audit-release',email:'audit-release@example.invalid'};
-    harness.user=user;harness.score=14;harness.realAuditSources=true;
+    harness.user=user;harness.score=18;harness.realAuditSources=true;
     try{
         await post({action:'enroll',...accept});
         const [status,q]=await tickQuote('BTC');assert.equal(status,200);
@@ -663,7 +697,7 @@ test('failed copper source audit returns the token and keeps the four-stage abst
 
 test('loss of a new research checkpoint cannot silently downgrade a confirmed hold to an older unaudited job',async()=>{
     const user={userId:'audit-checkpoint',email:'audit-checkpoint@example.invalid'};
-    harness.user=user;harness.score=14;
+    harness.user=user;harness.score=18;
     try{
         await post({action:'enroll',...accept});
         const [status,q]=await tickQuote('BTC');assert.equal(status,200);
@@ -693,7 +727,7 @@ test('the signed-in trial needs its own accepted quote, runs copper research and
         const trialQuote=async(instrument)=>{
             db.prepare('DELETE FROM request_limits WHERE key=?').run(user.userId);
             harness.clock+=61000;
-            const [code,review]=await post({action:'quote',instrument,funding:'trial'});
+            const [code,review]=await post({action:'quote',days:15,instrument,funding:'trial'});
             assert.equal(code,200);
             assert.equal(review.policyVersion,COPPER_TRIAL_POLICY);
             assert.equal(review.funding,'trial');
@@ -703,7 +737,7 @@ test('the signed-in trial needs its own accepted quote, runs copper research and
         const rejected=await trialQuote('BTC');
         assert.equal(rejected.eligible,false);
         assert.equal((await post({...trialCommit,id:rejected.id}))[0],409);
-        harness.score=14;
+        harness.score=18;
         const q=await trialQuote('ETH');
         assert.equal(q.eligible,true);
         assert.equal((await post({...trialCommit,id:q.id,accepted:false}))[0],400);
@@ -714,9 +748,9 @@ test('the signed-in trial needs its own accepted quote, runs copper research and
         assert.deepEqual([wallet.available,wallet.held,wallet.jobs[0].funding,wallet.forecasts.length],[2,0,'trial',0]);
         assert.equal((await post({...trialCommit,id:q.id}))[0],200);
         assert.equal((await post({action:'confirm',id:q.id,...commit,delivery:'wallet'}))[0],409);
-        assert.equal((await post({action:'quote',funding:'trial',instrument:'SOL'}))[0],409);
+        assert.equal((await post({action:'quote',days:15,funding:'trial',instrument:'SOL'}))[0],409);
         harness.clock+=61000;
-        assert.equal((await post({action:'quote',instrument:'ETH'}))[0],409);
+        assert.equal((await post({action:'quote',days:15,instrument:'ETH'}))[0],409);
         for(let i=0;i<80&&!wallet.forecasts.length;i++)[,wallet]=await post({action:'advance'});
         assert.equal(wallet.forecasts.length,1);
         assert.equal(wallet.forecasts[0].forecast.id,q.id);
@@ -732,7 +766,7 @@ test('the signed-in trial needs its own accepted quote, runs copper research and
         assert.deepEqual(wallet.trialCopper,{granted:1,available:0,held:0,used:1});
         assert.deepEqual([wallet.available,wallet.held,wallet.consumed,wallet.returned],[2,0,0,0]);
         assert.equal((await post({action:'enroll',...accept}))[1].trialCopper.available,0);
-        assert.equal((await post({action:'quote',funding:'trial',instrument:'BTC'}))[0],409);
+        assert.equal((await post({action:'quote',days:15,funding:'trial',instrument:'BTC'}))[0],409);
         assert.equal((await settleDue(1,user.userId)).verified,0);
     }finally{
         harness.actual=previousActual;harness.clock=null;Date.now=dateNow;
@@ -742,10 +776,10 @@ test('the signed-in trial needs its own accepted quote, runs copper research and
 
 test('failed pre-issue trial work restores that trial only and keeps the funding on its release record',async()=>{
     const user={userId:'trial-release-wallet',email:'trial-release@example.invalid'};
-    harness.user=user;harness.score=14;harness.realAuditSources=true;
+    harness.user=user;harness.score=18;harness.realAuditSources=true;
     try{
         await post({action:'enroll',...accept});
-        const [quoted,q]=await post({action:'quote',instrument:'BTC',funding:'trial'});
+        const [quoted,q]=await post({action:'quote',days:15,instrument:'BTC',funding:'trial'});
         assert.equal(quoted,200);
         const terms={action:'confirm',id:q.id,accepted:true,delivery:'wallet',funding:'trial',policyVersion:q.policyVersion};
         assert.equal((await post(terms))[0],200);

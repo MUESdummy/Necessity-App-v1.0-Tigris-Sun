@@ -24,7 +24,7 @@ const anonymousStatus = {
     'economic-outlook': {GET:200, POST:400},
     events: {POST:400},
     export: {GET:401},
-    geopolitics: {POST:400},
+    geopolitics: {GET:400, POST:400},
     lock: {POST:401},
     market: {GET:200},
     'market-monitor': {GET:400},

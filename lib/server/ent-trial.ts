@@ -5,7 +5,8 @@ import { withinResearchBudget } from './research-deadline';
 import { db } from './db';
 import { sha256 } from '../core/analysis';
 import { DAY } from '../core/trial';
-import { ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromPanel, type EntForecast } from '../core/ent-forecast';
+import type {MarketHorizon} from '../core/market-horizon';
+import { ENT_MODEL, V5_ENT_MODEL, MIN_ALIGNED, THEORY_REVISION, modelFromPanel, type EntForecast } from '../core/ent-forecast';
 import { ENT_BUNDLE } from '../core/ent-bundle';
 import { reviewMarketEvidence } from '../core/financial-evidence-review';
 import { prepareFeatures, CHANGE_DAYS, LOOKBACK, MIN_DOMAINS, HORIZON } from '../core/forecast-evidence';
@@ -32,7 +33,7 @@ type Notify = (stage: Progress['stage'], checked: number, available: number, tot
 
 const budgetError=()=>new HttpError(503,'The research time limit was reached. Please retry. No copper was used.');
 
-async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notify) {
+async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notify, horizon:MarketHorizon=HORIZON) {
     const begin=Date.now();
     const signal=AbortSignal.any([budget,AbortSignal.timeout(40_000)]);
     const lenses = marketLenses(symbol);
@@ -75,8 +76,8 @@ async function evaluateMarket(symbol: Market, budget:AbortSignal, notify?: Notif
     const dataDone=Date.now();
     let computed, panel;
     try {
-        panel=prepareFeatures(prices,inputs,isListedMarket(symbol)?listing(symbol).calendar:'daily');
-        computed=modelFromPanel(panel);
+        panel=prepareFeatures(prices,inputs,isListedMarket(symbol)?listing(symbol).calendar:'daily',horizon);
+        computed=modelFromPanel(panel,undefined,horizon);
     }
     catch(e){throw new HttpError(503,(e instanceof Error?e.message:'Evaluation could not be completed.'));}
     const {excluded,...result}=computed;
@@ -94,20 +95,20 @@ export async function computeEntForecast(symbol: Market, notify: Notify): Promis
     return withinResearchBudget(45_000,async signal=>(await forecastReceipt(symbol,signal,notify)).receipt,budgetError);
 }
 
-export async function gatherCopperPanel(symbol:Market) {
+export async function gatherCopperPanel(symbol:Market,horizon:MarketHorizon=HORIZON) {
     return withinResearchBudget(45_000,async signal=>{
-        const {receipt,panel}=await forecastReceipt(symbol,signal,async()=>{});
+        const {receipt,panel}=await forecastReceipt(symbol,signal,async()=>{},horizon);
         return {receipt,rows:compactPanel(panel.rows)};
     },budgetError);
 }
 
-async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify) {
-    const {result, prices, urls, provider, priceCrossCheck, supplementalCount, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel} = await evaluateMarket(symbol,signal,notify);
-    const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:12,
+async function forecastReceipt(symbol: Market, signal:AbortSignal, notify: Notify, horizon:MarketHorizon=HORIZON) {
+    const {result, prices, urls, provider, priceCrossCheck, supplementalCount, sourceChecks, research, liquidity, begin, dataDone, issuedAt, panel} = await evaluateMarket(symbol,signal,notify,horizon);
+    const snapshot:Omit<EntForecast,'evidenceHash'>={ ...result, id:crypto.randomUUID(),model:horizon===12?V5_ENT_MODEL:ENT_MODEL,theoryRevision:THEORY_REVISION,theoryBundle:ENT_BUNDLE,instrument:symbol,days:horizon,
         ...(priceCrossCheck?{priceCrossCheck}:{}),...(liquidity?{liquidity}:{}),...(supplementalCount?{supplementalSessions:supplementalCount}:{}),research,horizonUnit:isListedMarket(symbol)?'trading sessions':'calendar days',source:isListedMarket(symbol)?urls[0]:provider==='Kraken'?'https://docs.kraken.com/api-reference/market-data/get-ohlc-data':'https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles',historyUrl:urls[0],historyRequests:urls,historyProvider:provider, priceDays:prices.length,marketFingerprint:await sha256(prices),sourceChecks,
-        dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isListedMarket(symbol)?listingMaturity(symbol,result.referenceAt):result.referenceAt+HORIZON*DAY };
+        dataTimeMs:dataDone-begin,computeTimeMs:issuedAt-dataDone,issuedAt,maturesAt:isListedMarket(symbol)?listingMaturity(symbol,result.referenceAt,horizon):result.referenceAt+horizon*DAY };
     snapshot.publicConsensus = marketConsensus(symbol);
-    snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research);
+    snapshot.evidenceReview = reviewMarketEvidence(result.backtest, sourceChecks, research, result.state);
     return {receipt:{...snapshot,evidenceHash:await sha256(snapshot)},panel};
 }
 

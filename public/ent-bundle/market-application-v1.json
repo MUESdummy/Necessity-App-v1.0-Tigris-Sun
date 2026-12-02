@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "scope": "Financial closing prices",
+  "repositoryRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "wikiRevision": "81ddce55a13f58d37f873e93f5fd398a94df2ed3",
+  "sources": {
+    "axioms": {
+      "path": "Formal-Axioms.md",
+      "sha256": "ede4dbda2a026c7064896d5d7816aeb1bde2fc9ba80583fc2243448b319822c2",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Formal-Axioms/81ddce55a13f58d37f873e93f5fd398a94df2ed3"
+    },
+    "practical": {
+      "path": "ENT Practical Application. .pdf",
+      "sha256": "b11e2d0fd80582e93a69255d9c6cae61b6c40d3bb0a24dffcd53a2b654e1659c",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7/ENT%20Practical%20Application.%20.pdf"
+    },
+    "constraints": {
+      "path": "7-Constraints",
+      "sha256": "0b108a61e51134867d91e647b9b012fd6776b1080d9259c7f123279e8a765970",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7/7-Constraints"
+    },
+    "errata": {
+      "path": "docs/ENT_Documentary_Errata_2026-10-02.md",
+      "sha256": "30ba6ca1aaf4c26287b7088612df3ba8f379fd7984223c8e064f172aff09b73d",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7/docs/ENT_Documentary_Errata_2026-10-02.md"
+    }
+  },
+  "axioms": [
+    {
+      "id": "A1",
+      "source": "axioms",
+      "name": "Threshold emergence",
+      "application": "Compare the market pressure ratio with a threshold fitted at the forecast origin. Crossing identifies a market regime. Price direction and confidence require separately scored outcomes.",
+      "receiptFields": [
+        "tau",
+        "threshold"
+      ]
+    },
+    {
+      "id": "A2",
+      "source": "axioms",
+      "name": "Coherence definition",
+      "application": "The symbolic axiom uses an entropy differential divided by syntactic energy. The practical paper defines a separate ratio of order-maintaining to disruptive inputs. Necessity computes the practical ratio from financial proxies. Symbolic entropy and energy are unmeasured.",
+      "receiptFields": [
+        "support",
+        "disruption",
+        "tau"
+      ]
+    },
+    {
+      "id": "A3",
+      "source": "axioms",
+      "name": "Quality above threshold",
+      "application": "The symbolic axiom describes hysteresis-corrected recursive quality. The financial model records distance from the fitted boundary and a decaying memory of that distance. Recursive symbolic quality is unmeasured.",
+      "receiptFields": [
+        "resilience",
+        "persistence"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "name": "Recursion rate",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Daily sampling and model refits do not measure symbolic recursion."
+    },
+    {
+      "name": "Coherence efficiency",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "Related market signals are grouped before their directional support and disruption are combined. The resulting ratio measures financial alignment."
+    },
+    {
+      "name": "Persistence time",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "A bounded memory accumulates above- and below-threshold pressure with a specified half-life, measured in market observations."
+    },
+    {
+      "name": "Contradiction entropy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Dispersion among market signals contributes to disruption. The model does not estimate logical or symbolic entropy."
+    },
+    {
+      "name": "Modal tightness",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "The pressure ratio is compared with maxima from timing-shuffled historical signal families. Its usefulness is tested on subsequent observed closes."
+    },
+    {
+      "name": "Resilience ratio",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "The market receipt reports the ratio to the fitted boundary. Perturbing measured inputs separately tests how the price estimate changes."
+    },
+    {
+      "name": "Syntactic energy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Computation time and traded volume do not measure the energetic cost of sustaining symbolic structure."
+    }
+  ]
+}

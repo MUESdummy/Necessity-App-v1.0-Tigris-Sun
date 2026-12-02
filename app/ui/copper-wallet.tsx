@@ -1,7 +1,7 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { closeLabel, horizonLabel } from './market-interests';
+import { branches, closeLabel, horizonLabel } from './market-interests';
 import { NotificationPreferences } from './notification-preferences';
 import { CopperAuditResult } from './copper-audit';
 import {HeldMarketUpdate} from './held-market-update';
@@ -9,8 +9,8 @@ import { Coin } from './brand';
 import { meccaTime } from '@/lib/core/predictions';
 import { priceWindow } from '@/lib/core/forecast-window';
 import {copperAlternatives,type CopperScreens} from '@/lib/core/copper-availability';
-import {DEMO_FLOOR} from '@/lib/core/demo-policy';
-import { MARKETS, marketPrice, type Market } from '@/lib/core/forecast-markets';
+import {COPPER_CONFIDENCE_FLOOR,MIN_COPPER_STUDIES,copperConfidence} from '@/lib/core/copper-confidence';
+import { MARKETS, marketField, marketPrice, type Market } from '@/lib/core/forecast-markets';
 import type { wallet, quote } from '@/lib/server/demo-wallet';
 
 export type DemoWallet = Awaited<ReturnType<typeof wallet>>;
@@ -66,8 +66,8 @@ export function WalletOverview({wallet,onExplore}:{wallet:DemoWallet;onExplore?:
         </details>
         <section className="token-outlook" aria-labelledby="future-token-title">
             <h3 id="future-token-title">Longer forecasts after beta</h3>
-            <dl><div><dt>Silver</dt><dd>24-day forecast</dd></div><div><dt>Gold</dt><dd>48-day forecast</dd></div></dl>
-            <p>Silver and gold are planned for when the beta ends and token purchases open. Longer windows give slow-moving changes more time to show up. We’ll test whether that improves accuracy at each window.</p>
+            <dl><div><dt>Silver</dt><dd>Research requiring more than 30 days</dd></div><div><dt>Gold</dt><dd>48-day forecast</dd></div></dl>
+            <p>Silver and gold are planned after beta, once the measures prove useful and token purchases open. Longer observation can reveal slow changes. Each forecast window needs its own accuracy test.</p>
         </section>
         <p>Buy more copper · Coming soon</p>
         <NotificationPreferences mailReady={wallet.mailReady}/>
@@ -116,7 +116,9 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
     const available=trial?(wallet.trialCopper?.available??0):wallet.available;
     const expired=!!q&&Date.now()>=q.expiresAt;
     const hasJointCheck=!!q&&Number.isInteger(q.cases)&&q.cases>0&&Number.isInteger(q.jointHits)&&q.jointHits>=0&&q.jointHits<=q.cases;
-    const eligible=q?.eligible&&hasJointCheck&&100*q.jointHits>=DEMO_FLOOR*q.cases;
+    const result=q?copperConfidence(q.jointHits,q.cases,{count:q.studyCount,jointHits:q.studyHits}):null;
+    const hasScore=result?.confidenceScore!=null&&result.confidenceScore===q?.confidenceScore;
+    const eligible=q?.eligible&&hasScore&&result?.eligible;
     const symbol=q?.instrument??instrument;
     const blocked=!!q&&!eligible&&!expired;
     const checking=!q&&!error;
@@ -129,16 +131,16 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
         {canConfirm&&<Button type="button" className="copper-check-button" disabled={busy} onClick={()=>{if(q&&!busy&&Date.now()<q.expiresAt)onConfirm(delivery);}}>{busy?'Reserving…':'Confirm reservation'}</Button>}
         {!canConfirm&&!blocked&&!checking&&available>0&&<Button type="button" onClick={()=>onCheck(symbol)}>Retry market check</Button>}
     </>}>
-        <p><strong>{symbol} · {horizonLabel(symbol)}</strong></p>
+        <p><strong>{symbol} · {horizonLabel(symbol,q?.days)}</strong></p>
         {checking&&<div role="status" className="copper-check-status"><span className="copper-spinner" aria-hidden="true"/><span><strong>Checking this market’s eligibility…</strong><br/>We’re gathering source prices, checking the closing date and testing earlier forecasts. This can take up to 55 seconds. You can go back at any time. Your copper is still available.</span></div>}
         {q&&<>
+            {hasScore&&<p><strong>Historical confidence score · {q.confidenceScore!.toLocaleString('en',{maximumFractionDigits:2})}%</strong><br/>Copper requires a score above {COPPER_CONFIDENCE_FLOOR}%.</p>}
             {blocked?<div role="status" className="copper-check-result"><strong>Your copper is still available.</strong>
-                <p>{hasJointCheck
-                    ?`${q.jointHits} of ${q.cases} earlier closes met both copper conditions. ${100*q.jointHits<DEMO_FLOOR*q.cases?`This market fell below the ${DEMO_FLOOR}% historical minimum, which requires at least ${Math.ceil(DEMO_FLOOR*q.cases/100)} of ${q.cases}.`:'The full source and eligibility checks did not pass.'}`
-                    :'The full historical check is unavailable.'} No copper was reserved.</p>
+                <p>{!hasScore?`A score needs at least ${MIN_COPPER_STUDIES} distinct dated forecasts and verified outcomes.`:
+                    !result?.eligible?'The historical evidence did not clear the copper requirement.':'The market did not pass the full source checks.'} No copper was reserved.</p>
                 {examples.length>0&&<div className="copper-alternatives">
                     <p>These alternatives passed their latest check. Choose one for a fresh, free review.</p>
-                    {examples.map(m=><Button key={m} type="button" variant="outline" onClick={()=>onCheck(m)}>Check {m}</Button>)}
+                    {examples.map(m=><Button key={m} type="button" variant="outline" onClick={()=>onCheck(m)}>Check {m}{marketField(m)!==marketField(symbol)?' · '+branches[marketField(m)].title:''}</Button>)}
                 </div>}
             </div>:expired?<p role="status">This check expired. Request a fresh check to see the latest closing date.</p>:
             available<1?<p role="status">You have no copper available for this reservation.</p>:
@@ -155,8 +157,8 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
                 {wallet.mailReady&&mode==='email'&&<details className="research-detail"><summary>Review my email preferences</summary><NotificationPreferences mailReady={wallet.mailReady}/></details>}
             </>}
             {hasJointCheck&&!expired&&<details className="research-detail"><summary>How eligibility was checked</summary>
-                <p>{q.jointHits} of {q.cases} past closes met both conditions at once. At least 70% must be inside the forecast range and within 12% of the estimate.</p>
-                <p>{Math.round(q.rangeCoverage*q.cases/100)} of {q.cases} closes were inside the range. {Math.round(q.toleranceCoverage*q.cases/100)} were within 12% of the estimate.{q.skillStatus==='no-added-skill'?' At least one simpler method performed as well.':''}</p>
+                <p>{q.studyCount} dated forecasts were checked. Their outcome windows can overlap. {q.jointHits} of {q.cases} separate, nonoverlapping windows closed inside the range and within 12% of the estimate.</p>
+                <p>The score is the one-sided 95% Wilson lower bound on that historical success rate. Market conditions can persist across windows, so this is an estimate of historical reliability. It is not a calibrated probability for this particular prediction.{q.skillStatus==='no-added-skill'?' At least one simpler method performed as well.':''}</p>
                 <p>Quote expires {meccaTime(q.expiresAt)}.</p>
             </details>}
         </>}
@@ -175,7 +177,7 @@ export function CopperReserved({item,wallet,onDone}:{item:DemoWallet['jobs'][num
     return <CopperDialog title={(trial?'Demo trial copper':'Copper')+' '+state} actions={<Button type="button" onClick={onDone}>View my predictions</Button>}>
         <p className="copper-receipt-balance"><strong>1 {token} {state}{reserved?' for this prediction':''} · <span className="copper-available">{trial?(wallet.trialCopper?.available??0)+' trial':wallet.available} available</span></strong></p>
         {trial&&<p>{wallet.available} regular copper available.</p>}
-        <p><strong>{MARKETS[item.instrument]} · {item.instrument}</strong> · {horizonLabel(item.instrument)}</p>
+        <p><strong>{MARKETS[item.instrument]} · {item.instrument}</strong> · {horizonLabel(item.instrument,'forecast' in item?item.forecast.days??12:item.days??12)}</p>
         <dl className="copper-window"><div><dt>Research started</dt><dd>{meccaTime(startedAt)}</dd></div>
             {reserved?<OutcomeDate symbol={item.instrument} cutoff={item.maturesAt} trial={trial}/>:<div><dt>{returned?'Copper returned':'Copper used'}</dt><dd><strong>{meccaTime(settledAt)}</strong></dd></div>}</dl>
         {reserved&&<><ClosingCountdown cutoff={item.maturesAt}/><OutcomeTerms trial={trial}/></>}
@@ -192,7 +194,7 @@ export function CopperJobCard({job}:{job:DemoWallet['jobs'][number]}){
         downloadBlob(JSON.stringify(record,null,2),`necessity-copper-${job.instrument.toLowerCase()}-${job.id}-audit.json`,'application/json');
     }
     return <article className="prediction-card" aria-label={MARKETS[job.instrument]+' copper research'}>
-        <div className="section-label"><span>{job.instrument} · {horizonLabel(job.instrument)}</span><span className="status-pill">{released?(trial?'Trial copper returned':'Copper returned'):(trial?'Trial research in progress':'Research in progress')}</span></div>
+        <div className="section-label"><span>{job.instrument} · {horizonLabel(job.instrument,job.days??12)}</span><span className="status-pill">{released?(trial?'Trial copper returned':'Copper returned'):(trial?'Trial research in progress':'Research in progress')}</span></div>
         <h3>{MARKETS[job.instrument]}</h3>
         {released?<p>{trial?'No forecast was issued. Your trial copper is available again.':job.audit?'One copper was returned to your available balance.':job.reason||'Research closed before a forecast could be issued. One copper was returned to your available balance.'}</p>:
         <><p><strong>{researchDuration(job.activeResearchMs)}</strong> of active research recorded. The minimum is {Math.ceil(job.minimumResearchMs/60000)} minutes.</p>
@@ -243,7 +245,7 @@ export function CopperEvidence({forecast}:{forecast:DemoReceipt['forecast']}){
         {evidence.audit&&<CopperAuditResult audit={evidence.audit}/>}
         <p>Necessity recorded <strong>{researchDuration(evidence.activeResearchMs)}</strong> of research and completed {evidence.completedChecks} checks using evidence frozen at {meccaTime(evidence.evidenceAt)}.</p>
         {alternatives.length>0&&<p>The full model estimated <strong>{price(forecast.estimate)}</strong>. With one group of signals set to neutral at a time, the central estimate {price(low)===price(high)?'was '+price(low):'ranged from '+range(low,high)}. This measures how much those inputs can move the estimate.</p>}
-        {evidence.jointHits!=null?<p><strong>{evidence.jointHits} of {records.count} earlier closes met both historical eligibility checks at once.</strong> Each landed inside the forecast range and within 12% of the estimate. At least 70% had to pass before this reading could be issued.</p>:<p>The full model included the close in its range {records.rangeHits} times out of {records.count}. The close was within 12% of the estimate {records.toleranceHits} times.</p>}
+        {evidence.jointHits!=null?<p><strong>{evidence.jointHits} of {records.count} earlier closes met both historical eligibility checks at once.</strong> Each landed inside the forecast range and within 12% of the estimate. {forecast.days===15?'The confidence check required a score above 70%.':'At least 70% had to pass before this reading could be issued.'}</p>:<p>The full model included the close in its range {records.rangeHits} times out of {records.count}. The close was within 12% of the estimate {records.toleranceHits} times.</p>}
         <details className="research-detail"><summary>Inspect the individual checks</summary>
             <p>Each replay used the same past outcomes. Repeating a test checks how sensitive the model is to its assumptions. It adds no new observed market outcomes.</p>
             {full&&<p>Across {full.runs} full-input {full.runs===1?'replay':'replays'} with different simulated thresholds, the lowest range score was {full.lowHits} of {full.cases} closes and the lowest 12% score was {full.lowToleranceHits} of {full.cases}. {full.lowJointHits!=null&&<> At least {full.lowJointHits} of {full.cases} passed both conditions together in every replay.</>}</p>}

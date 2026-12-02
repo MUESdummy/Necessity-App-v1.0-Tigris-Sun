@@ -16,7 +16,7 @@ test('constant counts have zero rolling errors and future boundary is strictly a
         return Response.json({count:chunk.length,results:chunk});
     },now);
     assert.equal(output.estimate,7);
-    assert.deepEqual([output.lower,output.upper,output.mae,output.previousWeekMae,output.cases,output.hits],[7,7,0,0,52,52]);
+    assert.deepEqual([output.lower,output.upper,output.mae,output.previousWeekMae,output.cases,output.hits],[7,7,0,0,208,208]);
     assert.deepEqual([output.targetStart,output.targetEnd],['2026-11-28','2026-12-04']);
 });
 
@@ -41,9 +41,9 @@ test('withholds last day before historical target, keeping future spike out of f
     const counts = Array(EVENT_DAYS).fill(1);
     counts[EVENT_DAYS - 1] = 17;
     const result = eventEstimate(counts);
-    assert.equal(result.mae,16/52); // the spike is unknown when making the last forecast
-    assert.equal(result.previousWeekMae,16/52);
-    assert.equal(result.hits,51);
+    assert.equal(result.mae,16/208); // the spike is unknown when making the last forecast
+    assert.equal(result.previousWeekMae,16/208);
+    assert.equal(result.hits,207);
     assert.equal(result.estimate,7+16/52);
 });
 

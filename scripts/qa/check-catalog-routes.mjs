@@ -58,7 +58,7 @@ async function copper({target}, index) {
     const before = await call('demo');
     assert.equal(before.status, 200);
     assert.deepEqual([before.data.available, before.data.held, before.data.jobs.length], [2, 0, 0]);
-    const {status, data} = await call('demo', {action: 'quote', instrument: target, funding: 'regular'});
+    const {status, data} = await call('demo', {action: 'quote', days:15, instrument: target, funding: 'regular'});
     if (status === 422 || status === 503) {
         assert.equal(typeof data.error, 'string');
         const after = await call('demo');
@@ -69,8 +69,8 @@ async function copper({target}, index) {
     assert.equal(data.instrument, target);
     assert.ok(Number.isInteger(data.cases) && data.cases >= 12);
     assert.ok(Number.isInteger(data.jointHits) && data.jointHits >= 0 && data.jointHits <= data.cases);
-    assert.equal(data.eligible, 100 * data.jointHits >= 70 * data.cases);
-    const evidence = {jointHits: data.jointHits, cases: data.cases};
+    assert.equal(data.eligible, data.studyCount >= 200 && data.confidenceScore > 70 && 100 * data.studyHits > 70 * data.studyCount);
+    const evidence = {jointHits: data.jointHits, cases: data.cases, studyCount: data.studyCount, confidenceScore: data.confidenceScore};
     if (!data.eligible) {
         const after = await call('demo');
         assert.deepEqual([after.data.available, after.data.held, after.data.jobs.length], [2, 0, 0]);

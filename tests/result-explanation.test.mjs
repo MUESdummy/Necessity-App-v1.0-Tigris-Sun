@@ -13,7 +13,7 @@ test('event answers use this specific source, counted target, recorded benchmark
     assert.match(e.summary,/7 notices about proposed rules/);
     assert.match(e.assumptions,/testable adaptation/);
     assert.match(answersFor(e,'What agency did you use?')[0].text,/US aviation rules · FAA/);
-    assert.match(answersFor(e,'how accurate was it?')[0].text,/52 of 52 separate weeks/);
+    assert.match(answersFor(e,'how accurate was it?')[0].text,/208 of 208 separate weeks/);
     assert.match(answersFor(e,'Why?', 'how accurate was it?')[0].text,/coverage of Federal Register/);
     assert.match(answersFor(e,'What are the assumptions?')[0].text,/coverage of Federal Register/);
     assert.ok(resultQuestions.every(q=>answersFor(e,q.question).length));

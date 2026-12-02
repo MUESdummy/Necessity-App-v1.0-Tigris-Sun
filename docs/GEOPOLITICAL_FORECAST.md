@@ -1,4 +1,18 @@
-# Shipping, trade and geopolitical context
+# Geopolitical questions, trade and economic conditions
+
+The geopolitical desk offers public 15-day economic and diplomatic outlooks and a separate seven-day commercial shipping preview. Public outlooks use no copper. The selector also shows a disabled 90-day settlement question marked “Requires a silver token”.
+
+## Global economic trends and stress
+
+The worker retrieves Brent crude, the US 10-year Treasury yield and the euro exchange rate from FRED, with each original publisher named in the result. Each target is the last available observation in the next 15 complete UTC days. The historical test reproduces the current reporting lag and uses nonoverlapping 15-day target windows. Its simple benchmark carries the latest level forward. The competing rule requires three of four recent 15-day changes to agree in sign, and the magnitude of their median to exceed the 75th percentile of the preceding 20 absolute changes. The previous 32 resolved cases select the rule, and 48 past forecast errors set the prediction range. Each published series requires 200 or more resolved outcomes. Their dates overlap across indicators. Using revised historical data cannot reconstruct all earlier real-time data vintages.
+
+At issue, stale or incomplete series are omitted. A date- and hash-checked stored download can cover a publisher outage for up to seven days, provided its last observation still passes the 14-day limit. Forecasts and validation remain separate from explanations about how oil, currency or borrowing costs might affect households and businesses.
+
+## Public policy outlook
+
+Each question has a dated research edition, source statements, distinct assumptions, a 15-day expiry and an outcome that can be checked. An edition retains its original wording and cutoff when opened again. After expiry it is explicitly archived. OPEC, the Ukrainian presidency and the US Treasury provide live public notices. The desk flags newer dated notices for readers checking whether the original judgment still holds. If an index cannot be reached a dated index snapshot is labeled and expires after seven days. Public opinion is attributed to a specific survey, date and population. These judgments have no validated event probability and never reserve a token.
+
+## Shipping and trade routes
 
 The public desk estimates commercial crossings at the Suez Canal, Panama Canal, Cape of Good Hope and Strait of Malacca. The outcome is the recorded total over the next seven full UTC dates. The primary source is the IMF–Oxford PortWatch dataset derived from vessel broadcasts. A crossing measures a passage. It does not measure the identity of a ship, the cargo’s value or the cause of a change. [Project and data methodology](https://portwatch.imf.org/pages/data-and-methodology)
 

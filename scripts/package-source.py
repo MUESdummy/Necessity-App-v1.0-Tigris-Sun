@@ -1,6 +1,7 @@
 """Create the redistributable application source from the current build inputs."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 import re
@@ -19,6 +20,7 @@ ROOT_FILES = {
     "pnpm-workspace.yaml", "postcss.config.mjs", "tsconfig.json", "vite.config.ts",
 }
 TEXT_EXTENSIONS = {".cjs", ".css", ".js", ".json", ".md", ".mjs", ".py", ".sh", ".sql", ".svg", ".ts", ".tsx", ".txt", ".LICENSE"}
+MARKET_AUDIT_ARCHIVE = re.compile(r"public/validation/market-(?:origins|horizon-pairs)-\d{4}-\d{2}-\d{2}\.csv\.gz")
 FONT = "public/fonts/DejaVuSans.ttf"
 FORBIDDEN_CONTENT = re.compile(
     rb"appg(?:prj|ver|dep)_[0-9a-f]{24,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|"
@@ -52,7 +54,7 @@ def public_files() -> dict[str, tuple[bytes, int]]:
             for name in names:
                 p = current / name
                 rel = p.relative_to(ROOT).as_posix()
-                if not name.startswith(".") and (p.suffix in TEXT_EXTENSIONS or rel == FONT):
+                if not name.startswith(".") and (p.suffix in TEXT_EXTENSIONS or rel == FONT or MARKET_AUDIT_ARCHIVE.fullmatch(rel)):
                     files.append(p)
     for path in files:
         rel = path.relative_to(ROOT).as_posix()
@@ -75,8 +77,9 @@ def public_files() -> dict[str, tuple[bytes, int]]:
                 if line.strip() and not line.lstrip().startswith("#") and not re.fullmatch(r"[A-Z][A-Z0-9_]*=", line.strip()):
                     raise ValueError("Only blank variable examples may be distributed")
         if rel != FONT:
-            data.decode("utf-8")
-            if FORBIDDEN_CONTENT.search(data):
+            plaintext = gzip.decompress(data) if MARKET_AUDIT_ARCHIVE.fullmatch(rel) else data
+            plaintext.decode("utf-8")
+            if FORBIDDEN_CONTENT.search(plaintext):
                 raise ValueError(f"Potential private data in public release: {rel}")
         entries[rel] = (data, 0o755 if path.stat().st_mode & 0o111 else 0o644)
     entries["config/bindings.json"] = (BINDINGS, 0o644)

@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
@@ -10,7 +10,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { eventTargets, type EventDomain, type EventResult, type EventTarget } from '@/lib/core/event-count';
 import { eventExplanation } from '@/lib/core/result-explanation';
-import snapshot from '@/public/validation/event-accuracy.json';
 import { trackRecord } from '@/lib/core/track-record';
 import { ResultExplanation } from './result-explanation';
 import { PlainReading } from './plain-reading';
@@ -20,7 +19,7 @@ export function EventDesk({domain}:{domain:EventDomain}) {
 }
 
 function EventForm({domain}:{domain:EventDomain}) {
-    const {available,recordUsed}=usePreviewAccess();
+    const {available,status,recordResult}=usePublicOutlookAccess();
     const targets = (Object.keys(eventTargets) as EventTarget[]).filter(key => eventTargets[key].domain === domain);
     const [target,setTarget] = useState<EventTarget|''>('');
     const [result,setResult] = useState<EventResult|null>(null);
@@ -40,7 +39,7 @@ function EventForm({domain}:{domain:EventDomain}) {
             const response = await fetch('/api/events?target='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:current.signal,cache:'no-store'});
             const payload = await readForecastResponse<EventResult>(response,'The source is unavailable. Please try again.');
             if (payload.target !== target || !Number.isFinite(payload.estimate)) throw new Error('Invalid forecast response.');
-            if(!current.signal.aborted){setResult(payload);recordUsed(true);}
+            if(!current.signal.aborted){setResult(payload);recordResult();}
         } catch (e) {
             if (!current.signal.aborted) setError(e instanceof Error ? e : 'Could not reach the source. Please retry.');
         } finally {
@@ -57,14 +56,18 @@ function EventForm({domain}:{domain:EventDomain}) {
             <option value="">Choose an option</option>
             {targets.map(key => <option key={key} value={key}>{eventTargets[key].title}</option>)}
         </select>
-        <ForecastCutoff kind="events" through={result?.targetEnd}/>
-        <LiveEvidence kind="events" target={target}/>
-        {target&&<p className="muted-note">In the last check, {snapshot.options[target].hits} of {snapshot.options[target].weeks} weekly counts fell in the predicted range. Checked {snapshot.checked}.</p>}
         {available&&<Button className="calculate-button" onClick={run} disabled={busy||!target}>{busy ? 'Checking the catalog…' : 'Estimate the next seven days'}</Button>}
+        {target&&status?.used&&!result&&<div className="preview-completion">
+            <strong>Quick preview used</strong>
+            <p>This weekly forecast uses the shared quick preview. You can still refresh the latest observations.{status.canOpenPrevious&&<> <a href="/?view=previous">Open your saved forecast</a>.</>}</p>
+            <CopperScope/>
+        </div>}
+        <ForecastCutoff kind="events" through={result?.targetEnd}/>
         <div aria-live="polite" aria-busy={busy}>
             <ForecastErrorMessage error={error}/>
             {result && <EventOutcome result={result}/>}
         </div>
+        <LiveEvidence kind="events" target={target}/>
     </section>;
 }
 export function EventOutcome({result}:{result:EventResult&WithConsensus}) {

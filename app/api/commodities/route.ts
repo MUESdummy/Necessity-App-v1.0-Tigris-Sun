@@ -13,6 +13,6 @@ export async function POST(request:Request){
     try{
         const id=new URL(request.url).searchParams.get('target');
         if(!isCommodity(id))throw new HttpError(400,'Choose a supported commodity benchmark.');
-        return await withDemoPrediction(request,()=>commodityReport(id),id);
+        return await withDemoPrediction(request,()=>commodityReport(id),id,'public-outlook');
     }catch(e){return failure(e);}
 }

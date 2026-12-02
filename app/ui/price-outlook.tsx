@@ -42,11 +42,11 @@ export function PriceOutlook({period,range,unit,reading,coverage,comparison,publ
     </>;
 }
 
-export function PriceMarketContext({symbol,source,reference,referenceLabel,model,children}:{symbol:Market;source?:string|null;reference:string;referenceLabel:string;model:string;children?:ReactNode}){
+export function PriceMarketContext({symbol,days,source,reference,referenceLabel,model,children}:{symbol:Market;days?:number;source?:string|null;reference:string;referenceLabel:string;model:string;children?:ReactNode}){
     const venue=isListedMarket(symbol)?listing(symbol).venue:source;
     return <section className="price-market-context" aria-label="Market and forecast details">
         <span className="status-pill">{model}</span>
-        <p className="market-window-line">{symbol}/{listingCurrency(symbol)} · {venue||'Venue unrecorded'} · {horizonLabel(symbol)}</p>
+        <p className="market-window-line">{symbol}/{listingCurrency(symbol)} · {venue||'Venue unrecorded'} · {horizonLabel(symbol,days)}</p>
         <p className="market-reference">{referenceLabel} · {reference}{isListedMarket(symbol)&&source&&<> · Source: {source}</>}</p>
         {children}
     </section>;

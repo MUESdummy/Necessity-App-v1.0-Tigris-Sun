@@ -147,6 +147,10 @@
 .token-outlook dd { font-variant-numeric: tabular-nums; }
 .wallet-overview .token-outlook p { margin: 0; color: var(--muted-foreground); }
 
+.domain-actions {margin-block:1rem;}
+.domain-actions>p {margin-bottom:.65rem;}
+#domain-copper-panel {margin-block:1rem;padding:1rem;border:1px solid var(--border);border-radius:.65rem;}
+.forecast-window-choice {margin:1rem 0 .75rem;}
 .copper-primary { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin: .75rem 0; }
 .copper-primary button { min-height: 44px; }
 .copper-funding-option {display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .65rem;}
@@ -205,7 +209,17 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
     .trial-app:has(.copper-primary) .main-nav [data-slot=tabs-trigger]::after { bottom: -4px; }
     .trial-workspace:has(.copper-primary) { padding-top: .5rem; }
     .trial-workspace:has(.copper-primary) .trial-intro .eyebrow { display: none; }
-    .trial-workspace:has(.copper-primary) .branch-picker { margin-block: .4rem; }
+    .trial-workspace:has(.copper-primary) .branch-picker {
+        display: grid; grid-template-columns: auto minmax(0,1fr); gap: .25rem .5rem;
+        align-items: center; margin-block: .25rem;
+    }
+    .trial-workspace:has(.copper-primary) .branch-picker p { grid-column: 1 / -1; margin: 0; }
+    .trial-workspace:has(.copper-primary) .market-label { margin-bottom: .25rem; }
+    .trial-workspace:has(.copper-primary) .branch-picker label { margin: 0; }
+    .trial-workspace:has(.copper-primary) select { min-height: 44px; padding-block: .4rem; }
+    .trial-composer:has(.copper-primary) { margin-top: .375rem; padding-block: .5rem; }
+    .trial-workspace .forecast-window-choice { margin-block: .375rem; }
+    .trial-workspace .copper-primary { margin-block: .375rem; }
 }
 
 .price-market-context { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }

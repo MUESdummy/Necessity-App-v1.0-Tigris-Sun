@@ -1,5 +1,7 @@
 # Market and wallet audit · 2 December 2026, Riyadh
 
+This audit records the earlier 12-period release. The [later beta audit](BETA_CHECK_2026_12_02_WINDOWS.md) covers the 15-period release and its full catalog and wallet checks. The [current financial specification](ENT_MARKET_MODEL.md) describes the 15-period model and revised copper eligibility checks.
+
 ## What happened to silver and platinum
 
 On 1 December UTC the previous implementation rejected every commodity because the World Bank workbook's newest measured month was October. The same public source supplied 300 consecutive monthly observations. Its release schedule can leave a short gap at the start of the calendar month.

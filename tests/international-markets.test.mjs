@@ -15,7 +15,7 @@ test('local listings keep their trading currency, holiday calendar and original 
     }
     assert.match(marketPrice('XIU.TO',72.15),/CAD.*72\.15/);
     assert.equal(listingReference('XIU.TO',at('2026-07-02')),at('2026-07-01')); // Canada Day closed.
-    assert.equal(listingMaturity('CSPX.L',at('2026-12-19')),at('2027-01-09')); // Dec 25/28 and Jan 1 closed.
+    assert.equal(listingMaturity('CSPX.L',at('2026-12-19')),at('2027-01-14')); // Dec 25/28 and Jan 1 closed.
     const timestamp=Date.parse('2026-11-25T23:00:00Z')/1000; // 10:00 Sydney on Nov 26.
     const raw={chart:{error:null,result:[{meta:{symbol:'IOZ.AX',currency:'AUD',instrumentType:'ETF',exchangeTimezoneName:'Australia/Sydney',dataGranularity:'1d'},
         timestamp:[timestamp],indicators:{quote:[{open:[40],high:[42],low:[39],close:[41],volume:[100]}]}}]}};
