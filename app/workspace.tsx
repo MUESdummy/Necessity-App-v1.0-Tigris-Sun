@@ -175,6 +175,7 @@ export default function Workspace({initialField='',initialBranch='',initialView=
 }
 
 function Desk({initialField,initialBranch,initialView,initialScreens,wallet,session,accountError,progressError,refresh,updateWallet}:{initialScreens?:CopperScreens;initialField:Interest|'';initialBranch:Branch|'';initialView:WorkspaceView;wallet:DemoWallet|null;session:Session;accountError:string;progressError:string;refresh:(signal?:AbortSignal)=>Promise<DemoWallet|null>;updateWallet:(w:DemoWallet)=>void}){
+    const [interactive,setInteractive]=useState(false);
     const [view,setView]=useState<string>(initialView),[field,setField]=useState<Interest|''>(initialField),[asset,setAsset]=useState<Market|''>('');
     const [branch,setBranch]=useState<Branch|''>(initialBranch);
     const [theme,setTheme]=useState<Theme>('dark'),[markets,setMarkets]=useState(()=>marketCatalog());
@@ -287,7 +288,7 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
     const previouslyShortHistory=screen?screen.state==='short-history':!!asset&&marketForecastUnavailable(asset);
     function changeTheme(t:Theme){setTheme(t);applyTheme(t);}
     useEffect(()=>{
-        mounted.current=true;
+        mounted.current=true;setInteractive(true);
         const initial=document.documentElement.dataset.theme;
         setTheme(initial==='light'||initial==='system'?initial:'dark');
         return()=>{mounted.current=false;quoteRequest.current?.abort();quoteRequest.current=null;};
@@ -462,7 +463,7 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
             <button type="button" className="wallet-link" onClick={()=>setView('previous')}>{wallet.enrolled?<><span>My wallet</span>{' '}<strong className="copper-available">{trialAvailable?<>{wallet.available} copper + 1 trial<span className="sr-only"> available</span></>:<>{wallet.available} copper available</>}</strong></>:'Open my wallet'}</button>
         </div>:guest?<Button asChild variant="outline"><a href={signInDestination} aria-label="Sign up or sign in with email">Sign up or sign in</a></Button>:<span className="account-check" role="status">{session==='loading'?'Checking sign-in…':'Account unavailable'}</span>}
     </div></header>
-    <main className="main-pane"><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
+    <main className="main-pane">{!interactive&&<p className="muted-note" role="status">Opening forecast controls…</p>}<fieldset className="workspace-controls" aria-label="Forecast workspace" aria-busy={!interactive} disabled={!interactive}><Tabs value={view} onValueChange={setView}><nav className="main-nav" aria-label="Workspace"><TabsList variant="line"><TabsTrigger value="predict">Explore</TabsTrigger><TabsTrigger value="previous">Previous predictions</TabsTrigger><TabsTrigger value="method">Method</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList></nav>
     {reservationOpen&&asset&&wallet&&<QuoteReview quote={quote} instrument={asset} wallet={wallet} funding={funding} screens={screens} busy={busy==='confirm'} error={reservationError||error}
         onConfirm={delivery=>void run('confirm',delivery)} onReset={closeReservation} onCheck={symbol=>void beginReservation(symbol,funding,true)} onChooseMarket={chooseAnotherMarket}/>}
     {confirmedItem&&wallet&&<CopperReserved item={confirmedItem} wallet={wallet} onDone={()=>{
@@ -555,5 +556,5 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
     {recordError&&<p role="alert" className="error">{recordError}</p>}</div></TabsContent>
     <TabsContent value="method"><Method forecast={review} field={field} branch={branch} market={asset} onExplore={()=>setView('predict')}/></TabsContent>
     <TabsContent value="settings">{session==='loading'?<p role="status">Checking sign-in…</p>:session==='error'?<><p role="alert">{accountError}</p><Button variant="outline" onClick={()=>void refresh()}>Retry sign-in check</Button></>:<Settings key={wallet?.email??'guest'} balance={wallet?.available??0} mailReady={wallet?.mailReady??false} emailAddress={wallet?.email??''} theme={theme} setTheme={changeTheme}/>}</TabsContent>
-    </Tabs><footer className="app-footer"><span>Necessity • Early <span className="beta-label">Beta</span> (Tigris Sun).</span><div className="source-links"><a href={appRepository} target="_blank" rel="noopener noreferrer">App repository on GitHub</a><a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer">ENT repository on GitHub</a></div></footer></main></div>;
+    </Tabs></fieldset><footer className="app-footer"><span>Necessity • Early <span className="beta-label">Beta</span> (Tigris Sun).</span><div className="source-links"><a href={appRepository} target="_blank" rel="noopener noreferrer">App repository on GitHub</a><a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer">ENT repository on GitHub</a></div></footer></main></div>;
 }

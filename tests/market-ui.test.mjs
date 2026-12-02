@@ -109,6 +109,12 @@ test('branches are confined to their category and old field links resolve to the
     assert.deepEqual(interestSelection('markets','crypto'),{field:'markets',branch:'crypto'});
     assert.deepEqual(interestSelection('toString',''),{field:'',branch:''});
 });
+test('server-rendered forecast controls wait for their event handlers before accepting a selection',async()=>{
+    const {default:Workspace}=await import('../app/workspace.tsx');
+    const html=render(Workspace,{initialField:'events',initialBranch:'economic'});
+    assert.match(html,/<fieldset[^>]*class="workspace-controls"[^>]*aria-busy="true"[^>]*disabled/);
+    assert.match(html,/Opening forecast controls/);
+});
 test('market selectors include every trial-supported instrument before any ranking request',async()=>{
     const {default:Workspace}=await import('../app/workspace.tsx');
     const {ETF_LISTINGS,LISTED_MARKETS,VERIFIED_MARKETS}=await import('../lib/core/forecast-markets.ts');

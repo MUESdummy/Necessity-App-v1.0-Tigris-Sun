@@ -18,9 +18,11 @@ The separate paired-horizon audit matched 8,134 forecasts across 290 distinct st
 
 ## Account and forecast checks
 
+A cold production page could display a native dropdown before its change handler was attached. The server now renders the workspace controls disabled until the client attaches the handlers. Native links to public pages remain usable during startup.
+
 - Four hundred simulated account journeys made 16,084 requests, including same-network registration, cross-browser email links, returning sign-in, reservations, account switching and email-confirmed deletion.
 - A separate 400-wallet concurrency run made 4,910 requests. Duplicate confirms created one reservation and every balance reconciled. A burst of 400 signups from one simulated network completed after the documented retry intervals. The mail fixture intercepted messages.
-- A full-option run with 300 additional simulated verified accounts made 7,753 requests and exercised 32 confirmed reservations and 50 deletions. No real email was sent.
+- A full-option run with 300 additional simulated verified accounts made 7,833 requests and exercised 32 confirmed reservations and 50 deletions. No real email was sent.
 - Chromium at 320, 375 and 1280 pixels exercised account links, the wallet refresh, the evidence countdown, trial and regular funding, and expired or interrupted confirmations. A user starting in Cost of Living with one regular copper and no trial selected a window and confirmed one reservation, reducing the available balance to zero.
 - A separate 375-pixel Chromium journey connected the Cost of Living control to real authenticated handlers, isolated SQLite and verified recorded publisher inputs. One AAPL quote and one confirmation produced one held job. Reloading showed zero available and kept the job. The replay used 21 public source URLs. Four optional inputs were unavailable, and zero live messages were sent.
 - Isolated forecast routes with actual public data issued 189 results across the original 229 choices and abstained on the other 40 financial instruments. All 154 public-field choices issued, including eight monthly commodities, 13 weather presets, six earthquake/rulemaking choices, four shipping routes, two sky tools and 121 economies. Six additional geopolitical questions returned their expected report types.
