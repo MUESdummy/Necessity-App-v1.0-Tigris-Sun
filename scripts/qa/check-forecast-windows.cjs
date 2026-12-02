@@ -1,20 +1,16 @@
 // Run with Playwright and Chromium installed. CHROMIUM_PATH selects an existing browser.
 const assert = require('node:assert/strict');
-const {createRequire} = require('node:module');
-const {join,resolve} = require('node:path');
+const {resolve} = require('node:path');
 const {chromium,expect} = require('playwright/test');
 const root=resolve(__dirname,'../..');
-const appRequire=createRequire(join(root,'package.json'));
-const esbuild=createRequire(appRequire.resolve('vite'))('esbuild');
+const {buildWorkspaceFixture}=require('./workspace-browser-fixture.cjs');
 
 async function main(){
     const source=`import React from 'react';import {createRoot} from 'react-dom/client';
         import Workspace from './app/workspace';
         const q=new URLSearchParams(location.search);
         createRoot(document.getElementById('app')).render(<Workspace initialField={q.get('field')} initialBranch={q.get('branch')}/>);`;
-    const built=await esbuild.build({stdin:{contents:source,resolveDir:root,loader:'tsx'},bundle:true,jsx:'automatic',
-        write:false,outfile:'ui.js',format:'iife',tsconfig:join(root,'tsconfig.json'),loader:{'.module.css':'local-css'},
-        define:{'process.env.NODE_ENV':'"production"'}});
+    const built=await buildWorkspaceFixture(root,source);
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
     try{
         const page=await browser.newPage({viewport:{width:375,height:667}});
@@ -28,7 +24,7 @@ async function main(){
             const request=route.request(),path=new URL(request.url()).pathname;
             if(request.method()!=='GET')writes.push(path);
             if(path==='/')return route.fulfill({contentType:'text/html',body:'<html class="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/ui.css"><div id="app"></div><script src="/ui.js"></script></html>'});
-            if(path==='/ui.js'||path==='/ui.css')return route.fulfill({contentType:path.endsWith('.css')?'text/css':'application/javascript',body:built.outputFiles.find(f=>f.path.endsWith(path)).text});
+            if(path==='/ui.js'||path==='/ui.css')return route.fulfill({contentType:path.endsWith('.css')?'text/css':'application/javascript',body:path==='/ui.css'?built.css:built.js});
             if(path==='/api/demo')return signedIn?route.fulfill({json:wallet}):route.fulfill({status:401,json:{error:'Sign in.'}});
             if(path==='/api/research/ticker'){
                 const params=new URL(request.url()).searchParams;
@@ -68,7 +64,7 @@ async function main(){
             await expect(time).toContainText(weekday);
             await expect(time).toHaveCSS('color','rgb(255, 173, 101)');
             const rect=await time.boundingBox();
-            assert.ok(rect.x>=0&&rect.x+rect.width<=376);
+            assert.ok(rect.x>=0&&rect.x+rect.width<=376,branch+' cutoff overflows mobile width: '+JSON.stringify(rect));
             if(branch==='weather'){
                 await expect(time.locator('..')).toContainText('UTC weather feed');
                 await page.locator('#weather-place').selectOption('chicago');
