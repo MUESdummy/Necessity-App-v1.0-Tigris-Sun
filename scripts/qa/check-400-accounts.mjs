@@ -63,7 +63,7 @@ async function balance(v,available,held,consumed=0){
 async function reviewCopper(id,receiver,other){
     const choice=id%4;
     const instrument=choice===0?'DOGE':'BTC';
-    const q=await call(receiver,'demo',200,{body:{action:'quote',instrument}});
+    const q=await call(receiver,'demo',200,{body:{action:'quote',days:15,instrument}});
     assert.equal(q.eligible,choice!==0);assert.equal(q.estimate,undefined);
     const spend={action:'confirm',id:q.id,accepted:true,delivery:'wallet',policyVersion:q.policyVersion};
     await balance(receiver,2,0);
@@ -88,11 +88,11 @@ async function reviewCopper(id,receiver,other){
             held=1;count('concurrentIdempotentConfirms');
             if(id%8===6){
                 receiver.now+=6000;other.now=receiver.now;
-                const second=await call(other,'demo',200,{body:{action:'quote',instrument:'SOL'}});
+                const second=await call(other,'demo',200,{body:{action:'quote',days:15,instrument:'SOL'}});
                 assert.equal(second.eligible,true);
                 const secondHold=await call(receiver,'demo',200,{body:{...spend,id:second.id}});
                 assert.deepEqual(secondHold.jobs.map(job=>job.id).sort(),[q.id,second.id].sort());
-                await call(other,'demo',409,{body:{action:'quote',instrument:'ETH'}});
+                await call(other,'demo',409,{body:{action:'quote',days:15,instrument:'ETH'}});
                 held=2;count('twoCreditLimitChecks');
             }
         }else{
@@ -185,19 +185,21 @@ async function accountJourney(id){
     if(guest&&remote){assert.deepEqual((await history(sender)).result,saved);count('remoteGuestPreserved');}
     if(transferred)count('savedGuestResults');
     if(guest&&!remote&&!save){
-        const refused=await call(receiver,calendar,409,{body:{}});
-        assert.ok(refused.error);count('declinedGuestTransfers');
+        assert.equal((await call(receiver,calendar,200,{body:{}})).kind,'moon');
+        assert.equal(await history(receiver),null);count('declinedGuestTransfers');
     }
-    let expectedHistory=transferred?saved:null;
+    const expectedHistory=transferred?saved:null;
     const used=guest&&!remote;
     assert.deepEqual(await call(receiver,'demo/preview?status=1',200),{used,canOpenPrevious:transferred});
     if(!guest){
-        expectedHistory=await call(receiver,calendar,200,{body:{}});
-        assert.equal(expectedHistory.kind,'moon');
-        assert.deepEqual(await call(receiver,'demo/preview?status=1',200),{used:true,canOpenPrevious:true});
-        assert.deepEqual((await history(receiver)).result,expectedHistory);
+        const reading=await call(receiver,calendar,200,{body:{}});
+        assert.equal(reading.kind,'moon');
+        await call(receiver,calendar,429,{body:{}});
+        assert.equal((await call(receiver,calendar,200,{body:{},now:receiver.now+5_000})).kind,'moon');
+        assert.deepEqual(await call(receiver,'demo/preview?status=1',200),{used:false,canOpenPrevious:false});
+        assert.equal(await history(receiver),null);
         await balance(receiver,2,0);
-        count('memberIncludedResults');
+        count('memberRepeatableOutlooks');
     }
     const old=await call(receiver,'demo/preferences',200);
     const kind=['ready','refund','result','weekly'][id%4];
@@ -241,7 +243,7 @@ try{
         guestResults:240,partialLinksRejected:50,sameBrowserSignups:200,savedGuestResults:80,returningAccounts:400,
         ineligibleRefusals:100,resendReplacements:50,crossBrowserSignups:200,remoteGuestPreserved:120,
         abandonedEligibleReviews:100,expiredLinksRecovered:50,declinedGuestTransfers:40,uncheckedTermsRefused:200,
-        concurrentIdempotentConfirms:100,twoCreditLimitChecks:50,expiredQuotes:100,explicitAccountSwitches:50,emailConfirmedDeletions:50,memberIncludedResults:160,
+        concurrentIdempotentConfirms:100,twoCreditLimitChecks:50,expiredQuotes:100,explicitAccountSwitches:50,emailConfirmedDeletions:50,memberRepeatableOutlooks:160,
     });
     const outstanding=await outstandingLimit();
     assert.equal(stats.unexpectedOutboundRequests,0);

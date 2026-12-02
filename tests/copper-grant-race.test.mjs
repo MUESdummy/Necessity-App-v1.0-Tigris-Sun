@@ -10,10 +10,15 @@ import { test } from 'node:test';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { COPPER_RESEARCH_POLICY } from '../lib/core/demo-policy.ts';
 import { COPPER_TRIAL_POLICY } from '../lib/core/copper-funding.ts';
+import { copperConfidence } from '../lib/core/copper-confidence.ts';
 import { issueSQL, settleSQL } from '../lib/server/demo-sql.ts';
 
 const owner='simulated-verified-account',policy=COPPER_RESEARCH_POLICY;
 const issuedAt=1000,maturity=2000;
+const rollingOrigins={count:200,jointHits:180};
+const quoteEvidence=JSON.stringify({authorization:{method:'copper-confidence-v1',jointHits:18,
+    confidenceScore:copperConfidence(18,20,rollingOrigins).confidenceScore},
+    receipt:{days:15,backtest:{ent:{count:20},cases:Array(20).fill({}),rollingOrigins}}});
 const fixtures=['BTC','ETH','DOGE'];
 
 if(!isMainThread){
@@ -57,7 +62,7 @@ if(!isMainThread){
             // Each browser already has its own valid quote when the race starts.
             for(const {id,instrument} of holds){
                 db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
-                    VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,id,instrument,maturity,issuedAt+100,policy);
+                    VALUES (?,?,?,?,?,1,?,?)`).run(owner,id,instrument,maturity,issuedAt+100,policy,quoteEvidence);
             }
             const responses=await compete(path,holds);
             assert.deepEqual(responses.map(r=>r.changes).sort(),[0,1,1]);
@@ -76,14 +81,14 @@ if(!isMainThread){
             assert.deepEqual(accountState(),[['consumed',1],['refunded',1]]);
             const newId=crypto.randomUUID(),nextIssue=maturity+1;
             db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
-                VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,newId,'BTC',nextIssue+1000,nextIssue+100,policy);
+                VALUES (?,?,?,?,?,1,?,?)`).run(owner,newId,'BTC',nextIssue+1000,nextIssue+100,policy,quoteEvidence);
             assert.equal((await compete(path,[{action:'reserve',id:newId,at:nextIssue}]))[0].changes,1);
             assert.deepEqual(accountState(),[['consumed',1],['held',1],['refunded',1]]);
             // The two regular tokens are committed. Two trial confirmations still
             // compete for exactly one separate grant across independent writers.
             const trials=['ADA','SOL'].map(instrument=>({action:'reserve',id:crypto.randomUUID(),instrument,quotePolicy:COPPER_TRIAL_POLICY}));
             for(const {id,instrument} of trials)db.prepare(`INSERT INTO demo_pending_quotes(user_id,id,instrument,matures_at,expires_at,eligible,policy,payload)
-                VALUES (?,?,?,?,?,1,?,'{}')`).run(owner,id,instrument,maturity,issuedAt+100,COPPER_TRIAL_POLICY);
+                VALUES (?,?,?,?,?,1,?,?)`).run(owner,id,instrument,maturity,issuedAt+100,COPPER_TRIAL_POLICY,quoteEvidence);
             const trialResponses=await compete(path,trials);
             assert.deepEqual(trialResponses.map(r=>r.changes).sort(),[0,1]);
             const used=trialResponses.find(r=>r.changes===1);

@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {copperConfidence} from '../lib/core/copper-confidence.ts';
 import {buildMarketFeed} from '../scripts/refresh-market-status.mjs';
 import {checkedMarketFeed,currentObservation,marketFeedHash,copperScreensFromPublication} from '../lib/core/market-monitoring.ts';
 import {currentCopperScreens,copperAlternatives} from '../lib/core/copper-availability.ts';
 import {publicFinanceCodeHash} from '../lib/core/option-accuracy.ts';
-import {marketFeedReader} from '../lib/server/market-monitoring.ts';
+import archivedEdition from '../public/validation/market-accuracy-2026-12-02.json' with {type:'json'};
+import {catalogCopperScreens,marketFeedReader} from '../lib/server/market-monitoring.ts';
 import {nasdaqHistoryUrl} from '../lib/core/nasdaq-close-check.ts';
 
 const hour=3600000,day=24*hour,check=Date.UTC(2026,10,29,3);
@@ -20,10 +22,11 @@ function measured(id,at=check){
         sourceUrl:id==='JPM'?'https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=5y&interval=1d':
             'https://api.exchange.coinbase.com/products/'+id+'-USD/candles?granularity=86400',
         checkedAt:at,ratio:.9,threshold:1.25,memory:.4};
-    return {metric:'range-coverage',hits:8,cases:10,jointHits:7,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
+    const rollingOrigins={count:256,jointHits:230,firstOrigin:referenceAt-400*day,lastOrigin:referenceAt-15*day,pointErrorPercent:4,matchedPointErrorPercent:5,noChangePointErrorPercent:6};
+    return {metric:'range-coverage',horizon:15,rollingOrigins,confidenceScore:copperConfidence(23,25,rollingOrigins).confidenceScore,hits:24,cases:25,jointHits:23,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
 }
 const build=(rows,now=check,prior=null)=>buildMarketFeed({financeCodeHash:publicFinanceCodeHash,checkedOn:new Date(now).toISOString().slice(0,10),options:rows},prior,{now,symbols:Object.keys(rows)});
-test('copper picker and alternatives use current closes, newer direct checks and same-field candidates',async()=>{
+test('copper picker and alternatives use current closes, newer direct checks and same-field priority across market types',async()=>{
     const publication=await build({BTC:measured('BTC'),ETH:measured('ETH'),QNT:measured('QNT')});
     const now=check+60000;
     const current=copperScreensFromPublication(publication.feed,now);
@@ -35,7 +38,8 @@ test('copper picker and alternatives use current closes, newer direct checks and
     assert.deepEqual(copperAlternatives('ETH',copperScreensFromPublication(later.feed,now)),['BTC']);
     assert.deepEqual(copperAlternatives('ETH',copperScreensFromPublication(later.feed,now+23*hour)),[]);
     assert.deepEqual(copperScreensFromPublication(null,now),{});
-    assert.deepEqual(copperAlternatives('SPY',current),[]);
+    assert.deepEqual(copperAlternatives('SPY',current),['BTC','ETH','QNT']);
+    assert.deepEqual(copperAlternatives('ETH',{...current,AAPL:current.BTC}),['BTC','QNT','AAPL']);
 });
 test('current liquidity and history gates remain distinguishable from provider failures',async()=>{
     const publication=await build({BTC:measured('BTC'),QNT:{...unavailable,reason:'Below the live liquidity threshold.'},ETH:unavailable,
@@ -117,7 +121,7 @@ test('a cold market picker recovers the same validated edition through the GitHu
         assert.equal(init.headers.accept,'application/vnd.github.raw+json');
         return Response.json(envelope);
     },()=>check);
-    assert.equal((await read()).markets.ETH.lastMeasured.jointHits,7);
+    assert.equal((await read()).markets.ETH.lastMeasured.jointHits,23);
     assert.deepEqual(attempts,[rawURL,contentsURL]);
 });
 
@@ -149,4 +153,36 @@ test('the Worker reads the verified feed and never follows an upstream redirect'
     const refused=await worker.dispatchFetch('https://fixture.invalid/monitor');
     assert.equal(await refused.json(),null);
     assert.deepEqual(requests,[rawURL,rawURL,contentsURL]);
+});
+
+test('a public 15-period edition cannot authorize copper with inflated or incomplete origin evidence',async()=>{
+    for(const mutate of [
+        row=>{row.copperEligible=false;},row=>{row.horizon=12;},row=>{row.confidenceScore=99;},
+        row=>{row.rollingOrigins.count=199;},row=>{row.rollingOrigins.firstOrigin=row.rollingOrigins.lastOrigin;},
+        row=>{row.rollingOrigins.lastOrigin=Date.parse(row.through);},row=>{row.rollingOrigins.pointErrorPercent=-.1;},
+    ]){
+        const row=measured('ETH');mutate(row);
+        await assert.rejects(build({ETH:row}),/Invalid or stale/);
+    }
+});
+
+
+test('the launch-day catalog advertises fresh verified observations and obeys newer negative decisions',()=>{
+    const now=Date.parse(archivedEdition.replay.lastRetrievedAt)+60000;
+    const verified=catalogCopperScreens(null,now);
+    const [id,checked]=Object.entries(archivedEdition.options).find(([,row])=>row.copperEligible===true);
+    assert.equal(verified[id].state,'passed');
+    assert.equal(verified[id].checkedAt,checked.observation.checkedAt);
+    const expires=Math.floor(now/day)*day+day;
+    assert.equal(verified[id].validUntil,expires);
+    assert.deepEqual(catalogCopperScreens(null,expires),{});
+    assert.deepEqual(catalogCopperScreens(null,Date.parse(archivedEdition.replay.lastRetrievedAt)-1),{});
+    assert.deepEqual(catalogCopperScreens(null,now,{...archivedEdition,financeCodeHash:'a'.repeat(64)}),{});
+    const wrongClose=structuredClone(checked);
+    wrongClose.observation.referenceAt-=day;
+    wrongClose.observation.barDate=new Date(wrongClose.observation.referenceAt-day).toISOString().slice(0,10);
+    assert.notEqual(catalogCopperScreens(null,now,{...archivedEdition,options:{[id]:wrongClose}})[id]?.state,'passed');
+    const withheld={schema:2,financeCodeHash:publicFinanceCodeHash,checkedAt:now,markets:{[id]:{status:'unavailable',reason:'Publisher unavailable.'}}};
+    assert.equal(catalogCopperScreens(withheld,now)[id].state,'unavailable');
+    assert.equal(catalogCopperScreens({...withheld,financeCodeHash:'a'.repeat(64)},now)[id].state,'passed');
 });

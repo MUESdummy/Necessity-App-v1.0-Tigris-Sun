@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {ConsensusComparison, CopperScope} from './public-consensus';
 import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
@@ -74,7 +74,7 @@ export function EconomicResult({report}:{report:EconomicReport}){
 }
 
 export function EconomicDesk(){
-    const {available,recordUsed}=usePreviewAccess();
+    const {available,recordResult}=usePublicOutlookAccess();
     const [code,setCode]=useState(''),[report,setReport]=useState<EconomicReport|null>(null);
     const [busy,setBusy]=useState(false),[error,setError]=useState<string|Error>('');
     const active=useRef<AbortController|null>(null);
@@ -89,7 +89,7 @@ export function EconomicDesk(){
             const result=await readForecastResponse<EconomicReport>(response,'The outlook could not be calculated. Please try again.');
             if(result.code!==code||!Number.isFinite(result.outlook?.lower)||!Array.isArray(result.outlook.replay)||
                 !Array.isArray(result.sources))throw new Error('The response did not match your economy.');
-            if(!controller.signal.aborted){setReport(result);recordUsed(true);}
+            if(!controller.signal.aborted){setReport(result);recordResult();}
         }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e:'The outlook could not be loaded.');}
         finally{if(!controller.signal.aborted)setBusy(false);}
     }

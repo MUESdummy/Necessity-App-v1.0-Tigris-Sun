@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { marketApplication } from '../lib/core/financial-evidence-review.ts';
 import { ENT_BUNDLE } from '../lib/core/ent-bundle.ts';
 
 const publicRoot = new URL('../public/', import.meta.url);
@@ -31,4 +32,22 @@ test('the provenance stamped into new forecasts matches the exact public source 
         assert.equal(bundled.length, entry.size);
         assert.equal(sha256(bundled), entry.sha256);
     }
+});
+
+test('the receipt identifies the exact axiom and constraint mapping and its source revisions', () => {
+    const manifest = JSON.parse(read(ENT_BUNDLE.manifestPath));
+    const bytes = read(marketApplication.path);
+    assert.equal(sha256(bytes), marketApplication.sha256);
+    const mapping = JSON.parse(bytes);
+    assert.equal(mapping.repositoryRevision, manifest.main.revision);
+    assert.equal(mapping.wikiRevision, manifest.wiki.revision);
+    for (const source of Object.values(mapping.sources)) {
+        const item = [...manifest.main.files, ...manifest.wiki.files].find(entry => entry.url === source.url);
+        assert.equal(item?.path, source.path);
+        assert.equal(item?.sha256, source.sha256);
+    }
+    assert.deepEqual(mapping.axioms.map(row => row.id), ['A1', 'A2', 'A3']);
+    assert.equal(new Set(mapping.constraints.map(row => row.name)).size, 7);
+    assert.deepEqual(mapping.constraints.filter(row => row.status === 'unmeasured').map(row => row.name),
+        ['Recursion rate', 'Contradiction entropy', 'Syntactic energy']);
 });

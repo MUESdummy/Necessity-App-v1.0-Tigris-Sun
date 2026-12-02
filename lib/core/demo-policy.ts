@@ -1,3 +1,4 @@
+import { copperConfidence } from './copper-confidence.ts';
 import { accuracy } from './predictions.ts';
 import { withinTwelvePercent } from './forecast-outcome.ts';
 import type { EntForecast } from './ent-forecast.ts';
@@ -46,7 +47,7 @@ export function evidenceGate(score: {count:number;rangeHits:number;toleranceHits
 }
 
 /** The research contract tests both bounds on the very same closing price. */
-export function researchEvidenceGate(backtest:Pick<EntForecast['backtest'],'ent'|'cases'>) {
+export function researchEvidenceGate(backtest:Pick<EntForecast['backtest'],'ent'|'cases'> & {rollingOrigins?:{count:number;jointHits:number;firstOrigin:number;lastOrigin:number}}, strict=false) {
     const gate=evidenceGate(backtest.ent);
     if(backtest.cases.length!==gate.cases)
         throw new Error('The historical observations for this copper forecast are incomplete.');
@@ -63,5 +64,13 @@ export function researchEvidenceGate(backtest:Pick<EntForecast['backtest'],'ent'
     }
     if(rangeHits!==backtest.ent.rangeHits||toleranceHits!==backtest.ent.toleranceHits)
         throw new Error('The copper evidence counts disagree with the historical observations.');
-    return {...gate,jointHits,jointCoverage:100*jointHits/gate.cases,eligible:gate.eligible&&100*jointHits>=DEMO_FLOOR*gate.cases};
+    const rolling=backtest.rollingOrigins;
+    if(strict && backtest.cases.some((c,i)=>!Number.isSafeInteger(c.at)||!Number.isSafeInteger(c.resolvesAt)||
+        c.at>=c.resolvesAt||i>0&&c.at<backtest.cases[i-1].resolvesAt))
+        throw new Error('The confidence sample contains overlapping or invalid forecast windows.');
+    const dated=rolling&&Number.isSafeInteger(rolling.firstOrigin)&&Number.isSafeInteger(rolling.lastOrigin)&&
+        rolling.firstOrigin<rolling.lastOrigin ? rolling:undefined;
+    const confidence=copperConfidence(jointHits,gate.cases,dated);
+    return {...gate,...confidence,jointHits,jointCoverage:100*jointHits/gate.cases,
+        eligible:strict?confidence.eligible:gate.eligible&&100*jointHits>=DEMO_FLOOR*gate.cases};
 }

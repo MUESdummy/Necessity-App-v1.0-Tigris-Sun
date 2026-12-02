@@ -3,7 +3,10 @@ import { appRepository, closeLabel, type Branch, type Interest } from './market-
 import { Button } from '@/components/ui/button';
 import { HALF_LIFE, type EntForecast } from '@/lib/core/ent-forecast';
 import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
+import { marketApplication } from '@/lib/core/financial-evidence-review';
+import alignment from '@/public/ent-bundle/market-application-v1.json';
 import { MIN_DOMAINS } from '@/lib/core/forecast-evidence';
+import { COPPER_CONFIDENCE_FLOOR, MIN_COPPER_STUDIES } from '@/lib/core/copper-confidence';
 import { marketLenses } from '@/lib/core/market-sources';
 import { marketPrice, listingCurrency, type Market } from '@/lib/core/forecast-markets';
 import { isEnt, type Forecast } from '@/lib/core/forecast-result';
@@ -26,11 +29,12 @@ function AnalysisRecord({f}:{f:EntForecast}){
         <p>Source work took {(f.dataTimeMs/1000).toFixed(2)} s. {f.computeTimeMs>0?`Numerical work took ${(f.computeTimeMs/1000).toFixed(3)} s before writing the result.`:'The host did not report a separate numerical duration.'} Previously retrieved observations can be reused within their permitted age.</p>
         <p><a href={theoryTree(f.theoryRevision)} target="_blank" rel="noopener noreferrer">Theory revision recorded for this result</a> · {f.theoryRevision.slice(0,12)}</p>
         {f.evidenceReview&&<p>The receipt records the manuscript revisions used for interpretation. Ethical Structurism proposes paired prompts and token probabilities to test contradiction in AI outputs. {Object.values(f.evidenceReview.manuscripts).map(m=><span key={m.sha256}> <a href={m.url} target="_blank" rel="noopener noreferrer">{m.title}, pp. {m.pages}</a>.</span>)}</p>}
+        {f.evidenceReview?.schemaVersion===4&&<p>The issued ratio was {f.evidenceReview.atOrAboveThreshold?'at or above':'below'} its fitted boundary. <a href={f.evidenceReview.marketApplication.path}>Recorded mapping from ENT axioms to these measures</a></p>}
         {f.theoryBundle&&<p className="hash-value">Research inventory SHA-256 recorded at issue: {f.theoryBundle.manifestSha256}</p>}
     </details>
     <details className="research-detail"><summary>Benchmarks, calibration and held-out outcomes</summary>
         <p>{rolling?'Rolling-origin model':'Fixed-fit model v1'} · {f.fit.count} training examples for the issued forecast. Their outcomes were known by {day(f.fit.trainingThrough)} UTC. Its range uses {f.fit.calibrationCount} calibration cases starting {day(f.fit.calibrationFrom)} UTC.</p>
-        <p>Historical evaluation starts {day(f.fit.holdoutFrom)} UTC with one forecast every 12 market observations. {rolling?'Each forecast refits on outcomes already known at its own cutoff. Its range uses errors from earlier forecasts that have already matured.':'The coefficients and calibrated range parameters were frozen throughout this evaluation.'}</p>
+        <p>Historical evaluation starts {day(f.fit.holdoutFrom)} UTC. Each of the separate target windows spans {f.days} market observations. {rolling?'Each forecast refits on outcomes already known at its own cutoff. Its range uses errors from earlier forecasts that have already matured.':'The coefficients and calibrated range parameters were frozen throughout this evaluation.'}</p>
         <p>The historical check uses the data sources that qualified for this forecast. Some figures have since been revised. An estimate made on the original date could have used different information.</p>
         <div className="method-table-wrap"><table><caption>All three estimates use the same price cutoff and held-out outcomes</caption><thead><tr><th>Model</th><th>Target estimate</th><th>Range</th><th>Mean price error</th><th>Interval loss ↓</th><th>Range hits</th><th>±12% hits</th></tr></thead><tbody>{rows.map(([name,s,p])=><tr key={name}><th scope="row">{name}</th><td>{price(p.estimate)}</td><td>{range(p)}</td><td>{s.mape.toFixed(2)}%</td><td>{s.intervalLoss.toFixed(3)}</td><td>{s.rangeHits}/{s.count}</td><td>{s.toleranceHits}/{s.count}</td></tr>)}</tbody></table></div>
         <p>Prior direction continued in {f.backtest.aboveContinued}/{f.backtest.above} periods at or above τc and {f.backtest.belowContinued}/{f.backtest.below} below it. A zero denominator means no cases in that group. This is a diagnostic of the persistence hypothesis, with small samples.</p>
@@ -49,7 +53,7 @@ const methodByBranch: Partial<Record<Branch, string>> = {
     geophysics: 'USGS records earthquakes by date, location and magnitude. The next-week estimate uses the selected region’s history. The result gives a whole-number range and compares earlier predictions with the actual counts. It cannot identify exactly where or when an earthquake will strike.',
     politics: 'The Federal Register records when agencies publish proposals. The model estimates next week’s paperwork. Progress of a particular law requires separate evidence about its sponsors, votes and deadlines.',
     economic: 'Household costs depend on domestic prices, currency movements and economic conditions abroad. The annual estimate uses published economic measurements and compares earlier forecasts against what countries later reported.',
-    geopolitics: 'The target is how many commercial vessels cross a named shipping passage. Changes can affect delivery times and costs. Vessel counts alone cannot identify the reason a carrier chose a particular route.',
+    geopolitics: 'Choose a question about global pressures or public policy to see the relevant developments and what could change the outlook. For shipping, each passage has a separate weekly count and a record of earlier forecasts. Traffic can reveal a change in trade flows even when its cause is uncertain.',
     weather: 'Choose a location to see how the coming weather compares with its local history. The same temperature can be exceptional in one place and ordinary in another. The result identifies its dates, source and geographic limits.',
     sky: 'The sunspot outlook tests recent monthly counts and solar radio measurements against simpler estimates. For Moon phases, the app looks up the next dates and times in NASA’s published table.',
     commodities: 'Monthly prices come from the World Bank’s commodity benchmarks. The model finds earlier months with similar prices and pressures in connected markets. It checks whether pressure across market groups looks more aligned than it would by chance, and how long that signal lasts. Similar past months help set the price estimate. Testing equally wide ranges with and without the ENT calculation shows whether it helped. For gold it can also use interest rates, the US dollar and a more recent price from a gold-backed fund. Each result identifies the inputs it actually used.',
@@ -70,8 +74,9 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         <h2 className="section-heading">Why these choices?</h2>
         <p>Each choice needs a defined outcome, a dated source, and a way to check it afterwards. Coverage varies by exchange, region and subject. The live menus identify the locations and listings this beta can actually measure.</p>
         <h2 className="section-heading">How to read a range</h2>
-        <p>A range gives several plausible outcomes. If 8 of 10 earlier results fell inside their ranges, two fell outside. Ten tests leave substantial uncertainty about the next one. Published counts let you check this directly.</p>
+        <p>A prediction range gives plausible values for a particular outcome and date. Historical coverage tells you how often the actual value fell inside a range issued for the same kind of outcome. A very wide range can cover most outcomes while telling you little about their value.</p>
         <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. Market price results give both ends as whole percentages. Some event results round outwards in steps of 20 percentage points. A wide gap between the two percentages means the tests tell us less about how often the next results will land in range. Shared conditions across tests can make uncertainty larger.</p>
+        {financial&&<p>Before reserving copper, the app checks at least {MIN_COPPER_STUDIES} dated market forecasts. A success means the observed close fell both inside the range and within 12% of the estimate. Overlapping dates can reflect the same price move. The rolling success rate and a conservative score calculated using separate forecast windows must each exceed {COPPER_CONFIDENCE_FLOOR}%. A future price can still fall outside the range.</p>}
         {financial&&<><details className="research-detail"><summary>The ENT calculation and historical tests</summary>
             <p>The market model divides measured support by disruption plus a small offset. It compares this ratio with a threshold fitted to earlier conditions. A persistence term tracks whether the state lasts. The paper allows separate strengths for the decay and the new signal. This price model sets them equal and measures time in market observations.</p>
             <div className="formula">τ = S / (D + 0.05)<br/>κ = τ / τc<br/>dK/dt = −λK + λ tanh(τ − τc)</div>
@@ -84,6 +89,14 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         </details></>}
         {f&&<AnalysisRecord f={f}/>}
         <DomainMethods/>
+        <details className="research-detail"><summary>Which ENT axioms do the market calculations use?</summary>
+            <p>The financial model follows the Practical Application paper’s pressure ratio and memory equation. The formal axioms also describe symbolic systems. The table shows what can be measured from financial observations.</p>
+            <div className="method-table-wrap"><table><caption>Source axioms and their financial interpretation</caption><thead><tr><th scope="col">Axiom</th><th scope="col">What the app measures</th></tr></thead>
+                <tbody>{alignment.axioms.map(axiom=><tr key={axiom.id}><th scope="row">{axiom.id} · {axiom.name}</th><td>{axiom.application}</td></tr>)}</tbody>
+            </table></div>
+            <p>The seven-constraint framework also considers recursion, contradiction entropy and syntactic energy. Those three quantities have no market measurement in this build. Copper eligibility uses historical outcomes for the selected horizon.</p>
+            <p><a href={alignment.sources.axioms.url}>Formal axioms</a> · <a href={alignment.sources.practical.url}>Practical Application</a> · <a href={marketApplication.path}>Seven constraints and financial measures</a></p>
+        </details>
         {onExplore&&<Button variant="outline" onClick={onExplore}>Return to Explore</Button>}
         <h2 className="section-heading">Source repositories</h2>
         <div className="source-list">
@@ -93,5 +106,8 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         <details className="research-detail"><summary>Exact research version and downloads</summary>
             <p><a href={theoryTree(ENT_BUNDLE.revision)} target="_blank" rel="noopener noreferrer">Research revision used by this build</a> · <a href={ENT_BUNDLE.manifestPath}>File inventory and checksums (JSON)</a> · <a href="/source/necessity-source.zip" download>Download the app source (ZIP)</a></p>
         </details>
+        <h2 className="section-heading">Longer research and future tokens</h2>
+        <p>Observing a slow change for longer gives it more time to show up. Accuracy depends on the question and its forecast horizon. On 2 December, we compared 8,134 paired historical forecasts across 35 markets. Average price error was 8.64% at 12 periods and 10.12% at 15. Keeping the starting price as the 15-period forecast gave 8.75% error. Adjacent forecasts overlap. <a href="/ent-method.md">See the nonoverlapping results and matched controls</a></p>
+        <p>Questions requiring more than 30 days of research are marked “Requires a silver token.” Silver and gold are planned for a later version, after the beta’s measures prove useful and token purchases open.</p>
     </section>;
 }

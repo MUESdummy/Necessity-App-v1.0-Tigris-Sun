@@ -6,7 +6,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {browser,requestRoute,noticeCount,publicReplay} from './qa/isolated-runtime.mjs';
-import {DEMO_POLICY} from '../lib/core/demo-policy.ts';
+import {DEMO_POLICY,researchEvidenceGate} from '../lib/core/demo-policy.ts';
 import {sha256} from '../lib/core/analysis.ts';
 
 const names=['demo','demo/preview','trial/explore','trial/markets','events','commodities','weather','sky','economic-outlook','geopolitics','auth/email','demo/preferences','export','settings','account/delete'];
@@ -82,7 +82,7 @@ async function signupBurst(){
     assert.equal(verifiedEmails.size,400);assert.equal(waves.length,7);
     return {concurrentFirstRequests:400,sharedNetworkAddresses:1,distinctVerifiedAfterRetry:verifiedEmails.size,simulatedRetrySeconds:60,waves,realEmailsSent:0};
 }
-const market=symbol=>({name:symbol,path:'trial/explore',body:{instrument:symbol},type:'market'});
+const market=symbol=>({name:symbol,path:'trial/explore',body:{instrument:symbol,days:15},type:'market'});
 const topic=(name,path,type)=>({name,path,type,body:{}});
 const choices=[
     ...['ETH','BTC','AVAX','DOGE','NEAR','LTC','SOL','BCH','ADA','LINK','SPY','AAPL','GLD','CSPX.L','1306.T','2800.HK','IOZ.AX','XIU.TO','EIMI.L','2828.HK'].map(market),
@@ -135,7 +135,7 @@ async function validate(c,r){
         assert.equal(f.fit.thresholdMethod,'family-block-null-maxima');
         assert.ok(f.backtest.cases.every(t=>t.threshold>1 && t.above===(t.tau>=t.threshold) && t.trainingThrough<=t.at && t.at<t.resolvesAt));
         assert.deepEqual([...f.evidenceReview.numericalInputs].sort(),f.sources.map(s=>s.id).sort());
-    }else if(c.type==='events'){assert.ok(r.observed>0 && r.observedEnd<r.targetStart && r.cases>=52 && r.lower<=r.upper);}
+    }else if(c.type==='events'){assert.ok(r.observed>0 && r.observedEnd<r.targetStart && r.cases===208 && r.lower<=r.upper);}
     else if(c.type==='weather'){assert.equal(r.days.length,7);assert.ok(r.days.every(d=>r.kind==='met'?Number.isFinite(d.low)&&d.high>=d.low&&d.precipitation>=0:Number.isFinite(d.american)&&Number.isFinite(d.european)&&Number.isFinite(d.threshold)));}
     else if(c.type==='moon'){assert.equal(r.phases.length,4);assert.ok(r.phases.every((p,i)=>i===0||r.phases[i-1].at<p.at));}
     else if(c.type==='solar'){assert.ok(r.lower<=r.upper && Number.isFinite(r.estimate));}
@@ -192,18 +192,23 @@ async function capture(c,i){
     }
     const r=expect(res,200);await validate(c,r);verified.push(c);
     if(c.type==='market'){
-        const cases=r.forecast.backtest.cases;
-        const passed=cases.filter(({ent,actual})=>actual>=ent.lower && actual<=ent.upper && Math.abs(ent.estimate-actual)<=0.12*ent.estimate);
-        gates.set(c.name,100*passed.length>=70*cases.length);
+        gates.set(c.name,researchEvidenceGate(r.forecast.backtest,true).eligible);
     }
 }
 const terms={accepted:true,policyVersion:DEMO_POLICY};
-async function issueAndReplay(v,c){
+async function issueAndReplay(v,c,member=false){
     const result=expect(await issue(v,c),200);await validate(c,result);
     fieldRuns[c.name]=(fieldRuns[c.name]??0)+1;counters.freeResults++;
+    if(member&&c.type!=='market'){
+        assert.equal(await preview(v),null);
+        await validate(c,expect(await issue(v,c,{offset:6000}),200));
+        assert.equal(await preview(v),null);
+        return result;
+    }
     assert.deepEqual((await preview(v)).result,result);
     assert.deepEqual(expect(await issue(v,c),200),result);counters.replays++;
-    const other=verified.find(x=>x!==c);
+    const other=verified.find(x=>x!==c&&(!member||x.type==='market'));
+    if(!other)return result;
     const blocked=expect(await issue(v,other),409);assert.equal(blocked.code,'DEMO_USED');counters.blockedSecondResults++;
     return result;
 }
@@ -214,7 +219,7 @@ async function racePrequalifiedQuotes(symbols){
     for(const device of devices){await start(device);await signIn(device);}
     const quotes=[];
     for(const [index,symbol] of selections.entries()){
-        const response=await call(devices[index%2],'demo',{body:{action:'quote',instrument:symbol},offset:index*6000});
+        const response=await call(devices[index%2],'demo',{body:{action:'quote',days:15,instrument:symbol},offset:index*6000});
         const quote=expect(response,200);assert.equal(quote.eligible,true);quotes.push(quote);
     }
     assert.equal(new Set(quotes.map(q=>q.id)).size,3);
@@ -240,7 +245,7 @@ async function walletJourney(v,i){
     const eligible=[...gates].find(s=>s[1]),ineligible=[...gates].find(s=>!s[1]);
     const candidate=(i%4===0?ineligible:eligible)??eligible??ineligible;
     assert.ok(candidate,'At least one market must produce a real receipt.');
-    const q=expect(await call(v,'demo',{body:{action:'quote',instrument:candidate[0]}}),200);
+    const q=expect(await call(v,'demo',{body:{action:'quote',days:15,instrument:candidate[0]}}),200);
     assert.equal(q.eligible,candidate[1]);assert.equal(q.estimate,undefined);
     const confirm={action:'confirm',id:q.id,accepted:true,policyVersion:q.policyVersion,delivery:'wallet'};
     if(!q.eligible){
@@ -278,7 +283,7 @@ async function walletJourney(v,i){
     const jobIds=[q.id];
     const secondMarket=[...gates].find(([symbol,pass])=>pass&&symbol!==q.instrument);
     if(secondMarket && i%2===0){
-        const secondQuote=expect(await call(v,'demo',{body:{action:'quote',instrument:secondMarket[0]},offset:6000}),200);
+        const secondQuote=expect(await call(v,'demo',{body:{action:'quote',days:15,instrument:secondMarket[0]},offset:6000}),200);
         assert.equal(secondQuote.eligible,true);
         const secondConfirmation={...confirmed,id:secondQuote.id,delivery:'wallet'};
         const otherDevice=visitor(i);await start(otherDevice);await signIn(otherDevice);
@@ -288,13 +293,13 @@ async function walletJourney(v,i){
             assert.deepEqual([next.available,next.held,next.jobs.length],[0,2,2]);
         }
         jobIds.push(secondQuote.id);counters.secondReservations++;
-        expect(await call(v,'demo',{body:{action:'quote',instrument:q.instrument},offset:12000}),409);counters.doubleSpendBlocks++;
+        expect(await call(v,'demo',{body:{action:'quote',days:15,instrument:q.instrument},offset:12000}),409);counters.doubleSpendBlocks++;
     }
     expect(await call(v,'auth/email',{body:{action:'logout'}}),200);
     const returning=visitor(i);await start(returning);await signIn(returning);
     const restored=expect(await call(returning,'demo'),200);
     assert.deepEqual([restored.jobs.map(j=>j.id).sort(),restored.available,restored.held,restored.forecasts.length],[jobIds.sort(),2-jobIds.length,jobIds.length,0]);
-    assert.deepEqual((await preview(returning)).result,freeResult);
+    assert.deepEqual((await preview(returning))?.result??null,freeSelection.type==='market'?freeResult:null);
     counters.restoredJobs++;
 }
 async function returningAccountJourney(v,c,i,deleteAccount){
@@ -305,12 +310,12 @@ async function returningAccountJourney(v,c,i,deleteAccount){
     assert.deepEqual([initial.ready,initial.refund,initial.result,initial.weekly],[false,false,false,false]);
     const kind=['ready','refund','result','weekly'][i%4];
     assert.equal(expect(await call(v,'demo/preferences',{body:{kind,enabled:true},mail:true}),200)[kind],true);
-    const result=await issueAndReplay(v,c);
+    const result=await issueAndReplay(v,c,true);
     const exported=expect(await call(v,'export'),200);
     assert.equal(exported.timezone,'Asia/Riyadh');assert.ok(Array.isArray(exported.records));counters.ownerExports++;
     expect(await call(v,'auth/email',{body:{action:'logout'}}),200);expect(await call(v,'export'),401);
     const returning=visitor(i);await start(returning);await signIn(returning);
-    assert.deepEqual((await preview(returning)).result,result);
+    assert.deepEqual((await preview(returning))?.result??null,c.type==='market'?result:null);
     assert.equal(expect(await call(returning,'demo/preferences'),200)[kind],true);
     assert.equal(expect(await call(returning,'demo/preferences',{body:{kind,enabled:false},mail:true}),200)[kind],false);
     counters.preferenceRestores++;
@@ -366,7 +371,14 @@ async function journey(i){
         const secondBrowser=visitor(i);await start(secondBrowser);await signIn(secondBrowser);
         assert.equal(expect(await call(secondBrowser,'demo'),200).available,2);
         assert.deepEqual((await preview(secondBrowser))?.result??null,savePreview?result:null);
-        if(savePreview){counters.restoredAfterSignIn++;const other=verified.find(x=>x!==c);expect(await issue(secondBrowser,other),409);}
+        if(savePreview){
+            counters.restoredAfterSignIn++;
+            const other=verified.find(x=>x.type==='market'&&x!==c);
+            if(other)expect(await issue(secondBrowser,other),409);
+            const publicChoice=verified.find(x=>x.type!=='market');
+            if(publicChoice)await validate(publicChoice,expect(await issue(secondBrowser,publicChoice),200));
+            assert.deepEqual((await preview(secondBrowser)).result,result);
+        }
         else counters.declinedPreviewSave++;
     }
     if(cohort===3){await signIn(v,{savePreview:true});assert.deepEqual((await preview(v)).result,result);}

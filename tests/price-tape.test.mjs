@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {verifiedPriceTape} from '../lib/core/price-tape.ts';
+import {EXTENDED_CANDLE_DAYS,verifiedPriceTape} from '../lib/core/price-tape.ts';
 import {outcomeVenue,readClosingPrice} from '../lib/core/forecast-outcome.ts';
 import {DAY} from '../lib/core/trial.ts';
 const anchor=Date.UTC(2026,10,27),m={symbol:'BTC',key:'XXBTZUSD',pair:'XBTUSD'};
@@ -24,4 +24,19 @@ test('a stale Kraken response cannot supply its open bucket; complete Coinbase t
     const result=await readClosingPrice('BTC',tape.provider,anchor,anchor+1,feed());assert.equal(result.close,21);assert.match(result.sourceUrl,/coinbase/);
     await assert.rejects(verifiedPriceTape(m,anchor,feed(true)),/No current complete/);
     await assert.rejects(verifiedPriceTape(m,anchor,async u=>u.includes('kraken')?fail:{id:'BTC-USDT',base_currency:'BTC',quote_currency:'USDT',status:'online'}),/online exact USD product/);
+});
+
+test('15-day research uses the complete longer venue tape or its verified shorter fallback',async()=>{
+    const recent=async url=>{
+        if(url.includes('api.kraken.com'))return good;
+        if(url.endsWith('/BTC-USD'))return {id:'BTC-USD',base_currency:'BTC',quote_currency:'USD',status:'online'};
+        const u=new URL(url),start=Date.parse(u.searchParams.get('start')),end=Date.parse(u.searchParams.get('end'));
+        assert.equal(end-start,240*DAY);
+        return Array.from({length:240},(_,i)=>[(start+i*DAY)/1000,20,22,21,21,100]);
+    };
+    const complete=await verifiedPriceTape(m,anchor,recent,EXTENDED_CANDLE_DAYS);
+    assert.equal(complete.provider,'Coinbase Exchange');assert.equal(complete.prices.length,960);
+    assert.equal(complete.urls.length,4);assert.ok(complete.prices.every(row=>row.close===21));
+    const shortened=await verifiedPriceTape(m,anchor,url=>url.includes('coinbase')?Promise.reject(Error('unavailable')):recent(url),EXTENDED_CANDLE_DAYS);
+    assert.equal(shortened.provider,'Kraken');assert.equal(shortened.prices.length,720);
 });

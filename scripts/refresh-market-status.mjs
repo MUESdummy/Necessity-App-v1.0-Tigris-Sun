@@ -8,8 +8,9 @@ export async function buildMarketFeed(report,previous,{now=Date.now(),symbols=[.
     if(!report||report.checkedOn!==new Date(now).toISOString().slice(0,10)||!report.options||
         Object.keys(report.options).length!==symbols.length||!symbols.every(id=>Object.hasOwn(report.options,id)))
         throw Error('The option report must cover the entire catalog on this UTC date.');
-    const prior=previous?await checkedMarketFeed(previous,now):null;
-    const feed={schema:1,checkedAt:now,financeCodeHash:report.financeCodeHash,markets:{}};
+    // The prior schema describes twelve-period checks and cannot supply a fifteen-period measurement.
+    const prior=previous&&previous.feed?.schema!==1?await checkedMarketFeed(previous,now):null;
+    const feed={schema:2,checkedAt:now,financeCodeHash:report.financeCodeHash,markets:{}};
     let measured=0;
     for(const id of symbols){
         const row=report.options[id];
@@ -18,11 +19,11 @@ export async function buildMarketFeed(report,previous,{now=Date.now(),symbols=[.
             feed.markets[id]={status:'unavailable',reason:row.reason,...(priorEvidence?{lastMeasured:priorEvidence}:{})};
             continue;
         }
-        const {hits,cases,jointHits,copperEligible,through,tapeHash,receiptHash}=row;
+        const {hits,cases,jointHits,copperEligible,through,tapeHash,receiptHash,rollingOrigins,confidenceScore,horizon}=row;
         if(row.metric!=='range-coverage'||!row.observation)throw Error('Missing market observation: '+id);
         const {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory}=row.observation;
         const observation={instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory};
-        const lastMeasured={financeCodeHash:feed.financeCodeHash,hits,cases,jointHits,copperEligible,through,tapeHash,receiptHash,observation};
+        const lastMeasured={rollingOrigins,confidenceScore,horizon,financeCodeHash:feed.financeCodeHash,hits,cases,jointHits,copperEligible,through,tapeHash,receiptHash,observation};
         if(row.sourceConfirmation){
             const {source,url,from,through,sessions,maxDifferenceUsd,publicCopy}=row.sourceConfirmation;
             lastMeasured.sourceConfirmation={source,url,from,through,sessions,maxDifferenceUsd,

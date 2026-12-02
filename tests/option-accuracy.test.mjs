@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import current from '../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
+import current from '../public/validation/market-accuracy-2026-12-02.json' with {type:'json'};
 import comparisons from '../public/validation/domain-comparisons.json' with {type:'json'};
 import cacheReplay from '../public/validation/market-cache-replay-2026-11-28.json' with {type:'json'};
 import archive from '../public/validation/option-accuracy.json' with {type:'json'};
+import {copperConfidence} from '../lib/core/copper-confidence.ts';
 import {ENT_MODEL,THEORY_REVISION} from '../lib/core/ent-forecast.ts';
-import {ETF_LISTINGS,LISTED_MARKETS,VERIFIED_MARKETS} from '../lib/core/forecast-markets.ts';
+import {LISTED_MARKETS,VERIFIED_MARKETS} from '../lib/core/forecast-markets.ts';
 import {getOptionAccuracy,marketForecastUnavailable,meetsPublishedLiquidityCheck} from '../lib/core/option-accuracy.ts';
 
 test('current measured scores reproduce source fingerprints and preserve archived observations',()=>{
@@ -26,14 +27,19 @@ test('current measured scores reproduce source fingerprints and preserve archive
 });
 
 test('all measured listings name their sample or observed coverage limits',()=>{
-    for(const id of Object.keys(ETF_LISTINGS))assert.ok(Object.hasOwn(current.options,id),id);
+    assert.deepEqual(Object.keys(current.options).sort(),[...Object.keys(LISTED_MARKETS),...VERIFIED_MARKETS].sort());
     for(const [id,score] of Object.entries(current.options)){
         assert.ok(Object.hasOwn(LISTED_MARKETS,id)||VERIFIED_MARKETS.has(id));
         const label=getOptionAccuracy(id);
         assert.ok(label.includes(current.checkedOn));
         if(score.metric==='range-coverage'){
             assert.ok(Number.isInteger(score.jointHits)&&score.jointHits>=0&&score.jointHits<=score.hits);
-            assert.equal(score.copperEligible,100*score.jointHits>=70*score.cases);
+            const decision=copperConfidence(score.jointHits,score.cases,score.rollingOrigins);
+            assert.equal(score.horizon,15);
+            assert.equal(score.copperEligible,decision.eligible);
+            assert.equal(score.confidenceScore,decision.confidenceScore);
+            assert.ok(score.rollingOrigins.firstOrigin<=score.rollingOrigins.lastOrigin);
+            assert.ok(score.rollingOrigins.lastOrigin<Date.parse(score.through));
             assert.equal(score.observation.instrument,id);
             assert.ok(score.observation.referenceAt<=score.observation.checkedAt);
             assert.equal(score.observation.barDate,new Date(score.observation.referenceAt-86400000).toISOString().slice(0,10));
@@ -45,7 +51,7 @@ test('all measured listings name their sample or observed coverage limits',()=>{
             assert.match(score.tapeHash,/^[a-f0-9]{64}$/);
             assert.match(score.receiptHash,/^[a-f0-9]{64}$/);
             assert.ok(score.fitThreshold>1);
-            assert.ok(label.includes(score.hits+' of '+score.cases));
+            assert.ok(label.includes(score.rollingOrigins.count+' historical forecast starts'));
             assert.equal(marketForecastUnavailable(id),false);
             if(score.liquidity)assert.equal(meetsPublishedLiquidityCheck(id),score.liquidity.medianDailyNotionalUSD>=score.liquidity.minimumUSD);
         }else{
@@ -66,6 +72,9 @@ test('the public method page counts paired wins against both benchmarks on the s
     const summary=comparisons.finance;
     assert.equal(summary.checked,current.checkedOn);
     assert.equal(summary.scored,eligible.length);
+    assert.equal(summary.eligible,eligible.filter(row=>row.copperEligible).length);
+    assert.equal(summary.rollingStarts,eligible.reduce((n,row)=>n+row.rollingOrigins.count,0));
+    assert.equal(summary.disjointWindows,eligible.reduce((n,row)=>n+row.cases,0));
     assert.equal(summary.offered,Object.keys(current.options).length);
     const lowerThan=(row,benchmark)=>row.pointMapePercent<row[benchmark];
     assert.equal(summary.lowerPointErrorThanMatched,eligible.filter(row=>lowerThan(row,'matchedMapePercent')).length);

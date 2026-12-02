@@ -21,7 +21,7 @@ export function EntResult({forecast:f,onMethod,withWalletReceipt=false,walletCon
     return <section className="trial-result" aria-labelledby="ent-forecast-title">
         <h2 id="ent-forecast-title">{MARKETS[f.instrument]} forecast</h2>
         <PriceOutlook period={'Closing price · '+closeLabel(f.instrument,f.maturesAt)}
-            marketContext={<PriceMarketContext symbol={f.instrument} source={f.historyProvider??outcomeVenue(f)} reference={closeLabel(f.instrument,f.referenceAt)} referenceLabel="Reference close" model="Experimental ENT forecast">{walletContext}</PriceMarketContext>}
+            marketContext={<PriceMarketContext symbol={f.instrument} days={f.days??12} source={f.historyProvider??outcomeVenue(f)} reference={closeLabel(f.instrument,f.referenceAt)} referenceLabel="Reference close" model="Experimental ENT forecast">{walletContext}</PriceMarketContext>}
             range={price(f.lower)+' to '+price(f.upper)}
             reading={<>The model expects {MARKETS[f.instrument]} to close around <strong>{price(f.estimate)}</strong>, {comparison} its last recorded close of {price(f.referencePrice)}.</>}
             publicConsensus={f.publicConsensus} coverage={record&&{hits:ent.rangeHits,count:ent.count,low:record.percentLow,high:record.percentHigh}}/>

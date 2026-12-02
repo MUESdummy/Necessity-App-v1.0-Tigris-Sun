@@ -1,3 +1,4 @@
+import {HORIZON, type MarketHorizon} from './market-horizon.ts';
 import snapshot from './listing-closures.json' with {type:'json'};
 import { listing, type ListedMarket } from './forecast-markets.ts';
 import { isUSSession } from './us-sessions.ts';
@@ -18,4 +19,4 @@ export function shiftListingSession(calendar:SessionCalendar,at:number,steps:num
     return at;
 }
 export const listingReference=(symbol:ListedMarket,anchor:number)=>shiftListingSession(listing(symbol).calendar,anchor,-1)+DAY;
-export const listingMaturity=(symbol:ListedMarket,reference:number)=>shiftListingSession(listing(symbol).calendar,reference-DAY,12)+DAY;
+export const listingMaturity=(symbol:ListedMarket,reference:number,horizon:MarketHorizon=HORIZON)=>shiftListingSession(listing(symbol).calendar,reference-DAY,horizon)+DAY;

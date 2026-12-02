@@ -18,14 +18,27 @@ export const manuscriptSources = {
     },
 } as const;
 
+export const marketApplication = {
+    path: '/ent-bundle/market-application-v1.json',
+    sha256: '6b49cdb33bf527f4f0bf741c4699e7ba9e1d813f287e0dd0732f90a1d76d25a9',
+} as const;
+
 export function reviewMarketEvidence(
-    backtest: EntForecast['backtest'], sources: SourceCheck[], context: ContextResearch,
+    backtest: EntForecast['backtest'], sources: SourceCheck[], context: ContextResearch, state: EntForecast['state'],
 ) {
+    const {support, disruption, tau, threshold, resilience, persistence} = state;
+    if (![support, disruption, tau, threshold, resilience, persistence].every(Number.isFinite) ||
+        support <= 0 || disruption <= 0 || threshold <= 1 || Math.abs(persistence) > 1 ||
+        tau !== support / (disruption + 0.05) || resilience !== tau / threshold) {
+        throw new Error('Market state differs from the documented ENT calculation.');
+    }
     const matched = backtest.standard;
     const unchanged = backtest.noChange;
     const price = backtest.ent;
     return {
-        schemaVersion: 3,
+        schemaVersion: 4,
+        marketApplication,
+        atOrAboveThreshold: tau >= threshold,
         manuscripts: manuscriptSources,
         financialThreshold: 'family-block-null-maxima',
         seriAssessment: 'unmeasured',
@@ -41,7 +54,8 @@ type ArchivedManuscripts = {
     k84: typeof manuscriptSources.k84;
     seri: typeof manuscriptSources.ethicalStructurism;
 };
-type ArchivedReview=Omit<CurrentEvidenceReview,'schemaVersion'|'financialThreshold'|'manuscripts'>&{financialThreshold:'training-state-75th-percentile'};
-export type ForecastEvidenceReview = CurrentEvidenceReview |
+type PriorFields = Omit<CurrentEvidenceReview, 'schemaVersion' | 'marketApplication' | 'atOrAboveThreshold'>;
+type ArchivedReview = Omit<PriorFields, 'financialThreshold' | 'manuscripts'> & {financialThreshold: 'training-state-75th-percentile'};
+export type ForecastEvidenceReview = CurrentEvidenceReview | (PriorFields & {schemaVersion: 3}) |
     (ArchivedReview & {schemaVersion:1;manuscripts:ArchivedManuscripts}) |
     (ArchivedReview & {schemaVersion:2;manuscripts:typeof manuscriptSources});

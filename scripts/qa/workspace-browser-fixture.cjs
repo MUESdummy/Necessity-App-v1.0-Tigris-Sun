@@ -27,4 +27,10 @@ async function buildWorkspaceFixture(root, source) {
         css:globalStyles.css+'\n'+bundle.outputFiles.find(file=>file.path.endsWith('.css')).text,
     };
 }
-module.exports = {buildWorkspaceFixture};
+// The production UI verifies the server score before enabling Confirm.
+function quoteEvidence(jointHits=19,cases=20) {
+    const {copperConfidence}=require('../../lib/core/copper-confidence.ts');
+    const studyCount=300,studyHits=Math.floor(studyCount*jointHits/cases);
+    return {days:15,jointHits,cases,...copperConfidence(jointHits,cases,{count:studyCount,jointHits:studyHits})};
+}
+module.exports = {buildWorkspaceFixture,quoteEvidence};

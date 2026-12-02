@@ -1,9 +1,11 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {publishedPhases} from '@/lib/core/lunar-calendar';
-import {calendarBoundary,calendarWindow,fullDate,fullTime,monthlyTarget,nextWeek,selectedPriceWindow} from '@/lib/core/forecast-window';
+import {calendarBoundary,calendarWindow,fullDate,fullTime,monthlyTarget,nextWeek,selectedPriceWindow,projectedReferenceClose,projectedPriceMaturity} from '@/lib/core/forecast-window';
 import {localWeatherDate} from '@/lib/core/weather';
 import type {Market} from '@/lib/core/forecast-markets';
+import {HORIZON} from '@/lib/core/market-horizon';
+import {horizonLabel} from './market-interests';
 import styles from './forecast-cutoff.module.css';
 
 type CutoffProps =
@@ -41,6 +43,32 @@ function CutoffPanel({reading,message}:{reading?:WindowReading;message?:string})
     </div>;
 }
 
+const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+
+export function MarketWindowChoice({asset,selected,disabled,onSelect}:{asset:Market;selected:boolean;disabled:boolean;onSelect:(selected:boolean)=>void}){
+    const now=useCalendarClock('UTC');
+    let interval='';
+    if(now!==null){
+        try {
+            const start=projectedReferenceClose(asset,now),end=projectedPriceMaturity(asset,now);
+            interval=dateLabel.format(start)+' – '+dateLabel.format(end)+' UTC';
+        } catch { /* Calendar coverage is explained by the cutoff panel. */ }
+    }
+    const previousInterval=useRef(interval);
+    useEffect(()=>{
+        if(disabled)return;
+        if(selected&&previousInterval.current&&previousInterval.current!==interval)onSelect(false);
+        previousInterval.current=interval;
+    },[interval,disabled,selected,onSelect]);
+    return <div className="forecast-window-choice">
+        <label className="market-label" htmlFor="copper-window">Choose your forecast window</label>
+        <select required id="copper-window" className="market-selector" disabled={disabled} value={selected?HORIZON:''}
+            onChange={e=>onSelect(e.target.value===String(HORIZON))}>
+            <option value="">{interval?'Select a date window':now===null?'Checking available dates…':'No verified date window available'}</option>
+            {interval&&<option value={HORIZON}>{horizonLabel(asset)} · {interval}</option>}
+        </select>
+    </div>;
+}
 export function ForecastCutoff(props:CutoffProps){
     const zone=props.kind==='weather'?props.timeZone:'UTC';
     const now=useCalendarClock(zone,props.kind==='market'?props.quote?.expiresAt:undefined);

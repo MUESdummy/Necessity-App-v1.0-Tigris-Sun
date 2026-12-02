@@ -14,7 +14,7 @@ export async function POST(request:Request) {
         return await withDemoPrediction(request,async()=>{
             const report=await runWeatherForecast(location,{database:db()});
             return {...report,publicConsensus:'kind' in report?worldConsensus.weatherSingle:worldConsensus.weather};
-        },selection);
+        },selection,'public-outlook');
     }catch(e){
         if(e instanceof HttpError)return failure(e);
         return failure(new HttpError(503,'The temperature outlook or its local climate history is unavailable. Try again later or choose another land location.'));

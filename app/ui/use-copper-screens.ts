@@ -3,8 +3,8 @@ import {useEffect,useState} from 'react';
 import {currentCopperScreens,type CopperScreens} from '@/lib/core/copper-availability';
 import type {Market} from '@/lib/core/forecast-markets';
 
-export function useCopperScreens(active:boolean){
-    const [published,setPublished]=useState<CopperScreens>({});
+export function useCopperScreens(active:boolean,initialScreens:CopperScreens={}){
+    const [published,setPublished]=useState<CopperScreens>(initialScreens);
     const [quotes,setQuotes]=useState<CopperScreens>({});
     useEffect(()=>{
         if(!active)return;
@@ -19,7 +19,7 @@ export function useCopperScreens(active:boolean){
                 if(!response.ok)throw Error('Screening data unavailable.');
                 const data=await response.json() as {screens?:CopperScreens}|null;
                 if(!stop.signal.aborted)setPublished(data?.screens??{});
-            }catch{if(!stop.signal.aborted)setPublished({});}
+            }catch{if(!stop.signal.aborted)setPublished(previous=>currentCopperScreens(previous,{},Date.now()));}
             finally{busy=false;}
         }
         void check();

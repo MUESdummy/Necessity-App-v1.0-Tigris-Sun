@@ -12,7 +12,7 @@ export function ForecastOutcome({ forecast }: { forecast: EntForecast }) {
 
 function OutcomeCheck({ forecast }: { forecast: EntForecast }) {
     const venue = outcomeVenue(forecast);
-    const { instrument, maturesAt } = forecast;
+    const { instrument, maturesAt, days } = forecast;
     const [ready, setReady] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [result, setResult] = useState<ClosingPrice | null>(null);
@@ -26,7 +26,7 @@ function OutcomeCheck({ forecast }: { forecast: EntForecast }) {
     useEffect(() => {
         if (!ready || !venue) return;
         const controller = new AbortController();
-        const query = new URLSearchParams({instrument, venue, closesAt:String(maturesAt)});
+        const query = new URLSearchParams({instrument, venue, closesAt:String(maturesAt), days:String(days??12)});
         async function check() {
             try {
                 const response = await fetch('/api/trial/closing-price?' + query, {signal:controller.signal, cache:'no-store'});
@@ -41,7 +41,7 @@ function OutcomeCheck({ forecast }: { forecast: EntForecast }) {
         }
         void check();
         return () => controller.abort();
-    }, [ready, venue, instrument, maturesAt, attempt]);
+    }, [ready, venue, instrument, maturesAt, days, attempt]);
 
     const observed = result?.status === 'observed' ? result : null;
     const scores = observed ? outcomeScores(forecast, observed.close) : null;

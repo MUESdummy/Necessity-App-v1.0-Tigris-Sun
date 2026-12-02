@@ -1,4 +1,4 @@
-import {marketField, type Market} from './forecast-markets.ts';
+import {isMarket,marketField, type Market} from './forecast-markets.ts';
 
 export type CopperScreen = {
     state:'passed'|'below'|'low-turnover'|'short-history'|'awaiting-check'|'unavailable';
@@ -29,6 +29,7 @@ export function currentCopperScreens(published:CopperScreens, quotes:CopperScree
 
 export function copperAlternatives(selected:Market, screens:CopperScreens) {
     return (Object.keys(screens) as Market[])
-        .filter(symbol=>symbol!==selected&&marketField(symbol)===marketField(selected)&&screens[symbol]?.state==='passed')
-        .sort().slice(0,3);
+        .filter(symbol=>isMarket(symbol)&&symbol!==selected&&screens[symbol]?.state==='passed')
+        .sort((a,b)=>Number(marketField(b)===marketField(selected))-Number(marketField(a)===marketField(selected))||a.localeCompare(b))
+        .slice(0,3);
 }

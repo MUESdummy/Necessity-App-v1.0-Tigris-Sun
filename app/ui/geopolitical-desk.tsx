@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {ConsensusComparison, CopperScope} from './public-consensus';
@@ -13,6 +13,9 @@ import {trackRecord} from '@/lib/core/track-record';
 import type {ShippingReport} from '@/lib/server/shipping-context';
 import {ResultExplanation} from './result-explanation';
 import {PlainReading} from './plain-reading';
+import {outlookQuestions,policyIssuedAt,type OutlookQuestion} from '@/lib/core/policy-outlook';
+import type {GlobalStressReport} from '@/lib/server/global-stress-outlook';
+import type {PolicyReport} from '@/lib/server/policy-monitor';
 
 const connections:Record<ShippingRoute,string>={
     suez:'Ships travelling between Europe and Asia can divert around southern Africa. A sustained fall at Suez could lengthen some journeys and raise fuel costs. Compare the Cape count before inferring a diversion.',
@@ -20,39 +23,120 @@ const connections:Record<ShippingRoute,string>={
     panama:'If canal traffic slows, some cargo may shift to another route or arrive later. Water levels, booking slots and cargo demand can each affect traffic.',
     malacca:'This passage connects the Indian Ocean and the western Pacific. Unexpected changes in commercial traffic could affect delivery schedules. Freight rates also depend on spare capacity and demand.',
 };
+type Selection=OutlookQuestion|ShippingRoute|'';
+type PublicReport={question:OutlookQuestion;kind:'indicators';data:GlobalStressReport}
+    |{question:OutlookQuestion;kind:'policy';data:PolicyReport};
+const dayMs=86_400_000;
+const dateText=(ms:number)=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(ms);
+const dateUTC=(s:string)=>dateText(Date.parse(s));
+
 export function GeopoliticalDesk() {
-    const {available,recordUsed}=usePreviewAccess();
-    const [route,select]=useState<ShippingRoute|''>('');
-    const [report,setReport]=useState<ShippingReport|null>(null),[error,setError]=useState<string|Error>(''),[busy,setBusy]=useState(false);
+    const {available,recordResult,status}=usePublicOutlookAccess();
+    const [selection,select]=useState<Selection>('');
+    const [shipping,setShipping]=useState<ShippingReport|null>(null);
+    const [outlook,setOutlook]=useState<PublicReport|null>(null);
+    const [selectedAt,setSelectedAt]=useState(0);
+    const [error,setError]=useState<string|Error>(''),[busy,setBusy]=useState(false);
     const active=useRef<AbortController|null>(null);
+    const route=selection&&Object.hasOwn(shippingRoutes,selection)?selection as ShippingRoute:'';
+    const isMarketQuestion=selection==='global'||selection==='stress';
+    const cutoff=(Math.floor((isMarketQuestion?selectedAt:Date.parse(policyIssuedAt))/dayMs)+16)*dayMs;
     useEffect(()=>()=>active.current?.abort(),[]);
+    function choose(next:Selection){
+        active.current?.abort();
+        setBusy(false);setShipping(null);setOutlook(null);setError('');setSelectedAt(Date.now());select(next);
+    }
     async function run(){
-        if(!route)return;
+        if(!selection||busy)return;
         active.current?.abort();
         const ctrl=new AbortController();active.current=ctrl;
-        setError('');setReport(null);setBusy(true);
+        setError('');setShipping(null);setOutlook(null);setSelectedAt(Date.now());setBusy(true);
         try {
-            const response=await fetch('/api/geopolitics?route='+route,{method:'POST',headers:{'Content-Type':'application/json'},
-                body:'{}',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(53_000)]),cache:'no-store'});
-            const payload=await readForecastResponse<ShippingReport>(response,'Shipping records are temporarily unavailable. Please try again.');
-            if(payload.shipping?.route!==route || !Number.isFinite(payload.shipping.estimate)||!Array.isArray(payload.context))throw new Error('This forecast did not match the route.');
-            if(!ctrl.signal.aborted){setReport(payload);recordUsed(true);}
+            const signal=AbortSignal.any([ctrl.signal,AbortSignal.timeout(route?53_000:18_000)]);
+            if(route){
+                const response=await fetch('/api/geopolitics?route='+route,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal,cache:'no-store'});
+                const result=await readForecastResponse<ShippingReport>(response,'Shipping records are temporarily unavailable.');
+                if(result.shipping?.route!==route||!Number.isFinite(result.shipping.estimate)||!Array.isArray(result.context))throw Error('The source returned a different shipping route.');
+                if(!ctrl.signal.aborted){setShipping(result);recordResult();}
+            }else{
+                const response=await fetch('/api/geopolitics?question='+encodeURIComponent(selection),{signal,cache:'no-store'});
+                const result=await readForecastResponse<PublicReport>(response,'The outlook could not be loaded.');
+                if(result.question!==selection||(isMarketQuestion?
+                    result.kind!=='indicators'||!result.data.indicators?.length:
+                    result.kind!=='policy'||result.data.question!==selection))throw Error('The source returned a different outlook.');
+                if(!ctrl.signal.aborted)setOutlook(result);
+            }
         }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e:'The forecast is unavailable.');}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
-    return <section className="trial-result"><h2>How busy will this shipping route be?</h2>
-        <p>Choose a route to estimate next week’s commercial ship crossings. Each route has years of public daily records from IMF and Oxford’s PortWatch project.</p>
-        <label className="field-label" htmlFor="shipping-route">Shipping route</label>
-        <select id="shipping-route" className="market-selector" value={route} disabled={busy} onChange={e=>{select(e.target.value as ShippingRoute|'');setReport(null);setError('');}}>
-            <option value="">Choose a route</option>
-            {(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}
+    return <section className="trial-result"><h2>What do you want to know about the next few weeks?</h2>
+        <label className="field-label" htmlFor="shipping-route">Geopolitical question</label>
+        <select id="shipping-route" className="market-selector" value={selection} onChange={e=>choose(e.target.value as Selection)}>
+            <option value="">Choose a question</option>
+            <optgroup label="15-day outlook">{Object.entries(outlookQuestions).map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup>
+            <optgroup label="Next week’s commercial ship crossings">{(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}</optgroup>
+            <optgroup label="Longer than 30 days"><option disabled>Will a durable settlement emerge over 90 days? · Requires a silver token</option></optgroup>
         </select>
-        <ForecastCutoff kind="shipping" through={report?.shipping.targetEnd}/>
-        <LiveEvidence kind="shipping" target={route}/>
-        {available&&<Button className="calculate-button" type="button" disabled={!route||busy} onClick={run}>{busy?'Checking shipping records…':'Estimate next week’s crossings'}</Button>}
+        {selection&&<>{route?<><p>{connections[route]}</p><ForecastCutoff kind="shipping" through={shipping?.shipping.targetEnd}/></>:
+            <p className="muted-note">{isMarketQuestion?'The estimate covers 15 calendar days.':'The public policy outlook has a fixed 15-day window.'} <strong className="copper-available">{selectedAt>=cutoff?'Reviewed window ended':'Window closes'} {dateText(cutoff)} at 00:00 UTC.</strong></p>}
+            {(!route||available)&&<Button className="calculate-button" type="button" disabled={busy} onClick={run}>{busy?'Checking sources…':route?'Estimate next week’s crossings':outlook?'Check for updates':'Read the public outlook'}</Button>}
+            {route?!available&&status?.used&&<p className="muted-note">Your quick preview was used. Choose a 15-day public outlook above or use copper in <a href="/?field=markets">eligible markets</a>.</p>:<p className="muted-note">Open to everyone. This outlook uses no copper.</p>}
+            {route&&<LiveEvidence kind="shipping" target={route}/>}
+        </>}
         <ForecastErrorMessage error={error}/>
-        {report&&<ShippingResult report={report}/>}
+        {shipping&&<ShippingResult report={shipping}/>}
+        {outlook?.kind==='policy'&&<PolicyReading report={outlook.data}/>}
+        {outlook?.kind==='indicators'&&<EconomicReading report={outlook.data} stress={selection==='stress'}/>}
     </section>;
+}
+
+function PolicyReading({report}:{report:PolicyReport}){
+    const newer=report.monitor.entries?.some(x=>x.date>report.issuedAt.slice(0,10));
+    return <article aria-live="polite" className="trial-result"><PlainReading>
+        <h3>{report.expired?'Archived policy outlook':'15-day policy outlook'}</h3>
+        <p>Issued {dateUTC(report.issuedAt)} for {dateUTC(report.start)}–{dateUTC(report.end)} UTC.</p>
+        {report.expired&&<p><strong>This window has closed. A new assessment awaits a review of the evidence.</strong></p>}
+        {newer&&<p>A publisher has posted a relevant update since this assessment. Check the dated notices below before relying on the original call.</p>}
+        <p><strong>{report.expectation}</strong></p>
+        <p>{report.rationale}</p>
+        {report.opinion&&<p>{report.opinion}</p>}
+        <p><b>How the outcome will be judged</b><br/>{report.test}</p>
+        <p className="muted-note">This is a judgment from dated public evidence. Its probability has not been calibrated against past decisions.</p>
+    </PlainReading>
+    <details className="research-detail"><summary>Evidence behind the judgment</summary>{report.evidence.map(note=><p key={note.url}>{note.detail} <a href={note.url} target="_blank" rel="noreferrer">{note.publisher} · {dateUTC(note.date)}</a></p>)}</details>
+    <details className="research-detail"><summary>Latest publisher notices</summary>
+        {report.monitor.status==='dated index'&&report.monitor.observedAt&&<p>The publisher index could not be refreshed. Showing notices last checked {dateUTC(report.monitor.observedAt)}.</p>}
+        <p>{report.monitor.entries===null?'The source index could not be verified.':report.monitor.entries.length?'Related notices on the publisher’s recent index.':'No related recent entry appeared on the checked index.'} <a href={report.monitor.url} target="_blank" rel="noreferrer">{report.monitor.name}</a></p>
+        {report.monitor.entries?.map(row=><p key={row.url}><a href={row.url} target="_blank" rel="noreferrer">{row.title} · {dateUTC(row.date)}</a></p>)}
+    </details></article>;
+}
+
+type Indicator=GlobalStressReport['indicators'][number];
+const exposures:Record<Indicator['id'],string>={
+    DCOILBRENTEU:'More expensive oil can raise freight and fuel costs for importers.',
+    DGS10:'Higher Treasury yields can raise the cost of refinancing dollar debt.',
+    DEXUSEU:'A weaker euro makes dollar-priced imports more expensive for euro-area buyers.',
+};
+function value(row:Indicator,n:number){
+    if(row.id==='DGS10')return n.toFixed(2)+'%';
+    return '$'+n.toLocaleString('en',{minimumFractionDigits:row.id==='DEXUSEU'?4:2,maximumFractionDigits:row.id==='DEXUSEU'?4:2})+(row.id==='DEXUSEU'?' per euro':' per barrel');
+}
+function EconomicReading({report,stress}:{report:GlobalStressReport;stress:boolean}){
+    const moved=report.indicators.filter(row=>Math.abs(row.estimate-row.latest)>1e-8);
+    return <article aria-live="polite" className="trial-result"><h3>{stress?'Economic pressures to watch':'Global economic outlook'}</h3>
+        <p>Issued {dateUTC(report.issuedAt)} for the last available reading in {dateUTC(report.start)}–{dateUTC(report.end)} UTC.</p>
+        <p><strong>{moved.length?'A shift in '+moved.map(row=>row.name).join(', ')+' passed the historical comparison.':'The evidence favors carrying the latest levels forward.'}</strong> {stress?'The ranges below show where costs could move even without a clear change in direction.':'The ranges describe how far readings have moved in comparable forecast windows.'}</p>
+        {report.indicators.map(row=><section key={row.id}><h4>{row.name}</h4>
+            <p><strong>{value(row,row.estimate)}</strong> · Expected range {value(row,row.lower)} to {value(row,row.upper)}.</p>
+            {stress&&<p>{exposures[row.id]} {row.id==='DEXUSEU'?'Below '+value(row,row.lower):'Above '+value(row,row.upper)} would fall outside this range on the adverse side.</p>}
+            <p className="muted-note">Last observation {value(row,row.latest)} on {dateUTC(row.observedDate)}. <a target="_blank" rel="noreferrer" href={row.url}>{row.source}</a>{row.publication==='dated archive'&&' · Archived source checked '+dateUTC(row.sourceCheckedAt)+'.'}</p>
+            <details className="research-detail"><summary>Why this estimate and range?</summary>
+                <p>{row.method}</p>
+                <p>From {dateUTC(row.firstTest)} to {dateUTC(row.lastTest)}, {((100*row.hits)/row.cases).toFixed(1)}% of {row.cases} nonoverlapping 15-day outcomes fell inside their ranges. The average miss was {row.mae.toFixed(row.id==='DEXUSEU'?4:2)} {row.id==='DGS10'?'percentage points':row.unit}, versus {row.baselineMae.toFixed(row.id==='DEXUSEU'?4:2)} carrying the last value forward.</p>
+                <p>Historical ranges use errors known at each forecast date. The three indicators share dates and economic conditions. Historical coverage can change as conditions change.</p>
+            </details></section>)}
+        {report.unavailable.length>0&&<p>Current data were insufficient for {report.unavailable.join(', ')}.</p>}
+    </article>;
 }
 export function ShippingResult({report}:{report:ShippingReport&WithConsensus}) {
     const r=report.shipping;

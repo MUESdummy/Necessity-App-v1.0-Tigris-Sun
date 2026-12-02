@@ -58,6 +58,32 @@ test('a fetched series with a mismatched indicator is never used',async t=>{
     await assert.rejects(readEconomicColumn('SAU','FP.CPI.TOTL.ZG',2026,new AbortController().signal),/Unexpected/);
 });
 
+test('a WDI edition must have a real calendar release date',async t=>{
+    t.mock.method(globalThis,'fetch',async()=>Response.json([{sourceid:'2',page:1,pages:1,total:0,lastupdated:'2026-02-31'},[]]));
+    await assert.rejects(readEconomicColumn('SAU','FP.CPI.TOTL.ZG',2026,new AbortController().signal),/publication date/);
+});
+
+test('the full WDI series keeps only completed years and retries a temporarily unavailable series on its dated URL',async t=>{
+    const calls=[];
+    const data=()=>Response.json([{sourceid:'2',page:1,pages:1,total:2,lastupdated:'2026-11-11'},
+        [2026,2025].map(year=>({countryiso3code:'SAU',indicator:{id:'FP.CPI.TOTL.ZG'},date:String(year),value:year===2025?2:99,obs_status:''}))]);
+    let outage=false;
+    t.mock.method(globalThis,'fetch',async url=>{
+        calls.push(url);
+        return outage&&!url.includes('date=')?new Response(null,{status:503}):data();
+    });
+    const read=()=>readEconomicColumn('SAU','FP.CPI.TOTL.ZG',2026,new AbortController().signal);
+    const live=await read();
+    assert.equal(calls.length,1);
+    assert.ok(live.url.endsWith('?format=json&per_page=100'));
+    assert.deepEqual([...live.observations],[[2025,2]]);
+    outage=true;
+    const retried=await read();
+    assert.equal(calls.length,3);
+    assert.ok(retried.url.endsWith('date=1960:2025'));
+    assert.deepEqual([...retried.observations],[...live.observations]);
+});
+
 test('matched ablations and adaptation use only earlier available outcomes and stable optional inputs',()=>{
     const withExtras=through=>synthetic(through).map((r,i)=>({...r,
         oil:70+10*Math.sin(i*.28),wheat:202+18*Math.cos(i*.37),rates:2+Math.sin(i*.7),

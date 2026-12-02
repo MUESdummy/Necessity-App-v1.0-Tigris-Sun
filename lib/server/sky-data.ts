@@ -83,13 +83,27 @@ async function read(url:string,signal:AbortSignal,request:typeof fetch) {
     return boundedText(response,1_200_000);
 }
 
+async function readSolarSource(url:string,signal:AbortSignal,request:typeof fetch) {
+    // One retry for a transient publisher outage, inside the shared 30-second deadline.
+    for(const timeout of [7_000,10_000]){
+        signal.throwIfAborted();
+        try{
+            const response=await request(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),cache:'no-store'});
+            if(response.ok)return await boundedText(response,1_200_000);
+            if(response.status!==408 && response.status<500)return null;
+        }catch{
+            signal.throwIfAborted();
+        }
+    }
+    return null;
+}
+
 export function runSky(target:'sunspots'|'moon',now=new Date(),request:typeof fetch=fetch) {
     return withinResearchBudget(30_000,async signal=>{
         if(target==='moon')return {kind:'moon' as const,phases:nextPhases(await read(skySources.moon,signal,request),now)};
-        const sourceSignal=AbortSignal.any([signal,AbortSignal.timeout(15_000)]);
         const [sunspots,radio]=await Promise.all([
-            read(skySources.sunspots,sourceSignal,request).catch(()=>null),
-            read(skySources.radio,sourceSignal,request).catch(()=>null),
+            readSolarSource(skySources.sunspots,signal,request),
+            readSolarSource(skySources.radio,signal,request),
         ]);
         let direct:ReturnType<typeof forecastSunspots>|undefined;
         if(sunspots){

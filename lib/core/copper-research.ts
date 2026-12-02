@@ -36,7 +36,7 @@ export function runCopperCheck(panel:CopperPanel,index:number):CopperCheck {
         const scores=observed.map((value,i)=>families[i]===family?0:value);
         return {at,block,close,scale,trend,stress,scores,x:[trend,volume,stress,...scores],...entState(trend,volume,stress,scores,families)};
     });
-    const forecast=modelFromPanel({rows,used:sources,families,excluded:[]},seed);
+    const forecast=modelFromPanel({rows,used:sources,families,excluded:[]},seed,panel.receipt.days);
     if(forecast.referenceAt!==panel.receipt.referenceAt||forecast.backtest.ent.count!==panel.receipt.backtest.ent.count)
         throw new Error('A sensitivity test changed the evaluation window.');
     return {family,center:forecast.estimate,threshold:forecast.state.threshold,rangeHits:forecast.backtest.ent.rangeHits,jointHits:researchEvidenceGate(forecast.backtest).jointHits,toleranceHits:forecast.backtest.ent.toleranceHits,cases:forecast.backtest.ent.count};

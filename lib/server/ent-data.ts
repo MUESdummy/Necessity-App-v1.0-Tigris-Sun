@@ -4,11 +4,11 @@ import { readSharedFeedGroup } from './feed-cache';
 import { sha256 } from '../core/analysis';
 import { DAY } from '../core/trial';
 import { EXCHANGE, MARKETS, VERIFIED_MARKETS, isListedMarket, isMarket, type Market, type MarketOption } from '../core/forecast-markets';
-import { verifiedPriceTape } from '../core/price-tape';
+import { EXTENDED_CANDLE_DAYS, verifiedPriceTape } from '../core/price-tape';
 import { HttpError } from './http';
 import { gprPoints } from '../core/gpr';
 import { surveyPoints } from '../core/eu-survey';
-import { EU_SURVEY, GEOPOLITICS, STABLES, FRED_LENSES, HISTORY_DAYS, orderedSeries, dateUTC, sourceNumber, type Point, type LensData } from '../core/forecast-evidence';
+import { EU_SURVEY, GEOPOLITICS, STABLES, FRED_LENSES, orderedSeries, dateUTC, sourceNumber, type Point, type LensData } from '../core/forecast-evidence';
 import { attentionPoints, transactionPoints, marketLenses, type MarketLens } from '../core/market-sources';
 export { marketLenses };
 
@@ -63,8 +63,8 @@ export async function activeMarkets(signal?:AbortSignal):Promise<MarketPair[]> {
 }
 export async function marketHistory(market:MarketPair,anchor:number,signal?:AbortSignal) {
     let cause:unknown;
-    const fetched=await load(`verified-usd-tape-v2:${market.symbol}:${anchor}`,ttl,async()=>{
-        try{return await verifiedPriceTape(market,anchor,url=>getJSON(url,undefined,signal));}
+    const fetched=await load(`verified-usd-tape-v3:${market.symbol}:${anchor}`,ttl,async()=>{
+        try{return await verifiedPriceTape(market,anchor,url=>getJSON(url,undefined,signal),EXTENDED_CANDLE_DAYS);}
         catch(e){cause=e;throw e;}
     },signal);
     if(!fetched || fetched.prices.at(-1)?.at!==anchor-DAY)throw new HttpError(503,cause instanceof Error?cause.message:'Current exchange price history is being refreshed or the exchange temporarily declined access. Retry shortly; no copper was used.');
@@ -163,7 +163,7 @@ export async function collectLenses(anchor:number,onBatch:(complete:number,avail
     const gathered:Array<LensData|null>=[];
     for(let i=0;i<lenses.length;i+=PARALLEL){
         signal?.throwIfAborted();
-        const lookback=isListedMarket(symbol)?listedLookback:HISTORY_DAYS+40;
+        const lookback=isListedMarket(symbol)?listedLookback:EXTENDED_CANDLE_DAYS+40;
         const wave=new Map(lenses.slice(i,i+PARALLEL).map(lens=>[`ent-v1:verified-series-v2:${lens.id}:${anchor}:${lookback}`,lens]));
         const rows=await readSharedFeedGroup(db(),[...wave.keys()],ttl,key=>getLens(wave.get(key)!,anchor,lookback,signal),signal);
         gathered.push(...rows);

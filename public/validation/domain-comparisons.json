@@ -1,15 +1,20 @@
 {
-  "checked": "2026-11-29",
+  "checked": "2026-12-02",
   "finance": {
-    "checked": "2026-11-29",
-    "source": "/validation/market-accuracy-2026-11-29-expanded.json",
+    "checked": "2026-12-02",
+    "source": "/validation/market-accuracy-2026-12-02.json",
     "scored": 35,
     "offered": 75,
-    "lowerPointErrorThanMatched": 17,
-    "lowerPointErrorThanUnchanged": 3,
-    "lowerPointErrorThanBoth": 2
+    "eligible": 1,
+    "originArchive": "/validation/market-origins-2026-12-02.csv.gz",
+    "rollingStarts": 8194,
+    "disjointWindows": 758,
+    "lowerPointErrorThanMatched": 18,
+    "lowerPointErrorThanUnchanged": 1,
+    "lowerPointErrorThanBoth": 0
   },
   "commodities": {
+    "checked": "2026-11-29",
     "model": "commodity-ent-threshold-band-v1",
     "issueDate": "2026-11-28",
     "priceWorkbook": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
@@ -108,129 +113,129 @@
     }
   },
   "events": {
-    "checked": "2026-11-29",
+    "checked": "2026-12-02",
     "source": "/validation/event-accuracy.json",
-    "model": "weekly-count-regime-v3"
+    "model": "weekly-count-regime-v4"
   },
   "shipping": {
     "publicationChecked": "2026-11-27T21:44:13.254Z",
     "routes": {
       "suez": {
         "observedThrough": "2026-11-22",
-        "lag": 7,
+        "lag": 10,
         "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint1%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
         "sha256": "48221449e8dff811b5d3286c28aa1d43ebdd88aeb0d398881a497bf22e42b113",
         "selectedMethod": "recent",
-        "selectedMae": 13.695081360946753,
-        "baselineMae": 13.258875739644973,
-        "fourWeekMae": 12.983173076923077,
-        "thresholdMae": 12.966715976331365,
+        "selectedMae": 14.677329881656808,
+        "baselineMae": 14.594674556213025,
+        "fourWeekMae": 14.067307692307692,
+        "thresholdMae": 14.210983727810659,
         "pairedPassage": {
           "route": "cape",
           "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint7%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
           "comparison": {
             "cases": 104,
             "blockSize": 13,
-            "meanGain": -0.52237426035503,
-            "wins": 5,
+            "meanGain": -0.5201553254437875,
+            "wins": 4,
             "ties": 89,
-            "losses": 10,
-            "omitBlockMin": -0.6164412510566363,
-            "omitBlockMax": -0.12193575655114172
+            "losses": 11,
+            "omitBlockMin": -0.5944632290786143,
+            "omitBlockMax": -0.3226965342349964
           }
         },
-        "hits": 81,
+        "hits": 79,
         "thresholdComparison": {
           "cases": 104,
           "blockSize": 13,
-          "meanGain": 0.016457100591715894,
+          "meanGain": -0.1436760355029601,
           "wins": 36,
-          "ties": 29,
-          "losses": 39,
-          "omitBlockMin": -0.16314454775993323,
-          "omitBlockMax": 0.1705409974640741
+          "ties": 28,
+          "losses": 40,
+          "omitBlockMin": -0.6661031276415907,
+          "omitBlockMax": 0.05557903634826539
         }
       },
       "cape": {
         "observedThrough": "2026-11-22",
-        "lag": 7,
+        "lag": 10,
         "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint7%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
         "sha256": "5934434b35a4521b6489c5f6f727c062e3077d754497709555e5454a86667749",
         "selectedMethod": "recent",
-        "selectedMae": 33.55251479289941,
-        "baselineMae": 37.955621301775146,
-        "fourWeekMae": 33.77163461538461,
-        "thresholdMae": 38.26479289940828,
+        "selectedMae": 37.19656065088758,
+        "baselineMae": 38.40680473372782,
+        "fourWeekMae": 35.69230769230769,
+        "thresholdMae": 38.67085798816568,
         "pairedPassage": {
           "route": "suez",
           "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint1%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
           "comparison": {
             "cases": 104,
             "blockSize": 13,
-            "meanGain": 0.09208579881656821,
-            "wins": 8,
+            "meanGain": 0.3546597633136081,
+            "wins": 7,
             "ties": 91,
-            "losses": 5,
-            "omitBlockMin": 0.047125950972106166,
-            "omitBlockMax": 0.10524091293322081
+            "losses": 6,
+            "omitBlockMin": 0.19230769230769107,
+            "omitBlockMax": 0.4053254437869807
           }
         },
-        "hits": 84,
+        "hits": 83,
         "thresholdComparison": {
           "cases": 104,
           "blockSize": 13,
-          "meanGain": -4.49315828402367,
-          "wins": 29,
+          "meanGain": -2.9785502958579886,
+          "wins": 35,
           "ties": 16,
-          "losses": 59,
-          "omitBlockMin": -5.628486897717669,
-          "omitBlockMax": -3.60672020287405
+          "losses": 53,
+          "omitBlockMin": -4.568047337278107,
+          "omitBlockMax": -1.8592561284868983
         }
       },
       "panama": {
         "observedThrough": "2026-11-22",
-        "lag": 7,
+        "lag": 10,
         "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint2%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
         "sha256": "8f3bdb798ea9ac9b274760d595c19dbdc3e09d94cf893d98e5c60789e27f4b17",
-        "selectedMethod": "candidate",
-        "selectedMae": 11.379992603550297,
-        "baselineMae": 11.645710059171604,
-        "fourWeekMae": 11.35576923076923,
-        "thresholdMae": 11.023668639053257,
+        "selectedMethod": "recent",
+        "selectedMae": 12.528291420118345,
+        "baselineMae": 12.340236686390538,
+        "fourWeekMae": 12.091346153846153,
+        "thresholdMae": 11.991309171597633,
         "pairedPassage": null,
         "hits": 78,
         "thresholdComparison": {
           "cases": 104,
           "blockSize": 13,
-          "meanGain": 0.3321005917159764,
-          "wins": 37,
-          "ties": 34,
-          "losses": 33,
-          "omitBlockMin": 0.1439137785291637,
-          "omitBlockMax": 0.44420963651732864
+          "meanGain": 0.10003698224852133,
+          "wins": 40,
+          "ties": 35,
+          "losses": 29,
+          "omitBlockMin": -0.07945900253592494,
+          "omitBlockMax": 0.28085376162299286
         }
       },
       "malacca": {
         "observedThrough": "2026-11-22",
-        "lag": 7,
+        "lag": 10,
         "sourceUrl": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint5%27+AND+date+%3C+DATE+%272026-11-27%27&orderByFields=date+DESC&resultRecordCount=1820&returnGeometry=false&outFields=portid%2Cdate%2Cn_total&f=json",
         "sha256": "577b1157f7933870ac0daa4d5d98209b1af735f84894713078c6eb7b475d3188",
         "selectedMethod": "baseline",
-        "selectedMae": 52.02200443786982,
-        "baselineMae": 50.30029585798817,
-        "fourWeekMae": 48.96634615384615,
-        "thresholdMae": 49.7664571005917,
+        "selectedMae": 52.07267011834319,
+        "baselineMae": 52.36982248520709,
+        "fourWeekMae": 51.00721153846154,
+        "thresholdMae": 51.42585059171597,
         "pairedPassage": null,
-        "hits": 70,
+        "hits": 75,
         "thresholdComparison": {
           "cases": 104,
           "blockSize": 13,
-          "meanGain": -0.8001109467455587,
-          "wins": 28,
+          "meanGain": -0.4186390532544347,
+          "wins": 31,
           "ties": 45,
-          "losses": 31,
-          "omitBlockMin": -1.7436601859678755,
-          "omitBlockMax": 0.3803888419273075
+          "losses": 28,
+          "omitBlockMin": -0.8144547759932316,
+          "omitBlockMax": 0.8163567202028779
         }
       }
     }
@@ -239,30 +244,30 @@
     "sources": [
       {
         "url": "https://www.sidc.be/SILSO/DATA/SN_m_tot_V2.0.csv",
-        "sha256": "1cf8a1f6f28ff9ee479783d72fa323eb70a824056450ccf60d0152fa28abd72f"
+        "sha256": "89f7a2e6044d4b5f50d1d5fad1a0987d971b3bef5861b8244586319d5bfc1e79"
       },
       {
         "url": "https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json",
-        "sha256": "80420cb26de225fa7215a4650f3f3545994466a6620af5a5d390f932b11f9ff9"
+        "sha256": "8298ee17aa90bc6ed5b3738acbbb040951a1f7537cdce49befa9a3669a574ff3"
       }
     ],
-    "latest": "October 2026",
-    "testStart": "November 2006",
+    "latest": "November 2026",
+    "testStart": "December 2006",
     "tests": 240,
     "hits": 190,
-    "selectedMae": 15.120937499999993,
-    "unchangedMae": 15.095833333333335,
-    "radioOnlyMae": 16.455277777777784,
-    "thresholdMae": 15.501027777777784,
+    "selectedMae": 15.112361111111102,
+    "unchangedMae": 15.07375,
+    "radioOnlyMae": 16.426611111111114,
+    "thresholdMae": 15.444937500000004,
     "thresholdComparison": {
       "cases": 240,
       "blockSize": 12,
-      "meanGain": 0.9542499999999998,
-      "wins": 86,
-      "ties": 82,
+      "meanGain": 0.981673611111111,
+      "wins": 87,
+      "ties": 81,
       "losses": 72,
-      "omitBlockMin": 0.6439546783625729,
-      "omitBlockMax": 1.1310599415204676
+      "omitBlockMin": 0.5564108187134502,
+      "omitBlockMax": 1.2642178362573098
     }
   }
 }

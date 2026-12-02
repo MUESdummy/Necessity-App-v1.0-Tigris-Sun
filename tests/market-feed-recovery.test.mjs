@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../scripts/qa/isolated-runtime.mjs';
 import { FRED_LENSES } from '../lib/core/forecast-evidence.ts';
+import {EXTENDED_CANDLE_DAYS} from '../lib/core/price-tape.ts';
 import { usPriceTape } from '../lib/core/us-equity-tape.ts';
 const {collectLenses} = await import('../lib/server/ent-data.ts');
 const day = 86400000;
 
 test('a wider FRED response can supply the same series through the same cutoff',async t=>{
-    const anchor=Date.UTC(2026,10,29), start=anchor-760*day;
+    const anchor=Date.UTC(2026,10,29), start=anchor-(EXTENDED_CANDLE_DAYS+40)*day;
     const shortStart=new Date(start).toISOString().slice(0,10);
     const lens=FRED_LENSES.find(l=>l.id==='DEXUSEU');
     const urls=[];

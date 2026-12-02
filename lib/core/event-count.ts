@@ -12,7 +12,7 @@ export const eventTargets = {
 } as const;
 export type EventTarget = keyof typeof eventTargets;
 export const EVENT_DAY = 86_400_000;
-const TRAIN = 52, SELECTION = 26, CALIBRATION = 26, TEST = 52;
+const TRAIN = 52, SELECTION = 26, CALIBRATION = 26, TEST = 208;
 export const EVENT_DAYS = (TRAIN + SELECTION + CALIBRATION + TEST + 2) * 7 + 1;
 
 function quantile(values: readonly number[], fraction: number) {
@@ -45,7 +45,7 @@ export function eventEstimate(counts: readonly number[]) {
     }
     type Trial = ReturnType<typeof forecast> & {end:number;targetEnd:number;actual:number;selectedError?:number};
     const trials:Trial[]=[];
-    const evaluation:{absolute:number;baseline:number;candidate:number;ungated:number;previous:number;inside:boolean}[]=[];
+    const evaluation:{firstDay:number;lastDay:number;absolute:number;baseline:number;candidate:number;ungated:number;previous:number;inside:boolean}[]=[];
     const select=(x:ReturnType<typeof forecast>,prior:Trial[])=>{
         const scored=prior.slice(-SELECTION);
         const methods=['baseline','ungated','candidate'] as const;
@@ -72,7 +72,7 @@ export function eventEstimate(counts: readonly number[]) {
             const {point}=select(feature,past);
             trial.selectedError=actual-point;
             const range=interval(point,past);
-            if(range)evaluation.push({absolute:Math.abs(actual-point),baseline:Math.abs(actual-feature.baseline),
+            if(range)evaluation.push({firstDay:end+1,lastDay:end+7,absolute:Math.abs(actual-point),baseline:Math.abs(actual-feature.baseline),
                 candidate:Math.abs(actual-feature.candidate),ungated:Math.abs(actual-feature.ungated),previous:Math.abs(actual-sum(end-7,end)),inside:actual>=range.lower&&actual<=range.upper});
         }
         trials.push(trial);
@@ -80,7 +80,8 @@ export function eventEstimate(counts: readonly number[]) {
     const evaluated=evaluation.slice(-TEST), end=counts.length, features=forecast(end);
     const {point,useCandidate,selectedMethod}=select(features,trials), range=interval(point,trials);
     if(evaluated.length!==TEST || !range)throw new Error('Insufficient resolved history.');
-    return {estimate:point,observed:prefix[end],lastWeek:sum(end-7,end),...range,cases:TEST,
+    return {estimate:point,observed:prefix[end],lastWeek:sum(end-7,end),...range,cases:evaluated.length,
+        firstScoredDay:evaluated[0].firstDay,lastScoredDay:evaluated[evaluated.length-1].lastDay,
         mae:mean(evaluated.map(t=>t.absolute)),previousWeekMae:mean(evaluated.map(t=>t.previous)),
         baselineMae:mean(evaluated.map(t=>t.baseline)),candidateMae:mean(evaluated.map(t=>t.candidate)),
         ungatedMae:mean(evaluated.map(t=>t.ungated)),thresholdComparison:pairedErrors(evaluated.map(t=>t.ungated-t.candidate),13),

@@ -3,14 +3,22 @@
 export function gatherCopperPanel(instrument) {
     const day=86_400_000;
     const issuedAt=Date.now(),referenceAt=Math.floor(issuedAt/day)*day;
-    const hits=instrument==='DOGE'?13:14;
-    const cases=Array.from({length:20},(_,i)=>({actual:i<hits?100:150,ent:{estimate:100,lower:80,upper:120}}));
+    const horizon=15;
+    const origins=Array.from({length:300},(_,i)=>{
+        const at=referenceAt-(314-i)*day;
+        const hit=(i%13)<(instrument==='DOGE'?7:12);
+        return {at,resolvesAt:at+horizon*day,actual:hit?100:150,ent:{estimate:100,lower:80,upper:120}};
+    });
+    const cases=origins.filter((_,i)=>i%horizon===0);
+    const hits=cases.filter(c=>c.actual===100).length;
+    const rollingOrigins={count:origins.length,jointHits:origins.filter(c=>c.actual===100).length,
+        firstOrigin:origins[0].at,lastOrigin:origins.at(-1).at};
     return {rows:[[1]],receipt:{
-        id:crypto.randomUUID(),instrument,issuedAt,referenceAt,maturesAt:referenceAt+12*day,
+        id:crypto.randomUUID(),instrument,issuedAt,referenceAt,days:horizon,maturesAt:referenceAt+horizon*day,
         model:'Synthetic checkout fixture',historyProvider:'Coinbase Exchange',
         historyUrl:'https://api.exchange.coinbase.com/products/'+instrument+'-USD/candles?granularity=86400',
         estimate:100,lower:80,upper:120,confidence:{status:'no-added-skill'},
-        backtest:{ent:{count:cases.length,rangeHits:hits,toleranceHits:hits},cases},
+        backtest:{rollingOrigins,ent:{count:cases.length,rangeHits:hits,toleranceHits:hits},cases},
     }};
 }
 

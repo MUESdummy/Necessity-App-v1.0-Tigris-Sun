@@ -1,6 +1,6 @@
 'use client';
 import {LiveEvidence} from './live-evidence';
-import { usePreviewAccess } from './preview-access';
+import { usePublicOutlookAccess } from './preview-access';
 import {ForecastCutoff} from './forecast-cutoff';
 import {ForecastErrorMessage} from './forecast-error-message';
 import {useEffect,useState,useRef} from 'react';
@@ -23,7 +23,7 @@ type Provenance={sourceMode:'provider'|'archived-publication';archiveUrl:string|
 export type CommodityReport=CommodityEstimate&Provenance&WithConsensus&{publishedForecast?:PublishedCommodityForecast;precision?:CommodityPrecision;bridgeEvidence?:GoldBridgeEvidence;macroEvidence?:GoldMacroEvidence;updated:string;sourceUrl:string;downloadUrl:string;fingerprint:string;retrievedAt:string};
 type Option={id:Commodity;referenceMonth:string;rangeReplay?:{issueDate:string;through:string;hits:number;count:number}|null};
 export function CommodityDesk(){
-    const {available,status,recordUsed}=usePreviewAccess();
+    const {available,status,recordResult}=usePublicOutlookAccess();
     const [id,select]=useState<Commodity|''>(''),[options,setOptions]=useState<Option[]>([]),[result,setResult]=useState<CommodityReport|null>(null);
     const [catalogError,setCatalogError]=useState(''),[forecastError,setForecastError]=useState<Error|null>(null);
     const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[attempt,reload]=useState(0);
@@ -45,7 +45,7 @@ export function CommodityDesk(){
             const response=await fetch('/api/commodities?target='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctrl.signal});
             const data=await readForecastResponse<CommodityReport>(response,'The forecast could not be loaded. Please try again.');
             if(data.id!==id)throw new Error('The forecast did not match your selection. Please try again.');
-            if(!ctrl.signal.aborted){setResult(data);recordUsed(true);}
+            if(!ctrl.signal.aborted){setResult(data);recordResult();}
         }catch(e){if(!ctrl.signal.aborted)setForecastError(e instanceof Error?e:new Error('Could not complete the forecast.'));}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }

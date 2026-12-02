@@ -6,7 +6,8 @@ export const MIN_CONTIGUOUS_FEATURES = 612;
 export const HISTORY_DAYS = 720;
 export const LOOKBACK = 84;
 export const CHANGE_DAYS = 14;
-export const HORIZON = 12;
+export {HORIZON} from './market-horizon.ts';
+import {HORIZON, type MarketHorizon} from './market-horizon.ts';
 export type Point = { at: number; value: number };
 /** `at` is UTC midnight at the beginning of the bucket. */
 export type MarketDay = { at: number; close: number; high: number; low: number; volume: number };
@@ -140,7 +141,7 @@ export function entState(trend: number, liquidity: number, stress: number, score
     return {support,disruption,tau:support/(disruption+.05)};
 }
 export type MarketCalendar='daily'|'us-exchange'|SessionCalendar;
-export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessions: MarketCalendar='daily') {
+export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessions: MarketCalendar='daily', horizon:MarketHorizon=HORIZON) {
     if(prices.length===0)throw new Error('No completed exchange observations.');
     const calendar=sessions==='us-exchange'?'US':sessions;
     if(prices.some((p,i)=>!Number.isFinite(p.close)||p.close<=0||p.at%DAY!==0||(calendar!=='daily' ? !listingSession(calendar,p.at)||(i>0&&p.at<=prices[i-1].at) : i>0&&p.at-prices[i-1].at!==DAY) || !Number.isFinite(p.volume) || p.volume<=0 || !Number.isFinite(p.high) || !Number.isFinite(p.low) || p.high<p.close || p.low>p.close || p.low<=0))throw new Error('Price history is not continuous.');
@@ -170,7 +171,7 @@ export function prepareFeatures(prices: MarketDay[], evidence: LensData[], sessi
         const t=momentum[i],l=liquidity[i],g=stress[i],scores=columns.map(c=>c.scores[i]);
         if(i<30||t===null||l===null||g===null||scores.some(x=>x===null)){lastBreak=i;rows.length=0;continue;}
         if(i<readyAfter)continue;
-        const scale=Math.max(.005,Math.sqrt(mean(spreads.slice(i-29,i+1).map(x=>x*x))))*Math.sqrt(HORIZON);
+        const scale=Math.max(.005,Math.sqrt(mean(spreads.slice(i-29,i+1).map(x=>x*x))))*Math.sqrt(horizon);
         const vals=scores as number[];
         rows.push({at:times[i],block,close:prices[i].close,scale,trend:t,stress:g,scores:vals,x:[t,l,g,...vals],...entState(t,l,g,vals,families)});
     }

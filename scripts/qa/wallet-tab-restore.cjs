@@ -1,3 +1,4 @@
+const {quoteEvidence}=require('./workspace-browser-fixture.cjs');
 // Optional browser regression. Run with Playwright and its Chromium binary installed.
 // CHROMIUM_PATH can select an existing Chromium binary.
 const assert = require('node:assert/strict');
@@ -44,13 +45,13 @@ function deferred() {
 }
 
 async function exercise(browser, bundle, css, scenario) {
-    const page = await browser.newPage({ viewport: scenario==='accepted' ? {width:375,height:667} : scenario==='lateError' ? {width:320,height:568} : {width:1280,height:800} });
+    const page = await browser.newPage({ viewport: (scenario==='accepted'||scenario==='economicWallet') ? {width:375,height:667} : scenario==='lateError' ? {width:320,height:568} : {width:1280,height:800} });
     page.setDefaultTimeout(10000);
     const now = Date.now();
     let observation=marketObservation(now);
     const quote = { id: 'b6426b75-bd12-4110-9900-f9e2dda37a98', instrument: 'ETH', eligible: true,
-        jointHits: 15, cases: 20, rangeCoverage: 75, toleranceCoverage: 75,
-        expiresAt: now + 600_000, referenceAt: observation.referenceAt-3*dayMs, maturesAt: observation.referenceAt+9*dayMs, policyVersion: 'fixture' };
+        ...quoteEvidence(), rangeCoverage: 95, toleranceCoverage: 95,
+        expiresAt: now + 600_000, referenceAt: observation.referenceAt-3*dayMs, maturesAt: observation.referenceAt+12*dayMs, policyVersion: 'fixture' };
     const job = { id: quote.id, instrument: quote.instrument, status: 'researching', delivery: 'wallet',
         startedAt: now, referenceAt:quote.referenceAt,referencePrice:100,venue:'Kraken', maturesAt: quote.maturesAt, releasedAt: null, reason: null, completedChecks: 0,
         activeResearchMs: 0, minimumResearchMs: 600_000 };
@@ -58,9 +59,11 @@ async function exercise(browser, bundle, css, scenario) {
         consumed: 0, returned: 0, returnedBeforeIssue: 0, jobs: [], forecasts: [] };
     const existing = { ...job, id: '13e20384-38ba-4a8f-8caa-5b9aacbf0ea0', instrument: 'BTC' };
     const initial = scenario === 'lostResponse' ? { ...fresh, held: 1, available: 1, jobs: [existing] } : fresh;
+    if(scenario==='economicWallet')Object.assign(initial,{available:1,consumed:1,trialCopper:{granted:1,available:0,held:0,used:1}});
     const confirmed = { ...initial, held: initial.held + 1, available: initial.available - 1, jobs: [job, ...initial.jobs] };
     const releaseConfirmation = deferred(), releaseRestore = deferred(), releaseQuote = deferred(), releaseLateQuote = deferred();
     const restoringSession = ['sameOwner', 'otherOwner', 'signedOut'].includes(scenario);
+    const crossGroup=scenario==='crossGroupPicker'||scenario==='crossGroupDomain';
     const cancelWhileLoading = scenario==='lateQuote'||scenario==='lateError';
     if(cancelWhileLoading){
         // Deliver the abandoned response even after cancellation, as a transport may do.
@@ -90,7 +93,7 @@ async function exercise(browser, bundle, css, scenario) {
         if (path === '/api/demo/preferences') return reply({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
         if (path === '/api/market-monitor') return reply({observation:new URL(request.url()).searchParams.get('symbol')==='ETH'?observation:null});
         if(path==='/api/trial/markets'&&new URL(request.url()).searchParams.has('copper')){
-            return reply({screens:{BTC:{state:'passed',checkedAt:0,validUntil:Date.UTC(2090,0)}}});
+            return reply({screens:{[crossGroup?'AAPL':'BTC']:{state:'passed',checkedAt:now,validUntil:now+60_000},BCH:{state:'below',checkedAt:now,validUntil:now+60_000}}});
         }
         if (path === '/api/trial/markets') return reply({ markets: [{ symbol: 'ETH', name: 'Ethereum' }] });
         if (path === '/api/research') return reply({ research: [] });
@@ -98,6 +101,7 @@ async function exercise(browser, bundle, css, scenario) {
         if (request.method() === 'POST') {
             const input = request.postDataJSON();
             if (input.action === 'quote') {
+                assert.equal(input.days,15);
                 if(cancelWhileLoading&&input.instrument==='BTC'){
                     await releaseLateQuote.promise;
                     return scenario==='lateError'?reply({error:'Abandoned market check failed.'},503):reply({...quote,instrument:'BTC',id:'abandoned'});
@@ -107,9 +111,10 @@ async function exercise(browser, bundle, css, scenario) {
                 quotes++;
                 if(quotes===1&&(scenario==='expiredNegative'||scenario==='expiredOpen')){
                     const negative=scenario==='expiredNegative';
-                    return reply({...quote,jointHits:negative?10:15,eligible:!negative,expiresAt:Date.now()+1500});
+                    return reply({...quote,...quoteEvidence(negative?10:19),expiresAt:Date.now()+1500});
                 }
-                if(scenario==='alternative'&&quotes===1)return reply({...quote,eligible:false,cases:21,jointHits:13});
+                if(crossGroup&&input.instrument==='AAPL')return reply({...quote,instrument:'AAPL'});
+                if((scenario==='alternative'||crossGroup)&&quotes===1)return reply({...quote,...quoteEvidence(13,21)});
                 if(scenario==='alternative'&&input.instrument==='BTC')return reply({...quote,instrument:'BTC',id:'b8f3670b-b598-4728-808b-ebce4347bcaa'});
                 return reply(quote);
             }
@@ -166,14 +171,48 @@ async function exercise(browser, bundle, css, scenario) {
         if(scenario==='timeout')await page.clock.install();
         await page.goto('http://test.invalid/');
         await expect(header(initial.available)).toBeVisible();
+        const publicDomain=scenario==='economicWallet'||scenario==='crossGroupDomain';
+        if(publicDomain){
+            await page.getByRole('button',{name:'Choose another category'}).click();
+            await page.getByRole('link',{name:/World events/}).click();
+            await page.locator('#research-branch').selectOption('economic');
+            const trigger=page.getByRole('button',{name:'Choose a date window for copper research'});
+            await expect(trigger).toHaveAttribute('aria-expanded','false');
+            await trigger.click();
+            await expect(page.getByText(/annual household basket has its own forecast/)).toBeVisible();
+            await expect(page.getByRole('button',{name:'Check demo trial copper'})).toHaveCount(0);
+        }
         const selector=page.locator('#market-selector');
-        await expect(selector.locator('optgroup[label="Passed the latest copper check"] option[value="BTC"]')).toHaveCount(1);
-        await expect(selector.locator('optgroup[label="Other available markets"] option[value="BCH"]')).toHaveCount(1);
-        await page.locator('#market-selector').selectOption('BCH');
-        await expect(paidAction).toBeEnabled();
-        await expect(page.locator('#copper-action-hint')).toContainText('last check did not qualify');
+        if(crossGroup&&!publicDomain){
+            const offered=selector.locator('optgroup[label="Passed in another market type"] option[value="AAPL"]');
+            await expect(offered).toHaveCount(1);
+            await expect(offered).toContainText('Stocks');
+            await selector.selectOption('AAPL');
+            await expect(page.locator('#research-branch')).toHaveValue('equities');
+            await expect(page.locator('#copper-window')).toBeFocused();
+            await expect(page.locator('#copper-window')).toHaveValue('');
+            assert.equal(quotes,0);
+            await page.locator('#research-branch').selectOption('crypto');
+        }else{
+            const passed=selector.locator('optgroup[label="Passed the latest copper check"]');
+            await expect(passed.locator('option[value="'+(crossGroup?'AAPL':'BTC')+'"]')).toHaveCount(1);
+            await expect(selector.locator('option[value="BCH"]')).toHaveCount(1);
+        }
+        const windowChoice=page.locator('#copper-window');
+        async function selectWindow(){
+            await expect(windowChoice).toHaveValue('');
+            await expect(paidAction).toBeDisabled();
+            await windowChoice.selectOption('15');
+        }
+        if(!publicDomain){
+            await selector.selectOption('BCH');
+            await selectWindow();
+            await expect(paidAction).toBeEnabled();
+            await expect(page.locator('#copper-action-hint')).toContainText('last check did not qualify');
+        }
         if(cancelWhileLoading){
             await page.locator('#market-selector').selectOption('BTC');
+            await selectWindow();
             const request=page.waitForRequest(req=>req.method()==='POST'&&req.postDataJSON()?.instrument==='BTC');
             await paidAction.click();
             await request;
@@ -182,8 +221,9 @@ async function exercise(browser, bundle, css, scenario) {
             await expect(page.locator('#market-selector')).toBeEnabled();
         }
         await page.locator('#market-selector').selectOption('ETH');
+        await selectWindow();
         await page.evaluate(()=>window.scrollTo(0,0));
-        assert.ok(await inViewport(paidAction),'Paid action must be visible at the top of Explore: '+JSON.stringify({bounds:await paidAction.boundingBox(),viewport:page.viewportSize()}));
+        if(!publicDomain)assert.ok(await inViewport(paidAction),'Paid action must be visible at the top of Explore: '+JSON.stringify({bounds:await paidAction.boundingBox(),viewport:page.viewportSize()}));
         await paidAction.click();
         await expect(dialog).toContainText('Checking this market');
         await expect(confirmAction).toHaveCount(0);
@@ -196,25 +236,49 @@ async function exercise(browser, bundle, css, scenario) {
             await dialog.getByRole('button',{name:'Retry market check'}).click();
         }
         releaseQuote.resolve();
-        if(scenario==='alternative'){
-            await expect(dialog.getByRole('status')).toContainText('13 of 21 earlier closes');
+        if(crossGroup){
             await expect(confirmAction).toHaveCount(0);
+            await dialog.getByRole('button',{name:'Check AAPL · Stocks',exact:true}).click();
+            await expect(dialog).toHaveCount(0);
+            await expect(page.locator('#research-branch')).toHaveValue(publicDomain?'economic':'equities');
+            await expect(selector).toHaveValue('AAPL');
+            await expect(windowChoice).toBeFocused();
+            await selectWindow();
+            assert.equal(quotes,1);
+            await paidAction.click();
+            await expect(dialog).toHaveAccessibleName(/Reserve 1 regular copper for Apple/);
+            await expect(confirmAction).toBeEnabled();
+            assert.equal(quotes,2);
+            assert.equal(attempts.length,0);
+            return;
+        }
+        if(scenario==='alternative'){
+            await expect(dialog.getByRole('status')).toContainText('Your copper is still available');
+            await expect(confirmAction).toHaveCount(0);
+            const quoteCount=quotes;
             await dialog.getByRole('button',{name:'Check BTC',exact:true}).click();
+            await expect(dialog).toHaveCount(0);
+            await expect(windowChoice).toBeFocused();
+            await selectWindow();
+            assert.equal(quotes,quoteCount,'Changing the market and selecting its window must not request a quote');
+            await paidAction.click();
             await expect(dialog).toHaveAccessibleName('Reserve 1 regular copper for Bitcoin?');
             await expect(confirmAction).toBeEnabled();
             assert.equal(attempts.length,0,'Checking a measured alternative must never reserve a token');
             await dialog.getByRole('button',{name:'Back',exact:true}).click();
             await expect(page.locator('#market-selector')).toHaveValue('BTC');
             await page.locator('#market-selector').selectOption('ETH');
+            await selectWindow();
             await paidAction.click();
         }
         if(scenario==='expiredNegative'){
-            await expect(dialog).toContainText('below the 70% historical minimum');
+            await expect(dialog).toContainText('did not clear the copper requirement');
             await expect(confirmAction).toHaveCount(0);
             await expect(dialog.getByRole('button',{name:'Check BTC',exact:true})).toBeVisible();
             await dialog.getByRole('button',{name:'Choose another market',exact:true}).click();
             await expect(page.locator('#market-selector')).toBeFocused();
             await page.locator('#market-selector').selectOption('ETH');
+            await selectWindow();
             await paidAction.click();
         }
         if(scenario==='expiredOpen'){
@@ -336,8 +400,8 @@ async function exercisePriceResult(browser,bundle,css,width){
     const page=await browser.newPage({viewport:{width,height:width===320?568:width===375?667:800}});
     const day=86_400_000, referenceAt=Math.floor(Date.now()/day)*day;
     const score={count:20,rangeHits:14,toleranceHits:15,mape:2,intervalLoss:1};
-    const forecast={id:'included-eth',model:'ent-market-regimes-v5',instrument:'ETH',days:12,priceDays:500,
-        issuedAt:Date.now(),maturesAt:referenceAt+12*day,referenceAt,referencePrice:100,estimate:104,lower:98,upper:110,
+    const forecast={id:'included-eth',model:'ent-market-regimes-v6',instrument:'ETH',days:15,priceDays:500,
+        issuedAt:Date.now(),maturesAt:referenceAt+15*day,referenceAt,referencePrice:100,estimate:104,lower:98,upper:110,
         historyProvider:'Kraken',historyUrl:'https://api.kraken.com/0/public/OHLC?pair=ETHUSD&interval=1440',
         backtest:{ent:score,standard:score,noChange:score},fit:{protocol:'rolling-origin'},
         state:{tau:1,threshold:1.2,support:.5,disruption:.45},scenarios:[],sources:[],
@@ -354,25 +418,30 @@ async function exercisePriceResult(browser,bundle,css,width){
             case '/app.css':return route.fulfill({contentType:'text/css',body:css});
             case '/ui.js':return route.fulfill({contentType:'application/javascript',body:bundle});
             case '/api/demo/preview':return json(url.searchParams.has('status')?{used,canOpenPrevious:used}:{preview:used?{selection:'/api/trial/explore',issuedAt:forecast.issuedAt,result:{forecast}}:null});
-            case '/api/trial/explore':assert.equal(req.postDataJSON().instrument,'ETH');used=true;return json({forecast});
+            case '/api/trial/explore':assert.deepEqual(req.postDataJSON(),{instrument:'ETH',days:15});used=true;return json({forecast});
             case '/api/research':return json({research:[]});
             case '/api/market-monitor':return json({observation});
             case '/api/demo/preferences':return json({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
             case '/api/demo':
                 if(req.method()==='GET')return json(wallet);
                 assert.equal(req.postDataJSON().action,'quote');
+                assert.equal(req.postDataJSON().days,15);
                 quotes.push(req.postDataJSON().instrument);
-                return json({id:'quote',instrument:'ETH',eligible:true,jointHits:14,cases:20,rangeCoverage:70,toleranceCoverage:75,
-                    referenceAt,maturesAt:forecast.maturesAt,expiresAt:Date.now()+600_000,policyVersion:'fixture'});
+                return json({id:'quote',instrument:'ETH',...quoteEvidence(),rangeCoverage:95,toleranceCoverage:95,
+                    referenceAt,maturesAt:referenceAt+15*day,expiresAt:Date.now()+600_000,policyVersion:'fixture'});
             default:return route.fulfill({status:404,json:{error:'Unsupported fixture route'}});
         }
     });
     try{
         await page.goto('http://test.invalid/');
         await page.locator('#market-selector').selectOption('ETH');
-        await page.getByRole('button',{name:'Run my quick preview'}).click();
+        const preview=page.getByRole('button',{name:'Run my quick preview'});
+        await expect(preview).toBeDisabled();
+        await expect(page.locator('#copper-window')).toHaveValue('');
+        await page.locator('#copper-window').selectOption('15');
+        await preview.click();
         const metadata=page.getByRole('region',{name:'Market and forecast details'});
-        await expect(metadata).toContainText('ETH/USD · Kraken · 12 calendar days');
+        await expect(metadata).toContainText('ETH/USD · Kraken · 15 calendar days');
         await expect(metadata).toContainText('Reference close');
         await expect(metadata).toContainText('2 regular available · 0 reserved · 0 used');
         await expect(metadata).toContainText('check this market’s eligibility for free');
@@ -392,6 +461,10 @@ async function exercisePriceResult(browser,bundle,css,width){
             assert.ok((l1+.05)/(l2+.05)>=4.5,'Metadata and balance must have readable text contrast');
         }
         const paid=page.getByRole('button',{name:'Check copper eligibility',exact:true});
+        const windowChoice=page.locator('#copper-window');
+        await expect(windowChoice).toHaveValue('');
+        await expect(paid).toBeDisabled();
+        await windowChoice.selectOption('15');
         await page.evaluate(()=>window.scrollTo(0,0));
         const box=await paid.boundingBox();
         assert.ok(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height,'Fresh result retains a visible reservation action');
@@ -401,13 +474,13 @@ async function exercisePriceResult(browser,bundle,css,width){
         await page.getByRole('button',{name:'Back to Markets'}).click();
         await page.locator('#market-selector').selectOption('BTC');
         await page.getByRole('tab',{name:'Previous predictions'}).click();
-        await expect(metadata).toContainText('ETH/USD · Kraken · 12 calendar days');
+        await expect(metadata).toContainText('ETH/USD · Kraken · 15 calendar days');
         await expect(metadata).toContainText('2 regular available · 0 reserved · 0 used');
         await expect(metadata).not.toContainText('eligibility');
         await expect(paid).toHaveCount(0);
         assert.deepEqual(quotes,['ETH']);
         if(width===1280){
-            const issued={...forecast,id:'held-copper',referenceAt:referenceAt-3*day,maturesAt:referenceAt+9*day};
+            const issued={...forecast,id:'held-copper',referenceAt:referenceAt-3*day,maturesAt:referenceAt+12*day};
             Object.assign(wallet,{held:1,available:1,forecasts:[{id:issued.id,instrument:'ETH',status:'held',
                 maturesAt:issued.maturesAt,confirmedAt:issued.referenceAt,usesScoreTerms:true,forecast:issued,emailStatus:'wallet_only'}]});
             await page.getByRole('button',{name:'Refresh wallet'}).click();
@@ -430,7 +503,7 @@ async function main() {
             await exercisePriceResult(browser,js,css,width);
             console.log('Passed signed-in price metadata at '+width+'px');
         }
-        for (const scenario of ['emailOutage', 'timeout','alternative','accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
+        for (const scenario of ['crossGroupPicker','crossGroupDomain','economicWallet','emailOutage', 'timeout','alternative','accepted', 'lateQuote', 'lateError', 'expiredNegative', 'expiredOpen', 'lostResponse', 'retry', 'sameOwner', 'otherOwner', 'signedOut']) {
             await exercise(browser, js, css, scenario);
             console.log('Passed copper reservation scenario '+scenario);
         }

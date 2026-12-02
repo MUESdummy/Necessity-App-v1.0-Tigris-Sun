@@ -13,6 +13,6 @@ export async function POST(request:Request){
         return await withDemoPrediction(request,async()=>{
             try{return await economicReport(country as SocietalCountry,new Date(),request.signal);}
             catch{throw new HttpError(503,'The dated price and economic records could not support a fresh outlook. Try again after the next release.');}
-        },country);
+        },country,'public-outlook');
     } catch(error){return failure(error);}
 }

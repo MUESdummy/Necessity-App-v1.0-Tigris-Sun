@@ -27,7 +27,7 @@ export async function POST(request:Request) {
     const target=new URL(request.url).searchParams.get('target');
     if(target!=='sunspots'&&target!=='moon')return Response.json({error:'Choose sunspot activity or Moon phases.'},{status:400});
     try{
-        return await withDemoPrediction(request,async()=>({...await skyForSelection(target),publicConsensus:worldConsensus[target]}),target);
+        return await withDemoPrediction(request,async()=>({...await skyForSelection(target),publicConsensus:worldConsensus[target]}),target,'public-outlook');
     }catch(e){
         if(e instanceof HttpError)return failure(e);
         return Response.json({error:'The observatory record could not be verified. Try again later.'},{status:503,headers:{'Cache-Control':'no-store'}});

@@ -1,5 +1,5 @@
 import { db } from './db';
-import { HttpError, json } from './http';
+import { HttpError, json, rateLimit } from './http';
 import { browserOwner, browserViewKey, BROWSER_COOKIE, VIEW_COOKIE, cookieValue, digest, emailUser, randomSecret, setSecretCookie } from './email-session';
 
 type PreviewRow={owner_key:string;selection:string;issued_at:number|null;payload:string|null};
@@ -51,12 +51,16 @@ export async function previewHistory(request:Request) {
 export async function previousPreview(request:Request) {
     return (await previewHistory(request)).preview;
 }
-export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<T>,target?:string) {
+export async function withDemoPrediction<T>(request:Request,compute:()=>Promise<T>,target?:string,access:'preview'|'public-outlook'='preview') {
     const url=new URL(request.url);
     if(request.method!=='POST'||request.headers.get('origin')!==url.origin||
         request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
         throw new HttpError(403,'Start your forecast from the Explore page.');
     const who=await owner(request);
+    if(access==='public-outlook'&&who?.userId){
+        await rateLimit('public-outlook:'+who.userId);
+        return json(await compute());
+    }
     // A stable selection can replay its stored result. Routes with JSON-only
     // inputs pass their validated target explicitly; unknown selections cannot alias.
     const key=url.pathname+'?'+(target===undefined?url.searchParams.toString():encodeURIComponent(target));

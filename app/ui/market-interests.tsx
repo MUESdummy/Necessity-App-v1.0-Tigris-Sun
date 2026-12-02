@@ -1,3 +1,4 @@
+import {HORIZON} from '@/lib/core/market-horizon';
 import { ChartNoAxesCombined, Globe2 } from 'lucide-react';
 import {fullTime,fullDate} from '@/lib/core/forecast-window';
 import { marketField, type Market } from '@/lib/core/forecast-markets';
@@ -16,7 +17,7 @@ export const branches = {
     weather: { field:'events', title:'Weather and heat', detail:'Explore regional conditions in both hemispheres' },
     sky: { field:'events', title:'Sun and sky', detail:'Explore solar activity and astronomical events' },
     economic: { field:'events', title:'Cost of living', detail:'How prices paid by households may change' },
-    geopolitics: { field:'events', title:'Geopolitics and trade', detail:'Commercial shipping traffic on major trade routes' },
+    geopolitics: { field:'events', title:'Geopolitics and trade', detail:'Global trends, economic pressures, diplomacy and trade routes' },
     politics: { field:'events', title:'Government rulemaking', detail:'How many proposals a selected agency may publish' },
     geophysics: { field:'events', title:'Earthquakes', detail:'How often earthquakes of a given size are recorded' },
 } as const;
@@ -34,8 +35,8 @@ export function interestSelection(field:unknown,branch:unknown) {
     const key=typeof branch==='string'&&Object.hasOwn(branches,branch)?branch as Branch:null;
     return {field:field as Interest,branch:key&&branches[key].field===field?key:'' as const};
 }
-export function horizonLabel(asset:Market) {
-    return marketField(asset) === 'crypto' ? '12 calendar days' : '12 trading sessions';
+export function horizonLabel(asset:Market,days:number=HORIZON) {
+    return days + (marketField(asset) === 'crypto' ? ' calendar days' : ' trading sessions');
 }
 
 export function closeLabel(asset:Market, cutoff:number) {

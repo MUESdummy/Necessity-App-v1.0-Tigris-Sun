@@ -1,4 +1,5 @@
 import { olderNoticesAllowed, readyAllowed, resultAllowed } from './notice-policies.ts';
+import {MIN_COPPER_STUDIES,COPPER_CONFIDENCE_FLOOR,ONE_SIDED_95_Z} from '../core/copper-confidence.ts';
 import { DEMO_GRANT } from '../core/demo-policy.ts';
 import { COPPER_TRIAL_POLICY } from '../core/copper-funding.ts';
 
@@ -8,12 +9,25 @@ export const trialForecast = `f.policy IN ('${COPPER_TRIAL_POLICY}/wallet','${CO
 // The same atomic insert checks available copper for both new and existing wallets.
 export const issueSQL = `INSERT INTO demo_forecasts(id,user_id,instrument,matures_at,confirmed_at,policy,payload)
  SELECT q.id,q.user_id,q.instrument,q.matures_at,?,q.policy || '/' || ?,
-     COALESCE(json_extract(q.payload,'$.receipt'),q.payload) FROM (
-     SELECT id,user_id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_pending_quotes
-     UNION ALL
-     SELECT id,user_id,instrument,matures_at,expires_at,eligible,policy,payload FROM demo_quotes
+     json_extract(q.payload,'$.receipt') FROM (
+     SELECT p.*,json_extract(payload,'$.authorization.jointHits') AS hits,
+         json_extract(payload,'$.receipt.backtest.ent.count') AS n,
+         json_extract(payload,'$.receipt.backtest.rollingOrigins.count') AS studies,
+         json_extract(payload,'$.receipt.backtest.rollingOrigins.jointHits') AS study_hits,
+         json_extract(payload,'$.authorization.confidenceScore') AS score
+     FROM demo_pending_quotes p
  ) q
  WHERE q.user_id=? AND q.id=? AND q.policy=? AND q.eligible=1 AND q.expires_at>? AND q.matures_at>?
+ AND json_extract(q.payload,'$.authorization.method')='copper-confidence-v1'
+ AND json_extract(q.payload,'$.receipt.days')=15
+ AND typeof(q.score) IN ('integer','real') AND q.score>${COPPER_CONFIDENCE_FLOOR} AND q.score<=100
+ AND typeof(q.studies)='integer' AND q.studies>=${MIN_COPPER_STUDIES}
+ AND typeof(q.study_hits)='integer' AND q.study_hits<=q.studies AND 100*q.study_hits>${COPPER_CONFIDENCE_FLOOR}*q.studies
+ AND typeof(q.n)='integer' AND q.n=json_array_length(q.payload,'$.receipt.backtest.cases') AND q.n>0
+ AND typeof(q.hits)='integer' AND q.hits<=q.n AND 100*q.hits>${COPPER_CONFIDENCE_FLOOR}*q.n
+ -- Invert the same one-sided Wilson score test at p=0.70 without requiring a SQLite sqrt extension.
+ AND (100.0*q.hits-${COPPER_CONFIDENCE_FLOOR}*q.n)*(100.0*q.hits-${COPPER_CONFIDENCE_FLOOR}*q.n)>
+     ${ONE_SIDED_95_Z**2}*${COPPER_CONFIDENCE_FLOOR}*(100-${COPPER_CONFIDENCE_FLOOR})*q.n
  AND NOT EXISTS(SELECT 1 FROM demo_research_jobs j WHERE j.id=q.id OR (j.user_id=q.user_id AND j.instrument=q.instrument AND j.matures_at=q.matures_at
  AND j.state='ineligible'))
  AND (SELECT count(*) FROM demo_forecasts f WHERE f.user_id=q.user_id AND f.status IN ('held','consumed')

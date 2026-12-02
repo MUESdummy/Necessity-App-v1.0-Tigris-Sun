@@ -1,0 +1,55 @@
+{
+  "opec": {
+    "checkedAt": "2026-12-02T12:27:35.269Z",
+    "sha256": "19386fcbfc654a9bf71dc2ee4cc4e84a11e365a109707a8ae42e098469f87e16",
+    "entries": [
+      {
+        "date": "2026-11-29",
+        "title": "42nd OPEC and non-OPEC Ministerial Meeting",
+        "url": "https://www.opec.org/pr-detail/628-29-november-2026.html"
+      },
+      {
+        "date": "2026-11-29",
+        "title": "Saudi Arabia, Russia, Iraq, Kuwait, Kazakhstan, Algeria, and Oman reaffirm commitment to market stability",
+        "url": "https://www.opec.org/pr-detail/623-29-november-2026.html"
+      },
+      {
+        "date": "2026-11-01",
+        "title": "Saudi Arabia, Russia, Iraq, Kuwait, Kazakhstan, Algeria, and Oman reaffirm commitment to market stability",
+        "url": "https://www.opec.org/pr-detail/620-1-november-2026.html"
+      }
+    ]
+  },
+  "kyiv": {
+    "checkedAt": "2026-12-02T12:27:41.397Z",
+    "sha256": "5bc5a805593bdb541fda77dbe9804b66e8c57e64df2d1a6585cfe7925074dfe5",
+    "entries": [
+      {
+        "date": "2026-11-30",
+        "title": "President Discussed Work on Reliable Security Guarantees and Ukraine’s Postwar Reconstruction with Alexus Grynkewich and EU Foreign Policy Advisors",
+        "url": "https://www.president.gov.ua/en/news/prezident-obgovoriv-z-aleksusom-grinkevichem-i-zovnishnopoli-107577"
+      }
+    ]
+  },
+  "treasury": {
+    "checkedAt": "2026-12-02T12:27:35.874Z",
+    "sha256": "655cb57a769a909febd09c3dddf00a3fa3feeaf3758a658f568d0f13ac41dfa6",
+    "entries": [
+      {
+        "date": "2026-11-23",
+        "title": "Iran-related Designations",
+        "url": "https://ofac.treasury.gov/recent-actions/20261123"
+      },
+      {
+        "date": "2026-11-20",
+        "title": "Iran Designations; Issuance of Cuba Frequently Asked Questions",
+        "url": "https://ofac.treasury.gov/recent-actions/20261120"
+      },
+      {
+        "date": "2026-11-09",
+        "title": "Iran Designation Update",
+        "url": "https://ofac.treasury.gov/recent-actions/20261109"
+      }
+    ]
+  }
+}

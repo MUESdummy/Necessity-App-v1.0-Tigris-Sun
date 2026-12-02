@@ -1,8 +1,10 @@
 // node --use-env-proxy scripts/check-domain-comparisons.mjs [outputFile]
 // Replays the dated sources. Finance and event scores retain their own audit dates.
+import {isDeepStrictEqual} from 'node:util';
+import previousPublication from '../public/validation/domain-comparisons.json' with {type:'json'};
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
-import finance from '../public/validation/market-accuracy-2026-11-29-expanded.json' with {type:'json'};
+import finance from '../public/validation/market-accuracy-2026-12-02.json' with {type:'json'};
 import events from '../public/validation/event-accuracy.json' with {type:'json'};
 import pinkSheet from '../public/validation/commodity-pink-sheet-2026-10.json' with {type:'json'};
 import goldRates from '../public/validation/gold-monthly-macro.json' with {type:'json'};
@@ -56,15 +58,22 @@ async function load(url){
 const [spots,flux]=await Promise.all([load(skySources.sunspots),load(skySources.radio)]);
 const solar=forecastSunspots(attachRadio(parseSunspotCSV(spots.text,now),flux.text),now);
 if(solar.flux===null)throw Error('The latest radio observation could not be matched to the sunspot record.');
+const commodityEdition={model:commodityPrecisionModel,issueDate:goldFund.issueDate,priceWorkbook: pinkSheet.downloadUrl,priceWorkbookSha256:pinkSheet.fingerprint,
+        goldMacroSha256:goldRates.sha256,goldFundSha256:goldFund.fingerprint,targets:commodityResults};
+// Unchanged archived inputs and results retain the date on which these scores were first published.
+const {checked:previousCommodityCheck,...previousCommodityEdition}=previousPublication.commodities;
+const commodityChecked=isDeepStrictEqual(previousCommodityEdition,commodityEdition)
+    ? previousCommodityCheck??previousPublication.checked : now.toISOString().slice(0,10);
 const evidence={
     checked:now.toISOString().slice(0,10),
-    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-2026-11-29-expanded.json',scored:scored.length,
-        offered:Object.keys(finance.options).length,
+    finance:{checked:finance.checkedOn,source:'/validation/market-accuracy-2026-12-02.json',scored:scored.length,
+        offered:Object.keys(finance.options).length,eligible:scored.filter(row=>row.copperEligible).length,
+        originArchive:'/validation/market-origins-'+finance.checkedOn+'.csv.gz',
+        rollingStarts:scored.reduce((n,row)=>n+row.rollingOrigins.count,0),disjointWindows:scored.reduce((n,row)=>n+row.cases,0),
         lowerPointErrorThanMatched:scored.filter(row=>row.pointMapePercent<row.matchedMapePercent).length,
         lowerPointErrorThanUnchanged:scored.filter(row=>row.pointMapePercent<row.noChangeMapePercent).length,
         lowerPointErrorThanBoth:scored.filter(row=>row.pointMapePercent<Math.min(row.matchedMapePercent,row.noChangeMapePercent)).length},
-    commodities:{model:commodityPrecisionModel,issueDate:goldFund.issueDate,priceWorkbook: pinkSheet.downloadUrl,priceWorkbookSha256:pinkSheet.fingerprint,
-        goldMacroSha256:goldRates.sha256,goldFundSha256:goldFund.fingerprint,targets:commodityResults},
+    commodities:{checked:commodityChecked,...commodityEdition},
     events:{checked:events.checked,source:'/validation/event-accuracy.json',model:events.model},
     shipping:{publicationChecked:shippingPublication.checkedAt,routes},
     solar:{sources:[spots,flux].map(({url,sha256})=>({url,sha256})),latest:solar.latest,

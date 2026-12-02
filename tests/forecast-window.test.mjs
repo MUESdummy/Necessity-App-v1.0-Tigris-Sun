@@ -24,15 +24,16 @@ test('the next complete month handles rollover and leap day',()=>{
 });
 
 test('listing and 24-hour asset calendars agree with fixed quote maturity across weekends and closures',()=>{
-    // The reference US session is Friday 27 November. The twelfth subsequent session is Tuesday 15 December.
-    const cutoff=at('2026-12-16T00:00Z');
+    // The reference US session is Friday 27 November. The fifteenth subsequent session is Friday 18 December.
+    const cutoff=at('2026-12-19T00:00Z');
     assert.equal(projectedPriceMaturity('SPY',now),cutoff);
     assert.equal(priceMaturity('SPY',at('2026-11-28T00:00Z')),cutoff);
-    assert.match(priceWindow('SPY',cutoff).detail,/Tuesday, 15 December 2026/);
-    assert.match(priceWindow('SPY',cutoff).time,/Wednesday, 16 December 2026.*03:00.*Mecca/);
-    assert.equal(projectedPriceMaturity('BTC',now),at('2026-12-11T00:00Z'));
-    // Twelve Hong Kong sessions from Dec 22 exclude the local Christmas and New Year closures.
-    assert.equal(projectedPriceMaturity('2800.HK',at('2026-12-23T12:00Z')),at('2027-01-11T00:00Z')+86400000);
+    assert.equal(priceMaturity('SPY',at('2026-11-28T00:00Z'),12),at('2026-12-16T00:00Z'));
+    assert.match(priceWindow('SPY',cutoff).detail,/Friday, 18 December 2026/);
+    assert.match(priceWindow('SPY',cutoff).time,/Saturday, 19 December 2026.*03:00.*Mecca/);
+    assert.equal(projectedPriceMaturity('BTC',now),at('2026-12-14T00:00Z'));
+    // Fifteen Hong Kong sessions from Dec 22 exclude the local Christmas and New Year closures.
+    assert.equal(projectedPriceMaturity('2800.HK',at('2026-12-23T12:00Z')),at('2027-01-15T00:00Z'));
     assert.throws(()=>projectedPriceMaturity('SPY',at('2034-11-10T00:00Z')),/calendar/);
 });
 
@@ -57,6 +58,6 @@ test('the selected market follows the locked quote until expiry and then project
     assert.equal(selectedPriceWindow('BTC',expiresAt-1,quote).at,quote.maturesAt);
     const current=selectedPriceWindow('BTC',expiresAt,quote);
     assert.match(current.label,/^Expected/);
-    assert.equal(current.at,at('2026-12-12T00:00Z'));
+    assert.equal(current.at,at('2026-12-15T00:00Z'));
     assert.equal(priceWindow('BTC',quote.maturesAt).at,quote.maturesAt);
 });

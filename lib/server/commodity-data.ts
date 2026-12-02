@@ -70,12 +70,12 @@ export async function commodityReport(id?:Commodity){
             };
         }
         const edition=comparisons.commodities;
-        const canShowReplay=data.leadMonths===2 && edition.model===commodityPrecisionModel && comparisons.checked<=new Date(now).toISOString().slice(0,10);
+        const canShowReplay=data.leadMonths===2 && edition.model===commodityPrecisionModel && edition.checked<=new Date(now).toISOString().slice(0,10);
         return {options:commodityIds.map(id=>{
             // Preserve the original point-tolerance fields for existing API clients.
             const {hits,count,referenceMonth}=forecastCommodity(rows,id,now);
             const replay=edition.targets[id];
-            const rangeReplay=canShowReplay?{model:edition.model,checked:comparisons.checked,
+            const rangeReplay=canShowReplay?{model:edition.model,checked:edition.checked,
                 issueDate:edition.issueDate,through:replay.lastTarget,hits:replay.hits,count:replay.cases}:null;
             return {id,hits,count,referenceMonth,rangeReplay};
         }),...meta,sourceUrl};
