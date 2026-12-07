@@ -1,0 +1,51 @@
+{
+  "schema": "necessity-shadow-receipt/1",
+  "registered_at_utc": "2026-12-07T09:20:04.792787+00:00",
+  "mode": "research-only; zero copper",
+  "instrument": "BTC-USD",
+  "venue": "Coinbase Exchange",
+  "reference_time_utc": "2026-12-07T00:00:00.000Z",
+  "app_computed_at_utc": "2026-12-07T09:17:32.845Z",
+  "reference_price": 46390.51,
+  "target_utc": "2026-12-22T00:00:00.000Z",
+  "event": "Close of the UTC day 2026-12-21, candle starting 2026-12-21T00:00:00Z.",
+  "point_score": "Absolute percentage error using the observed close as denominator.",
+  "interval_target_percent": 80,
+  "primary_comparator": "unchanged",
+  "forecasts": {
+    "issued_ENT": {
+      "estimate": 46915.208328339446,
+      "lower": 36827.50017316168,
+      "upper": 58823.73382964333
+    },
+    "expanded_ENT": {
+      "estimate": 46385.76933804697,
+      "lower": 34340.80659802912,
+      "upper": 58271.795269533395
+    },
+    "matched_regression": {
+      "estimate": 48291.742289074566,
+      "lower": 37320.899749154574,
+      "upper": 60612.3507892461
+    },
+    "expanded_matched_regression": {
+      "estimate": 47251.602957854135,
+      "lower": 34617.98668049089,
+      "upper": 59367.777207134284
+    },
+    "unchanged": {
+      "estimate": 46390.51,
+      "lower": 30523.489357807164,
+      "upper": 53296.83737675991
+    }
+  },
+  "model_gate": {
+    "confidenceScore": 45.2423995707315,
+    "eligible": false,
+    "studyCount": 256,
+    "studyHits": 167
+  },
+  "source_panel_sha256": "c1699b90f2532c28988a0298067eb76719475631c053121043d82abcff327b2b",
+  "theory_revision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "source_code_revision": "c8467f31ffb0d121fe23d5a85c3999ca1d8afb48"
+}

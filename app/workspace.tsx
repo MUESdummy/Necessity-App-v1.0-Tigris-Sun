@@ -268,9 +268,13 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
     },[wallet]);
     const financialField=field==='markets'&&(branch==='etfs'||branch==='equities'||branch==='crypto')?branch:null;
     const financial=!!financialField;
-    const {screens,recordQuote}=useCopperScreens((financial||domainCopper)&&view==='predict',initialScreens);
+    const {screens,recordQuote}=useCopperScreens((field==='markets'||domainCopper)&&view==='predict',initialScreens);
     const specialized=field==='events'||branch==='commodities';
     const choices=markets.filter(m=>financialField===m.group);
+    const allMarketsScreenedOut=markets.length>0&&markets.every(market=>{
+        const state=screens[market.symbol]?.state;
+        return state==='below'||state==='low-turnover'||state==='short-history';
+    });
     const qualifiedChoices=choices.filter(m=>screens[m.symbol]?.state==='passed');
     const otherChoices=choices.filter(m=>screens[m.symbol]?.state!=='passed');
     const alternativesOutsideGroup=qualifiedChoices.length===0?markets.filter(m=>m.group!==financialField&&screens[m.symbol]?.state==='passed'):[];
@@ -486,6 +490,8 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
         {session==='verified'&&preview?.used&&field&&!specialized&&!selected&&<p className="muted-note">Quick preview used. {preview.canOpenPrevious&&<button className="text-action" onClick={()=>setView('previous')}>Open saved forecast</button>}</p>}
     </div>
     {!field&&!review?<MarketInterests onSelect={changeField}/>:<div className="field-actions"><button className="text-action" onClick={()=>changeField('')} disabled={!!busy}>Choose another category</button>{review&&field&&financial&&<button className="text-action" disabled={!!busy} onClick={clear}>Back to {interests[field].title}</button>}</div>}
+    {!review&&(field==='markets'||domainCopper)&&allMarketsScreenedOut&&
+        <p role="status">No market qualified for copper in the latest check. Your copper stays available. Signed-in users can still run public outlooks without copper.</p>}
     {!review&&field&&<BranchPicker field={field} branch={branch} disabled={!!busy} onChange={changeBranch}/>}
     {specialized&&branch&&!review&&guest&&canRequestPreview&&<p className="muted-note">You can try one free forecast across Markets and World events. It uses no copper. You can reopen it in this browser session.</p>}
     {specialized&&branch&&!review&&session==='verified'&&<section className="domain-actions" aria-label="Forecast options">

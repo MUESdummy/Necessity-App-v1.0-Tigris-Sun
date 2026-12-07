@@ -105,9 +105,9 @@ async function observe(p:URLSearchParams,now:number,signal:AbortSignal):Promise<
             source:politics?'Federal Register':'USGS',url:url.href}]};
     }
     if(kind==='shipping'&&Object.hasOwn(shippingRoutes,target)){
-        const end=Math.floor(now/day)*day,id=target as ShippingRoute,url=shippingURL(id,date(end));
+        const end=Math.floor(now/day)*day,id=target as ShippingRoute,url=shippingURL(id,date(end),'latest');
         let series,source=url.href,note;
-        try{series=parseShipping(JSON.parse(await sourceText(url,signal,1_600_000)),id,end);}
+        try{series=parseShipping(JSON.parse(await sourceText(url,signal,16_000)),id,end,'latest');}
         catch{const archive=verifiedShippingPublication(id,now);series=archive;source=archive.sourceUrl;note='Showing a dated copy of the PortWatch release.';}
         return {readings:[{label:'Last published daily crossings',value:String(series.counts.at(-1)),period:date(series.latest),source:'IMF PortWatch',url:source}],note};
     }

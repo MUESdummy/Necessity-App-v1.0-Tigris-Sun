@@ -91,3 +91,14 @@ test('alternate-passage evidence uses identical publication dates and stays outs
     const single=await shippingOutlook('panama',offline,issue);
     assert.equal(single.pairedRoute,null);
 });
+
+test('ticker requests one complete dated crossing and forecast retains its full history',()=>{
+    const row={features:[fake().features[0]]};
+    assert.equal(shippingURL('suez','2026-11-27','latest').searchParams.get('resultRecordCount'),'1');
+    assert.equal(shippingURL('suez','2026-11-27').searchParams.get('resultRecordCount'),String(shippingHistoryDays));
+    assert.deepEqual(parseShipping(row,'suez',today,'latest').counts,[32]);
+    assert.throws(()=>parseShipping(row,'suez',today));
+    assert.throws(()=>parseShipping(row,'panama',today,'latest'));
+    assert.throws(()=>parseShipping({error:{code:429}},'suez',today,'latest'));
+    assert.throws(()=>parseShipping({features:[fake(0).features[0]]},'suez',today,'latest'));
+});

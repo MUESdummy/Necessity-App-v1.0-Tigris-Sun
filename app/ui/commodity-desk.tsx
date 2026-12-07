@@ -67,7 +67,7 @@ export function CommodityDesk(){
         </details>}
         {selectedOption&&<p className="muted-note">Latest verified monthly price: {monthName(selectedOption.referenceMonth)}.{provenance?.sourceMode==='archived-publication'?' Using an archived World Bank publication.':''}
             {provenance?.leadMonths===3&&' The previous calendar month’s benchmark is still unverified. This outlook uses the older price and tests the same three-month gap on past prices.'}</p>}
-        {available&&<Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price'}</Button>}
+        {available&&<Button className="calculate-button commodity-forecast-action" disabled={!id||busy||loading} onClick={run}>{busy?'Checking prices and earlier forecasts…':'Forecast monthly price · no copper'}</Button>}
         {picked&&status?.used&&!result&&<div className="preview-completion">
             <strong>Your monthly forecast preview has been used.</strong>
             <p>Monthly commodities use the quick preview. You can still check this benchmark’s published price.{status.canOpenPrevious&&<> <a href="/?view=previous">Open your saved forecast</a>.</>}</p>

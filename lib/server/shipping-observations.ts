@@ -2,15 +2,15 @@ import {shippingHistoryDays,shippingRoutes,type ShippingRoute} from '../core/shi
 const endpoint='https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query';
 const day=86400000;
 const date=(at:number)=>new Date(at).toISOString().slice(0,10);
-export function shippingURL(route:ShippingRoute,before:string){
+export function shippingURL(route:ShippingRoute,before:string, span:'latest'|'history'='history'){
     const url=new URL(endpoint);
     url.search=new URLSearchParams({where:"portid='"+shippingRoutes[route].portId+"' AND date < DATE '"+before+"'",
-        orderByFields:'date DESC',resultRecordCount:String(shippingHistoryDays),returnGeometry:'false',
+        orderByFields:'date DESC',resultRecordCount:span==='latest'?'1':String(shippingHistoryDays),returnGeometry:'false',
         outFields:'portid,date,n_total',f:'json'}).toString();
     return url;
 }
-export function parseShipping(raw:unknown,route:ShippingRoute,today:number){
-    if(!raw||typeof raw!=='object'||!('features' in raw)||!Array.isArray(raw.features)||raw.features.length!==shippingHistoryDays)
+export function parseShipping(raw:unknown,route:ShippingRoute,today:number, span:'latest'|'history'='history'){
+    if(!raw||typeof raw!=='object'||!('features' in raw)||!Array.isArray(raw.features)||raw.features.length!==(span==='latest'?1:shippingHistoryDays))
         throw Error('Incomplete PortWatch response.');
     const t: number[]=[],counts:number[]=[];
     for(const row of [...raw.features].reverse()){

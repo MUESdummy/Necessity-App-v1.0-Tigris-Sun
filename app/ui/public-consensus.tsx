@@ -24,5 +24,5 @@ export function ConsensusComparison({value}:{value?:PublicConsensus}){
 }
 
 export function CopperScope({gold=false}:{gold?:boolean}){
-    return <p className="muted-note">Copper research is available for eligible stocks, ETFs and crypto. {gold&&'The gold ETF has its own closing price and forecast window. '}<a href="/?field=markets">Explore eligible markets</a></p>;
+    return <p className="muted-note">Copper research is available for eligible stocks, ETFs and crypto. {gold&&'The gold ETF has its own closing price and forecast window. '}<a href="/?field=markets">Browse all market types</a></p>;
 }
