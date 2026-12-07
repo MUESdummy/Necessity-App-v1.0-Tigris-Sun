@@ -73,6 +73,10 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         :<p>{(branch&&methodByBranch[branch])||'Choose a market or a world event. Each result names what is being predicted, the place and time it covers, the evidence behind it, and what would count as a miss.'}</p>}
         <h2 className="section-heading">Why these choices?</h2>
         <p>Each choice needs a defined outcome, a dated source, and a way to check it afterwards. Coverage varies by exchange, region and subject. The live menus identify the locations and listings this beta can actually measure.</p>
+        <details className="research-detail"><summary>Where do the measurements come from?</summary>
+            <p>Each field uses a defined set of sources. For example, the Bitcoin model can use transaction counts from Coin Metrics Community and stablecoin supply from DefiLlama. The geopolitical risk index measures how often newspapers report risks. These indicators measure different things, and several can respond to the same event.</p>
+            <p>Open a result’s method and sources to see which observations were available. Market calculations check dates and coverage. Historical comparisons show whether the combined signals improved the estimate over simply repeating the last price.</p>
+        </details>
         <h2 className="section-heading">How to read a range</h2>
         <p>A prediction range gives plausible values for a particular outcome and date. Historical coverage tells you how often the actual value fell inside a range issued for the same kind of outcome. A very wide range can cover most outcomes while telling you little about their value.</p>
         <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. Market price results give both ends as whole percentages. Some event results round outwards in steps of 20 percentage points. A wide gap between the two percentages means the tests tell us less about how often the next results will land in range. Shared conditions across tests can make uncertainty larger.</p>

@@ -104,7 +104,8 @@ test('branches are confined to their category and old field links resolve to the
     assert.deepEqual(interestSelection('equities',''),{field:'markets',branch:'equities'});
     assert.deepEqual(interestSelection('etfs',''),{field:'markets',branch:'etfs'});
     assert.deepEqual(interestSelection('societal','social'),{field:'',branch:''});
-    for(const name of ['Weather','Sun and sky','Cost of living','Earthquakes','Geopolitics and trade'])assert.ok(events.includes(name));
+    for(const name of ['Weather','Astronomy','Cost of living','Earthquakes','Geopolitics and trade'])assert.ok(events.includes(name));
+    assert.deepEqual(interestSelection('sky',''),{field:'events',branch:'sky'});
     assert.deepEqual(interestSelection('events','crypto'),{field:'events',branch:''});
     assert.deepEqual(interestSelection('markets','crypto'),{field:'markets',branch:'crypto'});
     assert.deepEqual(interestSelection('toString',''),{field:'',branch:''});
