@@ -2,7 +2,7 @@ import {isMarket,isListedMarket,listing,type Market} from '../core/forecast-mark
 import {readMarketTrade} from '../core/ticker-market';
 import {evidenceCache} from '../core/evidence-cache';
 import archivedMarket from '../../public/validation/market-accuracy-2026-12-02.json' with {type:'json'};
-import {marketStatusURL} from '../core/market-monitoring';
+import {marketStatusURL,measuredCloseUrl} from '../core/market-monitoring';
 import {readPublicFeed} from './market-monitoring';
 import {boundedText} from './response-size';
 import {HttpError} from './http';
@@ -52,7 +52,7 @@ async function market(target:Market,signal:AbortSignal):Promise<Observations>{
         const o=row.observation;
         const unit=isListedMarket(target)?listing(target).currency:'USD';
         readings.push({label:'Last measured close',value:new Intl.NumberFormat('en',{style:'currency',currency:unit,maximumFractionDigits:o.referencePrice<1?8:2}).format(o.referencePrice),
-            period:o.barDate,source:o.venue,url:o.sourceUrl});
+            period:o.barDate,source:o.venue,url:measuredCloseUrl(target,o)});
         const editionURL=latest?marketStatusURL:'https://enecessity.io/validation/market-accuracy-2026-12-02.json';
         readings.push({label:'Historical copper evidence',value:row.rollingOrigins.count+' forecast starts · '+
             (typeof row.confidenceScore==='number'?Math.floor(row.confidenceScore*10)/10+'% conservative score':'insufficient for a copper score'),
@@ -105,9 +105,9 @@ async function observe(p:URLSearchParams,now:number,signal:AbortSignal):Promise<
             source:politics?'Federal Register':'USGS',url:url.href}]};
     }
     if(kind==='shipping'&&Object.hasOwn(shippingRoutes,target)){
-        const end=Math.floor(now/day)*day,id=target as ShippingRoute,url=shippingURL(id,date(end));
+        const end=Math.floor(now/day)*day,id=target as ShippingRoute,url=shippingURL(id,date(end),'latest');
         let series,source=url.href,note;
-        try{series=parseShipping(JSON.parse(await sourceText(url,signal,1_600_000)),id,end);}
+        try{series=parseShipping(JSON.parse(await sourceText(url,signal,16_000)),id,end,'latest');}
         catch{const archive=verifiedShippingPublication(id,now);series=archive;source=archive.sourceUrl;note='Showing a dated copy of the PortWatch release.';}
         return {readings:[{label:'Last published daily crossings',value:String(series.counts.at(-1)),period:date(series.latest),source:'IMF PortWatch',url:source}],note};
     }

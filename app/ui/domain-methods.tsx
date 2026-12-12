@@ -1,3 +1,4 @@
+import audit from '@/public/validation/threshold-comparisons-2026-12-12.json';
 import checks from '@/public/validation/domain-comparisons.json';
 import {ENT_BUNDLE} from '@/lib/core/ent-bundle';
 
@@ -11,11 +12,14 @@ const comparisons=[
     ['Shipping','Does a sustained shift in vessel traffic signal a better rate to use for the next week?','Compare the 13-week rate, the four-week rate and a threshold rule on the same routes and weeks. Historical tests preserve the current reporting lag.'],
     ['Sunspots','Does the consistency of monthly sunspot changes add information when the radio flux also changes?','Remove the consistency check while keeping the radio measurement, extrapolation and fallback identical. Also test repeating the last reading and a six-month average.'],
     ['Local heat','Do two weather models keep the same location above its seasonal heat threshold on the same dates?','Compare each model with the local 1991–2020 climate record. Three shared days establish agreement in the outlook. Both models can miss together.'],
+    ['Global trends and economic pressures','Do Brent crude, the US 10-year Treasury yield and the euro exchange rate point to similar pressures?','The two questions use the same three indicators. They offer two readings of one dataset. Their agreement adds no independent evidence.'],
+    ['Policy decisions','What publicly observable action would support or contradict the scenario?','These are dated judgments with a fixed deadline. A refresh checks for published notices. It does not recalculate the judgment or provide a statistical confidence score.'],
     ['Lunar phases','When does the next published orbital event occur?','Read the next four times from the NASA ephemeris. This is an astronomical calculation with no statistical ENT score.'],
 ] as const;
 
 export function DomainMethods(){
     const {finance,solar,commodities}=checks;
+    const latest=audit.summary;
     const gold=commodities.targets.gold;
     return <details className="research-detail">
         <summary>What does ENT contribute in each forecast?</summary>
@@ -25,6 +29,8 @@ export function DomainMethods(){
             <tbody>{comparisons.map(([subject,question,comparison])=><tr key={subject}><th scope="row">{subject}</th><td>{question}</td><td>{comparison}</td></tr>)}</tbody>
         </table></div>
         <details><summary>Where did simpler forecasts do better?</summary>
+            <p><strong>Market comparison · {audit.date}</strong> · On {latest.returned} markets, the lowest average price error came from keeping the last price in {latest.lowestMapeCount.noChange}, ENT in {latest.lowestMapeCount.ent} and the same inputs without ENT in {latest.lowestMapeCount.standard}. Only {latest.aboveOrAtThreshold} of {latest.windowCount} historical windows started at or above their fitted threshold. That leaves too little evidence to judge forecasts in that state.</p>
+            <p><a href="/validation/threshold-comparisons-2026-12-12.json">Results for all {latest.attempted} market checks</a> · <a href="/validation/public-issuance-2026-12-12.json">Separate test of all public options</a>. The two checks used separate data collections. Gaps in available exchange history can change which venue is used.</p>
             <p>In the {finance.checked} market check, the ENT price forecast had lower average percentage error than the same inputs without ENT for {finance.lowerPointErrorThanMatched} of {finance.scored} scored instruments. It beat repeating the last price for {finance.lowerPointErrorThanUnchanged} of {finance.scored}. It beat both on the same instrument for {finance.lowerPointErrorThanBoth} of {finance.scored}. The other {finance.offered-finance.scored} listed instruments had no comparable score. Several markets moved through the same dates, so the results can overlap.</p>
             <p>The published copper review also tested {finance.rollingStarts.toLocaleString('en')} dated starts across those markets. It used {finance.disjointWindows.toLocaleString('en')} nonoverlapping outcomes, counted within each market, for the confidence calculation. {finance.eligible} of {finance.offered} instruments qualified that day. <a href={finance.originArchive} download>Download the dated forecasts and observed closes (compressed CSV)</a></p>
             <p>Across {gold.cases} past gold months, the fixed-width price range included the observed average {gold.hits} times with the structural term and {gold.sameWidthNoStructureHits} times without it. Both used the same gold-fund and monetary inputs.</p>

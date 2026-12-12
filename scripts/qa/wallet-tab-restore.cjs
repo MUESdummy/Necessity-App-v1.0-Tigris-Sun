@@ -176,7 +176,7 @@ async function exercise(browser, bundle, css, scenario) {
             await page.getByRole('button',{name:'Choose another category'}).click();
             await page.getByRole('link',{name:/World events/}).click();
             await page.locator('#research-branch').selectOption('economic');
-            const trigger=page.getByRole('button',{name:'Choose a date window for copper research'});
+            const trigger=page.getByRole('button',{name:'Choose a market and date window for copper'});
             await expect(trigger).toHaveAttribute('aria-expanded','false');
             await trigger.click();
             await expect(page.getByText(/annual household basket has its own forecast/)).toBeVisible();
@@ -272,7 +272,9 @@ async function exercise(browser, bundle, css, scenario) {
             await paidAction.click();
         }
         if(scenario==='expiredNegative'){
-            await expect(dialog).toContainText('did not clear the copper requirement');
+            await expect(dialog).toContainText('Historical confidence score · 32.74%');
+            await expect(dialog).toContainText('Success rate across 300 dated checks · 50.00%');
+            await expect(dialog).toContainText('The success rate across dated checks must be higher. No copper was reserved.');
             await expect(confirmAction).toHaveCount(0);
             await expect(dialog.getByRole('button',{name:'Check BTC',exact:true})).toBeVisible();
             await dialog.getByRole('button',{name:'Choose another market',exact:true}).click();
@@ -424,6 +426,7 @@ async function exercisePriceResult(browser,bundle,css,width){
             case '/api/demo/preferences':return json({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
             case '/api/demo':
                 if(req.method()==='GET')return json(wallet);
+                if(req.postDataJSON().action==='settle')return json({...wallet,asOf:Date.now()});
                 assert.equal(req.postDataJSON().action,'quote');
                 assert.equal(req.postDataJSON().days,15);
                 quotes.push(req.postDataJSON().instrument);

@@ -6,7 +6,7 @@ import { marketField, type Market } from '@/lib/core/forecast-markets';
 export const appRepository = 'https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun';
 export const interests = {
     markets: { title: 'Markets', description: 'Commodities, exchange-traded funds (ETFs), stocks and crypto', icon: ChartNoAxesCombined },
-    events: { title: 'World events', description: 'Weather, the Sun and sky, earthquakes, policy and economic change', icon: Globe2 },
+    events: { title: 'World events', description: 'Weather, astronomy, earthquakes, inflation, public policy and trade', icon: Globe2 },
 } as const;
 
 export const branches = {
@@ -14,12 +14,12 @@ export const branches = {
     equities: { field:'markets', title:'Stocks', detail:'Individual listed companies' },
     crypto: { field:'markets', title:'Cryptocurrency', detail:'USD trading pairs and their latest published turnover checks' },
     etfs: { field:'markets', title:'Exchange-traded funds (ETFs)', detail:'Compare funds listed on different exchanges' },
-    weather: { field:'events', title:'Weather and heat', detail:'Explore regional conditions in both hemispheres' },
-    sky: { field:'events', title:'Sun and sky', detail:'Explore solar activity and astronomical events' },
-    economic: { field:'events', title:'Cost of living', detail:'How prices paid by households may change' },
+    weather: { field:'events', title:'Weather and heat', detail:'Compare seven-day temperatures with local climate records' },
+    sky: { field:'events', title:'Astronomy', detail:'Forecast the monthly sunspot number or look up the next four lunar phases' },
+    economic: { field:'events', title:'Cost of living', detail:'Estimate annual consumer price inflation for a selected economy' },
     geopolitics: { field:'events', title:'Geopolitics and trade', detail:'Global trends, economic pressures, diplomacy and trade routes' },
     politics: { field:'events', title:'Government rulemaking', detail:'How many proposals a selected agency may publish' },
-    geophysics: { field:'events', title:'Earthquakes', detail:'How often earthquakes of a given size are recorded' },
+    geophysics: { field:'events', title:'Earthquakes', detail:'Estimate next week’s earthquake count for a region and minimum magnitude' },
 } as const;
 
 export type Interest = keyof typeof interests;

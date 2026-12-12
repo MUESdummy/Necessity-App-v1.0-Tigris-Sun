@@ -95,7 +95,7 @@ export async function verifyPublicOutlooks(page, expect) {
         await page.getByRole('tab',{name:'Method'}).click();
         await page.getByText('Which ENT axioms do the market calculations use?',{exact:true}).click();
         await expect(page.getByRole('rowheader')).toHaveCount(3);
-        await expect(page.getByRole('link',{name:'Seven constraints and financial measures'})).toHaveAttribute('href','/ent-bundle/market-application-v1.json');
+        await expect(page.getByRole('link',{name:'Seven constraints and financial measures'})).toHaveAttribute('href','/ent-bundle/market-application-v2.json');
         await expect(page.getByText('Questions requiring more than 30 days',{exact:false})).toBeVisible();
         const finalWallet = await call('demo');
         assert.deepEqual([finalWallet.data.available, finalWallet.data.held, finalWallet.data.jobs.length],[1,1,1]);

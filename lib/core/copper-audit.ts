@@ -84,6 +84,7 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
             ' lagged transmission paths were available. These sensitivities do not establish causal direction or event probabilities.',
             metrics:{familiesNeutralized:alternatives.length,conditionalPaths:cascades.length,lowestPerturbedEstimate:Math.min(...alternatives.map(g=>g.lowCenter)),highestPerturbedEstimate:Math.max(...alternatives.map(g=>g.highCenter))}});
         current='validation';
+        const strict=f.days===15;
         const cases=f.backtest.cases,index=new Map(rows.map((r,i)=>[r.at,i]));
         requireAudit(cases.length===run.backtest.cases.length&&cases.every((c,i)=>{
             const k=index.get(c.at),newCase=run.backtest.cases[i];
@@ -91,16 +92,21 @@ export async function auditCopperReading(panel:CopperPanel,lock:CopperAuditLock,
                 c.trainingThrough===newCase.trainingThrough&&c.trainingThrough!==undefined&&c.trainingThrough<=c.at&&
                 c.calibrationFrom===newCase.calibrationFrom&&c.calibrationFrom!==undefined&&c.calibrationFrom<c.at&&
                 c.at<c.resolvesAt&&c.resolvesAt<=f.referenceAt&&(i===0||cases[i-1].resolvesAt<=c.at)&&
+                (!strict||(c.threshold!==undefined&&newCase.threshold!==undefined&&same(c.threshold,newCase.threshold)&&
+                    same(c.tau,newCase.tau)&&c.above===newCase.above&&c.continued===newCase.continued))&&
                 same(c.actual,rows[k+f.days].close)&&same(c.reference,rows[k].close)&&
                 (['ent','standard','noChange'] as const).every(method=>(['estimate','lower','upper'] as const).every(key=>same(c[method][key],newCase[method][key])));
         }),'Held-out closes, chronological separation or the two matched controls could not be reproduced.');
         requireAudit((['ent','standard','noChange'] as const).every(k=>(['mape','rangeHits','toleranceHits','intervalLoss','count'] as const)
             .every(metric=>same(f.backtest[k][metric],run.backtest[k][metric]))),'Published control or model scores differ from the chronological replay.');
-        const strict=f.days===15;
         if(strict){
             const saved=f.backtest.rollingOrigins,replayed=run.backtest.rollingOrigins;
+            requireAudit((['above','aboveContinued','below','belowContinued'] as const).every(key=>f.backtest[key]===run.backtest[key]),
+                'The totals for the historical threshold states could not be reproduced.');
             requireAudit(saved&&replayed&&saved.count===replayed.count&&saved.jointHits===replayed.jointHits&&
-                saved.firstOrigin===replayed.firstOrigin&&saved.lastOrigin===replayed.lastOrigin,'The rolling historical study could not be reproduced.');
+                saved.firstOrigin===replayed.firstOrigin&&saved.lastOrigin===replayed.lastOrigin&&
+                (['pointErrorPercent','matchedPointErrorPercent','noChangePointErrorPercent'] as const).every(key=>same(saved[key],replayed[key])),
+                'The rolling historical study could not be reproduced.');
         }
         const g=researchEvidenceGate(run.backtest,strict),full=groups.find(group=>group.family===null)!;
         const metrics={heldOutCloses:g.cases,heldOutRangeHits:run.backtest.ent.rangeHits,heldOutToleranceHits:run.backtest.ent.toleranceHits,jointHits:g.jointHits,lowestFullReplayJointHits:full.lowJointHits,

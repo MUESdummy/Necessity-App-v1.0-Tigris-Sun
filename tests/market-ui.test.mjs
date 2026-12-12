@@ -104,7 +104,8 @@ test('branches are confined to their category and old field links resolve to the
     assert.deepEqual(interestSelection('equities',''),{field:'markets',branch:'equities'});
     assert.deepEqual(interestSelection('etfs',''),{field:'markets',branch:'etfs'});
     assert.deepEqual(interestSelection('societal','social'),{field:'',branch:''});
-    for(const name of ['Weather','Sun and sky','Cost of living','Earthquakes','Geopolitics and trade'])assert.ok(events.includes(name));
+    for(const name of ['Weather','Astronomy','Cost of living','Earthquakes','Geopolitics and trade'])assert.ok(events.includes(name));
+    assert.deepEqual(interestSelection('sky',''),{field:'events',branch:'sky'});
     assert.deepEqual(interestSelection('events','crypto'),{field:'events',branch:''});
     assert.deepEqual(interestSelection('markets','crypto'),{field:'markets',branch:'crypto'});
     assert.deepEqual(interestSelection('toString',''),{field:'',branch:''});
@@ -466,6 +467,22 @@ test('all forecast desks can distinguish a host error page from an application r
     }
     await assert.rejects(readForecastResponse(Response.json({error:'Your demo has already been used.'},{status:409}),fallback),/Your demo has already been used/);
     assert.deepEqual(await readForecastResponse(Response.json({estimate:0}),fallback),{estimate:0});
+});
+
+test('policy notices are distinguished from the fixed assessment before opening details',async()=>{
+    const {PolicyReading}=await import('../app/ui/geopolitical-desk.tsx');
+    const {policyReport}=await import('../lib/server/policy-monitor.ts');
+    const offline=async()=>new Response(null,{status:503});
+    const dated=await policyReport('opec',Date.parse('2026-12-03'),offline);
+    const unavailable=await policyReport('opec',Date.parse('2026-12-12'),offline);
+    const archived=await policyReport('opec',Date.parse(unavailable.cutoff),offline);
+    const current=await policyReport('us',Date.parse('2026-12-12'),async()=>new Response('<a href="/recent-actions/20261208">Iran notice</a>'));
+    const plain=report=>reading(render(PolicyReading,{report}));
+    assert.match(plain(dated),/Saved notices.*2 December 2026/);
+    assert.match(plain(unavailable),/Could not check.*OPEC press releases.*Try again/);
+    assert.match(plain(current),/Newer notice.*8 December 2026/);
+    assert.match(plain(archived),/Archived policy outlook.*window has closed/);
+    assert.equal(archived.expectation,dated.expectation);
 });
 
 test('event, weather and sky readings explain the outcome before historical or technical evidence',async()=>{

@@ -1,3 +1,4 @@
+import { reviewThreshold } from '../core/threshold-review';
 import { DEMO_GRANT, DEMO_POLICY, COPPER_RESEARCH_POLICY, researchEvidenceGate, realizedPriceScore } from '../core/demo-policy';
 import { COPPER_TRIAL_POLICY, copperFunding, type CopperFunding, copperSettlementReason, usesScoreTerms, usesResearchTerms } from '../core/copper-funding';
 import type { EntForecast } from '../core/ent-forecast';
@@ -125,7 +126,7 @@ export async function quote(v:Visitor,instrument:unknown,funding:CopperFunding='
         .bind(v.userId,instrument,f.maturesAt,v.userId,instrument,f.maturesAt).first();
     if(existing)throw new HttpError(409,'This account has already confirmed this market and target date.');
     // No pre-confirmation client access to the predicted price or signed snapshot.
-    const review={id:f.id,instrument,days:f.days,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status};
+    const review={id:f.id,instrument,days:f.days,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status,historyProvider:f.historyProvider,thresholdReview:reviewThreshold(panel)};
     if(!g.eligible)return review;
     const packed=JSON.stringify({...panel,authorization:{method:'copper-confidence-v1',jointHits:g.jointHits,confidenceScore:g.confidenceScore},auditLock:await lockCopperPanel(panel)});
     if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');

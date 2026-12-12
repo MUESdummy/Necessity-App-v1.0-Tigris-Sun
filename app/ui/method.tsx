@@ -3,8 +3,8 @@ import { appRepository, closeLabel, type Branch, type Interest } from './market-
 import { Button } from '@/components/ui/button';
 import { HALF_LIFE, type EntForecast } from '@/lib/core/ent-forecast';
 import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
-import { marketApplication } from '@/lib/core/financial-evidence-review';
-import alignment from '@/public/ent-bundle/market-application-v1.json';
+import { ENT_REVIEW } from '@/lib/core/ent-review';
+import alignment from '@/public/ent-bundle/market-application-v2.json';
 import { MIN_DOMAINS } from '@/lib/core/forecast-evidence';
 import { COPPER_CONFIDENCE_FLOOR, MIN_COPPER_STUDIES } from '@/lib/core/copper-confidence';
 import { marketLenses } from '@/lib/core/market-sources';
@@ -44,7 +44,7 @@ function AnalysisRecord({f}:{f:EntForecast}){
         <p>{f.historyProvider??'Coinbase Exchange'} supplied the reference close.{!!f.supplementalSessions&&<> Tencent and Eastmoney agreed on all four prices and the exact share volume for {f.supplementalSessions} missing historical sessions. The original listing still determines settlement.</>} The model uses daily prices and volume. These are one evidence domain. The external sources below are timestamped separately. An accepted score changes both the fitted regression and the balance of support and disruption.</p>
         <div className="method-table-wrap"><table><thead><tr><th>Domain</th><th>Provider and interpretation</th><th>As-of observation</th><th>Standardized signal</th></tr></thead><tbody>{f.sources.map(s=><tr key={s.id}><th scope="row">{s.domain}</th><td><a href={s.sourceUrl} target="_blank" rel="noopener noreferrer">{s.provider}</a><br/>{s.interpretation}</td><td>{day(s.latest)} UTC</td><td>{s.score.toFixed(2)}</td></tr>)}</tbody></table></div>
         {f.sourceChecks.some(s=>!s.used)&&<ul>{f.sourceChecks.filter(s=>!s.used).map(s=><li key={s.id}>{s.domain}: {s.reason}.</li>)}</ul>}
-        <p><a href={f.historyUrl} target="_blank" rel="noopener noreferrer">Exchange price source</a>. Download the result for source requests, observation dates, evidence fingerprints, case results and the calibration residuals.</p><p className="hash-value">Snapshot SHA-256: {f.evidenceHash}</p>
+        <p><a href={f.historyProvider==='Coinbase Exchange'?f.historyRequests?.at(-1)??f.historyUrl:f.historyUrl} target="_blank" rel="noopener noreferrer">Exchange price source</a>. Download the result for source requests, observation dates, evidence fingerprints, case results and the calibration residuals.</p><p className="hash-value">Snapshot SHA-256: {f.evidenceHash}</p>
     </details>
     <details className="research-detail"><summary>What changes under stress</summary><p>These conditional recalculations perturb the recorded inputs. They test sensitivity to assumptions; they have no assigned probabilities.</p><div className="scenario-list">{f.scenarios.map(s=><article key={s.name}><h3>{s.name}</h3><p>{s.assumption}</p><div><span>Estimate</span><strong>{price(s.estimate)}</strong></div><div><span>Conditional range</span><strong>{range(s)}</strong></div></article>)}</div></details>
     </>;
@@ -73,6 +73,10 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         :<p>{(branch&&methodByBranch[branch])||'Choose a market or a world event. Each result names what is being predicted, the place and time it covers, the evidence behind it, and what would count as a miss.'}</p>}
         <h2 className="section-heading">Why these choices?</h2>
         <p>Each choice needs a defined outcome, a dated source, and a way to check it afterwards. Coverage varies by exchange, region and subject. The live menus identify the locations and listings this beta can actually measure.</p>
+        <details className="research-detail"><summary>Where do the measurements come from?</summary>
+            <p>Each field uses a defined set of sources. For example, the Bitcoin model can use transaction counts from Coin Metrics Community and stablecoin supply from DefiLlama. The geopolitical risk index measures how often newspapers report risks. These indicators measure different things, and several can respond to the same event.</p>
+            <p>Open a result’s method and sources to see which observations were available. Market calculations check dates and coverage. Historical comparisons show whether the combined signals improved the estimate over simply repeating the last price.</p>
+        </details>
         <h2 className="section-heading">How to read a range</h2>
         <p>A prediction range gives plausible values for a particular outcome and date. Historical coverage tells you how often the actual value fell inside a range issued for the same kind of outcome. A very wide range can cover most outcomes while telling you little about their value.</p>
         <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. Market price results give both ends as whole percentages. Some event results round outwards in steps of 20 percentage points. A wide gap between the two percentages means the tests tell us less about how often the next results will land in range. Shared conditions across tests can make uncertainty larger.</p>
@@ -95,7 +99,8 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
                 <tbody>{alignment.axioms.map(axiom=><tr key={axiom.id}><th scope="row">{axiom.id} · {axiom.name}</th><td>{axiom.application}</td></tr>)}</tbody>
             </table></div>
             <p>The seven-constraint framework also considers recursion, contradiction entropy and syntactic energy. Those three quantities have no market measurement in this build. Copper eligibility uses historical outcomes for the selected horizon.</p>
-            <p><a href={alignment.sources.axioms.url}>Formal axioms</a> · <a href={alignment.sources.practical.url}>Practical Application</a> · <a href={marketApplication.path}>Seven constraints and financial measures</a></p>
+            <p>Review dated {ENT_REVIEW.reviewedOn} · The <a href={ENT_REVIEW.correctionUrl}>December correction</a> concerns the direction of an AI proxy. The financial ratio and memory equation are unchanged. A reading above the threshold does not establish a new crossing or a lasting change.</p>
+            <p><a href={alignment.sources.axioms.url}>Formal axioms</a> · <a href={alignment.sources.practical.url}>Practical Application</a> · <a href={ENT_REVIEW.marketApplication.path}>Seven constraints and financial measures</a></p>
         </details>
         {onExplore&&<Button variant="outline" onClick={onExplore}>Return to Explore</Button>}
         <h2 className="section-heading">Source repositories</h2>
@@ -104,7 +109,8 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
             <a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer"><div><strong>Emergent Necessity Theory on GitHub</strong><span>The research papers and dissemination bundle.</span></div></a>
         </div>
         <details className="research-detail"><summary>Exact research version and downloads</summary>
-            <p><a href={theoryTree(ENT_BUNDLE.revision)} target="_blank" rel="noopener noreferrer">Research revision used by this build</a> · <a href={ENT_BUNDLE.manifestPath}>File inventory and checksums (JSON)</a> · <a href="/source/necessity-source.zip" download>Download the app source (ZIP)</a></p>
+            <p><a href={theoryTree(ENT_REVIEW.revision)}>ENT revision reviewed on {ENT_REVIEW.reviewedOn}</a> · <a href={ENT_REVIEW.manifestPath}>Reviewed sources and checksums</a></p>
+            <p><a href={theoryTree(ENT_BUNDLE.revision)} target="_blank" rel="noopener noreferrer">Research revision used for the market model</a> · <a href={ENT_BUNDLE.manifestPath}>File inventory and checksums (JSON)</a> · <a href="/source/necessity-source.zip" download>Download the app source (ZIP)</a></p>
         </details>
         <h2 className="section-heading">Longer research and future tokens</h2>
         <p>Observing a slow change for longer gives it more time to show up. Accuracy depends on the question and its forecast horizon. On 2 December, we compared 8,134 paired historical forecasts across 35 markets. Average price error was 8.64% at 12 periods and 10.12% at 15. Keeping the starting price as the 15-period forecast gave 8.75% error. Adjacent forecasts overlap. <a href="/ent-method.md">See the nonoverlapping results and matched controls</a></p>

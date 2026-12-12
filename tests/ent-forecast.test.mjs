@@ -186,6 +186,14 @@ test('paid four-stage audit checks actual frozen rows, memory, perturbations and
     const cases=structuredClone(base.backtest.cases);cases[0].trainingThrough=cases[0].resolvesAt;
     const lookahead=await panel({backtest:{...base.backtest,cases}});
     assert.match((await auditCopperReading(lookahead,await lockCopperPanel(lookahead),windowFor(lookahead),groups)).reason,/chronological/);
+    const flags=structuredClone(base.backtest);
+    flags.cases[0].above=!flags.cases[0].above;
+    const misclassified=await panel({backtest:flags});
+    assert.match((await auditCopperReading(misclassified,await lockCopperPanel(misclassified),windowFor(misclassified),groups)).reason,/chronological/);
+    const errors=structuredClone(base.backtest);
+    errors.rollingOrigins.noChangePointErrorPercent+=.1;
+    const misreported=await panel({backtest:errors});
+    assert.match((await auditCopperReading(misreported,await lockCopperPanel(misreported),windowFor(misreported),groups)).reason,/rolling historical/);
     const floor=await auditCopperReading(original,lock,w,groups.map(g=>g.family===null?{...g,lowJointHits:0}:g));
     assert.deepEqual(floor.stages.map(s=>s.status),['pass','pass','pass','abstain']);
 });

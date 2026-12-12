@@ -66,10 +66,10 @@ export function SkyDesk() {
         }catch(e){if(!current.signal.aborted)setError(e instanceof Error?e:'The observatory is unavailable.');}
         finally{if(!current.signal.aborted)setBusy(false);}
     }
-    return <section className="trial-result"><h2>The Sun and Moon</h2>
+    return <section className="trial-result"><h2>Solar activity and lunar phases</h2>
         <label className="field-label" htmlFor="sky-target">What would you like to know?</label>
         <select id="sky-target" disabled={busy} value={target} onChange={e=>{select(e.target.value);setResult(null);setError('');}}>
-            <option value="">Choose a question</option><option value="sunspots">How active will the Sun be next month?</option>
+            <option value="">Choose a question</option><option value="sunspots">What is the forecast sunspot number for next month?</option>
             <option value="moon">When are the next four Moon phases?</option>
         </select>
         {target==='moon'?<LunarCutoff lastPhaseAt={result?.kind==='moon'?result.phases.at(-1)?.at:undefined}/>:target==='sunspots'&&<ForecastCutoff kind="sunspots" through={result?.kind==='sunspots'?solarPeriodEnd(result.target):undefined}/>}

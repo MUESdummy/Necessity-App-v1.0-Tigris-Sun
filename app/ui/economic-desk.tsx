@@ -98,12 +98,12 @@ export function EconomicDesk(){
         <p>See how the price of a typical household basket could change in the next full calendar year. The list includes {menu.options.length} economies with recent price and production records and enough history to test earlier forecasts.</p>
         <label htmlFor="economic-country" className="field-label">Country or economy</label>
         <select id="economic-country" className="market-selector" value={code} disabled={busy} onChange={e=>{setCode(e.target.value);setReport(null);setError('');}}>
-            <option value="">Choose an economy</option>{menu.options.map(x=><option value={x.code} key={x.code}>{x.name} · {x.hits}/{x.cases} in range</option>)}
+            <option value="">Choose an economy</option>{menu.options.map(x=><option value={x.code} key={x.code}>{x.name}</option>)}
         </select>
         <ForecastCutoff kind="economic" through={report?report.outlook.targetYear+"-12-31":undefined}/>
         <LiveEvidence kind="economic" target={code}/>
         {choice&&<p className="muted-note">The range included {choice.hits} of {choice.cases} earlier outcomes through {choice.lastTest}. This score uses the edition checked through {menu.externalChecked.slice(0,10)}. New runs check publication dates.</p>}
-        {available&&<Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run the cost-of-living outlook'}</Button>}
+        {available&&<Button type="button" className="calculate-button" disabled={!code||busy} onClick={run}>{busy?'Comparing past price changes and economic conditions…':'Run annual outlook · no copper'}</Button>}
         <ForecastErrorMessage error={error}/>{report&&<EconomicResult report={report}/>}
     </section>;
 }

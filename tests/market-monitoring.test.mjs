@@ -23,7 +23,7 @@ function measured(id,at=check){
             'https://api.exchange.coinbase.com/products/'+id+'-USD/candles?granularity=86400',
         checkedAt:at,ratio:.9,threshold:1.25,memory:.4};
     const rollingOrigins={count:256,jointHits:230,firstOrigin:referenceAt-400*day,lastOrigin:referenceAt-15*day,pointErrorPercent:4,matchedPointErrorPercent:5,noChangePointErrorPercent:6};
-    return {metric:'range-coverage',horizon:15,rollingOrigins,confidenceScore:copperConfidence(23,25,rollingOrigins).confidenceScore,hits:24,cases:25,jointHits:23,copperEligible:true,through:'2026-11-27',receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
+    return {metric:'range-coverage',horizon:15,rollingOrigins,confidenceScore:copperConfidence(23,25,rollingOrigins).confidenceScore,hits:24,cases:25,jointHits:23,copperEligible:true,through:new Date(referenceAt).toISOString().slice(0,10),receiptHash:'2'.repeat(64),tapeHash:'3'.repeat(64),observation:o};
 }
 const build=(rows,now=check,prior=null)=>buildMarketFeed({financeCodeHash:publicFinanceCodeHash,checkedOn:new Date(now).toISOString().slice(0,10),options:rows},prior,{now,symbols:Object.keys(rows)});
 test('copper picker and alternatives use current closes, newer direct checks and same-field priority across market types',async()=>{
@@ -52,6 +52,40 @@ test('current liquidity and history gates remain distinguishable from provider f
     assert.equal(afterNextClose.QNT.state,'unavailable');
     assert.equal(afterNextClose.BTC.state,'awaiting-check');
 });
+test('a valid reading with too few dated studies is distinguished from a failing score',async()=>{
+    const short=measured('ETH');
+    short.rollingOrigins.count=199;
+    short.rollingOrigins.jointHits=195;
+    short.copperEligible=false;
+    short.confidenceScore=null;
+    const below=measured('BTC');
+    below.jointHits=12;
+    below.copperEligible=false;
+    below.confidenceScore=copperConfidence(12,below.cases,below.rollingOrigins).confidenceScore;
+    const publication=await build({ETH:short,BTC:below});
+    const screens=copperScreensFromPublication(publication.feed,check);
+    assert.equal(screens.ETH.state,'short-history');
+    assert.equal(screens.BTC.state,'below');
+    assert.deepEqual(copperAlternatives('QNT',screens),[]);
+});
+test('a reference-close link covers the quoted Coinbase day and preserves the original receipt',async()=>{
+    let count=0;
+    for(const [id,row] of Object.entries(archivedEdition.options)){
+        if(row.observation?.venue!=='Coinbase Exchange')continue;
+        const o=row.observation,original=o.sourceUrl;
+        const publication=await build({[id]:row},o.checkedAt);
+        const link=new URL(currentObservation(id,publication.feed,o.checkedAt).sourceUrl);
+        assert.equal(link.origin,'https://api.exchange.coinbase.com');
+        assert.equal(link.pathname,'/products/'+id+'-USD/candles');
+        assert.equal(link.searchParams.get('granularity'),'86400');
+        assert.equal(Date.parse(link.searchParams.get('start')),Date.parse(o.barDate));
+        assert.equal(Date.parse(link.searchParams.get('end')),o.referenceAt);
+        assert.equal(publication.feed.markets[id].lastMeasured.observation.sourceUrl,original);
+        await checkedMarketFeed(publication,o.checkedAt);
+        count++;
+    }
+    assert.equal(count,20);
+});
 test('an archival replay cannot become a new live publication',async()=>{
     await assert.rejects(buildMarketFeed({replay:{kind:'sealed-public-source-replay'}},null),/archival replay/);
 });
@@ -69,7 +103,8 @@ test('financial refresh retains older evidence with its original observation tim
 });
 test('changed prices, wrong venue, mislabeled market and non-current calendar bars fail validation',async()=>{
     for(const patch of [{referencePrice:0},{venue:'Kraken'},{instrument:'BTC'},{sourceUrl:'https://example.invalid/fake'}, {checkedAt:check+hour},
-        {referenceAt:Date.UTC(2026,10,28),barDate:'2026-11-27'},{ratio:Infinity}]){
+        {referenceAt:Date.UTC(2026,10,28),barDate:'2026-11-27'},{ratio:Infinity},{ratio:-1},{ratio:0},{ratio:undefined},
+        {threshold:1},{threshold:.6},{threshold:undefined},{memory:-1.01},{memory:9},{memory:undefined}]){
         const row=measured('ETH');Object.assign(row.observation,patch);
         await assert.rejects(build({ETH:row}),/Invalid or stale source observation/);
     }
@@ -156,9 +191,17 @@ test('the Worker reads the verified feed and never follows an upstream redirect'
 });
 
 test('a public 15-period edition cannot authorize copper with inflated or incomplete origin evidence',async()=>{
+    for(const cases of [7,37]){
+        const row=measured('ETH');
+        const score=copperConfidence(cases,cases,row.rollingOrigins);
+        assert.equal(score.eligible,true);
+        Object.assign(row,{cases,hits:cases,jointHits:cases,confidenceScore:score.confidenceScore});
+        await assert.rejects(build({ETH:row}),/Invalid or stale/);
+    }
     for(const mutate of [
         row=>{row.copperEligible=false;},row=>{row.horizon=12;},row=>{row.confidenceScore=99;},
         row=>{row.rollingOrigins.count=199;},row=>{row.rollingOrigins.firstOrigin=row.rollingOrigins.lastOrigin;},
+        row=>{row.rollingOrigins.lastOrigin=row.observation.referenceAt-14*day;},
         row=>{row.rollingOrigins.lastOrigin=Date.parse(row.through);},row=>{row.rollingOrigins.pointErrorPercent=-.1;},
     ]){
         const row=measured('ETH');mutate(row);

@@ -3,10 +3,11 @@ import { outcomeVenue } from './forecast-outcome.ts';
 import { isCheckedUSListing, nasdaqHistoryUrl, type PriceCrossCheck } from './nasdaq-close-check.ts';
 import { copperConfidence } from './copper-confidence.ts';
 import { HORIZON } from './market-horizon.ts';
-import type { RollingOrigins } from './ent-forecast.ts';
+import { MAX_SPLIT_CASES, type RollingOrigins } from './ent-forecast.ts';
 import { listingReference, shiftListingSession } from './listing-sessions.ts';
 import { DAY } from './trial.ts';
-import type {CopperScreens} from './copper-availability.ts';
+import {measuredCopperState,type CopperScreens} from './copper-availability.ts';
+import {coinbaseUrl} from './price-tape.ts';
 
 export const marketStatusURL='https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/weather-data/market-status.json';
 export type MarketObservation={
@@ -28,13 +29,14 @@ export async function marketFeedHash(feed:MarketStatusFeed){
 export function validMeasurement(id:Market,value:unknown,at:number):value is MarketMeasurement{
     const m=value as MarketMeasurement|null;
     if(!m||!hash(m.financeCodeHash)||!hash(m.receiptHash)||!hash(m.tapeHash)||
-        !Number.isSafeInteger(m.cases)||m.cases<1||!Number.isSafeInteger(m.hits)||m.hits<0||m.hits>m.cases||
+        !Number.isSafeInteger(m.cases)||m.cases<12||m.cases>MAX_SPLIT_CASES||!Number.isSafeInteger(m.hits)||m.hits<0||m.hits>m.cases||
         !Number.isSafeInteger(m.jointHits)||m.jointHits<0||m.jointHits>m.hits||m.horizon!==HORIZON||
         typeof m.through!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.through))return false;
     const r=m.rollingOrigins;
     if(!r||!Number.isSafeInteger(r.count)||r.count<1||r.count>256||!Number.isSafeInteger(r.jointHits)||r.jointHits<0||r.jointHits>r.count||
         !Number.isSafeInteger(r.firstOrigin)||!Number.isSafeInteger(r.lastOrigin)||r.firstOrigin>r.lastOrigin||
-        r.lastOrigin>=Date.parse(m.through)||r.lastOrigin-r.firstOrigin<(r.count-1)*DAY||
+        r.firstOrigin%DAY!==0||r.lastOrigin%DAY!==0||r.lastOrigin+HORIZON*DAY>Date.parse(m.through)||
+        r.lastOrigin-r.firstOrigin<(r.count-1)*DAY||
         ![r.pointErrorPercent,r.matchedPointErrorPercent,r.noChangePointErrorPercent].every(n=>Number.isFinite(n)&&n>=0))return false;
     const decision=copperConfidence(m.jointHits,m.cases,r);
     if(m.copperEligible!==decision.eligible||m.confidenceScore!==decision.confidenceScore)return false;
@@ -44,7 +46,7 @@ export function validMeasurement(id:Market,value:unknown,at:number):value is Mar
         !Number.isFinite(o.referencePrice)||o.referencePrice<=0||
         typeof o.venue!=='string'||typeof o.sourceUrl!=='string'||o.sourceUrl.length>1500||
         o.barDate!==new Date(o.referenceAt-DAY).toISOString().slice(0,10)||
-        !(Date.parse(m.through)<=o.checkedAt)||
+        !(Date.parse(m.through)<=o.referenceAt)||
         outcomeVenue({instrument:id,historyUrl:o.sourceUrl,historyProvider:o.venue})!==o.venue)return false;
     try{
         const url=new URL(o.sourceUrl);
@@ -66,8 +68,15 @@ export function validMeasurement(id:Market,value:unknown,at:number):value is Mar
                 Date.parse(cross.from)!==shiftListingSession('US',through,-9))return false;
         }
     }catch{return false;}
-    return [o.ratio,o.threshold,o.memory].every(n=>n===undefined||Number.isFinite(n))&&
-        (o.threshold===undefined||o.threshold>0);
+    // Schema 2 reports the same state bounds required when a forecast is issued.
+    return typeof o.ratio==='number'&&Number.isFinite(o.ratio)&&o.ratio>0&&
+        typeof o.threshold==='number'&&Number.isFinite(o.threshold)&&o.threshold>1&&
+        typeof o.memory==='number'&&Math.abs(o.memory)<=1;
+}
+/** Multi-page Coinbase receipts keep the oldest request first. Link directly
+ * to the measured day without changing the published receipt or its hash. */
+export function measuredCloseUrl(id:Market,o:Pick<MarketObservation,'referenceAt'|'sourceUrl'|'venue'>){
+    return o.venue==='Coinbase Exchange'?coinbaseUrl(id,o.referenceAt-DAY,o.referenceAt):o.sourceUrl;
 }
 export async function checkedMarketFeed(envelope:{feed:MarketStatusFeed;sha256:string},now:number){
     const f=envelope?.feed;
@@ -86,8 +95,8 @@ export function currentObservation(id:Market,feed:MarketStatusFeed,now:number){
     if(!o||row?.status!=='measured'||now<feed.checkedAt||now-feed.checkedAt>24*3600000||now-o.checkedAt>24*3600000)return;
     const anchor=Math.floor(now/DAY)*DAY;
     try{if(o.referenceAt!==(isListedMarket(id)?listingReference(id,anchor):anchor))return;}catch{return;}
-    const {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory}=o;
-    return {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl,checkedAt,ratio,threshold,memory};
+    const {instrument,referenceAt,referencePrice,barDate,venue,checkedAt,ratio,threshold,memory}=o;
+    return {instrument,referenceAt,referencePrice,barDate,venue,sourceUrl:measuredCloseUrl(id,o),checkedAt,ratio,threshold,memory};
 }
 
 export function copperScreensFromPublication(feed:MarketStatusFeed|null,now:number):CopperScreens {
@@ -99,7 +108,7 @@ export function copperScreensFromPublication(feed:MarketStatusFeed|null,now:numb
         const checkedAt=observed?.checkedAt??feed.checkedAt;
         const validUntil=Math.min(checkedAt+DAY,Math.floor(now/DAY)*DAY+DAY);
         let state:NonNullable<CopperScreens[Market]>['state']='unavailable';
-        if(observed&&row.lastMeasured)state=row.lastMeasured.copperEligible?'passed':'below';
+        if(observed&&row.lastMeasured)state=measuredCopperState(row.lastMeasured.copperEligible,row.lastMeasured.confidenceScore);
         else if(row.status==='measured')state='awaiting-check';
         else if(row.status==='unavailable'&&Math.floor(feed.checkedAt/DAY)===Math.floor(now/DAY)){
             if(row.reason==='Below the live liquidity threshold.')state='low-turnover';

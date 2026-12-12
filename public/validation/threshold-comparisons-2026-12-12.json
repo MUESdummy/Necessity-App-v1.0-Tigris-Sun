@@ -1,0 +1,1827 @@
+{
+  "date": "2026-12-12",
+  "route": "/api/trial/history-check",
+  "model": "ent-market-regimes-v6",
+  "entRevision": "e6d7128b1e8c47c95eeff7fe2a193973ae41b3c7",
+  "scope": {
+    "purpose": "Independent historical comparison of all 75 market choices in an isolated database. Historical inputs may contain later revisions. No production accounts or funds were used.",
+    "horizon": "15 calendar days for digital assets, 15 exchange sessions for listings. Dates use UTC, with reference and resolution timestamps marking verification cutoffs.",
+    "decisions": "200 reports a historical comparison. 422 indicates turnover below the required minimum. 503 indicates missing data or insufficient aligned history. None of these responses reserves copper.",
+    "evidence": "Signals may share providers and family dependencies. Groups exclude the price series. Pairs count two-group sensitivity tests. Above-or-at counts use the fitted threshold at each historical origin.",
+    "errors": "MAPE averages absolute error divided by actual price, in percent. Lower is better. The standard model removes ENT structure. NoChange holds the origin price fixed. Interval loss measures width plus ten times any distance outside the interval, divided by the reference price. Summary means give equal weight to each measured market.",
+    "cases": "Windows resolve by the reference cutoff and are disjoint within a market. Markets can share dates and drivers. Rolling origins overlap and must not be treated as independent tests.",
+    "eligibility": "Joint hits require interval inclusion and an absolute error no greater than 12% of the estimate. With 200 or more rolling origins, historicalLowerPercent is the one-sided nominal 95% Wilson lower bound for the disjoint joint-hit rate. Both that bound and the rolling joint-hit rate must exceed 70%. These scores describe historical evidence. Future accuracy is unknown.",
+    "turnover": "Approximate 30-day median of daily venue close times volume, rounded to whole USD. The gate requires at least 1,000,000 USD. Tests used full precision.",
+    "comparison": "Historical review used a separate public data capture from public-issuance-2026-12-12.json. Their results cannot be combined. Missing Coinbase pages in the issuance capture activated shorter Kraken histories for DOT, FIL and ICP. Their Kraken volume was below the minimum. This history capture had all four Coinbase pages for each of those three assets. All three passed turnover and missed the copper gate. The issuanceCapture field records alternate venues for every switch. The same symbol on different exchanges can have different turnover, historical errors and sample sizes."
+  },
+  "sources": {
+    "collection": "The first isolated quote pass lacked sufficient indicator coverage for listed markets. A fresh SPY retrieval supplied nine missing FRED series and two public context feeds. After replacing only unsuccessful responses with same-URL verified captures, the history check ran offline. The manifest covers the complete available recording set, including failed responses and any unused files.",
+    "fingerprintMethod": "SHA-256 of compact UTF-8 JSON arrays [URL, HTTP or capture status, response SHA-256] sorted by URL SHA-256. A recorded 503 can indicate a transport timeout.",
+    "firstCapture": {
+      "uniquePublicURLs": 529,
+      "http200": 433,
+      "sha256": "a54ed63210a0f0e122b8085b5281a51f8195cf6498c1be56a4353c6b08335633"
+    },
+    "separateRecovery": {
+      "uniquePublicURLs": 19,
+      "http200": 16,
+      "sha256": "5a1702463895e5ca39d71b991f9850b30589e067d13eb95b5108892af8f4e999"
+    },
+    "combinedCapture": {
+      "uniquePublicURLs": 529,
+      "http200": 444,
+      "sha256": "61c1545ed4703137ff1b6f29e0a6b40df5130f3ff88992f3386de97a28adc153"
+    },
+    "otherAudit": "public-issuance-2026-12-12.json"
+  },
+  "summary": {
+    "attempted": 75,
+    "returned": 35,
+    "turnoverRefused": 35,
+    "unavailable": 5,
+    "copperEligible": 0,
+    "windowCount": 696,
+    "rollingCount": 7922,
+    "jointHits": 390,
+    "aboveOrAtThreshold": 2,
+    "indicatorRows": 550,
+    "excludedRows": 0,
+    "singleGroupChecks": 250,
+    "groupPairChecks": 785,
+    "meanPerMarketMapePercent": {
+      "ent": 10.222498,
+      "standard": 10.227521,
+      "noChange": 9.445907
+    },
+    "lowestMapeCount": {
+      "ent": 6,
+      "standard": 4,
+      "noChange": 25
+    },
+    "entBelowUnchangedMape": 10,
+    "entBelowStandardMape": 15,
+    "entBelowBothOnMapeAndIntervalLoss": 1,
+    "issuanceAuditReturned": 32,
+    "venueSwitches": 23,
+    "differentReturnStatuses": [
+      "DOT",
+      "FIL",
+      "ICP"
+    ]
+  },
+  "rows": [
+    {
+      "symbol": "1306.T",
+      "group": "etfs",
+      "status": 503,
+      "provider": "Yahoo Finance",
+      "decision": "536 aligned states, 615 required"
+    },
+    {
+      "symbol": "2800.HK",
+      "group": "etfs",
+      "status": 503,
+      "provider": "Yahoo Finance",
+      "decision": "required closing observation unavailable"
+    },
+    {
+      "symbol": "2828.HK",
+      "group": "etfs",
+      "status": 503,
+      "provider": "Yahoo Finance",
+      "decision": "required closing observation unavailable"
+    },
+    {
+      "symbol": "AAPL",
+      "group": "equities",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 12,
+      "rollingOrigins": 209,
+      "rollingJointHits": 178,
+      "historicalLowerPercent": 64.706261,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 4.78104346,
+        "standard": 4.89433664,
+        "noChange": 4.37391192
+      },
+      "intervalLoss": {
+        "ent": 0.21200274,
+        "standard": 0.20686921,
+        "noChange": 0.20222462
+      },
+      "rangeHits": {
+        "ent": 12,
+        "standard": 12,
+        "noChange": 13
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 3903223,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 1731365,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 15,
+      "rollingOrigins": 256,
+      "rollingJointHits": 113,
+      "historicalLowerPercent": 38.449429,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 12.40231259,
+        "standard": 12.55934488,
+        "noChange": 13.45202913
+      },
+      "intervalLoss": {
+        "ent": 0.781364,
+        "standard": 0.77914643,
+        "noChange": 0.65905104
+      },
+      "rangeHits": {
+        "ent": 17,
+        "standard": 17,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "ADA",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 4328446,
+      "issuanceCapture": {
+        "provider": "Coinbase Exchange",
+        "dailyCloses": 960,
+        "turnoverUSD": 8096519,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-06-15",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 12,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 5,
+      "rollingOrigins": 179,
+      "rollingJointHits": 95,
+      "historicalLowerPercent": null,
+      "decision": "insufficient rolling origins",
+      "mapePercent": {
+        "ent": 13.62253354,
+        "standard": 13.59322947,
+        "noChange": 13.21457176
+      },
+      "intervalLoss": {
+        "ent": 0.76547868,
+        "standard": 0.78032107,
+        "noChange": 0.48034934
+      },
+      "rangeHits": {
+        "ent": 7,
+        "standard": 7,
+        "noChange": 7
+      }
+    },
+    {
+      "symbol": "ALGO",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 1340493,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 1252211,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 15,
+      "rollingOrigins": 256,
+      "rollingJointHits": 139,
+      "historicalLowerPercent": 38.449429,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 12.55703096,
+        "standard": 12.60812395,
+        "noChange": 11.0401138
+      },
+      "intervalLoss": {
+        "ent": 0.6883558,
+        "standard": 0.68695374,
+        "noChange": 0.48659971
+      },
+      "rangeHits": {
+        "ent": 22,
+        "standard": 22,
+        "noChange": 20
+      }
+    },
+    {
+      "symbol": "ANKR",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 41726,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "APE",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 229571,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 70287,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "API3",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 40216,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ARB",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 679181,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ATOM",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 717143,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 363462,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "AUDIO",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 23521,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "AVAX",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 4455825,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 15,
+      "rollingOrigins": 256,
+      "rollingJointHits": 160,
+      "historicalLowerPercent": 38.449429,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 12.09009958,
+        "standard": 12.09931641,
+        "noChange": 11.32988487
+      },
+      "intervalLoss": {
+        "ent": 0.69720616,
+        "standard": 0.69237085,
+        "noChange": 0.58242231
+      },
+      "rangeHits": {
+        "ent": 22,
+        "standard": 22,
+        "noChange": 21
+      }
+    },
+    {
+      "symbol": "AXS",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 108918,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "BAL",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 5165,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "BAT",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 134783,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 203143,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "BCH",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 2299182,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 1062340,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 15,
+      "rollingOrigins": 256,
+      "rollingJointHits": 124,
+      "historicalLowerPercent": 38.449429,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 14.50586157,
+        "standard": 14.38707301,
+        "noChange": 13.1906658
+      },
+      "intervalLoss": {
+        "ent": 0.83584136,
+        "standard": 0.83669813,
+        "noChange": 0.7100294
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "BLUR",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 124254,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 65183,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "BTC",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 899419927,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 18,
+      "rollingOrigins": 256,
+      "rollingJointHits": 160,
+      "historicalLowerPercent": 48.74818,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 8.73995501,
+        "standard": 8.77885416,
+        "noChange": 8.84295555
+      },
+      "intervalLoss": {
+        "ent": 0.4534513,
+        "standard": 0.45189097,
+        "noChange": 0.3977759
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "CHZ",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 20122,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "COMP",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 90076,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 32366,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "COTI",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 74361,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "CRV",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 875081,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "CSPX.L",
+      "group": "etfs",
+      "status": 503,
+      "provider": "Yahoo Finance",
+      "decision": "required closing observation unavailable"
+    },
+    {
+      "symbol": "CVX",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 417325,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "DASH",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 449676,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 488585,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "DOGE",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 7103763,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 11,
+      "rollingOrigins": 256,
+      "rollingJointHits": 162,
+      "historicalLowerPercent": 25.701954,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 13.1025232,
+        "standard": 13.08396354,
+        "noChange": 11.40305428
+      },
+      "intervalLoss": {
+        "ent": 0.61779157,
+        "standard": 0.62710155,
+        "noChange": 0.46834773
+      },
+      "rangeHits": {
+        "ent": 22,
+        "standard": 22,
+        "noChange": 21
+      }
+    },
+    {
+      "symbol": "DOT",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 1141259,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 635966,
+        "status": 422
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-03-02",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 19,
+      "aboveOrAtThreshold": 1,
+      "jointHits": 12,
+      "rollingOrigins": 256,
+      "rollingJointHits": 165,
+      "historicalLowerPercent": 44.408481,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 10.14370763,
+        "standard": 10.17067393,
+        "noChange": 13.62618796
+      },
+      "intervalLoss": {
+        "ent": 0.49815548,
+        "standard": 0.50020698,
+        "noChange": 0.46877594
+      },
+      "rangeHits": {
+        "ent": 14,
+        "standard": 13,
+        "noChange": 14
+      }
+    },
+    {
+      "symbol": "EIMI.L",
+      "group": "etfs",
+      "status": 503,
+      "provider": "Yahoo Finance",
+      "decision": "required closing observation unavailable"
+    },
+    {
+      "symbol": "ENS",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 95396,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 20345,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ETC",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 270584,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 110648,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ETH",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 282986687,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 16,
+      "rollingOrigins": 256,
+      "rollingJointHits": 161,
+      "historicalLowerPercent": 41.810355,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 11.48891022,
+        "standard": 11.53052686,
+        "noChange": 11.0471382
+      },
+      "intervalLoss": {
+        "ent": 0.60399354,
+        "standard": 0.60153182,
+        "noChange": 0.54679121
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 22
+      }
+    },
+    {
+      "symbol": "FIL",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 1081830,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 299746,
+        "status": 422
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 11,
+      "rollingOrigins": 256,
+      "rollingJointHits": 125,
+      "historicalLowerPercent": 25.701954,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 16.18686582,
+        "standard": 16.27929839,
+        "noChange": 14.31951483
+      },
+      "intervalLoss": {
+        "ent": 0.7398952,
+        "standard": 0.74078187,
+        "noChange": 0.63195561
+      },
+      "rangeHits": {
+        "ent": 24,
+        "standard": 24,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "GLD",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 7,
+      "rollingOrigins": 209,
+      "rollingJointHits": 131,
+      "historicalLowerPercent": 29.878194,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 9.07386446,
+        "standard": 9.10960437,
+        "noChange": 5.90711985
+      },
+      "intervalLoss": {
+        "ent": 0.34773102,
+        "standard": 0.34857044,
+        "noChange": 0.38816648
+      },
+      "rangeHits": {
+        "ent": 7,
+        "standard": 7,
+        "noChange": 8
+      }
+    },
+    {
+      "symbol": "GMT",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 6397,
+      "issuanceCapture": {
+        "provider": "Coinbase Exchange",
+        "dailyCloses": 960,
+        "turnoverUSD": 9591,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "GRT",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 265198,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ICP",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 2036658,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 843717,
+        "status": 422
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 11,
+      "rollingOrigins": 256,
+      "rollingJointHits": 124,
+      "historicalLowerPercent": 25.701954,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 17.01027962,
+        "standard": 16.64312206,
+        "noChange": 14.62647156
+      },
+      "intervalLoss": {
+        "ent": 0.858361,
+        "standard": 0.83931625,
+        "noChange": 0.69943757
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "IEF",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 8,
+      "rollingOrigins": 209,
+      "rollingJointHits": 132,
+      "historicalLowerPercent": 36.037044,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 1.28572987,
+        "standard": 1.28541409,
+        "noChange": 1.01541693
+      },
+      "intervalLoss": {
+        "ent": 0.06470752,
+        "standard": 0.0634094,
+        "noChange": 0.05514913
+      },
+      "rangeHits": {
+        "ent": 8,
+        "standard": 9,
+        "noChange": 7
+      }
+    },
+    {
+      "symbol": "IMX",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 109057,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "IOZ.AX",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-03-11",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 13,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 183,
+      "rollingJointHits": 147,
+      "historicalLowerPercent": null,
+      "decision": "insufficient rolling origins",
+      "mapePercent": {
+        "ent": 2.3049843,
+        "standard": 2.28626686,
+        "noChange": 2.1603567
+      },
+      "intervalLoss": {
+        "ent": 0.11189848,
+        "standard": 0.10894777,
+        "noChange": 0.10741456
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 9
+      }
+    },
+    {
+      "symbol": "IWM",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 8,
+      "rollingOrigins": 209,
+      "rollingJointHits": 147,
+      "historicalLowerPercent": 36.037044,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 3.42878462,
+        "standard": 3.33760715,
+        "noChange": 3.10366253
+      },
+      "intervalLoss": {
+        "ent": 0.13100556,
+        "standard": 0.13123644,
+        "noChange": 0.18458893
+      },
+      "rangeHits": {
+        "ent": 8,
+        "standard": 8,
+        "noChange": 10
+      }
+    },
+    {
+      "symbol": "JPM",
+      "group": "equities",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 162,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 4.21017366,
+        "standard": 4.17550007,
+        "noChange": 4.30276702
+      },
+      "intervalLoss": {
+        "ent": 0.20964852,
+        "standard": 0.20821207,
+        "noChange": 0.1958703
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 11
+      }
+    },
+    {
+      "symbol": "LDO",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 139126,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "LINK",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 7996108,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 4172219,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 1,
+      "jointHits": 19,
+      "rollingOrigins": 256,
+      "rollingJointHits": 152,
+      "historicalLowerPercent": 52.331646,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 11.13517272,
+        "standard": 11.12462833,
+        "noChange": 11.55437214
+      },
+      "intervalLoss": {
+        "ent": 0.65183394,
+        "standard": 0.64881841,
+        "noChange": 0.48936939
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 20
+      }
+    },
+    {
+      "symbol": "LRC",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 10817,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "LTC",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 8070056,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 3849854,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 19,
+      "rollingOrigins": 256,
+      "rollingJointHits": 152,
+      "historicalLowerPercent": 52.331646,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 8.652496,
+        "standard": 8.62980313,
+        "noChange": 9.01518802
+      },
+      "intervalLoss": {
+        "ent": 0.43617816,
+        "standard": 0.43519758,
+        "noChange": 0.40906668
+      },
+      "rangeHits": {
+        "ent": 22,
+        "standard": 22,
+        "noChange": 19
+      }
+    },
+    {
+      "symbol": "MANA",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 35485,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "MASK",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 27284,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "MSFT",
+      "group": "equities",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 149,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 9.30808561,
+        "standard": 9.16399644,
+        "noChange": 8.1632471
+      },
+      "intervalLoss": {
+        "ent": 0.50062885,
+        "standard": 0.50272946,
+        "noChange": 0.45874795
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 11
+      }
+    },
+    {
+      "symbol": "NEAR",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 8444561,
+      "issuanceCapture": {
+        "provider": "Coinbase Exchange",
+        "dailyCloses": 960,
+        "turnoverUSD": 24605860,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-06-15",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 12,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 5,
+      "rollingOrigins": 179,
+      "rollingJointHits": 79,
+      "historicalLowerPercent": null,
+      "decision": "insufficient rolling origins",
+      "mapePercent": {
+        "ent": 22.90779369,
+        "standard": 23.52372047,
+        "noChange": 18.51853771
+      },
+      "intervalLoss": {
+        "ent": 1.75847194,
+        "standard": 1.78107262,
+        "noChange": 1.55798367
+      },
+      "rangeHits": {
+        "ent": 9,
+        "standard": 9,
+        "noChange": 9
+      }
+    },
+    {
+      "symbol": "NMR",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 226661,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "NVDA",
+      "group": "equities",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 138,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 10.58488759,
+        "standard": 10.5676265,
+        "noChange": 9.98424057
+      },
+      "intervalLoss": {
+        "ent": 0.60512757,
+        "standard": 0.60619247,
+        "noChange": 0.50853534
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 8
+      }
+    },
+    {
+      "symbol": "OP",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 303865,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "QNT",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 3886439,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 18,
+      "rollingOrigins": 256,
+      "rollingJointHits": 157,
+      "historicalLowerPercent": 48.74818,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 14.10963692,
+        "standard": 14.45092715,
+        "noChange": 12.83224146
+      },
+      "intervalLoss": {
+        "ent": 1.71147075,
+        "standard": 1.73864642,
+        "noChange": 1.61753324
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 21
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 7,
+      "rollingOrigins": 209,
+      "rollingJointHits": 127,
+      "historicalLowerPercent": 29.878194,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 5.9313598,
+        "standard": 5.84204926,
+        "noChange": 4.13653201
+      },
+      "intervalLoss": {
+        "ent": 0.29013432,
+        "standard": 0.27326977,
+        "noChange": 0.28376699
+      },
+      "rangeHits": {
+        "ent": 7,
+        "standard": 7,
+        "noChange": 7
+      }
+    },
+    {
+      "symbol": "SAND",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 79269,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "SHIB",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 392464,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "SNX",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 37448,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 15981,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "SOL",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 27443644,
+      "issuanceCapture": {
+        "provider": "Coinbase Exchange",
+        "dailyCloses": 960,
+        "turnoverUSD": 108074497,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-06-15",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 12,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 6,
+      "rollingOrigins": 179,
+      "rollingJointHits": 96,
+      "historicalLowerPercent": null,
+      "decision": "insufficient rolling origins",
+      "mapePercent": {
+        "ent": 12.20804804,
+        "standard": 12.20195586,
+        "noChange": 12.18561844
+      },
+      "intervalLoss": {
+        "ent": 0.90396034,
+        "standard": 0.89785001,
+        "noChange": 0.68028366
+      },
+      "rangeHits": {
+        "ent": 8,
+        "standard": 8,
+        "noChange": 9
+      }
+    },
+    {
+      "symbol": "SPY",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 146,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 3.05733113,
+        "standard": 3.03082198,
+        "noChange": 3.06809011
+      },
+      "intervalLoss": {
+        "ent": 0.17323928,
+        "standard": 0.17513458,
+        "noChange": 0.17661022
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 10
+      }
+    },
+    {
+      "symbol": "STX",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 394910,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "SUI",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 8253490,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 14,
+      "rollingOrigins": 256,
+      "rollingJointHits": 139,
+      "historicalLowerPercent": 35.158122,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 14.92490679,
+        "standard": 15.01975603,
+        "noChange": 16.60977562
+      },
+      "intervalLoss": {
+        "ent": 0.84531335,
+        "standard": 0.84060516,
+        "noChange": 0.75170305
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 20
+      }
+    },
+    {
+      "symbol": "TLT",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 9,
+      "rollingOrigins": 209,
+      "rollingJointHits": 130,
+      "historicalLowerPercent": 42.550745,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 2.3787199,
+        "standard": 2.36274529,
+        "noChange": 1.8869975
+      },
+      "intervalLoss": {
+        "ent": 0.11701725,
+        "standard": 0.11885524,
+        "noChange": 0.09739236
+      },
+      "rangeHits": {
+        "ent": 9,
+        "standard": 8,
+        "noChange": 9
+      }
+    },
+    {
+      "symbol": "UMA",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 17023,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "UNI",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 6248441,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 2347163,
+        "status": 200
+      },
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 11,
+      "rollingOrigins": 256,
+      "rollingJointHits": 99,
+      "historicalLowerPercent": 25.701954,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 18.73911089,
+        "standard": 18.61930115,
+        "noChange": 16.26015784
+      },
+      "intervalLoss": {
+        "ent": 0.73005181,
+        "standard": 0.72753364,
+        "noChange": 0.74222795
+      },
+      "rangeHits": {
+        "ent": 19,
+        "standard": 19,
+        "noChange": 17
+      }
+    },
+    {
+      "symbol": "XIU.TO",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 210,
+      "rollingJointHits": 153,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 2.36021498,
+        "standard": 2.36976203,
+        "noChange": 2.6709983
+      },
+      "intervalLoss": {
+        "ent": 0.11748259,
+        "standard": 0.11823224,
+        "noChange": 0.14464602
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 9
+      }
+    },
+    {
+      "symbol": "XLE",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 126,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 6.53847879,
+        "standard": 6.33309518,
+        "noChange": 5.06226912
+      },
+      "intervalLoss": {
+        "ent": 0.36682586,
+        "standard": 0.35819578,
+        "noChange": 0.26326573
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 11
+      }
+    },
+    {
+      "symbol": "XLM",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Kraken",
+      "dailyCloses": 720,
+      "turnoverUSD": 3229957,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-06-15",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 12,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 6,
+      "rollingOrigins": 179,
+      "rollingJointHits": 92,
+      "historicalLowerPercent": null,
+      "decision": "insufficient rolling origins",
+      "mapePercent": {
+        "ent": 11.12771407,
+        "standard": 11.00061414,
+        "noChange": 9.7725768
+      },
+      "intervalLoss": {
+        "ent": 0.6731185,
+        "standard": 0.67501301,
+        "noChange": 0.46239658
+      },
+      "rangeHits": {
+        "ent": 7,
+        "standard": 7,
+        "noChange": 7
+      }
+    },
+    {
+      "symbol": "XLP",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 148,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 2.89426349,
+        "standard": 2.88603881,
+        "noChange": 2.2819087
+      },
+      "intervalLoss": {
+        "ent": 0.16904769,
+        "standard": 0.16670054,
+        "noChange": 0.1167089
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 12
+      }
+    },
+    {
+      "symbol": "XLV",
+      "group": "etfs",
+      "status": 200,
+      "provider": "Yahoo Finance",
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2026-02-12",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 14,
+      "excluded": 0,
+      "groups": 6,
+      "pairs": 15,
+      "cases": 14,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 10,
+      "rollingOrigins": 209,
+      "rollingJointHits": 163,
+      "historicalLowerPercent": 49.449622,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 2.88801638,
+        "standard": 2.89019136,
+        "noChange": 3.43984247
+      },
+      "intervalLoss": {
+        "ent": 0.17195792,
+        "standard": 0.17218743,
+        "noChange": 0.17149821
+      },
+      "rangeHits": {
+        "ent": 10,
+        "standard": 10,
+        "noChange": 6
+      }
+    },
+    {
+      "symbol": "XTZ",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 84748,
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "YFI",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 99641,
+      "issuanceCapture": {
+        "provider": "Kraken",
+        "dailyCloses": 720,
+        "turnoverUSD": 21530,
+        "status": 422
+      },
+      "decision": "turnover below minimum"
+    },
+    {
+      "symbol": "ZEC",
+      "group": "crypto",
+      "status": 200,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 121169114,
+      "referenceUTC": "2026-12-12",
+      "firstOriginUTC": "2025-10-18",
+      "lastResolutionUTC": "2026-12-12",
+      "indicators": 17,
+      "excluded": 0,
+      "groups": 8,
+      "pairs": 28,
+      "cases": 28,
+      "aboveOrAtThreshold": 0,
+      "jointHits": 7,
+      "rollingOrigins": 256,
+      "rollingJointHits": 86,
+      "historicalLowerPercent": 14.161978,
+      "decision": "below gate",
+      "mapePercent": {
+        "ent": 31.10652573,
+        "standard": 31.12394419,
+        "noChange": 26.20834236
+      },
+      "intervalLoss": {
+        "ent": 1.55027812,
+        "standard": 1.54569031,
+        "noChange": 1.13558124
+      },
+      "rangeHits": {
+        "ent": 21,
+        "standard": 21,
+        "noChange": 18
+      }
+    },
+    {
+      "symbol": "ZRX",
+      "group": "crypto",
+      "status": 422,
+      "provider": "Coinbase Exchange",
+      "dailyCloses": 960,
+      "turnoverUSD": 102117,
+      "decision": "turnover below minimum"
+    }
+  ]
+}

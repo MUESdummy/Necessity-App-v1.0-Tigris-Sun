@@ -14,7 +14,7 @@ export function WalletRefresh({wallet,refresh,onSuccess}:{wallet:DemoWallet;refr
         if(request.current)return;
         const controller=new AbortController();
         request.current=controller;
-        setBusy(true);setStatus('Checking your balance and recent research…');
+        setBusy(true);setStatus('Checking your balance, research and any due closing prices…');
         try{
             const next=await refresh(AbortSignal.any([controller.signal,AbortSignal.timeout(15_000)]));
             if(request.current!==controller)return;
@@ -27,7 +27,9 @@ export function WalletRefresh({wallet,refresh,onSuccess}:{wallet:DemoWallet;refr
                 next.trialCopper?.available===wallet.trialCopper?.available&&next.trialCopper?.held===wallet.trialCopper?.held&&
                 next.trialCopper?.used===wallet.trialCopper?.used;
             const time=next.asOf?' at '+meccaTime(next.asOf):'';
-            setStatus('Wallet checked'+time+'. '+(sameBalance?'Balance unchanged.':'Balance updated.')+' '+next.available+' regular copper available.');
+            const pending=next.forecasts.some(r=>r.status==='held'&&(r.maturesAt??r.forecast.maturesAt)<=(next.asOf??Date.now()));
+            setStatus('Wallet checked'+time+'. '+(sameBalance?'Balance unchanged.':'Balance updated.')+' '+next.available+' regular copper available.'+
+                (pending?' A closing price is still awaiting verification. We’ll check again automatically.':''));
         }catch{
             if(request.current===controller)setStatus('Wallet refresh did not finish. Try again to check for updates.');
         }finally{

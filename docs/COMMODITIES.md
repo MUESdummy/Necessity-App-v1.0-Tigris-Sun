@@ -68,6 +68,10 @@ For compatibility, the top-level `model`, `estimate`, `lower`, `upper`, and the 
 
 ## Verify the public extract
 
+On 12 December 2026 we captured the [November benchmark panel](../public/validation/commodity-pink-sheet-2026-11.json) from the World Bank workbook updated on 2 December. Two downloads gave the same SHA-256 digest, `d7a0549513bec7dc4e3d86973f9ff723082cfd045b2c4a3283b6a4088ecc4e14`. Both copies represent one publisher. The November panel covers all eight benchmarks and supports the January 2027 average even during an outage. The app checks the capture timestamp before selecting an edition, so replaying an earlier issue can still use the preserved October extract.
+
+An independent workbook parser matched all 2,400 prices in the extract. Across the 299 months shared with the October extract, one of 2,392 prices changed. The publisher revised October maize from $226.50 to $220.30 per metric ton. The October extract retains its original value. New forecasts using the November panel include the revision.
+
 The service first requests the official workbook and keeps the last verified provider panel across calendar rollovers. It caches successful checks for six hours and looks for a replacement workbook on the official index if the known link fails or its edition lags. It compares the dated copy with the provider response and uses the newest eligible panel. For example, an early December 2026 request can forecast the January 2027 average from October 2026 observations. This uses three-month outcomes for training and scoring, including its own out-of-sample hit rate. The receipt names the reference month. The original two-month model and historical receipts retain their calculations. After a second missing release, an October panel cannot issue a new forecast.
 
 The JSON contains the last 300 monthly rows from the provider workbook, including the target and related series. Month integers use year × 12 plus zero-indexed month. To independently reproduce the extract, download the official workbook from the URL recorded in the JSON, verify the workbook's SHA-256 against its fingerprint and run the following from the repository in Node 24:
