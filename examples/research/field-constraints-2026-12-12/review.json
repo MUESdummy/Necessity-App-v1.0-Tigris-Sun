@@ -162,5 +162,74 @@
       "runs/results.json": "31b771f8086ffc626e740bd698de35b533ef3aac6e5a03be715e04d0c0c241cc",
       "runs/series.csv": "b2c0690acbfc6521574b305c117c52557e2f475fa05bf56fe23e14a2ea351058"
     }
+  },
+  {
+    "id": 19,
+    "task": "Lock a secondary diagnostic separately and recheck scope.",
+    "verdict": "GitHub tree for 67d73aad6f263fc50433dfec01529be1af6138a8 matches all 32 new files. All 580 existing file identities are preserved. The identical 23-country, ten-origin sample makes an assignment check possible.",
+    "decision": "Evaluate all 529 country and schedule combinations plus 10,000 whole-schedule permutations. The original result remains fixed.",
+    "pins": {
+      "GEOGRAPHY.md": "2de88848242e45a0a28503197e70921866ff78d8610514a6c1087d8377eb6990"
+    }
+  },
+  {
+    "id": 20,
+    "task": "Check country identity, shared years and matched counterfactuals.",
+    "verdict": "For 23 covered economies the delayed raw rule has 1.96314 points of absolute error versus 1.99625 for the 506 mismatched pairings. Five of 10,000 permutations equal or improve the correct mapping on point loss and 901 on interval loss. No draw matches both. Removing any single country still favors matching on both metrics.",
+    "decision": "Keep this exploratory. It compares mappings within existing histories, with dependent policies and only five interval years. Calculate the same pair scores independently before drawing conclusions.",
+    "pins": {
+      "geography.py": "b14fae4b858ae3e33f9077a68ff214adf45cd1d761301bc9aea35fc9af34d1a3",
+      "runs/assignments.csv": "ac1b6ac36dbd09a1bf9316132f231e634099767b21c5f79d0547db79be239629",
+      "runs/geography.json": "8d0187d4cd1a69313d896e84fd9d2bfad9ea55f3001388153d2ad87a53c815ac"
+    }
+  },
+  {
+    "id": 21,
+    "task": "Cross-check assignment effects, thresholds and dates independently.",
+    "verdict": "A second calculation from exact daily VAT fractions reproduced all 2,116 schedule by model pairs, the 23 deletions for each loss and all counts for 10,000 permutations.",
+    "decision": "The signal is small and geographically specific in this retrospective sample. Prefer testing the lag separately from the threshold on newly collected vintages.",
+    "pins": {
+      "verify_geography.py": "a14d27e7c368f08eb0c205d22867695dfc0e3e65c895c02ca829fe6799829566"
+    }
+  },
+  {
+    "id": 22,
+    "task": "Compare the shared-date stress test with an independently vectorized replay.",
+    "verdict": "All 6,520 deletion losses, 48,000 reweighted losses and 38,400 gain values agree at numerical tolerance. The maximum reweighting difference is below 2.6e-13 percentage points. Win, tie and large-gain decisions agree. Intervals span only 135 commodity months, 9 market months and 5 CPI years.",
+    "decision": "Report counts as sensitivity diagnostics. Only four of the five omissions of a year containing inflation intervals preserve the secondary gain. Preserve the unrounded comparison scripts.",
+    "pins": {
+      "verify_draws.py": "8ab68e511563d99f4ed8fd4b5486a14b87b43ece4d206b6b224b7ceb079a14fc",
+      "verify_stress.py": "ab201a0bfc605ae7aa670f0037111e4a07dd3e62129db28200e9a0519a2b0442"
+    }
+  },
+  {
+    "id": 23,
+    "task": "Challenge the secondary lead on the actual exposed cohort.",
+    "verdict": "The older raw VAT signal changed 33 of 230 estimates in 16 economies and improved 25 of the 33 versus A. Only nine changes had calibrated intervals. Across the latest 92 covered cases its interval loss is 13.467 versus 12.937 for B, with 71.74% empirical coverage.",
+    "decision": "This narrower comparison blocks a claim of stable gains even though the all-economy aggregate improves. Publish the extra denominator check as exploratory.",
+    "pins": {
+      "exposure.py": "e1a01a069b9d0bdf331cf227381d9717cdd0fbac1a9a928dca9eb2fe0087c826",
+      "runs/exposure.json": "29b50354e9cd5bef8cf1100ce21ee7abda9a142cb49e98304d2c6d0ecfda8aaf",
+      "replay.sh": "e23edd7fd5e17b81b0291ff96b4e7f116d526377d05b6ec4a95ac7a1ca899175"
+    }
+  },
+  {
+    "id": 24,
+    "task": "Force the verification controls to reject altered copies.",
+    "verdict": "Five isolated edits to working gas, SOFR, the Irish VAT restoration date, an outcome and the study threshold were each rejected. The stress verifier separately rejected manipulated scores, duplicate rows and a changed summary.",
+    "decision": "Keep the verified files immutable and rerun the archive on an empty destination. Exact reproducibility still leaves vintage and selection uncertainty.",
+    "pins": {}
+  },
+  {
+    "id": 25,
+    "task": "Rebuild from a clean directory without stored row-level forecasts.",
+    "verdict": "All six result files matched byte for byte. The historical projection matched the independently rebuilt continuity panel. All five prior shipping tests passed and the earlier schedules, routes and scores reproduced. The concurrent default branch change was confined to README wording.",
+    "decision": "Keep the complete research package on its own branch, incorporate the concurrent wording and link the dated results there. Preserve code, prospective forecasts and live operations. Require independent first releases before any model change.",
+    "pins": {
+      "README.md": "3d2cca779c6da9959105361b2b3d6cd037aa495ceef9a980ebd9816f077306df",
+      "data/tax/PROVENANCE.md": "7be11bb219f78427bf1c162afd8fbd3a3f9843f6088273d05f8b4019633cda0d",
+      "data/energy/energy_provenance.md": "fe121441355fa0021f841de9a63afc91c39188467a7456e195809b2b88e30151",
+      "data/funding/SOURCES.md": "038591136ad9090046165c427384b3cd1c90a3a0a914417dc4ae973576d2bb68"
+    }
   }
 ]

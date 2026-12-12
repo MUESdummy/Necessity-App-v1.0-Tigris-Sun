@@ -1,6 +1,6 @@
 # eNecessity · Tigris Sun
 
-An early beta for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
+An early beta (early work in progress) for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
 **[12 December 2026 beta audit and ENT consistency review](docs/BETA_AUDIT_2026_12_12.md)** · The separate historical comparison could measure 35 of 75 markets. None qualified for copper. Repeating the last close had lower mean error than ENT across those markets. [Review the market comparisons](public/validation/threshold-comparisons-2026-12-12.json) or [check all 235 public options](public/validation/public-issuance-2026-12-12.json).
 
@@ -17,3 +17,5 @@ See [the methods and sources for each field](docs/ENT_DOMAIN_METHODS.md), [the c
 ## Research progress · 12 December 2026
 
 We replayed 3,647 historical forecasts across 172 series and tested 1,600 scenarios. We then added Panama Canal booking notices to a shipping experiment. Average error fell 5.46% across 117 target weeks versus the four-week average. Only 21 weeks had complete booking records, so the result still needs independent testing. [Explore the data, methods and results](examples/research/constraints-2026-12-12/README.md). Live predictions and copper rules are unchanged.
+
+The [follow-up study of energy inventories, funding and VAT](examples/research/field-constraints-2026-12-12/README.md) revisited 2,811 of those forecasts across 164 series. In 23 European economies, using an earlier VAT change reduced average inflation error by 0.045 percentage points against repeating the previous reading. The simpler adjustment did better than the threshold version. The advantage in forecast ranges did not hold on the latest covered dates. [Review all 25 checkpoints](examples/research/field-constraints-2026-12-12/review.json).
