@@ -1,0 +1,496 @@
+{
+  "original": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
+  "scope": "Exploratory controls frozen separately after inspection of historical results.",
+  "controls": [
+    {
+      "symbol": "AAPL",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 345.6860849276613,
+        "returnOnly": 351.9735372391229,
+        "ratioReturn": 344.86675834646803,
+        "spotReturn": 346.5063250587166,
+        "withoutMemory": 335.2267048943525
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 87.12828831734257,
+        "returnOnly": 93.31275427477944,
+        "ratioReturn": 86.76874995485966,
+        "spotReturn": 87.8619526364046,
+        "withoutMemory": 87.95885286268714
+      }
+    },
+    {
+      "symbol": "ADA",
+      "venue": "Kraken",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.1200444097380209,
+        "returnOnly": 0.12241216592389442,
+        "ratioReturn": 0.11455182630242713,
+        "spotReturn": 0.1167671109424223,
+        "withoutMemory": 0.12371079768990775
+      }
+    },
+    {
+      "symbol": "ALGO",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.09922374897288413,
+        "returnOnly": 0.08940324597951278,
+        "ratioReturn": 0.09613039362278095,
+        "spotReturn": 0.09662856807286886,
+        "withoutMemory": 0.09906298799227882
+      }
+    },
+    {
+      "symbol": "AVAX",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 5.527802786709539,
+        "returnOnly": 5.571307759322954,
+        "ratioReturn": 5.4938207720588235,
+        "spotReturn": 5.469241252535497,
+        "withoutMemory": 5.5172693974160065
+      }
+    },
+    {
+      "symbol": "BCH",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 188.6736744826586,
+        "returnOnly": 184.968468127626,
+        "ratioReturn": 187.65456890838047,
+        "spotReturn": 184.2580330899798,
+        "withoutMemory": 184.968468127626
+      }
+    },
+    {
+      "symbol": "BTC",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 46911.33595927353,
+        "returnOnly": 47203.32623025819,
+        "ratioReturn": 46524.864565241114,
+        "spotReturn": 46036.90265134622,
+        "withoutMemory": 46442.873999161486
+      }
+    },
+    {
+      "symbol": "DOGE",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.04556662263517295,
+        "returnOnly": 0.04664972412963641,
+        "ratioReturn": 0.04510999493730041,
+        "spotReturn": 0.04106476573946007,
+        "withoutMemory": 0.0432603130876104
+      }
+    },
+    {
+      "symbol": "DOT",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.5123196326061997,
+        "returnOnly": 0.4891208468301712,
+        "ratioReturn": 0.5187594730238394,
+        "spotReturn": 0.509193869543894,
+        "withoutMemory": 0.4997334905660378
+      }
+    },
+    {
+      "symbol": "ETH",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 1431.0502093033203,
+        "returnOnly": 1396.2407313798185,
+        "ratioReturn": 1459.679056125696,
+        "spotReturn": 1511.8362945868905,
+        "withoutMemory": 1507.6158834828561
+      }
+    },
+    {
+      "symbol": "FIL",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.3822,
+        "returnOnly": 0.3797691232281953,
+        "ratioReturn": 0.36866612545532457,
+        "spotReturn": 0.36508627358490564,
+        "withoutMemory": 0.3718531875202221
+      }
+    },
+    {
+      "symbol": "GLD",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 344.4957672270995,
+        "returnOnly": 347.0269971872768,
+        "ratioReturn": 350.87113275313493,
+        "spotReturn": 346.68747061790157,
+        "withoutMemory": 354.40722430621275
+      }
+    },
+    {
+      "symbol": "ICP",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 1.4726286509040334,
+        "returnOnly": 1.487065057131253,
+        "ratioReturn": 1.4666302241098392,
+        "spotReturn": 1.5091836928029563,
+        "withoutMemory": 1.5337811352955046
+      }
+    },
+    {
+      "symbol": "IEF",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 91.73968056412295,
+        "returnOnly": 92.1766959604019,
+        "ratioReturn": 91.35886442212652,
+        "spotReturn": 91.22344937245373,
+        "withoutMemory": 91.12220205647733
+      }
+    },
+    {
+      "symbol": "IOZ.AX",
+      "venue": "Yahoo Finance",
+      "currency": "AUD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-07",
+      "prices": {
+        "allReturns": 35.740932423294176,
+        "returnOnly": 36.020861133834,
+        "ratioReturn": 35.94065510175962,
+        "spotReturn": 35.904284029315626,
+        "withoutMemory": 35.94945796470412
+      }
+    },
+    {
+      "symbol": "IWM",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 265.69217695257686,
+        "returnOnly": 265.37441795942283,
+        "ratioReturn": 269.6505106149326,
+        "spotReturn": 266.06901634105776,
+        "withoutMemory": 268.21926870018183
+      }
+    },
+    {
+      "symbol": "JPM",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 306.97753693308647,
+        "returnOnly": 300.3381646427376,
+        "ratioReturn": 302.7300027889938,
+        "spotReturn": 305.6684481327474,
+        "withoutMemory": 300.70728947486964
+      }
+    },
+    {
+      "symbol": "LINK",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 7.151630536676822,
+        "returnOnly": 6.8426352357459965,
+        "ratioReturn": 7.562174406646284,
+        "spotReturn": 6.594048009738461,
+        "withoutMemory": 7.153302847212517
+      }
+    },
+    {
+      "symbol": "LTC",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 38.35164227642276,
+        "returnOnly": 38.77800893394326,
+        "ratioReturn": 38.63584746214925,
+        "spotReturn": 36.36630535419736,
+        "withoutMemory": 38.04010275179689
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 441.78214518508963,
+        "returnOnly": 439.51320864962355,
+        "ratioReturn": 443.57655417387474,
+        "spotReturn": 443.8718486928555,
+        "withoutMemory": 432.347265432481
+      }
+    },
+    {
+      "symbol": "NEAR",
+      "venue": "Kraken",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 2.514965803108808,
+        "returnOnly": 2.5502016833181957,
+        "ratioReturn": 2.457692534174553,
+        "spotReturn": 2.524682065566745,
+        "withoutMemory": 2.5614919357150168
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 129.0795273272396,
+        "returnOnly": 128.15401814869503,
+        "ratioReturn": 128.93082351419298,
+        "spotReturn": 125.91106028486792,
+        "withoutMemory": 123.89965265021644
+      }
+    },
+    {
+      "symbol": "QNT",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 111.76089164963044,
+        "returnOnly": 108.64582558398536,
+        "ratioReturn": 109.68420157513677,
+        "spotReturn": 111.99599321651591,
+        "withoutMemory": 110.21627236129002
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 649.0896389045507,
+        "returnOnly": 649.8929004794433,
+        "ratioReturn": 651.0051400322955,
+        "spotReturn": 641.4740812567716,
+        "withoutMemory": 647.498019443652
+      }
+    },
+    {
+      "symbol": "SOL",
+      "venue": "Kraken",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 56.64242779881017,
+        "returnOnly": 56.95472567666423,
+        "ratioReturn": 54.61374505146477,
+        "spotReturn": 53.717256052824645,
+        "withoutMemory": 53.54112902262822
+      }
+    },
+    {
+      "symbol": "SPY",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 712.9309500101801,
+        "returnOnly": 712.4191995010121,
+        "ratioReturn": 717.2075752491004,
+        "spotReturn": 712.2896391405803,
+        "withoutMemory": 709.5984914860129
+      }
+    },
+    {
+      "symbol": "SUI",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.5579075581143674,
+        "returnOnly": 0.5463757278859851,
+        "ratioReturn": 0.5669979486240228,
+        "spotReturn": 0.573342613969038,
+        "withoutMemory": 0.6001368041195272
+      }
+    },
+    {
+      "symbol": "TLT",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 81.57402625640238,
+        "returnOnly": 80.95849040403779,
+        "ratioReturn": 80.57455610647722,
+        "spotReturn": 80.96013630094343,
+        "withoutMemory": 80.37383170833803
+      }
+    },
+    {
+      "symbol": "UNI",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 3.7256144223693894,
+        "returnOnly": 3.714866350384032,
+        "ratioReturn": 3.8305275390149216,
+        "spotReturn": 3.32118918042969,
+        "withoutMemory": 3.669923367871581
+      }
+    },
+    {
+      "symbol": "XIU.TO",
+      "venue": "Yahoo Finance",
+      "currency": "CAD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-07",
+      "prices": {
+        "allReturns": 52.71613576513459,
+        "returnOnly": 52.1404233026248,
+        "ratioReturn": 52.283450317266826,
+        "spotReturn": 52.74761150297907,
+        "withoutMemory": 52.902022610956145
+      }
+    },
+    {
+      "symbol": "XLE",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 59.477281156231065,
+        "returnOnly": 59.35050298578807,
+        "ratioReturn": 59.187680062965825,
+        "spotReturn": 59.35050298578807,
+        "withoutMemory": 59.187680062965825
+      }
+    },
+    {
+      "symbol": "XLM",
+      "venue": "Kraken",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 0.11677503454338173,
+        "returnOnly": 0.12801749116083339,
+        "ratioReturn": 0.11737431553343662,
+        "spotReturn": 0.12523277989856696,
+        "withoutMemory": 0.12281718707591116
+      }
+    },
+    {
+      "symbol": "XLP",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 89.62958386956502,
+        "returnOnly": 89.1800969068261,
+        "ratioReturn": 89.05698020485475,
+        "spotReturn": 89.30471524079857,
+        "withoutMemory": 89.02672049277305
+      }
+    },
+    {
+      "symbol": "XLV",
+      "venue": "Yahoo Finance",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2027-01-06",
+      "prices": {
+        "allReturns": 180.56776560599872,
+        "returnOnly": 181.67006648670448,
+        "ratioReturn": 180.70264231502264,
+        "spotReturn": 178.9680012970559,
+        "withoutMemory": 179.5342974637653
+      }
+    },
+    {
+      "symbol": "ZEC",
+      "venue": "Coinbase Exchange",
+      "currency": "USD",
+      "asOf": "2026-12-12",
+      "target": "2026-12-27",
+      "prices": {
+        "allReturns": 742.6346515711645,
+        "returnOnly": 729.7217935777536,
+        "ratioReturn": 701.9196919620806,
+        "spotReturn": 757.4127950874191,
+        "withoutMemory": 730.0503596517126
+      }
+    }
+  ]
+}

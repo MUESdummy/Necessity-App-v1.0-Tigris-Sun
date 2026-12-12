@@ -1,0 +1,415 @@
+{
+  "scope": "Post hoc sensitivity only. Equal market weights. Positive values favor the full analog over the last close, in percentage points. Omit every outcome window intersecting each UTC calendar month across all markets, including intervening days. The start is excluded. These are dependent checks.",
+  "all": {
+    "markets": 35,
+    "windows": 696,
+    "wins": 17,
+    "improvement": 0.29887762287875264,
+    "targetsThrough20261112": {
+      "windows": 626,
+      "improvement": 0.19670978900128752,
+      "unchanged": 8.933081116769136,
+      "analog": 8.736371327767849
+    },
+    "zeroAnalogFrequency": {
+      "windows": 409,
+      "attainments": 2
+    },
+    "attainmentsByOrigin": {
+      "2025-12-02": 1,
+      "2026-04-16": 1,
+      "2026-07-30": 4,
+      "2026-08-14": 6,
+      "2026-08-29": 1
+    },
+    "calendarSplit": {
+      "date": "2026-10-01",
+      "targetsBefore": {
+        "windows": 536,
+        "improvement": -0.14747108634397754,
+        "unchanged": 8.861401009346347,
+        "analog": 9.008872095690325
+      },
+      "originsFrom": {
+        "windows": 125,
+        "improvement": 1.7128747929621417,
+        "unchanged": 12.077616876398976,
+        "analog": 10.364742083436834
+      },
+      "straddlingWindowsExcluded": 35
+    },
+    "referenceNormalizedImprovement": 0.14445830284327768,
+    "omitOneAssetRange": [
+      0.22610369971812888,
+      0.37067560290216306
+    ],
+    "removeWindowsTouchingMonth": {
+      "2025-10": {
+        "windows": 681,
+        "improvement": 0.3185504175413786
+      },
+      "2025-11": {
+        "windows": 651,
+        "improvement": 0.2950265450949603
+      },
+      "2025-12": {
+        "windows": 651,
+        "improvement": 0.2884067442485598
+      },
+      "2026-01": {
+        "windows": 651,
+        "improvement": 0.3316034998679058
+      },
+      "2026-02": {
+        "windows": 652,
+        "improvement": 0.26294994691256823
+      },
+      "2026-03": {
+        "windows": 606,
+        "improvement": 0.3187518013508784
+      },
+      "2026-04": {
+        "windows": 617,
+        "improvement": 0.2939137241764036
+      },
+      "2026-05": {
+        "windows": 618,
+        "improvement": 0.30880348095647586
+      },
+      "2026-06": {
+        "windows": 615,
+        "improvement": 0.1998631499548007
+      },
+      "2026-07": {
+        "windows": 606,
+        "improvement": 0.5001081586452788
+      },
+      "2026-08": {
+        "windows": 591,
+        "improvement": 0.4298658752091349
+      },
+      "2026-09": {
+        "windows": 606,
+        "improvement": 0.4588040277779865
+      },
+      "2026-10": {
+        "windows": 593,
+        "improvement": 0.09124605012627843
+      },
+      "2026-11": {
+        "windows": 606,
+        "improvement": 0.059266523788133595
+      },
+      "2026-12": {
+        "windows": 661,
+        "improvement": 0.1698186337903608
+      }
+    }
+  },
+  "crypto": {
+    "markets": 20,
+    "windows": 487,
+    "wins": 15,
+    "improvement": 0.8438568540432805,
+    "targetsThrough20261112": {
+      "windows": 447,
+      "improvement": 0.5375373164650243,
+      "unchanged": 12.7984586681275,
+      "analog": 12.260921351662475
+    },
+    "zeroAnalogFrequency": {
+      "windows": 270,
+      "attainments": 2
+    },
+    "attainmentsByOrigin": {
+      "2025-12-02": 1,
+      "2026-04-16": 1,
+      "2026-07-30": 4,
+      "2026-08-14": 6,
+      "2026-08-29": 1
+    },
+    "calendarSplit": {
+      "date": "2026-10-01",
+      "targetsBefore": {
+        "windows": 387,
+        "improvement": -0.05596843052545859,
+        "unchanged": 12.591307976277813,
+        "analog": 12.647276406803272
+      },
+      "originsFrom": {
+        "windows": 80,
+        "improvement": 3.6503148702225494,
+        "unchanged": 17.186681510898843,
+        "analog": 13.536366640676295
+      },
+      "straddlingWindowsExcluded": 20
+    },
+    "referenceNormalizedImprovement": 0.5254072385328008,
+    "omitOneAssetRange": [
+      0.7423129510802973,
+      1.0010205673043584
+    ],
+    "removeWindowsTouchingMonth": {
+      "2025-10": {
+        "windows": 472,
+        "improvement": 0.8782842447028759
+      },
+      "2025-11": {
+        "windows": 442,
+        "improvement": 0.8371174679216438
+      },
+      "2025-12": {
+        "windows": 442,
+        "improvement": 0.8255328164404429
+      },
+      "2026-01": {
+        "windows": 442,
+        "improvement": 0.9011271387742985
+      },
+      "2026-02": {
+        "windows": 457,
+        "improvement": 0.709261204803533
+      },
+      "2026-03": {
+        "windows": 440,
+        "improvement": 0.8315613719601641
+      },
+      "2026-04": {
+        "windows": 439,
+        "improvement": 0.9485951424581035
+      },
+      "2026-05": {
+        "windows": 439,
+        "improvement": 0.9143532310140735
+      },
+      "2026-06": {
+        "windows": 451,
+        "improvement": 0.7630260160009341
+      },
+      "2026-07": {
+        "windows": 427,
+        "improvement": 1.283392165347951
+      },
+      "2026-08": {
+        "windows": 427,
+        "improvement": 1.1195848100082109
+      },
+      "2026-09": {
+        "windows": 427,
+        "improvement": 1.0944738969145313
+      },
+      "2026-10": {
+        "windows": 427,
+        "improvement": 0.4219634236185693
+      },
+      "2026-11": {
+        "windows": 427,
+        "improvement": 0.29701160234200497
+      },
+      "2026-12": {
+        "windows": 467,
+        "improvement": 0.5884879431768235
+      }
+    }
+  },
+  "equities": {
+    "markets": 4,
+    "windows": 56,
+    "wins": 0,
+    "improvement": -0.700803235433128,
+    "targetsThrough20261112": {
+      "windows": 48,
+      "improvement": -0.36063187499378957,
+      "unchanged": 5.808927557234726,
+      "analog": 6.169559432228515
+    },
+    "zeroAnalogFrequency": {
+      "windows": 39,
+      "attainments": 0
+    },
+    "attainmentsByOrigin": {},
+    "calendarSplit": {
+      "date": "2026-10-01",
+      "targetsBefore": {
+        "windows": 40,
+        "improvement": -0.35386834927444666,
+        "unchanged": 6.189260705129896,
+        "analog": 6.543129054404343
+      },
+      "originsFrom": {
+        "windows": 12,
+        "improvement": -1.611877892377237,
+        "unchanged": 9.33124982788748,
+        "analog": 10.943127720264716
+      },
+      "straddlingWindowsExcluded": 4
+    },
+    "referenceNormalizedImprovement": -0.5712673954652929,
+    "omitOneAssetRange": [
+      -0.929418120836643,
+      -0.4620161558282729
+    ],
+    "removeWindowsTouchingMonth": {
+      "2025-10": {
+        "windows": 56,
+        "improvement": -0.700803235433128
+      },
+      "2025-11": {
+        "windows": 56,
+        "improvement": -0.700803235433128
+      },
+      "2025-12": {
+        "windows": 56,
+        "improvement": -0.700803235433128
+      },
+      "2026-01": {
+        "windows": 56,
+        "improvement": -0.700803235433128
+      },
+      "2026-02": {
+        "windows": 52,
+        "improvement": -0.4812163308446491
+      },
+      "2026-03": {
+        "windows": 44,
+        "improvement": -0.5928538583790937
+      },
+      "2026-04": {
+        "windows": 48,
+        "improvement": -0.991841039300356
+      },
+      "2026-05": {
+        "windows": 48,
+        "improvement": -0.7344777883845302
+      },
+      "2026-06": {
+        "windows": 44,
+        "improvement": -0.9756301954362371
+      },
+      "2026-07": {
+        "windows": 48,
+        "improvement": -0.9389572551537566
+      },
+      "2026-08": {
+        "windows": 44,
+        "improvement": -0.8854311283050824
+      },
+      "2026-09": {
+        "windows": 48,
+        "improvement": -0.7826972537007928
+      },
+      "2026-10": {
+        "windows": 44,
+        "improvement": -0.5369803391327828
+      },
+      "2026-11": {
+        "windows": 48,
+        "improvement": -0.36063187499378957
+      },
+      "2026-12": {
+        "windows": 52,
+        "improvement": -0.5725496198728959
+      }
+    }
+  },
+  "etfs": {
+    "markets": 11,
+    "windows": 153,
+    "wins": 2,
+    "improvement": -0.3284733943978868,
+    "targetsThrough20261112": {
+      "windows": 131,
+      "improvement": -0.22030692857093326,
+      "unchanged": 3.041177772311897,
+      "analog": 3.2614847008828303
+    },
+    "zeroAnalogFrequency": {
+      "windows": 100,
+      "attainments": 0
+    },
+    "attainmentsByOrigin": {},
+    "calendarSplit": {
+      "date": "2026-10-01",
+      "targetsBefore": {
+        "windows": 109,
+        "improvement": -0.2387860013120233,
+        "unchanged": 3.0514393619133013,
+        "analog": 3.2902253632253244
+      },
+      "originsFrom": {
+        "windows": 33,
+        "improvement": -0.6007425528424618,
+        "unchanged": 3.7870873767670346,
+        "analog": 4.387829929609496
+      },
+      "straddlingWindowsExcluded": 11
+    },
+    "referenceNormalizedImprovement": -0.28791223538910243,
+    "omitOneAssetRange": [
+      -0.3682938444783491,
+      -0.2712008044888016
+    ],
+    "removeWindowsTouchingMonth": {
+      "2025-10": {
+        "windows": 153,
+        "improvement": -0.3284733943978868
+      },
+      "2025-11": {
+        "windows": 153,
+        "improvement": -0.3284733943978868
+      },
+      "2025-12": {
+        "windows": 153,
+        "improvement": -0.3284733943978868
+      },
+      "2026-01": {
+        "windows": 153,
+        "improvement": -0.3284733943978868
+      },
+      "2026-02": {
+        "windows": 143,
+        "improvement": -0.2779191482501979
+      },
+      "2026-03": {
+        "windows": 122,
+        "improvement": -0.28213626894601496
+      },
+      "2026-04": {
+        "windows": 130,
+        "improvement": -0.4288689405260474
+      },
+      "2026-05": {
+        "windows": 131,
+        "improvement": -0.41282105756969967
+      },
+      "2026-06": {
+        "windows": 120,
+        "improvement": -0.39661720816870094
+      },
+      "2026-07": {
+        "windows": 131,
+        "improvement": -0.40074806670538476
+      },
+      "2026-08": {
+        "windows": 120,
+        "improvement": -0.3458787322385609
+      },
+      "2026-09": {
+        "windows": 131,
+        "improvement": -0.245504359205266
+      },
+      "2026-10": {
+        "windows": 122,
+        "improvement": -0.2816123055836828
+      },
+      "2026-11": {
+        "windows": 131,
+        "improvement": -0.22030692857093326
+      },
+      "2026-12": {
+        "windows": 142,
+        "improvement": -0.3214462001256598
+      }
+    }
+  }
+}
