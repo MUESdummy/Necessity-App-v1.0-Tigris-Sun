@@ -247,3 +247,8 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
     outline-offset: 2px;
     border-radius: .25rem;
 }
+
+.market-check { margin-block: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--border); overflow-wrap: anywhere; }
+.market-check h3 { font-size: 1rem; font-weight: 650; }
+.market-check p { margin: .55rem 0; }
+.market-check button { max-width: 100%; white-space: normal; height: auto; min-height: 2.75rem; }

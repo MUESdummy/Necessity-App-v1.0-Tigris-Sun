@@ -69,18 +69,29 @@ async function run(browser, fixture, width) {
                 }
                 return reply(reading(symbol,count));
             }
+            case '/api/trial/history-check': {
+                assert.equal(request.method(),'POST');
+                const {instrument}=request.postDataJSON();
+                const all={ent:6,standard:6.3,noChange:5.7,count:20,jointHits:15};
+                return reply({instrument,historyProvider:'Coinbase Exchange',referenceAt:time-day,holdoutFrom:time-350*day,
+                    indicators:[{domain:'Household expectations',provider:'Survey',latest:time-9*day,group:'households',sourceUrl:'https://fixture.test/series'}],
+                    excluded:[{domain:'Energy',reason:'Source unavailable'}],backtest:{ent:{count:20}},review:{all,same:all,other:null,
+                    groups:1,series:1,ratio:.8,boundary:1.2,run:3,above:false,transition:true,singleFlips:0,pairs:0,pairFlips:0,largest:{groups:['households'],delta:.1}}});
+            }
             case '/api/demo': {
                 if(request.method()==='GET'){
                     if(!signedIn)return reply({error:'Sign in.',guestView:'guest-view'},401);
-                    if(!url.search&&walletRead!=='normal'){
-                        manualReads++;
-                        if(walletRead==='slow')await walletResponse.promise;
-                        if(walletRead==='fail')return reply({error:'Temporary read failure'},503);
-                    }
                     return reply({...wallet,asOf:time});
                 }
                 const body=request.postDataJSON();
-                if(body.action==='advance'||body.action==='settle') return reply(wallet);
+                if(body.action==='advance') return reply(wallet);
+                if(body.action==='settle'){
+                    assert.ok(signedIn);
+                    manualReads++;
+                    if(walletRead==='slow')await walletResponse.promise;
+                    if(walletRead==='fail')return reply({error:'Temporary read failure'},503);
+                    return reply({...wallet,asOf:time});
+                }
                 if(body.action==='quote'){
                     assert.equal(body.days,15);
                     assert.ok(['regular','trial'].includes(body.funding||'regular'));
@@ -116,6 +127,17 @@ async function run(browser, fixture, width) {
         const market=page.locator('#market-selector');
         await market.selectOption('ETH');
         await expect(ticker).toHaveCount(0);
+        const comparison=page.getByRole('region',{name:'Past performance'});
+        await comparison.getByRole('button',{name:'Compare historical forecasts'}).click();
+        await expect(comparison).toContainText('Keeping the last price did as well or better');
+        await comparison.getByText('Which sources counted?').click();
+        await expect(comparison.getByText(/Energy · excluded/)).toBeVisible();
+        await comparison.getByText(/How stable was/).click();
+        await expect(comparison).toContainText('last 3 consecutive readings');
+        assert.equal(quotes.length+confirmations.length,0);
+        await market.selectOption('BTC');
+        await expect(comparison).not.toContainText('Keeping the last price');
+        await expect(page.locator('#copper-window')).toHaveCount(1);
         await page.clock.runFor(31_000);
         assert.deepEqual(requests,[]);
 
@@ -216,7 +238,7 @@ async function run(browser, fixture, width) {
         walletRead='slow';
         await refreshWallet.click();
         await expect(page.getByRole('button',{name:'Refreshing wallet…'})).toBeDisabled();
-        await expect(page.getByText('Checking your balance and recent research…')).toBeVisible();
+        await expect(page.getByText('Checking your balance, research and any due closing prices…')).toBeVisible();
         await page.clock.runFor(3_000);
         assert.equal(manualReads,1,'The active research worker must not replace an in-flight wallet check');
         walletResponse.resolve();

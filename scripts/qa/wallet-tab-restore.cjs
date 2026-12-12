@@ -176,7 +176,7 @@ async function exercise(browser, bundle, css, scenario) {
             await page.getByRole('button',{name:'Choose another category'}).click();
             await page.getByRole('link',{name:/World events/}).click();
             await page.locator('#research-branch').selectOption('economic');
-            const trigger=page.getByRole('button',{name:'Choose a date window for copper research'});
+            const trigger=page.getByRole('button',{name:'Choose a market and date window for copper'});
             await expect(trigger).toHaveAttribute('aria-expanded','false');
             await trigger.click();
             await expect(page.getByText(/annual household basket has its own forecast/)).toBeVisible();
@@ -424,6 +424,7 @@ async function exercisePriceResult(browser,bundle,css,width){
             case '/api/demo/preferences':return json({ready:false,refund:false,result:false,daily:false,weekly:false,legacy:false,progressTime:null,progressZone:null,hasLegacy:false});
             case '/api/demo':
                 if(req.method()==='GET')return json(wallet);
+                if(req.postDataJSON().action==='settle')return json({...wallet,asOf:Date.now()});
                 assert.equal(req.postDataJSON().action,'quote');
                 assert.equal(req.postDataJSON().days,15);
                 quotes.push(req.postDataJSON().instrument);

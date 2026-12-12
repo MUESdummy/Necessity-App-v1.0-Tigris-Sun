@@ -11,10 +11,12 @@ import { priceWindow } from '@/lib/core/forecast-window';
 import {copperAlternatives,type CopperScreens} from '@/lib/core/copper-availability';
 import {COPPER_CONFIDENCE_FLOOR,MIN_COPPER_STUDIES,copperConfidence} from '@/lib/core/copper-confidence';
 import { MARKETS, marketField, marketPrice, type Market } from '@/lib/core/forecast-markets';
+import { ErrorComparison, ThresholdDetails } from './threshold-review';
 import type { wallet, quote } from '@/lib/server/demo-wallet';
 
 export type DemoWallet = Awaited<ReturnType<typeof wallet>>;
 export type DemoReceipt = DemoWallet['forecasts'][number];
+
 export type DemoQuote = Awaited<ReturnType<typeof quote>>;
 export type Delivery = 'wallet'|'email';
 export type { CopperFunding } from '@/lib/core/copper-funding';
@@ -110,11 +112,11 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
 }){
     const [mode,setMode]=useState<Delivery>('wallet');
     const delivery=wallet.mailReady?mode:'wallet';
-    useEffect(()=>{if(!wallet.mailReady)setMode('wallet');},[wallet.mailReady]);
+    const [openedAt]=useState(Date.now);
     const trial=funding==='trial';
     const token=trial?'demo trial copper':'regular copper';
     const available=trial?(wallet.trialCopper?.available??0):wallet.available;
-    const expired=!!q&&Date.now()>=q.expiresAt;
+    const expired=!!q&&openedAt>=q.expiresAt;
     const hasJointCheck=!!q&&Number.isInteger(q.cases)&&q.cases>0&&Number.isInteger(q.jointHits)&&q.jointHits>=0&&q.jointHits<=q.cases;
     const result=q?copperConfidence(q.jointHits,q.cases,{count:q.studyCount,jointHits:q.studyHits}):null;
     const hasScore=result?.confidenceScore!=null&&result.confidenceScore===q?.confidenceScore;
@@ -134,7 +136,9 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
         <p><strong>{symbol} · {horizonLabel(symbol,q?.days)}</strong></p>
         {checking&&<div role="status" className="copper-check-status"><span className="copper-spinner" aria-hidden="true"/><span><strong>Checking this market’s eligibility…</strong><br/>We’re gathering source prices, checking the closing date and testing earlier forecasts. This can take up to 55 seconds. You can go back at any time. Your copper is still available.</span></div>}
         {q&&<>
-            {hasScore&&<p><strong>Historical confidence score · {q.confidenceScore!.toLocaleString('en',{maximumFractionDigits:2})}%</strong><br/>Copper requires a score above {COPPER_CONFIDENCE_FLOOR}%.</p>}
+            {hasScore&&<p><strong>Historical confidence score · {q.confidenceScore!.toLocaleString('en',{maximumFractionDigits:2})}%</strong><br/>Copper requires a score above {COPPER_CONFIDENCE_FLOOR}%. This measures past results. It cannot tell you the chance of success today.</p>}
+            {hasScore&&<p>Success rate across {q.studyCount} dated checks · <strong>{(100*q.studyHits/q.studyCount).toFixed(2)}%</strong>. This must also exceed 70%. Dates can overlap.</p>}
+            {q.thresholdReview&&!expired&&<ErrorComparison sample={q.thresholdReview.all}/>}
             {blocked?<div role="status" className="copper-check-result"><strong>Your copper is still available.</strong>
                 <p>{!hasScore?`A score needs at least ${MIN_COPPER_STUDIES} distinct dated forecasts and verified outcomes.`:
                     !result?.eligible?'The historical evidence did not clear the copper requirement.':'The market did not pass the full source checks.'} No copper was reserved.</p>
@@ -156,6 +160,7 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
                 {!wallet.mailReady&&<p className="muted-note">Updates will appear in your wallet. Email delivery is currently unavailable.</p>}
                 {wallet.mailReady&&mode==='email'&&<details className="research-detail"><summary>Review my email preferences</summary><NotificationPreferences mailReady={wallet.mailReady}/></details>}
             </>}
+            {q.thresholdReview&&!expired&&<ThresholdDetails review={q.thresholdReview}/>}
             {hasJointCheck&&!expired&&<details className="research-detail"><summary>How eligibility was checked</summary>
                 <p>{q.studyCount} dated forecasts were checked. Their outcome windows can overlap. {q.jointHits} of {q.cases} separate, nonoverlapping windows closed inside the range and within 12% of the estimate.</p>
                 <p>The score is the one-sided 95% Wilson lower bound on that historical success rate. Market conditions can persist across windows, so this is an estimate of historical reliability. It is not a calibrated probability for this particular prediction.{q.skillStatus==='no-added-skill'?' At least one simpler method performed as well.':''}</p>

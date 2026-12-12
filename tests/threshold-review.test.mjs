@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewThreshold, resolvedEvidence} from '../lib/core/threshold-review.ts';
+
+const outcome=(at,tau,threshold,estimate)=>({at,resolvesAt:at+15,tau,above:tau>=threshold,threshold,
+    ent:{estimate,lower:75,upper:120},standard:{estimate:102},noChange:{estimate:101},actual:100});
+function fixture(){
+    const cases=[outcome(0,1.4,1.6,112),outcome(15,1.4,1.4,87),outcome(30,.6,1.1,95)];
+    // Identical +3 in spot and two groups yields S=1.2, D=.2 and tau=4.8.
+    // Two correlated measures of one group must not get two votes.
+    return {receipt:{state:{tau:4.8,threshold:3},backtest:{cases},referenceAt:60,
+        sources:[{family:'rates'},{family:'rates'},{family:'energy'}],estimate:9999},
+        rows:[[45,0,100,1,-3,-3,0,-3,-3,-3],[50,0,100,1,3,3,0,3,3,3],[60,0,100,1,3,3,0,3,3,3]]};
+}
+
+test('Origin-specific boundaries, inclusive ties and 12% test reproduce archive scores',()=>{
+    const d=resolvedEvidence(fixture().receipt);
+    assert.equal(d.all.jointHits,2);
+    assert.equal(d.same.count,1);
+    assert.equal(d.other.jointHits,2);
+    assert.equal(d.same.jointHits,0);
+    assert.equal(d.all.ent,10);
+    assert.equal(d.all.noChange,1);
+    assert.equal(d.all.standard,2);
+});
+
+test('A change of side requires an observed prior state in the same block',()=>{
+    const f=fixture();
+    assert.equal(reviewThreshold(f).run,2);
+    assert.equal(reviewThreshold(f).transition,true);
+    f.rows[0][1]=-1;
+    assert.equal(reviewThreshold(f).transition,false);
+    f.rows[1][1]=-1;
+    assert.equal(reviewThreshold(f).run,1);
+});
+
+test('Related signals move together and all unordered pairs are checked without adding outcomes',()=>{
+    const f=fixture(),original=structuredClone(f);
+    const d=reviewThreshold(f);
+    assert.equal(d.groups,2);
+    assert.equal(d.pairs,1);
+    assert.equal(d.singleFlips,2);
+    assert.equal(d.pairFlips,1);
+    assert.ok(Math.abs(d.largest.delta-((.2+2/3)/(.25+.25*Math.sqrt(2)/3)-4.8))<1e-12);
+    assert.equal(d.all.count,3);
+    assert.deepEqual(f,original);
+    assert.doesNotMatch(JSON.stringify(d),/9999|estimate|actual|close|receipt|fingerprint|referencePrice/);
+});
+
+test('Incomplete, overlapping, unreconciled or future histories cannot generate a comparison',()=>{
+    for(const damage of [
+        p=>{p.rows.at(-1)[7]=NaN;},p=>{p.receipt.state.tau=4.9;},p=>{p.receipt.backtest.cases[1].at=14;},
+        p=>{p.receipt.backtest.cases.at(-1).resolvesAt=61;},p=>{p.receipt.backtest.cases[1].threshold=1;},
+        p=>{p.receipt.backtest.cases[0].above=true;},p=>{p.receipt.backtest.cases[0].noChange=undefined;},
+    ]){
+        const f=fixture();damage(f);assert.equal(reviewThreshold(f),undefined);
+    }
+});
+
+test('Joint threshold uses the estimate and MAPE uses the observed close',()=>{
+    const f=fixture().receipt;
+    f.backtest.cases=[{...outcome(0,1.4,1.2,100),actual:112}];
+    assert.equal(resolvedEvidence(f).all.jointHits,1);
+    assert.ok(Math.abs(resolvedEvidence(f).all.ent-100*12/112)<1e-10);
+    f.backtest.cases[0].actual=112.0001;
+    assert.equal(resolvedEvidence(f).all.jointHits,0);
+});

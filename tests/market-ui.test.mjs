@@ -469,6 +469,22 @@ test('all forecast desks can distinguish a host error page from an application r
     assert.deepEqual(await readForecastResponse(Response.json({estimate:0}),fallback),{estimate:0});
 });
 
+test('policy notices are distinguished from the fixed assessment before opening details',async()=>{
+    const {PolicyReading}=await import('../app/ui/geopolitical-desk.tsx');
+    const {policyReport}=await import('../lib/server/policy-monitor.ts');
+    const offline=async()=>new Response(null,{status:503});
+    const dated=await policyReport('opec',Date.parse('2026-12-03'),offline);
+    const unavailable=await policyReport('opec',Date.parse('2026-12-12'),offline);
+    const archived=await policyReport('opec',Date.parse(unavailable.cutoff),offline);
+    const current=await policyReport('us',Date.parse('2026-12-12'),async()=>new Response('<a href="/recent-actions/20261208">Iran notice</a>'));
+    const plain=report=>reading(render(PolicyReading,{report}));
+    assert.match(plain(dated),/Saved notices.*2 December 2026/);
+    assert.match(plain(unavailable),/Could not check.*OPEC press releases.*Try again/);
+    assert.match(plain(current),/Newer notice.*8 December 2026/);
+    assert.match(plain(archived),/Archived policy outlook.*window has closed/);
+    assert.equal(archived.expectation,dated.expectation);
+});
+
 test('event, weather and sky readings explain the outcome before historical or technical evidence',async()=>{
     const {EventOutcome}=await import('../app/ui/event-desk.tsx');
     const {eventEstimate,EVENT_DAYS}=await import('../lib/core/event-count.ts');

@@ -1,0 +1,127 @@
+{
+  "version": 2,
+  "scope": "Financial closing prices. Documentary review of the v6 market proxies.",
+  "repositoryRevision": "09f96b801ae61922aa3614b0d3f083f04a1d1a6f",
+  "wikiRevision": "a1a5766c99c834d89c0bc63a013eb7082ac0b01d",
+  "sources": {
+    "axioms": {
+      "path": "Formal-Axioms.md",
+      "sha256": "ede4dbda2a026c7064896d5d7816aeb1bde2fc9ba80583fc2243448b319822c2",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Formal-Axioms/a1a5766c99c834d89c0bc63a013eb7082ac0b01d"
+    },
+    "practical": {
+      "path": "ENT Practical Application. .pdf",
+      "sha256": "b11e2d0fd80582e93a69255d9c6cae61b6c40d3bb0a24dffcd53a2b654e1659c",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/ENT%20Practical%20Application.%20.pdf"
+    },
+    "constraints": {
+      "path": "7-Constraints",
+      "sha256": "0b108a61e51134867d91e647b9b012fd6776b1080d9259c7f123279e8a765970",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/7-Constraints"
+    },
+    "errata": {
+      "path": "docs/ENT_Documentary_Errata_2026-10-02.md",
+      "sha256": "30ba6ca1aaf4c26287b7088612df3ba8f379fd7984223c8e064f172aff09b73d",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/docs/ENT_Documentary_Errata_2026-10-02.md"
+    },
+    "k84": {
+      "path": "ENT— Complete Manuscript. K84.  .pdf",
+      "sha256": "81a1b752601077e8e1c978e8549e32300c877cf67524a7d496ba09b04447cd88",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/ENT%E2%80%94%20Complete%20Manuscript.%20K84.%20%20.pdf"
+    },
+    "correction": {
+      "path": "docs/ENT_AI_Proxy_Sign_Convention_2026-12-03.md",
+      "sha256": "c0bfb7f0f6e92f4d514a7b8566e69ffca2c2c49c9b22b68247e37e75c3883854",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/docs/ENT_AI_Proxy_Sign_Convention_2026-12-03.md"
+    }
+  },
+  "axioms": [
+    {
+      "id": "A1",
+      "source": "axioms",
+      "name": "Threshold emergence",
+      "application": "The model records whether the current ratio meets the fitted threshold. One observation cannot establish a first crossing, sustained residence, or the necessity or sufficiency of a threshold for a future price move.",
+      "receiptFields": [
+        "tau",
+        "threshold"
+      ]
+    },
+    {
+      "id": "A2",
+      "source": "axioms",
+      "name": "Coherence definition",
+      "application": "The symbolic axiom uses an entropy differential divided by syntactic energy. The practical paper defines a separate ratio of order-maintaining to disruptive inputs. Necessity computes the practical ratio from financial proxies. Symbolic entropy and energy are unmeasured.",
+      "receiptFields": [
+        "support",
+        "disruption",
+        "tau"
+      ]
+    },
+    {
+      "id": "A3",
+      "source": "axioms",
+      "name": "Quality above threshold",
+      "application": "The market model records the ratio relative to its fitted boundary and the signed, decaying memory of deviations from that boundary. Both are computed on either side of the threshold. Recursive symbolic quality is unmeasured.",
+      "receiptFields": [
+        "resilience",
+        "persistence"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "name": "Recursion rate",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Daily sampling and model refits do not measure symbolic recursion."
+    },
+    {
+      "name": "Coherence efficiency",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "Related market signals are grouped before their directional support and disruption are combined. The resulting ratio measures financial alignment."
+    },
+    {
+      "name": "Persistence time",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "A bounded memory accumulates above- and below-threshold pressure with a specified half-life, measured in market observations."
+    },
+    {
+      "name": "Contradiction entropy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Dispersion among market signals contributes to disruption. The model does not estimate logical or symbolic entropy."
+    },
+    {
+      "name": "Modal tightness",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "The pressure ratio is compared with maxima from timing-shuffled historical signal families. Its usefulness is tested on subsequent observed closes."
+    },
+    {
+      "name": "Resilience ratio",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "The market receipt reports the ratio to the fitted boundary. Perturbing measured inputs separately tests how the price estimate changes."
+    },
+    {
+      "name": "Syntactic energy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Computation time and traded volume do not measure the energetic cost of sustaining symbolic structure."
+    }
+  ],
+  "reviewedOn": "2026-12-12",
+  "interpretation": {
+    "source": "correction",
+    "recordId": "ENT-AI-SIGN-001",
+    "scope": "The December 3 review distinguishes first attainment, current residence and persistence. A price miss tests the market adaptation. The SERI entropy contrast and historical AI cutoff supply no financial inputs.",
+    "necessityCounterexample": "For an instantaneous claim, the independently defined outcome occurs below threshold. For a prior-attainment claim, the outcome forms with no qualifying prior crossing in a fully observed history.",
+    "sufficiencyCounterexample": "A qualifying exposure occurs under the required conditions and the independently defined outcome is absent at its registered deadline."
+  },
+  "modelInventory": {
+    "path": "/ent-bundle/manifest.json",
+    "sha256": "79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8"
+  }
+}

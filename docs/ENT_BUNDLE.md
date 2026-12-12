@@ -2,7 +2,17 @@
 
 The upstream GitHub project describes itself as the **Full Dissemination Bundle**. Necessity records the source versions it consulted. The financial model estimates future prices from dated observations acquired separately for each instrument. A paper, simulation script, or threshold for another domain cannot stand in for a missing observation.
 
-## Source scope reverified on 2 December 2026
+## Upstream review on 12 December 2026
+
+The [review inventory](../public/ent-bundle/manifest-2026-12-12.json) records 64 files from [main at 09f96b80](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/tree/09f96b801ae61922aa3614b0d3f083f04a1d1a6f), 23 pages from the [wiki at a1a5766c](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Home/a1a5766c99c834d89c0bc63a013eb7082ac0b01d) and the two release PDFs. The 89 entries include related copies, documentary sources and supporting code. Counting these files as independent observations would overstate the evidence.
+
+Compared with the sealed 2 December financial model, the main tree changed its README and index and added four files for the [3 December correction](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/09f96b801ae61922aa3614b0d3f083f04a1d1a6f/docs/ENT_AI_Proxy_Sign_Convention_2026-12-03.md). The wiki changed its guide and sidebar. SHA-256 comparisons confirmed identical formal axioms, seven constraints, Practical Application, K84 manuscript and October errata. The [reviewed financial interpretation](../public/ent-bundle/market-application-v2.json) identifies the correction and the sealed model inventory. Existing and new v6 receipts continue to name the source edition used to calibrate and test that model. The review adds no price observations or numerical weight.
+
+The K84 Word source, §4.6, body paragraph 144, repeats the above-threshold condition in both clauses. Under a single definition of persistence, that pair flags both success and failure above threshold while missing the below-threshold counterexample. The correction distinguishes a necessary prior crossing, sufficient exposure and subsequent maintenance. A v6 receipt answers the narrower question of where the recorded ratio stands relative to its fitted boundary. Its signed memory can remain positive after the ratio falls below the boundary. To test necessity or sufficiency, a study must specify the exposure history, independent outcome and assessment deadline in advance. A price moving in a particular direction cannot establish the symbolic axioms.
+
+The signed entropy contrast in the SERI protocol falls as adversarial entropy rises at fixed benign entropy and denominator. Market calculations use measured support and disruption instead. Transferring an AI score or its cutoff into the market equation would require a separately validated measurement model.
+
+## Financial model source edition of 2 December 2026
 
 | Material | Pinned source | Coverage |
 |---|---|---|
@@ -36,7 +46,19 @@ The price model refits with matured outcomes at each historical cutoff. It build
 
 [Current market model and historical checks](ENT_MARKET_MODEL.md) · [Necessity application repository](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun) · [ENT dissemination repository](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT)
 
-## Retrieve all 85 artifacts
+## Reproduce the 12 December review
+
+Use a separate destination for each edition. The script checks each source tree, every Git blob, size and SHA-256, and the two release assets. The second command repeats the byte checks offline.
+
+```sh
+python3 scripts/sync-ent-bundle.py --edition 2026-12-12 --output ./ent-review
+python3 scripts/sync-ent-bundle.py --edition 2026-12-12 --check ./ent-review
+node --experimental-strip-types --test tests/ent-bundle.test.mjs
+```
+
+The tests also check a constant-input case with an analytically known family-block maximum, the strictly greater than one threshold floor, and the signed memory against its closed form for 28 observations. These are arithmetic checks. Predictive accuracy requires measured outcomes.
+
+## Reproduce the 85 artifacts in the financial model edition
 
 From the extracted application source on Linux or macOS with Python 3, Git, and network access, choose a new destination on a filesystem that supports upstream filenames. The command fetches the two exact Git commits into temporary bare repositories, verifies every blob and release asset, and writes ordinary non-executable files in the new directory. Upstream scripts and workflows stay inert. Both commands should report 60 main files, 23 wiki files, and two release PDFs.
 

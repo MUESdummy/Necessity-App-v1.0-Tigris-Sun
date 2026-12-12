@@ -8,13 +8,16 @@ import tempfile
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = ROOT / 'public' / 'ent-bundle' / 'manifest.json'
-MANIFEST_SHA256 = '79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8'
+INVENTORIES = {
+    '2026-12-02': ('manifest.json', '79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8'),
+    '2026-12-12': ('manifest-2026-12-12.json', '96b6cccba030973e8696d6e18f51e1088dc6b29d644cdaf2c8dd7b50509d39f1'),
+}
 
 
-def manifest():
-    data = MANIFEST_PATH.read_bytes()
-    if hashlib.sha256(data).hexdigest() != MANIFEST_SHA256:
+def manifest(edition):
+    filename, fingerprint = INVENTORIES[edition]
+    data = (ROOT / 'public' / 'ent-bundle' / filename).read_bytes()
+    if hashlib.sha256(data).hexdigest() != fingerprint:
         raise ValueError('The bundle inventory differs from the audited version.')
     return json.loads(data)
 
@@ -107,10 +110,13 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--output', type=Path, help='new directory in an existing parent')
     mode.add_argument('--check', type=Path, help='verify saved files offline')
+    parser.add_argument('--edition', choices=INVENTORIES, default='2026-12-02',
+                        help='source edition to fetch or check (defaults to the sealed v6 inventory)')
     args = parser.parse_args()
-    inventory = manifest()
+    inventory = manifest(args.edition)
     if args.output:
         fetch(args.output.resolve(), inventory)
     else:
         check(args.check, inventory)
-    print('Verified 60 main files, 23 wiki files and 2 release assets.')
+    print(f"Verified {len(inventory['main']['files'])} main files, "
+          f"{len(inventory['wiki']['files'])} wiki files and {len(inventory['release']['assets'])} release assets.")

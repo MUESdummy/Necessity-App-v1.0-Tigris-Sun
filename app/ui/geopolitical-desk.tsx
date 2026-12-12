@@ -41,7 +41,16 @@ export function GeopoliticalDesk() {
     const route=selection&&Object.hasOwn(shippingRoutes,selection)?selection as ShippingRoute:'';
     const isMarketQuestion=selection==='global'||selection==='stress';
     const cutoff=(Math.floor((isMarketQuestion?selectedAt:Date.parse(policyIssuedAt))/dayMs)+16)*dayMs;
+    const archived=selectedAt>=cutoff||(outlook?.kind==='policy'&&outlook.data.expired);
+    const action=route?'Estimate next week’s crossings'
+        :outlook?.kind==='policy'?outlook.data.monitor.status==='publisher'?'Check publisher notices':'Retry publisher check'
+        :outlook?'Update economic estimates':archived?'Read the archived outlook':'Read the public outlook';
     useEffect(()=>()=>active.current?.abort(),[]);
+    useEffect(()=>{
+        if(!selection||route||isMarketQuestion||archived)return;
+        const timer=setTimeout(()=>setSelectedAt(Date.now()),Math.max(0,cutoff-Date.now()));
+        return ()=>clearTimeout(timer);
+    },[selection,route,isMarketQuestion,archived,cutoff]);
     function choose(next:Selection){
         active.current?.abort();
         setBusy(false);setShipping(null);setOutlook(null);setError('');setSelectedAt(Date.now());select(next);
@@ -69,34 +78,44 @@ export function GeopoliticalDesk() {
         }catch(e){if(!ctrl.signal.aborted)setError(e instanceof Error?e:'The forecast is unavailable.');}
         finally{if(!ctrl.signal.aborted)setBusy(false);}
     }
-    return <section className="trial-result"><h2>What do you want to know about the next few weeks?</h2>
+    return <section className="trial-result"><h2>Explore economic trends, policy and shipping</h2>
         <label className="field-label" htmlFor="shipping-route">Geopolitical question</label>
         <select id="shipping-route" className="market-selector" value={selection} onChange={e=>choose(e.target.value as Selection)}>
             <option value="">Choose a question</option>
-            <optgroup label="15-day outlook">{Object.entries(outlookQuestions).map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup>
+            <optgroup label="Economic estimates · next 15 days">{Object.entries(outlookQuestions).filter(([id])=>id==='global'||id==='stress').map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup>
+            <optgroup label={'Policy assessments · issued '+dateUTC(policyIssuedAt)}>{Object.entries(outlookQuestions).filter(([id])=>id!=='global'&&id!=='stress').map(([id,title])=><option key={id} value={id}>{title}</option>)}</optgroup>
             <optgroup label="Next week’s commercial ship crossings">{(Object.keys(shippingRoutes) as ShippingRoute[]).map(id=><option key={id} value={id}>{shippingRoutes[id].name}</option>)}</optgroup>
             <optgroup label="Longer than 30 days"><option disabled>Will a durable settlement emerge over 90 days? · Requires a silver token</option></optgroup>
         </select>
         {selection&&<>{route?<><p>{connections[route]}</p><ForecastCutoff kind="shipping" through={shipping?.shipping.targetEnd}/></>:
-            <p className="muted-note">{isMarketQuestion?'The estimate covers 15 calendar days.':'The public policy outlook has a fixed 15-day window.'} <strong className="copper-available">{selectedAt>=cutoff?'Reviewed window ended':'Window closes'} {dateText(cutoff)} at 00:00 UTC.</strong></p>}
-            {(!route||available)&&<Button className="calculate-button" type="button" disabled={busy} onClick={run}>{busy?'Checking sources…':route?'Estimate next week’s crossings':outlook?'Check for updates':'Read the public outlook'}</Button>}
-            {route?!available&&status?.used&&<p className="muted-note">Your quick preview was used. Choose a 15-day public outlook above or use copper in <a href="/?field=markets">eligible markets</a>.</p>:<p className="muted-note">Open to everyone. This outlook uses no copper.</p>}
+            <p className="muted-note">{isMarketQuestion?'Both economic views use the same 15-day estimates for oil prices, US borrowing costs and the euro. The pressures view explains how changes could affect you.'
+                :'This assessment was issued on '+dateUTC(policyIssuedAt)+'. Checking publisher notices leaves the original assessment and its 15-day window unchanged.'}
+                {' '}<strong className="copper-available">{archived?'Window closed':'Window closes'} {dateText(cutoff)} at 00:00 UTC.</strong></p>}
+            {(!route||available)&&<Button className="calculate-button" type="button" disabled={busy} onClick={run}>{busy?'Checking sources…':action}</Button>}
+            {route?!available&&status?.used&&<>
+                <p className="muted-note">You used your quick preview. Choose an economic or policy question above for free.</p>
+                <CopperScope/>
+            </>:<p className="muted-note">Open to everyone. This outlook uses no copper.</p>}
             {route&&<LiveEvidence kind="shipping" target={route}/>}
         </>}
         <ForecastErrorMessage error={error}/>
         {shipping&&<ShippingResult report={shipping}/>}
-        {outlook?.kind==='policy'&&<PolicyReading report={outlook.data}/>}
+        {outlook?.kind==='policy'&&<PolicyReading report={outlook.data} archived={archived}/>}
         {outlook?.kind==='indicators'&&<EconomicReading report={outlook.data} stress={selection==='stress'}/>}
     </section>;
 }
 
-function PolicyReading({report}:{report:PolicyReport}){
-    const newer=report.monitor.entries?.some(x=>x.date>report.issuedAt.slice(0,10));
+export function PolicyReading({report,archived=report.expired}:{report:PolicyReport;archived?:boolean}){
+    const {monitor}=report;
+    const newer=monitor.entries?.find(x=>x.date>report.issuedAt.slice(0,10));
     return <article aria-live="polite" className="trial-result"><PlainReading>
-        <h3>{report.expired?'Archived policy outlook':'15-day policy outlook'}</h3>
+        <h3>{archived?'Archived policy outlook':'15-day policy outlook'}</h3>
         <p>Issued {dateUTC(report.issuedAt)} for {dateUTC(report.start)}–{dateUTC(report.end)} UTC.</p>
-        {report.expired&&<p><strong>This window has closed. A new assessment awaits a review of the evidence.</strong></p>}
-        {newer&&<p>A publisher has posted a relevant update since this assessment. Check the dated notices below before relying on the original call.</p>}
+        {archived&&<p><strong>This window has closed. The original assessment is shown for reference.</strong></p>}
+        {monitor.status==='unavailable'&&<p><strong>Could not check <a href={monitor.url} target="_blank" rel="noreferrer">{monitor.name}</a>.</strong> Try again later. New information may be missing.</p>}
+        {monitor.status==='dated index'&&monitor.observedAt&&<p><strong>Saved notices from {dateUTC(monitor.observedAt)}.</strong> We could not refresh {monitor.name}. More recent notices may be missing.</p>}
+        {newer?<p><a href={newer.url} target="_blank" rel="noreferrer">Newer notice from {monitor.name} · {dateUTC(newer.date)}</a>. This information came after the original assessment.</p>
+            :monitor.status==='publisher'&&<p>We checked {monitor.name} on {dateUTC(monitor.checkedAt)} and found no related notice dated after this assessment.</p>}
         <p><strong>{report.expectation}</strong></p>
         <p>{report.rationale}</p>
         {report.opinion&&<p>{report.opinion}</p>}
@@ -104,11 +123,10 @@ function PolicyReading({report}:{report:PolicyReport}){
         <p className="muted-note">This is a judgment from dated public evidence. Its probability has not been calibrated against past decisions.</p>
     </PlainReading>
     <details className="research-detail"><summary>Evidence behind the judgment</summary>{report.evidence.map(note=><p key={note.url}>{note.detail} <a href={note.url} target="_blank" rel="noreferrer">{note.publisher} · {dateUTC(note.date)}</a></p>)}</details>
-    <details className="research-detail"><summary>Latest publisher notices</summary>
-        {report.monitor.status==='dated index'&&report.monitor.observedAt&&<p>The publisher index could not be refreshed. Showing notices last checked {dateUTC(report.monitor.observedAt)}.</p>}
-        <p>{report.monitor.entries===null?'The source index could not be verified.':report.monitor.entries.length?'Related notices on the publisher’s recent index.':'No related recent entry appeared on the checked index.'} <a href={report.monitor.url} target="_blank" rel="noreferrer">{report.monitor.name}</a></p>
-        {report.monitor.entries?.map(row=><p key={row.url}><a href={row.url} target="_blank" rel="noreferrer">{row.title} · {dateUTC(row.date)}</a></p>)}
-    </details></article>;
+    {monitor.entries&&<details className="research-detail"><summary>{monitor.status==='dated index'?'Saved publisher notices':'Recent publisher notices'}</summary>
+        <p><a href={monitor.url} target="_blank" rel="noreferrer">{monitor.name}</a></p>
+        {monitor.entries.map(row=><p key={row.url}><a href={row.url} target="_blank" rel="noreferrer">{row.title} · {dateUTC(row.date)}</a></p>)}
+    </details>}</article>;
 }
 
 type Indicator=GlobalStressReport['indicators'][number];

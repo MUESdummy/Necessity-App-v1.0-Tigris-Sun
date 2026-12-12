@@ -51,7 +51,7 @@ export function NotificationPreferences({mailReady}:{mailReady:boolean}){
         finally{savingRef.current=false;setSaving(false);}
     }
     return <fieldset className="delivery-options"><legend>Email updates</legend>
-        {settings?<><p className="muted-note">You can receive one forecast email at most every 24 hours, across all your forecasts. Check your wallet for updates at any time. Sign-in emails arrive when you request them.</p>
+        {settings?<><p className="muted-note">You can receive one forecast email at most every 24 hours, across all your forecasts. Check your wallet for updates at any time. Sign-in emails are separate from this limit. Delivery can take a few minutes.</p>
         {(Object.keys(options) as (keyof typeof options)[]).filter(k=>k!=='legacy'||settings.hasLegacy).map(k=>
             <label className="accept-line" key={k}><input type="checkbox" checked={settings[k]} disabled={saving||(!mailReady&&!settings[k])}
                 onChange={event=>void change({kind:k,enabled:event.target.checked})}/><span>{options[k]}</span></label>)}

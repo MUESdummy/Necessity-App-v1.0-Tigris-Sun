@@ -6,6 +6,9 @@ export type CopperScreen = {
     validUntil:number;
 };
 export type CopperScreens = Partial<Record<Market,CopperScreen>>;
+export function measuredCopperState(eligible:boolean,confidenceScore:number|null):CopperScreen['state'] {
+    return confidenceScore===null?'short-history':eligible?'passed':'below';
+}
 export const copperScreenLabels:Record<CopperScreen['state'],string>={
     passed:'Passed copper check',
     below:'Below copper minimum',
