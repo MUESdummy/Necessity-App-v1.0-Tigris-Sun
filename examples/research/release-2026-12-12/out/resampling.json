@@ -1,0 +1,30 @@
+{
+  "gas": {
+    "1": {
+      "blocks": 7,
+      "years": 0
+    },
+    "3": {
+      "blocks": 0,
+      "years": 0
+    },
+    "5": {
+      "blocks": 0,
+      "years": 0
+    }
+  },
+  "oil": {
+    "1": {
+      "blocks": 0,
+      "years": 0
+    },
+    "3": {
+      "blocks": 0,
+      "years": 0
+    },
+    "5": {
+      "blocks": 0,
+      "years": 0
+    }
+  }
+}

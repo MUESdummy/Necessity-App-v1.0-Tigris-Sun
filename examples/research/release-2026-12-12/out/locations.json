@@ -1,0 +1,17 @@
+{
+  "any_change_by_cut": {
+    "1": 144
+  },
+  "continuity_boxes_straddling_zero": [],
+  "placements": 1728,
+  "placements_by_date": {
+    "1 2016-05 trade": 144,
+    "1 2016-06 trade": 144,
+    "1 2016-10 trade": 144
+  },
+  "placements_by_measure": {
+    "1 trade": 144
+  },
+  "primary_hits_with_import_exposure": [],
+  "unchanged_all": 1584
+}

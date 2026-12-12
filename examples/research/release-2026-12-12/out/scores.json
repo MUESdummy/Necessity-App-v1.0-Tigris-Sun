@@ -1,0 +1,2478 @@
+{
+  "gas": {
+    "1": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.5714285714285714,
+          "interval": 1.6274417598461246,
+          "interval_n": 14,
+          "mae": 0.29422981263534864,
+          "n": 16,
+          "width": 0.5365318833774305
+        },
+        "joint": {
+          "changed": 5,
+          "changed_intervals": 5,
+          "coverage": 0.5714285714285714,
+          "interval": 1.609137288963648,
+          "interval_n": 14,
+          "mae": 0.28998698456423677,
+          "n": 16,
+          "width": 0.5361774485425553
+        },
+        "momentum": {
+          "changed": 16,
+          "changed_intervals": 14,
+          "coverage": 0.6428571428571429,
+          "interval": 1.7083562571423279,
+          "interval_n": 14,
+          "mae": 0.31526593453033,
+          "n": 16,
+          "width": 0.6434749686485607
+        },
+        "open": {
+          "changed": 5,
+          "changed_intervals": 6,
+          "coverage": 0.5714285714285714,
+          "interval": 1.6104367511353967,
+          "interval_n": 14,
+          "mae": 0.28998698456423677,
+          "n": 16,
+          "width": 0.537476910714304
+        },
+        "pressure": {
+          "changed": 16,
+          "changed_intervals": 14,
+          "coverage": 0.5714285714285714,
+          "interval": 1.6185036050949855,
+          "interval_n": 14,
+          "mae": 0.28942605840736235,
+          "n": 16,
+          "width": 0.5425813576449116
+        },
+        "reverse": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.5,
+          "interval": 1.6540860493532776,
+          "interval_n": 14,
+          "mae": 0.2984726407064605,
+          "n": 16,
+          "width": 0.5365318833774305
+        },
+        "stock": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.5714285714285714,
+          "interval": 1.609634885290422,
+          "interval_n": 14,
+          "mae": 0.2898787331332852,
+          "n": 16,
+          "width": 0.5361774485425553
+        },
+        "trade": {
+          "changed": 15,
+          "changed_intervals": 14,
+          "coverage": 0.5714285714285714,
+          "interval": 1.624695866033591,
+          "interval_n": 14,
+          "mae": 0.291551885523301,
+          "n": 16,
+          "width": 0.5425813576449116
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8030322754907941,
+          "interval_n": 234,
+          "mae": 0.16617351570081834,
+          "n": 259,
+          "width": 0.5312267466705405
+        },
+        "joint": {
+          "changed": 6,
+          "changed_intervals": 17,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8017513767526265,
+          "interval_n": 234,
+          "mae": 0.16585808773910776,
+          "n": 259,
+          "width": 0.5309137541982925
+        },
+        "momentum": {
+          "changed": 255,
+          "changed_intervals": 234,
+          "coverage": 0.8076923076923077,
+          "interval": 1.043656866714033,
+          "interval_n": 234,
+          "mae": 0.20399851547386705,
+          "n": 259,
+          "width": 0.6309292018121635
+        },
+        "open": {
+          "changed": 12,
+          "changed_intervals": 43,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8023913790544823,
+          "interval_n": 234,
+          "mae": 0.1658484404061549,
+          "n": 259,
+          "width": 0.5319356688241732
+        },
+        "pressure": {
+          "changed": 32,
+          "changed_intervals": 115,
+          "coverage": 0.7905982905982906,
+          "interval": 0.803191116398145,
+          "interval_n": 234,
+          "mae": 0.1664379395590831,
+          "n": 259,
+          "width": 0.5389202768408021
+        },
+        "reverse": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.782051282051282,
+          "interval": 0.8047304120839004,
+          "interval_n": 234,
+          "mae": 0.16648894366252892,
+          "n": 259,
+          "width": 0.5313307804726205
+        },
+        "stock": {
+          "changed": 7,
+          "changed_intervals": 20,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8017335143203834,
+          "interval_n": 234,
+          "mae": 0.16585140039202195,
+          "n": 259,
+          "width": 0.5309256624864546
+        },
+        "trade": {
+          "changed": 30,
+          "changed_intervals": 115,
+          "coverage": 0.7905982905982906,
+          "interval": 0.8019044557872108,
+          "interval_n": 234,
+          "mae": 0.1661743476038472,
+          "n": 259,
+          "width": 0.5367075788218255
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7307692307692307,
+          "interval": 1.2073250450853794,
+          "interval_n": 26,
+          "mae": 0.22054186048943522,
+          "n": 32,
+          "width": 0.5371594214387413
+        },
+        "joint": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.7307692307692307,
+          "interval": 1.1974687915332765,
+          "interval_n": 26,
+          "mae": 0.2179888654243402,
+          "n": 32,
+          "width": 0.5369685719122701
+        },
+        "momentum": {
+          "changed": 31,
+          "changed_intervals": 26,
+          "coverage": 0.6923076923076923,
+          "interval": 1.4885861308291592,
+          "interval_n": 26,
+          "mae": 0.28738728429860816,
+          "n": 32,
+          "width": 0.6391412323171285
+        },
+        "open": {
+          "changed": 6,
+          "changed_intervals": 9,
+          "coverage": 0.7307692307692307,
+          "interval": 1.1995679227337936,
+          "interval_n": 26,
+          "mae": 0.2179888654243402,
+          "n": 32,
+          "width": 0.5390677031127873
+        },
+        "pressure": {
+          "changed": 32,
+          "changed_intervals": 26,
+          "coverage": 0.7307692307692307,
+          "interval": 1.1993261182824562,
+          "interval_n": 26,
+          "mae": 0.22268204109226564,
+          "n": 32,
+          "width": 0.5412958966110855
+        },
+        "reverse": {
+          "changed": 6,
+          "changed_intervals": 5,
+          "coverage": 0.6923076923076923,
+          "interval": 1.2216719702046155,
+          "interval_n": 26,
+          "mae": 0.2230948555545302,
+          "n": 32,
+          "width": 0.5371594214387413
+        },
+        "stock": {
+          "changed": 7,
+          "changed_intervals": 7,
+          "coverage": 0.7307692307692307,
+          "interval": 1.1977367280169242,
+          "interval_n": 26,
+          "mae": 0.21793473970886446,
+          "n": 32,
+          "width": 0.5369685719122701
+        },
+        "trade": {
+          "changed": 30,
+          "changed_intervals": 26,
+          "coverage": 0.7307692307692307,
+          "interval": 1.2021604084019304,
+          "interval_n": 26,
+          "mae": 0.22054859370457508,
+          "n": 32,
+          "width": 0.5407958923790029
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.18488134685859897,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "joint": {
+          "changed": 4,
+          "changed_intervals": 16,
+          "coverage": 0.782608695652174,
+          "interval": 0.9887486546049222,
+          "interval_n": 115,
+          "mae": 0.1844145713621392,
+          "n": 115,
+          "width": 0.6090412133291524
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 1.3068112574066826,
+          "interval_n": 115,
+          "mae": 0.24098047037388676,
+          "n": 115,
+          "width": 0.7575844882339463
+        },
+        "open": {
+          "changed": 7,
+          "changed_intervals": 18,
+          "coverage": 0.782608695652174,
+          "interval": 0.9887486546049222,
+          "interval_n": 115,
+          "mae": 0.1843409387784567,
+          "n": 115,
+          "width": 0.6090412133291524
+        },
+        "pressure": {
+          "changed": 16,
+          "changed_intervals": 53,
+          "coverage": 0.782608695652174,
+          "interval": 0.9851604146125195,
+          "interval_n": 115,
+          "mae": 0.1834647410890018,
+          "n": 115,
+          "width": 0.611798534046294
+        },
+        "reverse": {
+          "changed": 4,
+          "changed_intervals": 5,
+          "coverage": 0.7739130434782608,
+          "interval": 0.9948103438876882,
+          "interval_n": 115,
+          "mae": 0.18534812235505874,
+          "n": 115,
+          "width": 0.6098897711395243
+        },
+        "stock": {
+          "changed": 4,
+          "changed_intervals": 16,
+          "coverage": 0.782608695652174,
+          "interval": 0.9887486546049222,
+          "interval_n": 115,
+          "mae": 0.1844145713621392,
+          "n": 115,
+          "width": 0.6090412133291524
+        },
+        "trade": {
+          "changed": 16,
+          "changed_intervals": 53,
+          "coverage": 0.782608695652174,
+          "interval": 0.9854002456663777,
+          "interval_n": 115,
+          "mae": 0.18352331403343572,
+          "n": 115,
+          "width": 0.6099898230850215
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8774920599078195,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5265715808030915
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 3,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8772480228083972,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5263275437036694
+        },
+        "momentum": {
+          "changed": 65,
+          "changed_intervals": 61,
+          "coverage": 0.8032786885245902,
+          "interval": 1.0434117125399784,
+          "interval_n": 61,
+          "mae": 0.1847269990172247,
+          "n": 65,
+          "width": 0.6193198547978004
+        },
+        "open": {
+          "changed": 3,
+          "changed_intervals": 18,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8796908013794831,
+          "interval_n": 61,
+          "mae": 0.15234963110111346,
+          "n": 65,
+          "width": 0.5275635402416324
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 23,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8733727644438661,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5309302389585023
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8774920599078195,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5265715808030915
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 3,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8772480228083972,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5263275437036694
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 23,
+          "coverage": 0.7704918032786885,
+          "interval": 0.8727334147700556,
+          "interval_n": 61,
+          "mae": 0.1522278294144979,
+          "n": 65,
+          "width": 0.5292253064950078
+        }
+      }
+    },
+    "3": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.27862490790137157,
+          "n": 5,
+          "width": 0.499120594291634
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.27285263784963987,
+          "n": 5,
+          "width": 0.499120594291634
+        },
+        "momentum": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 1.2064268298571756,
+          "interval_n": 4,
+          "mae": 0.22517341556648857,
+          "n": 5,
+          "width": 0.6337458904750604
+        },
+        "open": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.27285263784963987,
+          "n": 5,
+          "width": 0.499120594291634
+        },
+        "pressure": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.5,
+          "interval": 1.5821479934394203,
+          "interval_n": 4,
+          "mae": 0.28931712767930134,
+          "n": 5,
+          "width": 0.5046974939876827
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.25,
+          "interval": 1.4091412918553468,
+          "interval_n": 4,
+          "mae": 0.28439717795310326,
+          "n": 5,
+          "width": 0.499120594291634
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.5,
+          "interval": 1.3804529918906279,
+          "interval_n": 4,
+          "mae": 0.27299196482113663,
+          "n": 5,
+          "width": 0.499120594291634
+        },
+        "trade": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.5,
+          "interval": 1.60382090672454,
+          "interval_n": 4,
+          "mae": 0.28511557142491034,
+          "n": 5,
+          "width": 0.5046974939876827
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8030322754907941,
+          "interval_n": 234,
+          "mae": 0.16617351570081834,
+          "n": 259,
+          "width": 0.5312267466705405
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.7863247863247863,
+          "interval": 0.803032275490794,
+          "interval_n": 234,
+          "mae": 0.1660620819160359,
+          "n": 259,
+          "width": 0.5312267466705405
+        },
+        "momentum": {
+          "changed": 255,
+          "changed_intervals": 234,
+          "coverage": 0.8076923076923077,
+          "interval": 1.043656866714033,
+          "interval_n": 234,
+          "mae": 0.20399851547386705,
+          "n": 259,
+          "width": 0.6309292018121635
+        },
+        "open": {
+          "changed": 12,
+          "changed_intervals": 43,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8023913790544823,
+          "interval_n": 234,
+          "mae": 0.1658484404061549,
+          "n": 259,
+          "width": 0.5319356688241732
+        },
+        "pressure": {
+          "changed": 6,
+          "changed_intervals": 55,
+          "coverage": 0.7948717948717948,
+          "interval": 0.8067074956149606,
+          "interval_n": 234,
+          "mae": 0.16660003040248678,
+          "n": 259,
+          "width": 0.5378887735153521
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 2,
+          "coverage": 0.782051282051282,
+          "interval": 0.8036564783032747,
+          "interval_n": 234,
+          "mae": 0.16628494948560082,
+          "n": 259,
+          "width": 0.5313307804726205
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 4,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8030144130585509,
+          "interval_n": 234,
+          "mae": 0.16606477162591035,
+          "n": 259,
+          "width": 0.5312386549587026
+        },
+        "trade": {
+          "changed": 6,
+          "changed_intervals": 55,
+          "coverage": 0.7948717948717948,
+          "interval": 0.8058097271845353,
+          "interval_n": 234,
+          "mae": 0.16639062368328927,
+          "n": 259,
+          "width": 0.5366205279347538
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.3015560904374251,
+          "n": 6,
+          "width": 0.499120594291634
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.2967458653943154,
+          "n": 6,
+          "width": 0.499120594291634
+        },
+        "momentum": {
+          "changed": 6,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 1.2064268298571756,
+          "interval_n": 4,
+          "mae": 0.2953640909924883,
+          "n": 6,
+          "width": 0.6337458904750604
+        },
+        "open": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.5,
+          "interval": 1.3787114047469178,
+          "interval_n": 4,
+          "mae": 0.2967458653943154,
+          "n": 6,
+          "width": 0.499120594291634
+        },
+        "pressure": {
+          "changed": 6,
+          "changed_intervals": 4,
+          "coverage": 0.5,
+          "interval": 1.5821479934394203,
+          "interval_n": 4,
+          "mae": 0.3199673083927795,
+          "n": 6,
+          "width": 0.5046974939876827
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.25,
+          "interval": 1.4091412918553468,
+          "interval_n": 4,
+          "mae": 0.30636631548053483,
+          "n": 6,
+          "width": 0.499120594291634
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.5,
+          "interval": 1.3804529918906279,
+          "interval_n": 4,
+          "mae": 0.29686197120389607,
+          "n": 6,
+          "width": 0.499120594291634
+        },
+        "trade": {
+          "changed": 6,
+          "changed_intervals": 4,
+          "coverage": 0.5,
+          "interval": 1.60382090672454,
+          "interval_n": 4,
+          "mae": 0.3109279183474208,
+          "n": 6,
+          "width": 0.5046974939876827
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.18488134685859897,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.1846303785954802,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 1.3068112574066826,
+          "interval_n": 115,
+          "mae": 0.24098047037388676,
+          "n": 115,
+          "width": 0.7575844882339463
+        },
+        "open": {
+          "changed": 7,
+          "changed_intervals": 18,
+          "coverage": 0.782608695652174,
+          "interval": 0.9887486546049222,
+          "interval_n": 115,
+          "mae": 0.1843409387784567,
+          "n": 115,
+          "width": 0.6090412133291524
+        },
+        "pressure": {
+          "changed": 3,
+          "changed_intervals": 3,
+          "coverage": 0.782608695652174,
+          "interval": 0.9886778013203728,
+          "interval_n": 115,
+          "mae": 0.18328538721382068,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 2,
+          "coverage": 0.7739130434782608,
+          "interval": 0.99262512210798,
+          "interval_n": 115,
+          "mae": 0.18513231512171774,
+          "n": 115,
+          "width": 0.6098897711395243
+        },
+        "stock": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.1846303785954802,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "trade": {
+          "changed": 3,
+          "changed_intervals": 3,
+          "coverage": 0.782608695652174,
+          "interval": 0.9895958989847082,
+          "interval_n": 115,
+          "mae": 0.1833771969802542,
+          "n": 115,
+          "width": 0.6096780849683352
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8216216216216217,
+          "interval": 0.7211123750014726,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5155984332174042
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8216216216216217,
+          "interval": 0.7211123750014726,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5155984332174042
+        },
+        "momentum": {
+          "changed": 196,
+          "changed_intervals": 185,
+          "coverage": 0.827027027027027,
+          "interval": 0.8972470292550466,
+          "interval_n": 185,
+          "mae": 0.17549619218383303,
+          "n": 200,
+          "width": 0.6071479991070031
+        },
+        "open": {
+          "changed": 9,
+          "changed_intervals": 36,
+          "coverage": 0.8216216216216217,
+          "interval": 0.7216601087234696,
+          "interval_n": 185,
+          "mae": 0.14466369893718173,
+          "n": 200,
+          "width": 0.5166292344195195
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 45,
+          "coverage": 0.827027027027027,
+          "interval": 0.7214851828595557,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5228890555949854
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8216216216216217,
+          "interval": 0.7211123750014726,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5155984332174042
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8216216216216217,
+          "interval": 0.7211123750014726,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5155984332174042
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 45,
+          "coverage": 0.827027027027027,
+          "interval": 0.7198810235846366,
+          "interval_n": 185,
+          "mae": 0.14479729653991813,
+          "n": 200,
+          "width": 0.5212848963200664
+        }
+      }
+    },
+    "5": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.6666666666666666,
+          "interval": 0.4630874252275521,
+          "interval_n": 3,
+          "mae": 0.18127293815540296,
+          "n": 4,
+          "width": 0.45259874859322496
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46308742522755203,
+          "interval_n": 3,
+          "mae": 0.17405760059073835,
+          "n": 4,
+          "width": 0.45259874859322496
+        },
+        "momentum": {
+          "changed": 4,
+          "changed_intervals": 3,
+          "coverage": 1.0,
+          "interval": 0.5838277801646036,
+          "interval_n": 3,
+          "mae": 0.12626114784409537,
+          "n": 4,
+          "width": 0.5838277801646036
+        },
+        "open": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46308742522755203,
+          "interval_n": 3,
+          "mae": 0.17405760059073835,
+          "n": 4,
+          "width": 0.45259874859322496
+        },
+        "pressure": {
+          "changed": 4,
+          "changed_intervals": 3,
+          "coverage": 0.6666666666666666,
+          "interval": 0.8369623543023502,
+          "interval_n": 3,
+          "mae": 0.20233517368917484,
+          "n": 4,
+          "width": 0.4600346148546232
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.3333333333333333,
+          "interval": 0.5036606080387905,
+          "interval_n": 3,
+          "mae": 0.18848827572006752,
+          "n": 4,
+          "width": 0.45259874859322496
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46540954141916524,
+          "interval_n": 3,
+          "mae": 0.17423175930510934,
+          "n": 4,
+          "width": 0.45259874859322496
+        },
+        "trade": {
+          "changed": 4,
+          "changed_intervals": 3,
+          "coverage": 0.6666666666666666,
+          "interval": 0.8306658282163185,
+          "interval_n": 3,
+          "mae": 0.1944436975862217,
+          "n": 4,
+          "width": 0.4600346148546232
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8030322754907941,
+          "interval_n": 234,
+          "mae": 0.16617351570081834,
+          "n": 259,
+          "width": 0.5312267466705405
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.7863247863247863,
+          "interval": 0.803032275490794,
+          "interval_n": 234,
+          "mae": 0.1660620819160359,
+          "n": 259,
+          "width": 0.5312267466705405
+        },
+        "momentum": {
+          "changed": 255,
+          "changed_intervals": 234,
+          "coverage": 0.8076923076923077,
+          "interval": 1.043656866714033,
+          "interval_n": 234,
+          "mae": 0.20399851547386705,
+          "n": 259,
+          "width": 0.6309292018121635
+        },
+        "open": {
+          "changed": 12,
+          "changed_intervals": 43,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8023913790544823,
+          "interval_n": 234,
+          "mae": 0.1658484404061549,
+          "n": 259,
+          "width": 0.5319356688241732
+        },
+        "pressure": {
+          "changed": 5,
+          "changed_intervals": 54,
+          "coverage": 0.7948717948717948,
+          "interval": 0.8080232154117742,
+          "interval_n": 234,
+          "mae": 0.16671890238412942,
+          "n": 259,
+          "width": 0.5378887735153521
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 2,
+          "coverage": 0.782051282051282,
+          "interval": 0.8036564783032747,
+          "interval_n": 234,
+          "mae": 0.16628494948560082,
+          "n": 259,
+          "width": 0.5313307804726205
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 4,
+          "coverage": 0.7863247863247863,
+          "interval": 0.8030144130585509,
+          "interval_n": 234,
+          "mae": 0.16606477162591035,
+          "n": 259,
+          "width": 0.5312386549587026
+        },
+        "trade": {
+          "changed": 5,
+          "changed_intervals": 54,
+          "coverage": 0.7948717948717948,
+          "interval": 0.8066742451377652,
+          "interval_n": 234,
+          "mae": 0.16646873071072396,
+          "n": 259,
+          "width": 0.5366205279347538
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.6666666666666666,
+          "interval": 0.4630874252275521,
+          "interval_n": 3,
+          "mae": 0.22826075114786093,
+          "n": 5,
+          "width": 0.45259874859322496
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46308742522755203,
+          "interval_n": 3,
+          "mae": 0.22248848109612926,
+          "n": 5,
+          "width": 0.45259874859322496
+        },
+        "momentum": {
+          "changed": 5,
+          "changed_intervals": 3,
+          "coverage": 1.0,
+          "interval": 0.5838277801646036,
+          "interval_n": 3,
+          "mae": 0.2302724118997736,
+          "n": 5,
+          "width": 0.5838277801646036
+        },
+        "open": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46308742522755203,
+          "interval_n": 3,
+          "mae": 0.22248848109612926,
+          "n": 5,
+          "width": 0.45259874859322496
+        },
+        "pressure": {
+          "changed": 5,
+          "changed_intervals": 3,
+          "coverage": 0.6666666666666666,
+          "interval": 0.8369623543023502,
+          "interval_n": 3,
+          "mae": 0.2565117813433739,
+          "n": 5,
+          "width": 0.4600346148546232
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.3333333333333333,
+          "interval": 0.5036606080387905,
+          "interval_n": 3,
+          "mae": 0.2340330211995926,
+          "n": 5,
+          "width": 0.45259874859322496
+        },
+        "stock": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.6666666666666666,
+          "interval": 0.46540954141916524,
+          "interval_n": 3,
+          "mae": 0.22262780806762605,
+          "n": 5,
+          "width": 0.45259874859322496
+        },
+        "trade": {
+          "changed": 5,
+          "changed_intervals": 3,
+          "coverage": 0.6666666666666666,
+          "interval": 0.8306658282163185,
+          "interval_n": 3,
+          "mae": 0.24355288866097197,
+          "n": 5,
+          "width": 0.4600346148546232
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.18488134685859897,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "joint": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.1846303785954802,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 1.3068112574066826,
+          "interval_n": 115,
+          "mae": 0.24098047037388676,
+          "n": 115,
+          "width": 0.7575844882339463
+        },
+        "open": {
+          "changed": 7,
+          "changed_intervals": 18,
+          "coverage": 0.782608695652174,
+          "interval": 0.9887486546049222,
+          "interval_n": 115,
+          "mae": 0.1843409387784567,
+          "n": 115,
+          "width": 0.6090412133291524
+        },
+        "pressure": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.18355310758986795,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "reverse": {
+          "changed": 1,
+          "changed_intervals": 2,
+          "coverage": 0.7739130434782608,
+          "interval": 0.99262512210798,
+          "interval_n": 115,
+          "mae": 0.18513231512171774,
+          "n": 115,
+          "width": 0.6098897711395243
+        },
+        "stock": {
+          "changed": 1,
+          "changed_intervals": 1,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.1846303785954802,
+          "n": 115,
+          "width": 0.6096780849683352
+        },
+        "trade": {
+          "changed": 2,
+          "changed_intervals": 2,
+          "coverage": 0.782608695652174,
+          "interval": 0.9913550050808457,
+          "interval_n": 115,
+          "mae": 0.18355310758986795,
+          "n": 115,
+          "width": 0.6096780849683352
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8137254901960784,
+          "interval": 0.7877647501017417,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5322926697887157
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8137254901960784,
+          "interval": 0.7877647501017417,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5322926697887157
+        },
+        "momentum": {
+          "changed": 215,
+          "changed_intervals": 204,
+          "coverage": 0.8186274509803921,
+          "interval": 0.9861308104250701,
+          "interval_n": 204,
+          "mae": 0.19126171944156523,
+          "n": 219,
+          "width": 0.6243945457321186
+        },
+        "open": {
+          "changed": 10,
+          "changed_intervals": 41,
+          "coverage": 0.8137254901960784,
+          "interval": 0.7882614694084549,
+          "interval_n": 204,
+          "mae": 0.15488917166189975,
+          "n": 219,
+          "width": 0.5331058452002355
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 45,
+          "coverage": 0.8186274509803921,
+          "interval": 0.7881028356593172,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5389042636115221
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8137254901960784,
+          "interval": 0.7877647501017417,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5322926697887157
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8137254901960784,
+          "interval": 0.7877647501017417,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5322926697887157
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 45,
+          "coverage": 0.8186274509803921,
+          "interval": 0.7866480833756896,
+          "interval_n": 204,
+          "mae": 0.15502708536323548,
+          "n": 219,
+          "width": 0.5374495113278945
+        }
+      }
+    }
+  },
+  "oil": {
+    "1": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.75,
+          "interval": 0.5853904909521855,
+          "interval_n": 20,
+          "mae": 0.09799208556623124,
+          "n": 22,
+          "width": 0.35873484930408106
+        },
+        "joint": {
+          "changed": 7,
+          "changed_intervals": 12,
+          "coverage": 0.7,
+          "interval": 0.6036361462975496,
+          "interval_n": 20,
+          "mae": 0.09783733785788316,
+          "n": 22,
+          "width": 0.37283495246807
+        },
+        "momentum": {
+          "changed": 22,
+          "changed_intervals": 20,
+          "coverage": 0.8,
+          "interval": 0.5783795866201749,
+          "interval_n": 20,
+          "mae": 0.12820266477060524,
+          "n": 22,
+          "width": 0.41169900637088147
+        },
+        "open": {
+          "changed": 7,
+          "changed_intervals": 12,
+          "coverage": 0.7,
+          "interval": 0.6036361462975496,
+          "interval_n": 20,
+          "mae": 0.09783733785788316,
+          "n": 22,
+          "width": 0.37283495246807
+        },
+        "pressure": {
+          "changed": 22,
+          "changed_intervals": 20,
+          "coverage": 0.8,
+          "interval": 0.5871923856184875,
+          "interval_n": 20,
+          "mae": 0.09225148381114899,
+          "n": 22,
+          "width": 0.3804402133636452
+        },
+        "reverse": {
+          "changed": 7,
+          "changed_intervals": 7,
+          "coverage": 0.75,
+          "interval": 0.5728775394997143,
+          "interval_n": 20,
+          "mae": 0.09838241620680135,
+          "n": 22,
+          "width": 0.36073889786753954
+        },
+        "stock": {
+          "changed": 10,
+          "changed_intervals": 14,
+          "coverage": 0.7,
+          "interval": 0.6044702530012541,
+          "interval_n": 20,
+          "mae": 0.09824364321760747,
+          "n": 22,
+          "width": 0.37262642579214394
+        },
+        "trade": {
+          "changed": 16,
+          "changed_intervals": 18,
+          "coverage": 0.8,
+          "interval": 0.5860400868647201,
+          "interval_n": 20,
+          "mae": 0.0890917399885054,
+          "n": 22,
+          "width": 0.3803305479895084
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6267664517371521,
+          "interval_n": 234,
+          "mae": 0.1114573114668737,
+          "n": 259,
+          "width": 0.346297623673743
+        },
+        "joint": {
+          "changed": 11,
+          "changed_intervals": 62,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6410916467912685,
+          "interval_n": 234,
+          "mae": 0.1130489920773897,
+          "n": 259,
+          "width": 0.3554983277049293
+        },
+        "momentum": {
+          "changed": 258,
+          "changed_intervals": 234,
+          "coverage": 0.7905982905982906,
+          "interval": 0.6413787015210405,
+          "interval_n": 234,
+          "mae": 0.12510146215415885,
+          "n": 259,
+          "width": 0.38634189024093496
+        },
+        "open": {
+          "changed": 14,
+          "changed_intervals": 65,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6416078175181935,
+          "interval_n": 234,
+          "mae": 0.11307946420220427,
+          "n": 259,
+          "width": 0.3554983277049293
+        },
+        "pressure": {
+          "changed": 46,
+          "changed_intervals": 124,
+          "coverage": 0.8034188034188035,
+          "interval": 0.6437992536441545,
+          "interval_n": 234,
+          "mae": 0.11238106102810726,
+          "n": 259,
+          "width": 0.3573320806207322
+        },
+        "reverse": {
+          "changed": 11,
+          "changed_intervals": 24,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6262032764880442,
+          "interval_n": 234,
+          "mae": 0.11098901624237423,
+          "n": 259,
+          "width": 0.34644320099594184
+        },
+        "stock": {
+          "changed": 20,
+          "changed_intervals": 68,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6431964530030259,
+          "interval_n": 234,
+          "mae": 0.1128200466026483,
+          "n": 259,
+          "width": 0.3553922754511143
+        },
+        "trade": {
+          "changed": 21,
+          "changed_intervals": 97,
+          "coverage": 0.7991452991452992,
+          "interval": 0.644346018500747,
+          "interval_n": 234,
+          "mae": 0.11245738280806597,
+          "n": 259,
+          "width": 0.35818791010866974
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8205128205128205,
+          "interval": 0.507543739646169,
+          "interval_n": 39,
+          "mae": 0.09391196914424003,
+          "n": 46,
+          "width": 0.3759519757553644
+        },
+        "joint": {
+          "changed": 11,
+          "changed_intervals": 20,
+          "coverage": 0.7435897435897436,
+          "interval": 0.5665828909050895,
+          "interval_n": 39,
+          "mae": 0.1028738230164932,
+          "n": 46,
+          "width": 0.3893946820867124
+        },
+        "momentum": {
+          "changed": 46,
+          "changed_intervals": 39,
+          "coverage": 0.8461538461538461,
+          "interval": 0.5191512433507903,
+          "interval_n": 39,
+          "mae": 0.11277818024329041,
+          "n": 46,
+          "width": 0.4222925987725014
+        },
+        "open": {
+          "changed": 11,
+          "changed_intervals": 20,
+          "coverage": 0.7435897435897436,
+          "interval": 0.5665828909050895,
+          "interval_n": 39,
+          "mae": 0.1028738230164932,
+          "n": 46,
+          "width": 0.3893946820867124
+        },
+        "pressure": {
+          "changed": 46,
+          "changed_intervals": 39,
+          "coverage": 0.7948717948717948,
+          "interval": 0.5810215525654833,
+          "interval_n": 39,
+          "mae": 0.09911308080422898,
+          "n": 46,
+          "width": 0.39289562841928005
+        },
+        "reverse": {
+          "changed": 11,
+          "changed_intervals": 11,
+          "coverage": 0.8205128205128205,
+          "interval": 0.5011268414654144,
+          "interval_n": 39,
+          "mae": 0.09127526342368868,
+          "n": 46,
+          "width": 0.3769796929673944
+        },
+        "stock": {
+          "changed": 20,
+          "changed_intervals": 25,
+          "coverage": 0.7435897435897436,
+          "interval": 0.5797411049416379,
+          "interval_n": 39,
+          "mae": 0.10158476045218831,
+          "n": 46,
+          "width": 0.3892877453298273
+        },
+        "trade": {
+          "changed": 21,
+          "changed_intervals": 28,
+          "coverage": 0.7692307692307693,
+          "interval": 0.574482407066724,
+          "interval_n": 39,
+          "mae": 0.09954280560877908,
+          "n": 46,
+          "width": 0.3928094814569097
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7165520404465365,
+          "interval_n": 115,
+          "mae": 0.12367477635583943,
+          "n": 115,
+          "width": 0.36128642923598936
+        },
+        "joint": {
+          "changed": 8,
+          "changed_intervals": 24,
+          "coverage": 0.808695652173913,
+          "interval": 0.7169220317262837,
+          "interval_n": 115,
+          "mae": 0.12552527240378472,
+          "n": 115,
+          "width": 0.3637660419850466
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 0.7790744797418555,
+          "interval_n": 115,
+          "mae": 0.14306878994365646,
+          "n": 115,
+          "width": 0.40908404977242874
+        },
+        "open": {
+          "changed": 9,
+          "changed_intervals": 25,
+          "coverage": 0.808695652173913,
+          "interval": 0.7169220317262837,
+          "interval_n": 115,
+          "mae": 0.12548887140654064,
+          "n": 115,
+          "width": 0.3637660419850466
+        },
+        "pressure": {
+          "changed": 14,
+          "changed_intervals": 55,
+          "coverage": 0.808695652173913,
+          "interval": 0.7217976169247908,
+          "interval_n": 115,
+          "mae": 0.12487505101354196,
+          "n": 115,
+          "width": 0.3669244817967465
+        },
+        "reverse": {
+          "changed": 8,
+          "changed_intervals": 19,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7182550453210438,
+          "interval_n": 115,
+          "mae": 0.12407449410609592,
+          "n": 115,
+          "width": 0.36190689586151575
+        },
+        "stock": {
+          "changed": 11,
+          "changed_intervals": 28,
+          "coverage": 0.808695652173913,
+          "interval": 0.7168875659888916,
+          "interval_n": 115,
+          "mae": 0.12562143386171792,
+          "n": 115,
+          "width": 0.3635502487033709
+        },
+        "trade": {
+          "changed": 11,
+          "changed_intervals": 39,
+          "coverage": 0.808695652173913,
+          "interval": 0.7243608927282,
+          "interval_n": 115,
+          "mae": 0.12477888955560877,
+          "n": 115,
+          "width": 0.36966908514443936
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5471607154983933,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.31384607779378365
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 7,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5457708098488162,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.3153825067478193
+        },
+        "momentum": {
+          "changed": 65,
+          "changed_intervals": 61,
+          "coverage": 0.7540983606557377,
+          "interval": 0.6123010830455319,
+          "interval_n": 61,
+          "mae": 0.11575733871494039,
+          "n": 65,
+          "width": 0.3461520511325692
+        },
+        "open": {
+          "changed": 1,
+          "changed_intervals": 8,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5457708098488162,
+          "interval_n": 61,
+          "mae": 0.10274326774578672,
+          "n": 65,
+          "width": 0.3153825067478193
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 21,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5420641348787532,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.3116758317777563
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 4,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5465932080831868,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.31327857037857715
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 7,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5457708098488162,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.3153825067478193
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 11,
+          "coverage": 0.7868852459016393,
+          "interval": 0.5469906723414675,
+          "interval_n": 61,
+          "mae": 0.10280766951014167,
+          "n": 65,
+          "width": 0.3154373272433553
+        }
+      }
+    },
+    "3": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8571428571428571,
+          "interval": 0.4634907586947601,
+          "interval_n": 7,
+          "mae": 0.11131685807780013,
+          "n": 8,
+          "width": 0.36513725284184473
+        },
+        "joint": {
+          "changed": 5,
+          "changed_intervals": 6,
+          "coverage": 0.7142857142857143,
+          "interval": 0.6100963696926369,
+          "interval_n": 7,
+          "mae": 0.12547982457009713,
+          "n": 8,
+          "width": 0.37445085788063615
+        },
+        "momentum": {
+          "changed": 8,
+          "changed_intervals": 7,
+          "coverage": 0.8571428571428571,
+          "interval": 0.8326538878875898,
+          "interval_n": 7,
+          "mae": 0.1483905105725728,
+          "n": 8,
+          "width": 0.4557114480560678
+        },
+        "open": {
+          "changed": 5,
+          "changed_intervals": 6,
+          "coverage": 0.7142857142857143,
+          "interval": 0.6138832680761462,
+          "interval_n": 7,
+          "mae": 0.12547982457009713,
+          "n": 8,
+          "width": 0.3782377562641454
+        },
+        "pressure": {
+          "changed": 8,
+          "changed_intervals": 7,
+          "coverage": 0.8571428571428571,
+          "interval": 0.6487513598841302,
+          "interval_n": 7,
+          "mae": 0.11699015074440647,
+          "n": 8,
+          "width": 0.393964441109474
+        },
+        "reverse": {
+          "changed": 5,
+          "changed_intervals": 5,
+          "coverage": 0.8571428571428571,
+          "interval": 0.46944771525251777,
+          "interval_n": 7,
+          "mae": 0.10182452317224829,
+          "n": 8,
+          "width": 0.37109420939960236
+        },
+        "stock": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.7142857142857143,
+          "interval": 0.6810232573142507,
+          "interval_n": 7,
+          "mae": 0.13443695361015312,
+          "n": 8,
+          "width": 0.37445085788063615
+        },
+        "trade": {
+          "changed": 7,
+          "changed_intervals": 7,
+          "coverage": 0.8571428571428571,
+          "interval": 0.5778244722625164,
+          "interval_n": 7,
+          "mae": 0.10252290137390585,
+          "n": 8,
+          "width": 0.3939644411094741
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6267664517371521,
+          "interval_n": 234,
+          "mae": 0.1114573114668737,
+          "n": 259,
+          "width": 0.346297623673743
+        },
+        "joint": {
+          "changed": 7,
+          "changed_intervals": 49,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6399237268509417,
+          "interval_n": 234,
+          "mae": 0.11284167141694168,
+          "n": 259,
+          "width": 0.3548863370187339
+        },
+        "momentum": {
+          "changed": 258,
+          "changed_intervals": 234,
+          "coverage": 0.7905982905982906,
+          "interval": 0.6413787015210405,
+          "interval_n": 234,
+          "mae": 0.12510146215415885,
+          "n": 259,
+          "width": 0.38634189024093496
+        },
+        "open": {
+          "changed": 14,
+          "changed_intervals": 65,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6416078175181935,
+          "interval_n": 234,
+          "mae": 0.11307946420220427,
+          "n": 259,
+          "width": 0.3554983277049293
+        },
+        "pressure": {
+          "changed": 13,
+          "changed_intervals": 72,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6450880651694219,
+          "interval_n": 234,
+          "mae": 0.11250006611189764,
+          "n": 259,
+          "width": 0.35805521547051283
+        },
+        "reverse": {
+          "changed": 7,
+          "changed_intervals": 13,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6271732857118694,
+          "interval_n": 234,
+          "mae": 0.11119633690282228,
+          "n": 259,
+          "width": 0.3467044576484602
+        },
+        "stock": {
+          "changed": 10,
+          "changed_intervals": 49,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6420454713524429,
+          "interval_n": 234,
+          "mae": 0.11278230926128172,
+          "n": 259,
+          "width": 0.3548863370187339
+        },
+        "trade": {
+          "changed": 9,
+          "changed_intervals": 61,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6438203394015285,
+          "interval_n": 234,
+          "mae": 0.11239731495130209,
+          "n": 259,
+          "width": 0.35760855541387887
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8888888888888888,
+          "interval": 0.4340048676207939,
+          "interval_n": 9,
+          "mae": 0.09609121833191536,
+          "n": 13,
+          "width": 0.3575076964018597
+        },
+        "joint": {
+          "changed": 7,
+          "changed_intervals": 8,
+          "coverage": 0.6666666666666666,
+          "interval": 0.5934014640054234,
+          "interval_n": 9,
+          "mae": 0.12367192810634631,
+          "n": 13,
+          "width": 0.3647516114320308
+        },
+        "momentum": {
+          "changed": 13,
+          "changed_intervals": 9,
+          "coverage": 0.8888888888888888,
+          "interval": 0.7600556377329775,
+          "interval_n": 9,
+          "mae": 0.13023492546586424,
+          "n": 13,
+          "width": 0.4668781845306825
+        },
+        "open": {
+          "changed": 7,
+          "changed_intervals": 8,
+          "coverage": 0.6666666666666666,
+          "interval": 0.5963468294148195,
+          "interval_n": 9,
+          "mae": 0.12367192810634631,
+          "n": 13,
+          "width": 0.3676969768414269
+        },
+        "pressure": {
+          "changed": 13,
+          "changed_intervals": 9,
+          "coverage": 0.6666666666666666,
+          "interval": 0.6986594623711863,
+          "interval_n": 9,
+          "mae": 0.11686609933662309,
+          "n": 13,
+          "width": 0.37992884283223805
+        },
+        "reverse": {
+          "changed": 7,
+          "changed_intervals": 7,
+          "coverage": 0.8888888888888888,
+          "interval": 0.4386380560546054,
+          "interval_n": 9,
+          "mae": 0.09089180201735227,
+          "n": 13,
+          "width": 0.3621408848356712
+        },
+        "stock": {
+          "changed": 10,
+          "changed_intervals": 8,
+          "coverage": 0.6666666666666666,
+          "interval": 0.6485668210444564,
+          "interval_n": 9,
+          "mae": 0.12248925131281355,
+          "n": 13,
+          "width": 0.3647516114320308
+        },
+        "trade": {
+          "changed": 9,
+          "changed_intervals": 9,
+          "coverage": 0.6666666666666666,
+          "interval": 0.6434941053321533,
+          "interval_n": 9,
+          "mae": 0.11481898006014249,
+          "n": 13,
+          "width": 0.37992884283223805
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7165520404465365,
+          "interval_n": 115,
+          "mae": 0.12367477635583943,
+          "n": 115,
+          "width": 0.36128642923598936
+        },
+        "joint": {
+          "changed": 6,
+          "changed_intervals": 13,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7170702641983019,
+          "interval_n": 115,
+          "mae": 0.12529602048958793,
+          "n": 115,
+          "width": 0.36252077398009247
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 0.7790744797418555,
+          "interval_n": 115,
+          "mae": 0.14306878994365646,
+          "n": 115,
+          "width": 0.40908404977242874
+        },
+        "open": {
+          "changed": 9,
+          "changed_intervals": 25,
+          "coverage": 0.808695652173913,
+          "interval": 0.7169220317262837,
+          "interval_n": 115,
+          "mae": 0.12548887140654064,
+          "n": 115,
+          "width": 0.3637660419850466
+        },
+        "pressure": {
+          "changed": 8,
+          "changed_intervals": 25,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7249990236490613,
+          "interval_n": 115,
+          "mae": 0.1244292490013749,
+          "n": 115,
+          "width": 0.36805989662760485
+        },
+        "reverse": {
+          "changed": 6,
+          "changed_intervals": 10,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7177041075650132,
+          "interval_n": 115,
+          "mae": 0.1243037460202927,
+          "n": 115,
+          "width": 0.362438496354466
+        },
+        "stock": {
+          "changed": 6,
+          "changed_intervals": 13,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7170702641983019,
+          "interval_n": 115,
+          "mae": 0.12543001704138057,
+          "n": 115,
+          "width": 0.36252077398009247
+        },
+        "trade": {
+          "changed": 8,
+          "changed_intervals": 25,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7249990236490613,
+          "interval_n": 115,
+          "mae": 0.12429525244958228,
+          "n": 115,
+          "width": 0.36805989662760485
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5155132057463993,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.3379522753683783
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 36,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5248775512540788,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.34804971736283397
+        },
+        "momentum": {
+          "changed": 199,
+          "changed_intervals": 185,
+          "coverage": 0.8054054054054054,
+          "interval": 0.544293164403214,
+          "interval_n": 185,
+          "mae": 0.10949884448777812,
+          "n": 200,
+          "width": 0.3708454894412566
+        },
+        "open": {
+          "changed": 5,
+          "changed_intervals": 47,
+          "coverage": 0.8324324324324325,
+          "interval": 0.5252864818010865,
+          "interval_n": 185,
+          "mae": 0.09750265656669231,
+          "n": 200,
+          "width": 0.3484755996226368
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 47,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5242108692805335,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.34883161159843684
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 2,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5153116459164478,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.33775071553842695
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 36,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5248775512540788,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.34804971736283397
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 37,
+          "coverage": 0.8378378378378378,
+          "interval": 0.5251338022161275,
+          "interval_n": 185,
+          "mae": 0.0973718653228434,
+          "n": 200,
+          "width": 0.3483059683248827
+        }
+      }
+    },
+    "5": {
+      "first": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 1.0,
+          "interval": 0.37307770991244743,
+          "interval_n": 4,
+          "mae": 0.11064748239755431,
+          "n": 5,
+          "width": 0.37307770991244743
+        },
+        "joint": {
+          "changed": 4,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 0.6948327644302715,
+          "interval_n": 4,
+          "mae": 0.14011877950695428,
+          "n": 5,
+          "width": 0.37307770991244743
+        },
+        "momentum": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 1.0,
+          "interval": 0.46457492406574197,
+          "interval_n": 4,
+          "mae": 0.11701017268693,
+          "n": 5,
+          "width": 0.46457492406574197
+        },
+        "open": {
+          "changed": 4,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 0.6948327644302715,
+          "interval_n": 4,
+          "mae": 0.14011877950695428,
+          "n": 5,
+          "width": 0.37307770991244743
+        },
+        "pressure": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 0.8295632951049564,
+          "interval_n": 4,
+          "mae": 0.13978053253720596,
+          "n": 5,
+          "width": 0.3836861872493081
+        },
+        "reverse": {
+          "changed": 4,
+          "changed_intervals": 4,
+          "coverage": 1.0,
+          "interval": 0.38350238388852326,
+          "interval_n": 4,
+          "mae": 0.08761263092516952,
+          "n": 5,
+          "width": 0.38350238388852326
+        },
+        "stock": {
+          "changed": 5,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 0.8189548177680958,
+          "interval_n": 4,
+          "mae": 0.1535918477922946,
+          "n": 5,
+          "width": 0.37307770991244743
+        },
+        "trade": {
+          "changed": 4,
+          "changed_intervals": 4,
+          "coverage": 0.75,
+          "interval": 0.7054412417671322,
+          "interval_n": 4,
+          "mae": 0.11749127172315421,
+          "n": 5,
+          "width": 0.3836861872493081
+        }
+      },
+      "full": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6267664517371521,
+          "interval_n": 234,
+          "mae": 0.1114573114668737,
+          "n": 259,
+          "width": 0.346297623673743
+        },
+        "joint": {
+          "changed": 6,
+          "changed_intervals": 48,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6399237268509417,
+          "interval_n": 234,
+          "mae": 0.11297314923010238,
+          "n": 259,
+          "width": 0.3548863370187339
+        },
+        "momentum": {
+          "changed": 258,
+          "changed_intervals": 234,
+          "coverage": 0.7905982905982906,
+          "interval": 0.6413787015210405,
+          "interval_n": 234,
+          "mae": 0.12510146215415885,
+          "n": 259,
+          "width": 0.38634189024093496
+        },
+        "open": {
+          "changed": 14,
+          "changed_intervals": 65,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6416078175181935,
+          "interval_n": 234,
+          "mae": 0.11307946420220427,
+          "n": 259,
+          "width": 0.3554983277049293
+        },
+        "pressure": {
+          "changed": 9,
+          "changed_intervals": 75,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6451991007944639,
+          "interval_n": 234,
+          "mae": 0.11272218386123964,
+          "n": 259,
+          "width": 0.3586101059890498
+        },
+        "reverse": {
+          "changed": 6,
+          "changed_intervals": 12,
+          "coverage": 0.8076923076923077,
+          "interval": 0.6271732857118694,
+          "interval_n": 234,
+          "mae": 0.11104484818422185,
+          "n": 259,
+          "width": 0.3467044576484602
+        },
+        "stock": {
+          "changed": 8,
+          "changed_intervals": 48,
+          "coverage": 0.7991452991452992,
+          "interval": 0.6420454713524429,
+          "interval_n": 234,
+          "mae": 0.11286919790566335,
+          "n": 259,
+          "width": 0.3548863370187339
+        },
+        "trade": {
+          "changed": 6,
+          "changed_intervals": 64,
+          "coverage": 0.7948717948717948,
+          "interval": 0.6439313750265706,
+          "interval_n": 234,
+          "mae": 0.11280106244265017,
+          "n": 259,
+          "width": 0.3581634459324159
+        }
+      },
+      "hits": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 1.0,
+          "interval": 0.3589865562289356,
+          "interval_n": 6,
+          "mae": 0.09790212832344883,
+          "n": 9,
+          "width": 0.3589865562289356
+        },
+        "joint": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.6666666666666666,
+          "interval": 0.6415449409869063,
+          "interval_n": 6,
+          "mae": 0.14152457062080728,
+          "n": 9,
+          "width": 0.3589865562289356
+        },
+        "momentum": {
+          "changed": 9,
+          "changed_intervals": 6,
+          "coverage": 1.0,
+          "interval": 0.4783705367744393,
+          "interval_n": 6,
+          "mae": 0.1167023854723291,
+          "n": 9,
+          "width": 0.4783705367744393
+        },
+        "open": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.6666666666666666,
+          "interval": 0.6415449409869063,
+          "interval_n": 6,
+          "mae": 0.14152457062080728,
+          "n": 9,
+          "width": 0.3589865562289356
+        },
+        "pressure": {
+          "changed": 9,
+          "changed_intervals": 6,
+          "coverage": 0.5,
+          "interval": 0.8441548037619317,
+          "interval_n": 6,
+          "mae": 0.13430234500575744,
+          "n": 9,
+          "width": 0.3660588744535094
+        },
+        "reverse": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 1.0,
+          "interval": 0.3659363388796528,
+          "interval_n": 6,
+          "mae": 0.08603235163380112,
+          "n": 9,
+          "width": 0.3659363388796528
+        },
+        "stock": {
+          "changed": 8,
+          "changed_intervals": 6,
+          "coverage": 0.6666666666666666,
+          "interval": 0.7242929765454558,
+          "interval_n": 6,
+          "mae": 0.13853308250639518,
+          "n": 9,
+          "width": 0.3589865562289356
+        },
+        "trade": {
+          "changed": 6,
+          "changed_intervals": 6,
+          "coverage": 0.5,
+          "interval": 0.7614067682033823,
+          "interval_n": 6,
+          "mae": 0.13657229529301623,
+          "n": 9,
+          "width": 0.3660588744535094
+        }
+      },
+      "post": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7165520404465365,
+          "interval_n": 115,
+          "mae": 0.12367477635583943,
+          "n": 115,
+          "width": 0.36128642923598936
+        },
+        "joint": {
+          "changed": 5,
+          "changed_intervals": 12,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7170702641983019,
+          "interval_n": 115,
+          "mae": 0.1255921313905325,
+          "n": 115,
+          "width": 0.36252077398009247
+        },
+        "momentum": {
+          "changed": 115,
+          "changed_intervals": 115,
+          "coverage": 0.808695652173913,
+          "interval": 0.7790744797418555,
+          "interval_n": 115,
+          "mae": 0.14306878994365646,
+          "n": 115,
+          "width": 0.40908404977242874
+        },
+        "open": {
+          "changed": 9,
+          "changed_intervals": 25,
+          "coverage": 0.808695652173913,
+          "interval": 0.7169220317262837,
+          "interval_n": 115,
+          "mae": 0.12548887140654064,
+          "n": 115,
+          "width": 0.3637660419850466
+        },
+        "pressure": {
+          "changed": 5,
+          "changed_intervals": 28,
+          "coverage": 0.808695652173913,
+          "interval": 0.7252249570078425,
+          "interval_n": 115,
+          "mae": 0.12530123951759586,
+          "n": 115,
+          "width": 0.36918897820445407
+        },
+        "reverse": {
+          "changed": 5,
+          "changed_intervals": 9,
+          "coverage": 0.8260869565217391,
+          "interval": 0.7177041075650132,
+          "interval_n": 115,
+          "mae": 0.12396256708014045,
+          "n": 115,
+          "width": 0.362438496354466
+        },
+        "stock": {
+          "changed": 5,
+          "changed_intervals": 12,
+          "coverage": 0.8173913043478261,
+          "interval": 0.7170702641983019,
+          "interval_n": 115,
+          "mae": 0.12568880889107514,
+          "n": 115,
+          "width": 0.36252077398009247
+        },
+        "trade": {
+          "changed": 5,
+          "changed_intervals": 28,
+          "coverage": 0.808695652173913,
+          "interval": 0.7252249570078425,
+          "interval_n": 115,
+          "mae": 0.1252045620170532,
+          "n": 115,
+          "width": 0.36918897820445407
+        }
+      },
+      "quiet": {
+        "flat": {
+          "changed": 0,
+          "changed_intervals": 0,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5801725923342567,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.34321243840461224
+        },
+        "joint": {
+          "changed": 0,
+          "changed_intervals": 37,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5873864304608968,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.35268901685679777
+        },
+        "momentum": {
+          "changed": 218,
+          "changed_intervals": 204,
+          "coverage": 0.7843137254901961,
+          "interval": 0.6118694185539506,
+          "interval_n": 204,
+          "mae": 0.12097642855361791,
+          "n": 219,
+          "width": 0.37659147753572236
+        },
+        "open": {
+          "changed": 6,
+          "changed_intervals": 52,
+          "coverage": 0.8088235294117647,
+          "interval": 0.5875814127648408,
+          "interval_n": 204,
+          "mae": 0.10626824502359698,
+          "n": 219,
+          "width": 0.353391006173316
+        },
+        "pressure": {
+          "changed": 0,
+          "changed_intervals": 57,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5864258648588647,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.3553281914919369
+        },
+        "reverse": {
+          "changed": 0,
+          "changed_intervals": 2,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5799898052335656,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.34302965130392105
+        },
+        "stock": {
+          "changed": 0,
+          "changed_intervals": 37,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5873864304608968,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.35268901685679777
+        },
+        "trade": {
+          "changed": 0,
+          "changed_intervals": 47,
+          "coverage": 0.8137254901960784,
+          "interval": 0.5872628383543789,
+          "interval_n": 204,
+          "mae": 0.10630429299089762,
+          "n": 219,
+          "width": 0.35485150518993924
+        }
+      }
+    }
+  }
+}

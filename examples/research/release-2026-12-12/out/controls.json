@@ -1,0 +1,1064 @@
+{
+  "1": {
+    "gas": {
+      "centered": {
+        "continuity": 63,
+        "n": 63,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.7666666666666667,
+            "interval": 0.878871894460367,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.5221027407038936
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 2,
+            "coverage": 0.7666666666666667,
+            "interval": 0.8787064915374253,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.521937337780952
+          },
+          "momentum": {
+            "changed": 63,
+            "changed_intervals": 60,
+            "coverage": 0.8,
+            "interval": 1.0478235059158154,
+            "interval_n": 60,
+            "mae": 0.1862217141520702,
+            "n": 63,
+            "width": 0.616663450544601
+          },
+          "open": {
+            "changed": 3,
+            "changed_intervals": 17,
+            "coverage": 0.7666666666666667,
+            "interval": 0.8811899830846959,
+            "interval_n": 60,
+            "mae": 0.15599365364422443,
+            "n": 63,
+            "width": 0.5231939342612144
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 22,
+            "coverage": 0.7666666666666667,
+            "interval": 0.8747666455334853,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.5266167446233655
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.7666666666666667,
+            "interval": 0.878871894460367,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.5221027407038936
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 2,
+            "coverage": 0.7666666666666667,
+            "interval": 0.8787064915374253,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.521937337780952
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 22,
+            "coverage": 0.7666666666666667,
+            "interval": 0.8741166400317779,
+            "interval_n": 60,
+            "mae": 0.1558679852373988,
+            "n": 63,
+            "width": 0.5248833966188127
+          }
+        },
+        "restored": 63
+      },
+      "prior_and_current": {
+        "continuity": 109,
+        "n": 111,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8252864306675707,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5355046524217261
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 5,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8251827368849352,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5351623967310016
+          },
+          "momentum": {
+            "changed": 110,
+            "changed_intervals": 104,
+            "coverage": 0.8173076923076923,
+            "interval": 1.0421795987200861,
+            "interval_n": 104,
+            "mae": 0.2077319399797017,
+            "n": 111,
+            "width": 0.6348715179622371
+          },
+          "open": {
+            "changed": 5,
+            "changed_intervals": 24,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8262728868640244,
+            "interval_n": 104,
+            "mae": 0.1668092286236882,
+            "n": 111,
+            "width": 0.5362372114389315
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8229594561385734,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5407317178147083
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8252864306675707,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5355046524217261
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 5,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8251827368849352,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5351623967310016
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.7788461538461539,
+            "interval": 0.8223344508484701,
+            "interval_n": 104,
+            "mae": 0.16680035546323366,
+            "n": 111,
+            "width": 0.5394817072345018
+          }
+        },
+        "restored": 110
+      }
+    },
+    "oil": {
+      "centered": {
+        "continuity": 63,
+        "n": 63,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8,
+            "interval": 0.543463675927878,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.3146111360281457
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 6,
+            "coverage": 0.8,
+            "interval": 0.543240647922944,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.3158756614467147
+          },
+          "momentum": {
+            "changed": 63,
+            "changed_intervals": 60,
+            "coverage": 0.7666666666666667,
+            "interval": 0.571722909343837,
+            "interval_n": 60,
+            "mae": 0.10806169799055668,
+            "n": 63,
+            "width": 0.3450752234514322
+          },
+          "open": {
+            "changed": 1,
+            "changed_intervals": 7,
+            "coverage": 0.8,
+            "interval": 0.543240647922944,
+            "interval_n": 60,
+            "mae": 0.10176784980110942,
+            "n": 63,
+            "width": 0.3158756614467147
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 20,
+            "coverage": 0.8,
+            "interval": 0.5394721950367133,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.31210720856048396
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 4,
+            "coverage": 0.8,
+            "interval": 0.5428867100557515,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.3140341701560192
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 6,
+            "coverage": 0.8,
+            "interval": 0.543240647922944,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.3158756614467147
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 10,
+            "coverage": 0.8,
+            "interval": 0.5444808414571393,
+            "interval_n": 60,
+            "mae": 0.1018342960659201,
+            "n": 63,
+            "width": 0.31593139561717637
+          }
+        },
+        "restored": 63
+      },
+      "prior_and_current": {
+        "continuity": 110,
+        "n": 111,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.7692307692307693,
+            "interval": 0.7276609086540693,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.32402261419157885
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 13,
+            "coverage": 0.7692307692307693,
+            "interval": 0.7291899243563799,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.327713899657964
+          },
+          "momentum": {
+            "changed": 110,
+            "changed_intervals": 104,
+            "coverage": 0.7211538461538461,
+            "interval": 0.7001843006506658,
+            "interval_n": 104,
+            "mae": 0.1308889973705824,
+            "n": 111,
+            "width": 0.3582613011124015
+          },
+          "open": {
+            "changed": 3,
+            "changed_intervals": 16,
+            "coverage": 0.7692307692307693,
+            "interval": 0.730351308491961,
+            "interval_n": 104,
+            "mae": 0.12848516207706803,
+            "n": 111,
+            "width": 0.327713899657964
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 38,
+            "coverage": 0.7692307692307693,
+            "interval": 0.7269579771484295,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.32684001021904574
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 9,
+            "coverage": 0.7692307692307693,
+            "interval": 0.7283567470914784,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.32352141514213417
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 14,
+            "coverage": 0.7692307692307693,
+            "interval": 0.72911071685467,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.3276346921562541
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 26,
+            "coverage": 0.7692307692307693,
+            "interval": 0.7309216519850845,
+            "interval_n": 104,
+            "mae": 0.1284140604525007,
+            "n": 111,
+            "width": 0.32907920602508134
+          }
+        },
+        "restored": 104
+      }
+    }
+  },
+  "3": {
+    "gas": {
+      "centered": {
+        "continuity": 189,
+        "n": 196,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8206521739130435,
+            "interval": 0.7207124314593341,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5140815660786131
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8206521739130435,
+            "interval": 0.7207124314593341,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5140815660786131
+          },
+          "momentum": {
+            "changed": 192,
+            "changed_intervals": 184,
+            "coverage": 0.8260869565217391,
+            "interval": 0.8978912842510537,
+            "interval_n": 184,
+            "mae": 0.17617003577709092,
+            "n": 196,
+            "width": 0.606215628939162
+          },
+          "open": {
+            "changed": 9,
+            "changed_intervals": 35,
+            "coverage": 0.8206521739130435,
+            "interval": 0.7212901098629085,
+            "interval_n": 184,
+            "mae": 0.14628944139581931,
+            "n": 196,
+            "width": 0.5151449373290455
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 45,
+            "coverage": 0.8260869565217391,
+            "interval": 0.7210872654470807,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5214118114038986
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8206521739130435,
+            "interval": 0.7207124314593341,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5140815660786131
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8206521739130435,
+            "interval": 0.7207124314593341,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5140815660786131
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 45,
+            "coverage": 0.8260869565217391,
+            "interval": 0.7194743879152325,
+            "interval_n": 184,
+            "mae": 0.14642576548024425,
+            "n": 196,
+            "width": 0.5197989338720506
+          }
+        },
+        "restored": 192
+      },
+      "prior_and_current": {
+        "continuity": 206,
+        "n": 214,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8190954773869347,
+            "interval": 0.7318701376634729,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.520471377641272
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8190954773869347,
+            "interval": 0.7318701376634729,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.520471377641272
+          },
+          "momentum": {
+            "changed": 210,
+            "changed_intervals": 199,
+            "coverage": 0.8241206030150754,
+            "interval": 0.9479399197852892,
+            "interval_n": 199,
+            "mae": 0.1874518845088549,
+            "n": 214,
+            "width": 0.6138276925051539
+          },
+          "open": {
+            "changed": 9,
+            "changed_intervals": 36,
+            "coverage": 0.8190954773869347,
+            "interval": 0.7325040129248334,
+            "interval_n": 199,
+            "mae": 0.15537985737524593,
+            "n": 214,
+            "width": 0.5214296601658516
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 48,
+            "coverage": 0.8241206030150754,
+            "interval": 0.7329183146501459,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.5279506887289861
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8190954773869347,
+            "interval": 0.7318701376634729,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.520471377641272
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8190954773869347,
+            "interval": 0.7318701376634729,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.520471377641272
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 48,
+            "coverage": 0.8241206030150754,
+            "interval": 0.731427010801603,
+            "interval_n": 199,
+            "mae": 0.15550471494789683,
+            "n": 214,
+            "width": 0.5264593848804432
+          }
+        },
+        "restored": 204
+      }
+    },
+    "oil": {
+      "centered": {
+        "continuity": 189,
+        "n": 196,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.842391304347826,
+            "interval": 0.5141356520291008,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.3383327628229235
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 36,
+            "coverage": 0.842391304347826,
+            "interval": 0.5235508907188874,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.348485082219523
+          },
+          "momentum": {
+            "changed": 195,
+            "changed_intervals": 184,
+            "coverage": 0.8097826086956522,
+            "interval": 0.5306915429861269,
+            "interval_n": 184,
+            "mae": 0.10648050325035832,
+            "n": 196,
+            "width": 0.37062855344908524
+          },
+          "open": {
+            "changed": 5,
+            "changed_intervals": 46,
+            "coverage": 0.8369565217391305,
+            "interval": 0.5243501011293471,
+            "interval_n": 184,
+            "mae": 0.09696224047308509,
+            "n": 196,
+            "width": 0.348816264703118
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 47,
+            "coverage": 0.842391304347826,
+            "interval": 0.5228805854737467,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.34927122588031934
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 2,
+            "coverage": 0.842391304347826,
+            "interval": 0.513932996765291,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.33813010755911377
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 36,
+            "coverage": 0.842391304347826,
+            "interval": 0.5235508907188874,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.348485082219523
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.842391304347826,
+            "interval": 0.523808534349208,
+            "interval_n": 184,
+            "mae": 0.09682878002017804,
+            "n": 196,
+            "width": 0.3487427258498437
+          }
+        },
+        "restored": 182
+      },
+      "prior_and_current": {
+        "continuity": 204,
+        "n": 214,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6316646306859544,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.3379637004920898
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 36,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6403701780172143,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.34735076968291545
+          },
+          "momentum": {
+            "changed": 213,
+            "changed_intervals": 199,
+            "coverage": 0.7889447236180904,
+            "interval": 0.6183040782495107,
+            "interval_n": 199,
+            "mae": 0.1179807615768153,
+            "n": 214,
+            "width": 0.3732130425660389
+          },
+          "open": {
+            "changed": 7,
+            "changed_intervals": 48,
+            "coverage": 0.8090452261306532,
+            "interval": 0.642889552598405,
+            "interval_n": 199,
+            "mae": 0.11118682909868438,
+            "n": 214,
+            "width": 0.3476569886627218
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 51,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6402438854159936,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.3487539184732354
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 4,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6315143948184715,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.3378134646246068
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 36,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6403701780172143,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.34735076968291545
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 40,
+            "coverage": 0.8140703517587939,
+            "interval": 0.6412481084494823,
+            "interval_n": 199,
+            "mae": 0.11089903315764225,
+            "n": 214,
+            "width": 0.3482287001151835
+          }
+        },
+        "restored": 190
+      }
+    }
+  },
+  "5": {
+    "gas": {
+      "centered": {
+        "continuity": 207,
+        "n": 215,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.812807881773399,
+            "interval": 0.7877305765221693,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5310000130548918
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.812807881773399,
+            "interval": 0.7877305765221693,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5310000130548918
+          },
+          "momentum": {
+            "changed": 211,
+            "changed_intervals": 203,
+            "coverage": 0.8177339901477833,
+            "interval": 0.9871526168311555,
+            "interval_n": 203,
+            "mae": 0.19216932620114419,
+            "n": 215,
+            "width": 0.6236344000953815
+          },
+          "open": {
+            "changed": 10,
+            "changed_intervals": 40,
+            "coverage": 0.812807881773399,
+            "interval": 0.7882541865037344,
+            "interval_n": 203,
+            "mae": 0.15656148520976876,
+            "n": 215,
+            "width": 0.5318416380383317
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 45,
+            "coverage": 0.8177339901477833,
+            "interval": 0.7880703275258409,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5376441763053968
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.812807881773399,
+            "interval": 0.7877305765221693,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5310000130548918
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.812807881773399,
+            "interval": 0.7877305765221693,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5310000130548918
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 45,
+            "coverage": 0.8177339901477833,
+            "interval": 0.7866084089748063,
+            "interval_n": 203,
+            "mae": 0.15670196474740844,
+            "n": 215,
+            "width": 0.5361822577543622
+          }
+        },
+        "restored": 211
+      },
+      "prior_and_current": {
+        "continuity": 221,
+        "n": 230,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.813953488372093,
+            "interval": 0.7910757124621574,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5301331519954241
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.813953488372093,
+            "interval": 0.7910757124621574,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5301331519954241
+          },
+          "momentum": {
+            "changed": 226,
+            "changed_intervals": 215,
+            "coverage": 0.813953488372093,
+            "interval": 1.0428210777460676,
+            "interval_n": 215,
+            "mae": 0.2004390276253338,
+            "n": 230,
+            "width": 0.6267463975754705
+          },
+          "open": {
+            "changed": 10,
+            "changed_intervals": 40,
+            "coverage": 0.813953488372093,
+            "interval": 0.7915700977005653,
+            "interval_n": 215,
+            "mae": 0.16184768192553578,
+            "n": 230,
+            "width": 0.5309278025611837
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 48,
+            "coverage": 0.8186046511627907,
+            "interval": 0.7920458855800546,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5370558631882385
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.813953488372093,
+            "interval": 0.7910757124621574,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5301331519954241
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.813953488372093,
+            "interval": 0.7910757124621574,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5301331519954241
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 48,
+            "coverage": 0.8186046511627907,
+            "interval": 0.7906655624830312,
+            "interval_n": 215,
+            "mae": 0.16197899975419897,
+            "n": 230,
+            "width": 0.5356755400912151
+          }
+        },
+        "restored": 219
+      }
+    },
+    "oil": {
+      "centered": {
+        "continuity": 207,
+        "n": 215,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8177339901477833,
+            "interval": 0.5792424913618673,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.34358322586605344
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.8177339901477833,
+            "interval": 0.5864918656369145,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.35310648697071273
+          },
+          "momentum": {
+            "changed": 214,
+            "changed_intervals": 203,
+            "coverage": 0.7881773399014779,
+            "interval": 0.5998737432505354,
+            "interval_n": 203,
+            "mae": 0.11843836089654386,
+            "n": 215,
+            "width": 0.3764231512575693
+          },
+          "open": {
+            "changed": 6,
+            "changed_intervals": 51,
+            "coverage": 0.812807881773399,
+            "interval": 0.5870395452149083,
+            "interval_n": 203,
+            "mae": 0.10593866734676258,
+            "n": 215,
+            "width": 0.3537240001701595
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 57,
+            "coverage": 0.8177339901477833,
+            "interval": 0.585526568184626,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.3557586624661235
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 2,
+            "coverage": 0.8177339901477833,
+            "interval": 0.5790588038321087,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.3433995383362948
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.8177339901477833,
+            "interval": 0.5864918656369145,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.35310648697071273
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 47,
+            "coverage": 0.8177339901477833,
+            "interval": 0.5863676647022856,
+            "interval_n": 203,
+            "mae": 0.10597538597391999,
+            "n": 215,
+            "width": 0.35527962795574164
+          }
+        },
+        "restored": 199
+      },
+      "prior_and_current": {
+        "continuity": 216,
+        "n": 230,
+        "prices": {
+          "flat": {
+            "changed": 0,
+            "changed_intervals": 0,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6397099541219453,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.3444688787440397
+          },
+          "joint": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6465547121583852,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.3534606089963459
+          },
+          "momentum": {
+            "changed": 229,
+            "changed_intervals": 215,
+            "coverage": 0.7813953488372093,
+            "interval": 0.6427608314102233,
+            "interval_n": 215,
+            "mae": 0.12291415743835156,
+            "n": 230,
+            "width": 0.37924739032484717
+          },
+          "open": {
+            "changed": 8,
+            "changed_intervals": 53,
+            "coverage": 0.8,
+            "interval": 0.6487197343931065,
+            "interval_n": 215,
+            "mae": 0.11338067343734033,
+            "n": 230,
+            "width": 0.3540436563428003
+          },
+          "pressure": {
+            "changed": 0,
+            "changed_intervals": 61,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6461966701289155,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.3566873076487696
+          },
+          "reverse": {
+            "changed": 0,
+            "changed_intervals": 4,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6395708985980891,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.34432982322018335
+          },
+          "stock": {
+            "changed": 0,
+            "changed_intervals": 37,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6465547121583852,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.3534606089963459
+          },
+          "trade": {
+            "changed": 0,
+            "changed_intervals": 50,
+            "coverage": 0.8046511627906977,
+            "interval": 0.6471261602854933,
+            "interval_n": 215,
+            "mae": 0.11326095353397342,
+            "n": 230,
+            "width": 0.35620117530806106
+          }
+        },
+        "restored": 205
+      }
+    }
+  }
+}

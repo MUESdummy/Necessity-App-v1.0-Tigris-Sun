@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "check": "Reproduce the inherited study",
+    "evidence": "All six earlier output files matched in a clean temporary replay. Parent 729505ce611614d203fa6101bfed5644511ed107.",
+    "decision": "Keep the existing results. Scope new work to an isolated energy mechanism test.",
+    "pins": {}
+  },
+  {
+    "id": 2,
+    "check": "Source coverage and units",
+    "evidence": "Three new crude series and four gas series re-parsed. 393 crude months and 309 complete gas months through September 2026. Oil totals in kb and gas totals in MMcf.",
+    "decision": "Use daily units for flows. Leave pre-coverage cells empty. Keep oil outside the SPR and working gas above base.",
+    "pins": {
+      "data/gas/gas_monthly.csv": "a0bc433f881358b8064c18214dc36c8f1eaea8a3c6bbf2006e5e90f9ac0245b0",
+      "data/oil/crude_monthly.csv": "4519cb09d43e3b4fa5014adbde6704cec3b86104fbfa1bdf7c5455ec20a398db"
+    }
+  },
+  {
+    "id": 3,
+    "check": "Distinguish stocks, delivery and timestamps",
+    "evidence": "EIA documents variable withdrawal rates and operating inventory. The gas storage series has a coverage change in January 2013. The earlier national gas scope note needs this qualification.",
+    "decision": "Use proxies, a post-break check and separate physical and delayed price targets. Do not claim real-time availability.",
+    "pins": {
+      "DESIGN.md": "c1aab44bb851707d6fe0e68575985e8bd982f4473723b2fca7da18f9993d65fd"
+    }
+  },
+  {
+    "id": 4,
+    "check": "Freeze before operating on outcomes",
+    "evidence": "Git commit aeaafd5fcae476df119627b7f237495abf3c8b37 preserves the design, 7 new monthly series and the Hurricane Ida record.",
+    "decision": "Keep the 1, 3 and 5 percent thresholds and all controls irrespective of performance.",
+    "pins": {
+      "data/gas/README.md": "fbafb90e57dfe6c7b159d82b16f58be88d718500ee50f754fedb146fe81cb1d9",
+      "data/gas/SHA256SUMS": "b10dc367a55a28fee403ec89044a47d7eaf753378c01f274746e64ba4438e4fc",
+      "data/gas/gas_monthly.csv": "a0bc433f881358b8064c18214dc36c8f1eaea8a3c6bbf2006e5e90f9ac0245b0",
+      "data/gas/gas_sources.csv": "f4f2fa511b421cbdc7a38e5956eb909c46c31ceb9300a5311c05cab4bf8beb37",
+      "data/gas/parse_gas.py": "da61bf81ccc262dc783e939bcfa148985ad568a150cbf3c9a66f14ca0340ff09",
+      "data/gas/raw/n9070us2m.txt": "63684b792a47ac5cc670ace827ec3bb0ede98292cf3f0ff962a35e0e4b52f7bd",
+      "data/gas/raw/n9100us2m.txt": "eeba4d1b8e6c7fdc94e05d8ad58f324021a2f1f6fd149e023fd8924e074dfd2a",
+      "data/gas/raw/n9130us2m.txt": "7a0335513fe05ee88df5db2746bd6d1d81b085feba1ff2364dee4cca82a90b0a",
+      "data/gas/raw/n9140us2m.txt": "39a518edddef9c4a210becdce8142abbd1a0b7bf09d98b14db1c944638714f43",
+      "data/ida/extract_ida.py": "6633a1a223a83c07793fe291e3f221656b283c1d8da1ca73eda9ff16eb7b2346",
+      "data/ida/ida_bsee.csv": "2adf27fc92e87fc76c1c8f815da33983fa9a4127856450d2a9ce3bee762c01d2",
+      "data/oil/MCREXUS1.txt": "5c12d29c51976907b6800c8ed5701d03379dc1a4b784376363cfe07dca7b9516",
+      "data/oil/MCRFPUS1.txt": "f7023106ccbf3b5cf4ee5d3337b8433d37f8524ea2a8d1be1e8bca53559530ca",
+      "data/oil/MCRIMUS1.txt": "ebf76c60aa9ccb71682048dd2b57c95bd4b3ae026afa6eff52f0bf33f9dd3aa0",
+      "data/oil/README.md": "8b9c6c482f75aee38a9793b61e3ea6212cdbfe6b1f979dd6b0a3cd5bc2ed07e8",
+      "data/oil/SHA256SUMS": "20d477ab82654bf7ef5310cb43b291d38752b1faa642d052564b861b02dff2aa",
+      "data/oil/crude_monthly.csv": "4519cb09d43e3b4fa5014adbde6704cec3b86104fbfa1bdf7c5455ec20a398db",
+      "data/oil/parse.py": "5a45db48ae3ab0ea4cb8b828c800ca9eb8b43249cda9028b35e602e1ad00f650"
+    }
+  },
+  {
+    "id": 5,
+    "check": "Calendar overlap, paired sampling and ties",
+    "evidence": "309 complete monthly gas observations, 261 published commercial oil observations, 300 consecutive price records and pre-2005 inputs for initialization. Both protocols committed before scoring.",
+    "decision": "Retain full groups in year draws. Truncate circular block draws at the original sample size. All intervals require 24 mature errors.",
+    "pins": {
+      "CALCULATION.md": "dc7963a0821f448067f668fc5983270748733a710b38dd97c26304ba374ad890"
+    }
+  },
+  {
+    "id": 6,
+    "check": "Replication of measures and forecast endpoints",
+    "evidence": "Independent arithmetic checked 64,206 values and blanks in 1,566 rows. Pending outputs have no resolved target.",
+    "decision": "Freeze the price file before summarizing losses. The historical cohort is too small for the physical evidence requirement at 3 percent. Keep all comparisons.",
+    "pins": {
+      "panel.py": "ac20bfd8496950ef38d9acab6d0a1c87157a2e7011420fe0314781a49b9ec6c7",
+      "out/pending.csv": "80a210a1d5af51f1306d6a676c4721d673a5c4d789798dd129236e6fb37184dc"
+    }
+  },
+  {
+    "id": 7,
+    "check": "Event dependence and pending observations",
+    "evidence": "At 3 percent there are 6 gas and 13 oil hit months. Across networks these form 9 chains, with 5 gas index months and 8 oil index months. December 2026 is already in progress.",
+    "decision": "No chain count can reach 10 per room group. Preserve January 2027 as the wholly future target and disclose any indistinguishable forecasts.",
+    "pins": {
+      "independent.py": "400e6256e86fde2170660099f1583ac9582971ff159eb4ee06b9af031ff6fb8e"
+    }
+  },
+  {
+    "id": 8,
+    "check": "Compare downstream continuity and replacement",
+    "evidence": "Among first hits where prior room covered the gap, trade and draw fully offset it in one of four gas cases and one of three oil cases. Continuity held in three and two respectively.",
+    "decision": "Do not count continued throughput as proof of the proposed mechanism. No directional qualification.",
+    "pins": {
+      "out/events.csv": "72bcf76c843323bbba7b5dcd07b327a675304418d5615890b1a75bf2019d02c2",
+      "out/physical.json": "d101e9b40468187d0d1e2daffb0be311cb23990b82696fbe7e44389078e7e215"
+    }
+  },
+  {
+    "id": 9,
+    "check": "Score the model against all comparators",
+    "evidence": "One gas price changes out of 259 at 3 percent. All gas interval losses tie the unchanged model within tolerance. Oil changes seven, gaining on three and losing on four.",
+    "decision": "Do not promote this response. Also test whether small apparent differences persist across dates.",
+    "pins": {
+      "out/scores.json": "6697f5edbd959abdc22d69eb7daf252e1f9c420b37b3220f7a16ccccdfffc75c"
+    }
+  },
+  {
+    "id": 10,
+    "check": "Calendar omissions, delayed controls and paired stress tests",
+    "evidence": "Each network had zero wins over all controls on both full losses in 22 year or 9 cluster omissions at 3 percent. Both also missed the post-break criterion. Independent reconstruction verified all 96 full losses and 12 win totals.",
+    "decision": "Keep the lone nonzero exploratory count, 7 of 800 gas block draws at 1 percent. It cannot replace the primary result.",
+    "pins": {
+      "scores.py": "251398e5c5e93185cca9516a5ab575e7754fdeaf3b89eac02e9bbd3c79807fcc",
+      "paired_check.py": "5026a2203e437439b2e434dd588d26269867ceaf79fc96a44e1ff8a0448126ba",
+      "out/resampling.json": "76c6dfa7444201a27a2b350343046a4e10a3d06bcd57863109f3826d3778fc0c",
+      "out/decision.json": "e5c94b3d9caa1d6553b01ae2e58271c969f2374d877ca435d47ff474d1a78efe",
+      "out/omissions.csv": "814e3ac5b1d74ed88052d6680200b77d3fc752dfa8c913ca97f2198daa1d86ed"
+    }
+  },
+  {
+    "id": 11,
+    "check": "Compare the regional outage to national timing",
+    "evidence": "The 26 BSEE reports document ongoing offshore shut-ins on the last report day. In September 2021 the national oil shortfall was 3.675 percent and national gas had no positive gap against its three-month mean.",
+    "decision": "Keep signal geography explicit. A return in national production cannot establish offshore repair. Inspect whether adding two historical peaks describes a feasible response, as an exploratory diagnostic only.",
+    "pins": {}
+  },
+  {
+    "id": 12,
+    "check": "Joint feasibility and normalization diagnostic",
+    "evidence": "At 3 percent only one first hit in each network had prior net imports and draw peaking in the same month. Keeping signed offsets together reduces apparent coverage from 4 to 3 gas cases and 3 to 1 oil cases.",
+    "decision": "Label this exploratory. It changes no prediction. Verify the volume conversions against separate EIA tables.",
+    "pins": {
+      "out/paired_capacity.csv": "669b3d009cc998ca56bb52ce8d442a24959aae0f2e6183b0f55ffa4d58a57e23",
+      "out/changed.csv": "8572d67b0ce6f04b01f9a851b36d8050f07eccb09cdef5ce918cc33cac673330",
+      "out/integrity.json": "535768d3c7542d98ed2932071b225e383f9891f1a02be3ef63539f4c88f329d0",
+      "audit.py": "69a0baa031eb1f1844820641caabdfb18b129e77cad057a10613cc4765ce89cd"
+    }
+  },
+  {
+    "id": 13,
+    "check": "Reconcile all seven monthly series to separately tabulated EIA aggregates",
+    "evidence": "All 1,179 oil rate comparisons agreed to daily rounding. Of 118 annual gas comparisons, four exceed the 6.5 MMcf nearest-integer rounding envelope. One predates all model windows. Re-fetching all four monthly tables matched every row.",
+    "decision": "Keep the published values and test every possible single-month placement of the three in-window discrepancies. No interpretation as observed corrections.",
+    "pins": {
+      "crosscheck.py": "3d723389b8a7c415f233905c3c0ba5462b8ec6d8309aed8afb7e273395741a68",
+      "out/crosscheck.json": "4cc2ef6501fd93e67fce84332f64f8c5932fe9d463fd6e74409aafeb26c12845",
+      "data/checks/MCREXUS2.txt": "ed2344f5f9ed1b866e8dcb0aa78544f68d1135f0d7c8b5daef7edc1369a0161e",
+      "data/checks/MCRFPUS2.txt": "877248579843855f965a78438f3aaf5c99b54b692f1af79012f8aba783903edf",
+      "data/checks/MCRIMUS2.txt": "08ce38ad83a2aa91de7e6bd006a2e0e37603f4a1102d8f10990404ff4f44ce31",
+      "data/checks/n9070us2a.txt": "de49bb4de98d29f3de1fb8dfea5f983b24bd89d68aa95108eb24a5f2fd622a59",
+      "data/checks/n9100us2a.txt": "88011f90efbfd5036ac7342721aa25efb04e913821b50d6baa9166aa02e59b55",
+      "data/checks/n9130us2a.txt": "0d23555377ab57b82ac2670d505dc85b12b23af01ffb63dcd7563afc1571b087",
+      "data/checks/n9140us2a.txt": "afd12fd6b8270f1075736dd2b8865f690a3e1f186b8f0897f430e74e2967de3d"
+    }
+  },
+  {
+    "id": 14,
+    "check": "Bound the three unexplained in-window annual differences",
+    "evidence": "Across 1,728 hypothetical placements, no primary gas comparison changed. In 144 placements only the 1 percent trade-only control moved on three dates. No continuity margin crossed zero even under same-direction splitting.",
+    "decision": "Do not infer that either vintage is correct. Preserve differences, diagnostic output and possible offsets of opposing signs.",
+    "pins": {
+      "out/locations.json": "55488c2aa64089438786a603f26a435118942a642db446eaf9762586364a828d",
+      "discrepancies.py": "cca475a3098ab8fdb5dfc57425928b7703bb5f89e8e892da36f25e34565f337d"
+    }
+  },
+  {
+    "id": 15,
+    "check": "Boundary and selection audit",
+    "evidence": "The original quiet indicator looks only inside the panel and conditions on later months used by restoration. Restricted to 196 full centered quiet windows per field, continuity held in 189 in each field. There are 214 controls based only on current and prior hit status.",
+    "decision": "Use the complete-window controls file for descriptive comparisons. Neither set identifies a causal effect. Report this qualification alongside the frozen results.",
+    "pins": {
+      "controls.py": "4a6c356770169bea3a1085275d74b3285164d3d8709438d9223cd47ed8d52899",
+      "out/controls.json": "d10e0e54a5a32126db1dc023f7bb696be021fafc5fa4e61d7d6d772fb6115638",
+      "out/controls.csv": "819ea93bc1cb3415d9a6080b674537d5884276959312a6839693a4c7421d2ec8"
+    }
+  },
+  {
+    "id": 16,
+    "check": "Full replay and independent review",
+    "evidence": "The previous study and the new energy study each rebuilt in temporary directories. Every generated output matched its respective archive. The 5 inherited files match the pinned Git tree.",
+    "decision": "Leave production, theory and forecasts untouched. Keep a dated research entry and disclose the classification error on the sole changed gas call.",
+    "pins": {
+      "README.md": "fa850788886fc2680f8d7a0cd75173b6e7113f884660c54b043f9d174e77dfc6",
+      "replay.sh": "05e041eea233dc85ee4464fe1d46ab35c0318b56b9698f21a12696f65da6ec65",
+      "out/trace.csv": "8977b2d39d42cb0e9a44f5f01752d390d1d0fe9e6cdef3457390f2ff1872510d"
+    }
+  }
+]

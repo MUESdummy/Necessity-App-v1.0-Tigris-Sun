@@ -1,0 +1,81 @@
+{
+  "advance": false,
+  "by_field": {
+    "gas": {
+      "1": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": false,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      },
+      "3": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": true,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      },
+      "5": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": true,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      }
+    },
+    "oil": {
+      "1": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": false,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      },
+      "3": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": false,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      },
+      "5": {
+        "eligible": false,
+        "tests": {
+          "coverage": true,
+          "first": false,
+          "full": false,
+          "omissions": false,
+          "physical": false,
+          "post": false,
+          "resampling": false
+        }
+      }
+    }
+  }
+}
