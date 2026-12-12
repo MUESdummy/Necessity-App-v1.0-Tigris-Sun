@@ -1,6 +1,6 @@
 # eNecessity · Tigris Sun
 
-An early beta for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
+An early beta (early work in progress) for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
 **[12 December 2026 beta audit and ENT consistency review](docs/BETA_AUDIT_2026_12_12.md)** · The separate historical comparison could measure 35 of 75 markets. None qualified for copper. Repeating the last close had lower mean error than ENT across those markets. [Review the market comparisons](public/validation/threshold-comparisons-2026-12-12.json) or [check all 235 public options](public/validation/public-issuance-2026-12-12.json).
 
