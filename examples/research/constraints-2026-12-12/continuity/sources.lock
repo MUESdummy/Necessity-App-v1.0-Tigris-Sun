@@ -1,0 +1,97 @@
+{
+  "lib/core/lunar-calendar-2026-2030.json": {
+    "sha256": "7d0c56eb51ca74f82329da793a6762149c895b4654761e44693f83c5ec14641d",
+    "bytes": 6416,
+    "git": "49b0de1fd496b93600c5c069432aece61b5a80ed"
+  },
+  "lib/server/economic-commodity-history.json": {
+    "sha256": "0105e7475db3d2c1a8caca0f4a5e8ae25234bca75eb51170891571bf9fc0f3bc",
+    "bytes": 6314,
+    "git": "d3c74683e9d25de808ca50cb3a27f4790c1c2728"
+  },
+  "lib/server/economic-publication.json": {
+    "sha256": "5f90351d934d59d249d2e0b8cbbc08b3e9088b6f565ea05afaf096007404799a",
+    "bytes": 571858,
+    "git": "0886ab3665a662b4b416d6fd1457d76e28b8bb96"
+  },
+  "lib/server/global-stress-publication.json": {
+    "sha256": "ddf16b9c81063d45836dc85cb153ad7331a249a9835815f01a688d719e9f7a81",
+    "bytes": 78458,
+    "git": "be5fb869b7c11a49ecc85d525bbdb25679cc4fd8"
+  },
+  "lib/server/gpr-publication.json": {
+    "sha256": "f7d2f0e568d8569f90efa397ef4ebcae3f55075ef9a38a8abbc61e23d9d8ccad",
+    "bytes": 464120,
+    "git": "b94809254290ca14e8eeace9099542227a56ae00"
+  },
+  "lib/server/shipping-publication.json": {
+    "sha256": "276c51c2e0bc897516d6fb5eb3466cd15548188fd266ce88c6c0dada6ca8b3c3",
+    "bytes": 44128,
+    "git": "3699aef90abf00bc59b01117a9444e8482f2b346"
+  },
+  "lib/server/shipping-wdi-publication.json": {
+    "sha256": "16b5d8d177a2c38c29f89c44b980093e913c73cf4df8bb414ed539f7e41764b5",
+    "bytes": 3697,
+    "git": "81353bcd564fbbdcd409de1d6a9e5d8f3231c9a8"
+  },
+  "lib/server/weather-publication.json": {
+    "sha256": "d42be249dd0d8a1446796f893cbc13662c512498cf929a0a5897923519488218",
+    "bytes": 73429,
+    "git": "cf94c8f630c424325c6822dff5427add2c75e1a6"
+  },
+  "public/ent-bundle/manifest-2026-12-12.json": {
+    "sha256": "96b6cccba030973e8696d6e18f51e1088dc6b29d644cdaf2c8dd7b50509d39f1",
+    "bytes": 40192,
+    "git": "313ac1b23096ecfefc84659a6a21889e1029e032"
+  },
+  "public/validation/commodity-pink-sheet-2026-11.json": {
+    "sha256": "db9a6c6e0359ea211a0570631e9fc316be7680e1b441109024154c7c4c3d2cbf",
+    "bytes": 40332,
+    "git": "c0d8d768b954fe72deb6defa4c10d4890118e7ff"
+  },
+  "public/validation/domain-comparisons.json": {
+    "sha256": "46888bd4c00754edd09e272a8c099273f85df4c32e805560851a8fc805189b02",
+    "bytes": 10246,
+    "git": "cca4a5631980093905fcbe1611168698d104ea07"
+  },
+  "public/validation/event-accuracy.json": {
+    "sha256": "5f86277450ee4ade66b2db233f206f8986263e96d66e2229995cc233ea635036",
+    "bytes": 17051,
+    "git": "687108f4d83cb089898f456879881496a118c1c1"
+  },
+  "public/validation/gold-monthly-macro.json": {
+    "sha256": "dd6c748bf46ef7581cc811170c243b34c8c0cfe296cb032ed0e561b1e3e9a943",
+    "bytes": 19902,
+    "git": "055ed2d40604696a4044d0372828196c815d25fb"
+  },
+  "public/validation/option-accuracy.json": {
+    "sha256": "7d3cb3266142f2675f106d9893e499fb3d68474ee7ab9dfcf945f08eb287473f",
+    "bytes": 30289,
+    "git": "98c2c12d8ccdb58d980a477393805235c1c88bb6"
+  },
+  "public/validation/wdi-release.json": {
+    "sha256": "b3ddf6239e5b89a693f98def06c733c4b2a7f7aa74df31d28b1adf0a549f915e",
+    "bytes": 538495,
+    "git": "dbad35b5d2d4095d91f836fe9128301836a99bdb"
+  },
+  "examples/research/ent-v2-2026-12-12/cases.csv": {
+    "sha256": "3e60a535002f1c27ecf5eeecb8ab44d2d57d32f6362349071e3c083d20d07f87",
+    "bytes": 281868,
+    "git": "233b4357129530b0862e644c77c5d474ea88a4b0"
+  },
+  "examples/research/ent-v2-2026-12-12/forecasts.json": {
+    "sha256": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
+    "bytes": 77899,
+    "git": "2892343d02546ced031a11c4fb2ce09f357f08ee"
+  },
+  "public/validation/public-issuance-2026-12-12.json": {
+    "sha256": "4e96166d1f5ebf45143be2c47376e2e6556aa7522af4e0e578a4a2ccdd26c66e",
+    "bytes": 93255,
+    "git": "c463913e6ba63958a91b2457dcf32fb4d5952faa"
+  },
+  "public/validation/threshold-comparisons-2026-12-12.json": {
+    "sha256": "a65a14d58b00cab8d78ac8fa8709bd6789a725ab94406bce65c10f3f342c0548",
+    "bytes": 48020,
+    "git": "ace9e407b3165782d90eb1e0448cc06d4752d64f"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "scope": "Panama, 2024. Latest published rule wins within each inclusive period. Changes are total scheduled booking slots per day. An empty array records no slot change. A null count withholds the disputed table until its correction.",
+  "notices": [
+    {
+      "id": "A-54-2023",
+      "published": "2023-12-15",
+      "source": "https://pancanal.com/wp-content/uploads/2023/01/ADV54-2023-Increase-in-the-Number-of-Booking-Slots-in-the-Panamax-and-Neopanamax-Locks-and-Other-Modifications-to-the-Transit-Reservation-System.pdf",
+      "changes": [
+        {
+          "start": "2024-01-16",
+          "end": "2024-12-31",
+          "daily": 24
+        }
+      ]
+    },
+    {
+      "id": "A-08-2024",
+      "published": "2024-03-08",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/Advisory-to-Shipping-No.-A-08-2024.pdf",
+      "changes": [
+        {
+          "start": "2024-03-18",
+          "end": "2024-03-24",
+          "daily": 26
+        },
+        {
+          "start": "2024-03-25",
+          "end": "2024-12-31",
+          "daily": 27
+        }
+      ]
+    },
+    {
+      "id": "A-10-2024",
+      "published": "2024-04-09",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV10-2024-Scheduled-Lane-Outage-at-Gatun-Locks-and-Miraflores-Locks-and-the-Transit-Reservation-System.pdf",
+      "changes": [
+        {
+          "start": "2024-05-07",
+          "end": "2024-05-14",
+          "daily": 24
+        }
+      ]
+    },
+    {
+      "id": "A-12-2024",
+      "published": "2024-04-15",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV12-2024-Increase-in-the-Number-of-Booking-Slots-and-Increase-in-the-Maximum-allowable-draft.28.pdf",
+      "changes": [
+        {
+          "start": "2024-05-07",
+          "end": "2024-05-15",
+          "daily": 24
+        },
+        {
+          "start": "2024-05-16",
+          "end": "2024-05-31",
+          "daily": 31
+        },
+        {
+          "start": "2024-06-01",
+          "end": "2024-12-31",
+          "daily": 32
+        }
+      ]
+    },
+    {
+      "id": "A-17-2024",
+      "published": "2024-06-07",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV-17-2024-Scheduled-maintenance-at-Pedro-Miguel-Locks.pdf",
+      "changes": []
+    },
+    {
+      "id": "A-19-2024",
+      "published": "2024-06-10",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV-19-2024-Increase-in-the-Number-of-Neopanamax-and-Panamax-Booking-Slots-Draft-Adjustment-and-Other-Information-Regarding-the-Transit-Reservation-System.pdf",
+      "changes": [
+        {
+          "start": "2024-07-11",
+          "end": "2024-07-21",
+          "daily": 33
+        },
+        {
+          "start": "2024-07-22",
+          "end": "2024-12-31",
+          "daily": 34
+        }
+      ]
+    },
+    {
+      "id": "A-20-2024",
+      "published": "2024-06-26",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV-20-2024-Increase-in-the-Number-of-Neopanamax-Booking-Slots-Transit-Draft-Increase-and-the-Transit-Reservation-System.pdf",
+      "changes": [
+        {
+          "start": "2024-08-05",
+          "end": "2024-12-31",
+          "daily": 35
+        }
+      ]
+    },
+    {
+      "id": "A-22-2024",
+      "published": "2024-07-11",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV22-2024-Scheduled-Maintenance-at-Miraflores-Locks-and-The-Transit-Reservation-System.pdf",
+      "changes": [
+        {
+          "start": "2024-08-03",
+          "end": "2024-08-04",
+          "daily": 25
+        }
+      ]
+    },
+    {
+      "id": "A-28-2024",
+      "published": "2024-08-15",
+      "source": "https://pancanal.com/wp-content/uploads/2024/08/ADV28-2024-Increase-in-the-Maximum-Allowable-Draft-in-the-Neopanamax-Locks-and-Modifications-to-the-Transit-Reservation-Booking-System.pdf",
+      "changes": [
+        {
+          "start": "2024-09-01",
+          "end": "2024-12-31",
+          "daily": 36
+        }
+      ]
+    },
+    {
+      "id": "A-32-2024",
+      "published": "2024-09-05",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV32-2024-Scheduled-maintenance-at-Gatun-Locks.pdf",
+      "changes": []
+    },
+    {
+      "id": "A-37-2024",
+      "published": "2024-10-01",
+      "source": "https://pancanal.com/wp-content/uploads/2024/10/ADV37-2024-Scheduled-Maintenance-at-Miraflores-Locks-and-Modifications-to-the-Transit-Reservation-Booking-System.pdf",
+      "changes": [
+        {
+          "start": "2024-10-26",
+          "end": "2024-10-28",
+          "daily": 26
+        }
+      ]
+    },
+    {
+      "id": "A-39-2024",
+      "published": "2024-10-30",
+      "source": "https://pancanal.com/wp-content/uploads/2024/10/ADV39-2024-Scheduled-Maintenance-at-Miraflores-Locks-and-Modifications-to-the-Transit-Reservation-Booking-System.pdf",
+      "changes": [
+        {
+          "start": "2024-11-23",
+          "end": "2024-11-24",
+          "daily": null
+        }
+      ]
+    },
+    {
+      "id": "A-40-2024",
+      "published": "2024-11-01",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV40-2024-Correction-to-Advisory-to-Shipping-No.-A-39-2024.pdf",
+      "changes": [
+        {
+          "start": "2024-11-23",
+          "end": "2024-11-24",
+          "daily": 26
+        }
+      ]
+    },
+    {
+      "id": "A-43-2024",
+      "published": "2024-11-27",
+      "source": "https://pancanal.com/wp-content/uploads/2024/01/ADV-43-2024-VC-Scheduled-Maintenance-at-Gatun-Locks-and-Modifications-to-the-Transit-Reservation-Booking-System.pdf",
+      "changes": [
+        {
+          "start": "2024-12-12",
+          "end": "2024-12-13",
+          "daily": 26
+        }
+      ]
+    }
+  ]
+}

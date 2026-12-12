@@ -1,0 +1,125 @@
+{
+ "archivePins": 64,
+ "calendarComparisons": 187200,
+ "gridJointSuccess": {
+  "brent": 0,
+  "commodity": 0,
+  "economy": 0,
+  "fx": 0,
+  "gpr": 0,
+  "market": 0,
+  "shipping": 0,
+  "yield": 0
+ },
+ "paperRecords": 19,
+ "prospectiveCutoffs": {
+  "2026-12-27": 20,
+  "2027-01-06": 13,
+  "2027-01-07": 2
+ },
+ "results": {
+  "brent": {
+   "active": 6,
+   "altered": 6,
+   "origins": 92,
+   "outsideSpan": 78,
+   "pointChoiceMax": 0.1278144421370835,
+   "pointMixtureMax": 0.15232141834970073,
+   "scored": 92,
+   "series": 1,
+   "targets": 92
+  },
+  "commodity": {
+   "active": 33,
+   "altered": 33,
+   "origins": 140,
+   "outsideSpan": 983,
+   "pointChoiceMax": 0.12169018962462343,
+   "pointMixtureMax": 0.13740030636603154,
+   "scored": 1120,
+   "series": 8,
+   "targets": 140
+  },
+  "economy": {
+   "active": 35,
+   "altered": 35,
+   "origins": 10,
+   "outsideSpan": 1005,
+   "pointChoiceMax": 0.1714107622407788,
+   "pointMixtureMax": 0.21358353577508402,
+   "scored": 1205,
+   "series": 121,
+   "targets": 10
+  },
+  "fx": {
+   "active": 0,
+   "altered": 0,
+   "origins": 92,
+   "outsideSpan": 80,
+   "pointChoiceMax": 0.11588503146734569,
+   "pointMixtureMax": 0.144134768422026,
+   "scored": 92,
+   "series": 1,
+   "targets": 92
+  },
+  "gpr": {
+   "active": 19,
+   "altered": 19,
+   "origins": 92,
+   "outsideSpan": 83,
+   "pointChoiceMax": 0.1035496737396975,
+   "pointMixtureMax": 0.11282717750554369,
+   "scored": 92,
+   "series": 1,
+   "targets": 92
+  },
+  "market": {
+   "active": 35,
+   "altered": 35,
+   "origins": 37,
+   "outsideSpan": 432,
+   "pointChoiceMax": 0.13571164402285452,
+   "pointMixtureMax": 0.14969516678443395,
+   "scored": 486,
+   "series": 35,
+   "targets": 34
+  },
+  "shipping": {
+   "active": 58,
+   "altered": 57,
+   "origins": 117,
+   "outsideSpan": 393,
+   "pointChoiceMax": 0.16982634571592234,
+   "pointMixtureMax": 0.19553220916749334,
+   "scored": 468,
+   "series": 4,
+   "targets": 117
+  },
+  "yield": {
+   "active": 10,
+   "altered": 10,
+   "origins": 92,
+   "outsideSpan": 83,
+   "pointChoiceMax": 0.14503577139357143,
+   "pointMixtureMax": 0.15853633690590882,
+   "scored": 92,
+   "series": 1,
+   "targets": 92
+  }
+ },
+ "retrospectiveDefinitions": {
+  "both": 379,
+  "estimateOnly": 11,
+  "neither": 297,
+  "observedOnly": 9
+ },
+ "status": "pass",
+ "weeklyAndOtherEdges": {
+  "checks": 368000,
+  "failed_checks": 0,
+  "option_visits": 53600,
+  "passed": true,
+  "passed_runs": 800,
+  "runs": 800
+ }
+}

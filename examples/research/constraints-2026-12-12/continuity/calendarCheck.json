@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "cases": 3647,
+  "fields": 8,
+  "runs": 800,
+  "variantsPerField": 18,
+  "primaryMatches": "v2_0.05_7",
+  "rankEightEqualsAnchor": true,
+  "weights": {
+    "uniqueDesigns": 800,
+    "weightCells": 5835200,
+    "maxAbsoluteDifference": 4.163336342344337e-17
+  },
+  "reconstructed": {
+    "rows": 187200,
+    "scores": 523200,
+    "maxAbsoluteDifference": 0.0
+  }
+}
