@@ -1,0 +1,59 @@
+{
+  "markets": 35,
+  "origins": 696,
+  "dates": 54,
+  "above": 2,
+  "attain": 13,
+  "cross": 13,
+  "resamples": 6960000,
+  "maxResamplingDeviation": 0.008599999999999997,
+  "meanMarketMape": {
+    "noChange": 9.445907397997958,
+    "standard": 10.227520946704512,
+    "ratio": 10.21444187328299,
+    "hinge": 10.214992627089865,
+    "ent": 10.222497789484922,
+    "placebo": 10.243369269082587,
+    "dynamics": 10.664250290845425,
+    "analog": 9.147029775119206
+  },
+  "brier": {
+    "conditional": 0.01706115545215779,
+    "historical": 0.01900647399905309,
+    "never": 0.016075904045828857
+  },
+  "game": {
+    "unwind": {
+      "count": 75,
+      "meanLossFromStart": 0.058513606975299365
+    },
+    "wait": {
+      "count": 52,
+      "meanLossFromStart": 0.06453750347188528
+    },
+    "ambiguous": {
+      "count": 569,
+      "meanLossFromStart": 0.08476281790581622
+    }
+  },
+  "direct": {
+    "markets": [
+      "AAVE",
+      "LINK",
+      "QNT",
+      "UNI"
+    ],
+    "windows": 112,
+    "matchedErrors": {
+      "direct": 14.508985618172765,
+      "dynamics": 14.571010548041707,
+      "noChange": 13.524700142224855
+    }
+  },
+  "productionEligible": 0,
+  "hashes": {
+    "cases.csv": "3e60a535002f1c27ecf5eeecb8ab44d2d57d32f6362349071e3c083d20d07f87",
+    "forecasts.json": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
+    "sources.json": "e100aa997be462907d858b24293b5feae0b5a96d636849139a13e6218f65df69"
+  }
+}
