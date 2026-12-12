@@ -272,7 +272,9 @@ async function exercise(browser, bundle, css, scenario) {
             await paidAction.click();
         }
         if(scenario==='expiredNegative'){
-            await expect(dialog).toContainText('did not clear the copper requirement');
+            await expect(dialog).toContainText('Historical confidence score · 32.74%');
+            await expect(dialog).toContainText('Success rate across 300 dated checks · 50.00%');
+            await expect(dialog).toContainText('The success rate across dated checks must be higher. No copper was reserved.');
             await expect(confirmAction).toHaveCount(0);
             await expect(dialog.getByRole('button',{name:'Check BTC',exact:true})).toBeVisible();
             await dialog.getByRole('button',{name:'Choose another market',exact:true}).click();
