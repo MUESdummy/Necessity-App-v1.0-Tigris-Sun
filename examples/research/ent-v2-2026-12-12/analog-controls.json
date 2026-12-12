@@ -1,0 +1,702 @@
+{
+  "status": "Exploratory follow-up after inspecting the shadow results. No new observations or promotion.",
+  "source": {
+    "decisions": "e9a912f95615178fe969a0466638e9f43a273d94f5cc6014758bd38d94f5fcf4",
+    "cases": "3e60a535002f1c27ecf5eeecb8ab44d2d57d32f6362349071e3c083d20d07f87"
+  },
+  "scope": "Original 15-period windows, historical input vintages potentially revised. Equal market weights within each summary.",
+  "estimator": "Median gross return times current close. Start at index two of the uninterrupted block, end outcomes by the origin. Standardize on eligible starts. Use ceil(sqrt(n)) nearest starts including ties, except allReturns and noChange.",
+  "inputs": [
+    "tau",
+    "velocity",
+    "acceleration",
+    "seven-step threshold memory",
+    "one-step log price return",
+    "trend",
+    "turnover",
+    "stress"
+  ],
+  "zeroBasedColumns": {
+    "returnOnly": [
+      4
+    ],
+    "ratioReturn": [
+      0,
+      4
+    ],
+    "spotReturn": [
+      5,
+      6,
+      7,
+      4
+    ],
+    "withoutMemory": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "analog": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "diagnostic": "MAPE in percent. Advantage equals control minus full analog in percentage points. Markets beaten and tied compare the full analog to each control. Shared dates can induce dependent errors.",
+  "summary": {
+    "markets": 35,
+    "windows": 696,
+    "mape": {
+      "noChange": 9.445907397997956,
+      "allReturns": 9.370297588643588,
+      "returnOnly": 9.619707871195528,
+      "ratioReturn": 9.035278316294788,
+      "spotReturn": 9.249305929176803,
+      "withoutMemory": 9.159965227074272,
+      "analog": 9.147029775119202
+    },
+    "advantage": {
+      "noChange": 0.29887762287875397,
+      "allReturns": 0.22326781352438552,
+      "returnOnly": 0.4726780960763257,
+      "ratioReturn": -0.11175145882441484,
+      "spotReturn": 0.10227615405760027,
+      "withoutMemory": 0.01293545195506951,
+      "analog": 0
+    },
+    "marketsBeaten": {
+      "noChange": 17,
+      "allReturns": 17,
+      "returnOnly": 18,
+      "ratioReturn": 15,
+      "spotReturn": 18,
+      "withoutMemory": 18,
+      "analog": 0
+    },
+    "marketsTied": {
+      "noChange": 0,
+      "allReturns": 0,
+      "returnOnly": 0,
+      "ratioReturn": 0,
+      "spotReturn": 0,
+      "withoutMemory": 0,
+      "analog": 35
+    }
+  },
+  "groups": {
+    "crypto": {
+      "markets": 20,
+      "windows": 487,
+      "mape": {
+        "noChange": 13.452469905865666,
+        "allReturns": 13.183957262533028,
+        "returnOnly": 13.565632996288864,
+        "ratioReturn": 12.399746925454016,
+        "spotReturn": 12.883423234654302,
+        "withoutMemory": 12.574918380755353,
+        "analog": 12.608613051822386
+      },
+      "advantage": {
+        "noChange": 0.8438568540432794,
+        "allReturns": 0.5753442107106412,
+        "returnOnly": 0.9570199444664773,
+        "ratioReturn": -0.20886612636837043,
+        "spotReturn": 0.2748101828319154,
+        "withoutMemory": -0.03369467106703361,
+        "analog": 0
+      },
+      "marketsBeaten": {
+        "noChange": 15,
+        "allReturns": 15,
+        "returnOnly": 13,
+        "ratioReturn": 7,
+        "spotReturn": 13,
+        "withoutMemory": 9,
+        "analog": 0
+      },
+      "marketsTied": {
+        "noChange": 0,
+        "allReturns": 0,
+        "returnOnly": 0,
+        "ratioReturn": 0,
+        "spotReturn": 0,
+        "withoutMemory": 0,
+        "analog": 20
+      }
+    },
+    "equities": {
+      "markets": 4,
+      "windows": 56,
+      "mape": {
+        "noChange": 6.706041650325313,
+        "allReturns": 6.949588834620235,
+        "returnOnly": 6.986077032083604,
+        "ratioReturn": 7.550499554394332,
+        "spotReturn": 7.184389974131383,
+        "withoutMemory": 7.5202563365754465,
+        "analog": 7.406844885758439
+      },
+      "advantage": {
+        "noChange": -0.700803235433126,
+        "allReturns": -0.457256051138204,
+        "returnOnly": -0.4207678536748345,
+        "ratioReturn": 0.14365466863589305,
+        "spotReturn": -0.22245491162705555,
+        "withoutMemory": 0.11341145081700788,
+        "analog": 0
+      },
+      "marketsBeaten": {
+        "noChange": 0,
+        "allReturns": 1,
+        "returnOnly": 1,
+        "ratioReturn": 3,
+        "spotReturn": 2,
+        "withoutMemory": 3,
+        "analog": 0
+      },
+      "marketsTied": {
+        "noChange": 0,
+        "allReturns": 0,
+        "returnOnly": 0,
+        "ratioReturn": 0,
+        "spotReturn": 0,
+        "withoutMemory": 0,
+        "analog": 4
+      }
+    },
+    "etfs": {
+      "markets": 11,
+      "windows": 153,
+      "mape": {
+        "noChange": 3.1575631101194386,
+        "allReturns": 3.316628637580369,
+        "returnOnly": 3.402982494339249,
+        "ratioReturn": 3.4579822130599895,
+        "spotReturn": 3.392698448325142,
+        "withoutMemory": 3.5472172714718795,
+        "analog": 3.486036504517325
+      },
+      "advantage": {
+        "noChange": -0.3284733943978866,
+        "allReturns": -0.1694078669369561,
+        "returnOnly": -0.08305401017807634,
+        "ratioReturn": -0.028054291457335623,
+        "spotReturn": -0.09333805619218305,
+        "withoutMemory": 0.06118076695455432,
+        "analog": 0
+      },
+      "marketsBeaten": {
+        "noChange": 2,
+        "allReturns": 1,
+        "returnOnly": 4,
+        "ratioReturn": 5,
+        "spotReturn": 3,
+        "withoutMemory": 6,
+        "analog": 0
+      },
+      "marketsTied": {
+        "noChange": 0,
+        "allReturns": 0,
+        "returnOnly": 0,
+        "ratioReturn": 0,
+        "spotReturn": 0,
+        "withoutMemory": 0,
+        "analog": 11
+      }
+    }
+  },
+  "markets": [
+    {
+      "symbol": "AAPL",
+      "group": "equities",
+      "windows": 14,
+      "mape": {
+        "noChange": 4.373911918741792,
+        "allReturns": 4.558522323469314,
+        "returnOnly": 5.116974799166683,
+        "ratioReturn": 4.633245656871032,
+        "spotReturn": 5.068151205599456,
+        "withoutMemory": 4.751046389544461,
+        "analog": 4.577257647764696
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 13.452029125533235,
+        "allReturns": 13.398317001704047,
+        "returnOnly": 13.984989325114446,
+        "ratioReturn": 11.871404772087756,
+        "spotReturn": 13.3954468030422,
+        "withoutMemory": 13.136718826610114,
+        "analog": 12.961220569866297
+      }
+    },
+    {
+      "symbol": "ADA",
+      "group": "crypto",
+      "windows": 12,
+      "mape": {
+        "noChange": 13.214571759417726,
+        "allReturns": 12.760037497043852,
+        "returnOnly": 12.21370747292138,
+        "ratioReturn": 9.929003204959603,
+        "spotReturn": 10.67815253769808,
+        "withoutMemory": 11.130001582897098,
+        "analog": 11.262445420056466
+      }
+    },
+    {
+      "symbol": "ALGO",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 11.04011379537503,
+        "allReturns": 10.592768633772685,
+        "returnOnly": 9.908588599823238,
+        "ratioReturn": 10.17292815943395,
+        "spotReturn": 10.836215594307593,
+        "withoutMemory": 10.682821359981196,
+        "analog": 10.448111962072758
+      }
+    },
+    {
+      "symbol": "AVAX",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 11.32988486734414,
+        "allReturns": 10.73356965112293,
+        "returnOnly": 11.179402228531709,
+        "ratioReturn": 10.20366299600155,
+        "spotReturn": 10.576953390174431,
+        "withoutMemory": 10.225589575812478,
+        "analog": 9.314026057078703
+      }
+    },
+    {
+      "symbol": "BCH",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 13.190665804514731,
+        "allReturns": 13.746997861125296,
+        "returnOnly": 12.964160999643223,
+        "ratioReturn": 13.592315672793237,
+        "spotReturn": 13.35724971978828,
+        "withoutMemory": 13.245579942388384,
+        "analog": 12.995546885495113
+      }
+    },
+    {
+      "symbol": "BTC",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 8.842955552436774,
+        "allReturns": 9.134338286036213,
+        "returnOnly": 8.728261770202806,
+        "ratioReturn": 8.529612118270455,
+        "spotReturn": 9.09758978886187,
+        "withoutMemory": 8.669153686112487,
+        "analog": 9.11402966259008
+      }
+    },
+    {
+      "symbol": "DOGE",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 11.403054278352542,
+        "allReturns": 10.568168426019806,
+        "returnOnly": 11.187564875174093,
+        "ratioReturn": 11.437437561012857,
+        "spotReturn": 9.557426289326344,
+        "withoutMemory": 10.898045661694,
+        "analog": 11.514845732384874
+      }
+    },
+    {
+      "symbol": "DOT",
+      "group": "crypto",
+      "windows": 19,
+      "mape": {
+        "noChange": 13.626187957245014,
+        "allReturns": 12.262417360802246,
+        "returnOnly": 12.367479911522778,
+        "ratioReturn": 10.697225042538465,
+        "spotReturn": 12.676083350568623,
+        "withoutMemory": 12.438809083037317,
+        "analog": 11.14921688347305
+      }
+    },
+    {
+      "symbol": "ETH",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 11.047138200438052,
+        "allReturns": 10.781804976242357,
+        "returnOnly": 11.543019030328429,
+        "ratioReturn": 10.435375219085792,
+        "spotReturn": 10.798821344101322,
+        "withoutMemory": 9.53722029330768,
+        "analog": 10.238535635271298
+      }
+    },
+    {
+      "symbol": "FIL",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 14.319514827989547,
+        "allReturns": 13.793148549593806,
+        "returnOnly": 14.590475398878242,
+        "ratioReturn": 13.663070508219372,
+        "spotReturn": 14.437967082712339,
+        "withoutMemory": 14.172661394165385,
+        "analog": 12.659347149306873
+      }
+    },
+    {
+      "symbol": "GLD",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 5.907119851201896,
+        "allReturns": 6.917708007167605,
+        "returnOnly": 6.934446036401257,
+        "ratioReturn": 6.916323544330165,
+        "spotReturn": 6.7868912763041775,
+        "withoutMemory": 6.410687588303378,
+        "analog": 6.343842872999408
+      }
+    },
+    {
+      "symbol": "ICP",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 14.626471560333174,
+        "allReturns": 14.099583476536088,
+        "returnOnly": 15.043728230779863,
+        "ratioReturn": 13.928565058764889,
+        "spotReturn": 13.676333322125627,
+        "withoutMemory": 15.418232606289259,
+        "analog": 14.648149263312762
+      }
+    },
+    {
+      "symbol": "IEF",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 1.015416929297938,
+        "allReturns": 1.062805872457133,
+        "returnOnly": 1.0760164250091886,
+        "ratioReturn": 1.23981688191613,
+        "spotReturn": 1.1531343339602314,
+        "withoutMemory": 1.1088272071839855,
+        "analog": 1.1551776136641725
+      }
+    },
+    {
+      "symbol": "IOZ.AX",
+      "group": "etfs",
+      "windows": 13,
+      "mape": {
+        "noChange": 2.1603567005662185,
+        "allReturns": 2.3227164866177668,
+        "returnOnly": 2.679042471589728,
+        "ratioReturn": 2.713078376925753,
+        "spotReturn": 2.466448490310228,
+        "withoutMemory": 2.6528983172896465,
+        "analog": 2.438127802247094
+      }
+    },
+    {
+      "symbol": "IWM",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 3.1036625277231793,
+        "allReturns": 3.3433865625038646,
+        "returnOnly": 3.539343242769865,
+        "ratioReturn": 3.480974264517165,
+        "spotReturn": 3.834246936122565,
+        "withoutMemory": 3.651917061255664,
+        "analog": 3.971035202464472
+      }
+    },
+    {
+      "symbol": "JPM",
+      "group": "equities",
+      "windows": 14,
+      "mape": {
+        "noChange": 4.302767015799159,
+        "allReturns": 4.934285064148971,
+        "returnOnly": 5.436506586398824,
+        "ratioReturn": 6.313596016709479,
+        "spotReturn": 5.099477826996023,
+        "withoutMemory": 5.468833812138349,
+        "analog": 5.719931490046852
+      }
+    },
+    {
+      "symbol": "LINK",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 11.5543721383029,
+        "allReturns": 11.597632394018822,
+        "returnOnly": 12.720822804199067,
+        "ratioReturn": 10.66564854131975,
+        "spotReturn": 10.022140467369844,
+        "withoutMemory": 10.300294121405571,
+        "analog": 11.750667503897436
+      }
+    },
+    {
+      "symbol": "LTC",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 9.01518802271796,
+        "allReturns": 9.109380835857069,
+        "returnOnly": 8.673202488088604,
+        "ratioReturn": 8.691132844805358,
+        "spotReturn": 9.110669096936398,
+        "withoutMemory": 8.777296427841307,
+        "analog": 8.844832469809115
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "group": "equities",
+      "windows": 14,
+      "mape": {
+        "noChange": 8.163247101031864,
+        "allReturns": 8.109798053978931,
+        "returnOnly": 9.017371831182174,
+        "ratioReturn": 9.018611009856484,
+        "spotReturn": 8.43855269549876,
+        "withoutMemory": 9.466549680846038,
+        "analog": 9.330991260271196
+      }
+    },
+    {
+      "symbol": "NEAR",
+      "group": "crypto",
+      "windows": 12,
+      "mape": {
+        "noChange": 18.518537708657114,
+        "allReturns": 18.47792815186986,
+        "returnOnly": 19.895361477320765,
+        "ratioReturn": 14.570778167397874,
+        "spotReturn": 16.128310419269464,
+        "withoutMemory": 14.8592960832335,
+        "analog": 16.42313044219931
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "group": "equities",
+      "windows": 14,
+      "mape": {
+        "noChange": 9.984240565728433,
+        "allReturns": 10.19574989688372,
+        "returnOnly": 8.373454911586734,
+        "ratioReturn": 10.236545534140333,
+        "spotReturn": 10.131378168431295,
+        "withoutMemory": 10.394595463772937,
+        "analog": 9.999199144951012
+      }
+    },
+    {
+      "symbol": "QNT",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 12.832241463392032,
+        "allReturns": 12.495302869505712,
+        "returnOnly": 12.585646981820489,
+        "ratioReturn": 12.575441387455836,
+        "spotReturn": 14.752686755750325,
+        "withoutMemory": 13.925987251371986,
+        "analog": 12.737566560366135
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 4.136532014679455,
+        "allReturns": 4.731153856864028,
+        "returnOnly": 5.12150183628533,
+        "ratioReturn": 4.632798782671978,
+        "spotReturn": 4.447999625233113,
+        "withoutMemory": 5.256724901374333,
+        "analog": 5.037731308168194
+      }
+    },
+    {
+      "symbol": "SOL",
+      "group": "crypto",
+      "windows": 12,
+      "mape": {
+        "noChange": 12.185618437566788,
+        "allReturns": 12.375580611712378,
+        "returnOnly": 13.450471854585047,
+        "ratioReturn": 11.984990817699567,
+        "spotReturn": 9.296885157704615,
+        "withoutMemory": 12.116964254102944,
+        "analog": 14.327872135483988
+      }
+    },
+    {
+      "symbol": "SPY",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 3.0680901060543686,
+        "allReturns": 3.293106307241575,
+        "returnOnly": 3.3927751622905755,
+        "ratioReturn": 3.336196332959418,
+        "spotReturn": 3.108837903190469,
+        "withoutMemory": 3.562907734654582,
+        "analog": 3.4428689904206102
+      }
+    },
+    {
+      "symbol": "SUI",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 16.609775617421832,
+        "allReturns": 15.848793713075926,
+        "returnOnly": 15.99265791199864,
+        "ratioReturn": 14.040354163877128,
+        "spotReturn": 15.377517184440622,
+        "withoutMemory": 13.807747905812462,
+        "analog": 14.557515430665436
+      }
+    },
+    {
+      "symbol": "TLT",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 1.8869974956985385,
+        "allReturns": 1.867314161876812,
+        "returnOnly": 1.9245489001164722,
+        "ratioReturn": 2.025297377507149,
+        "spotReturn": 2.0331306899808426,
+        "withoutMemory": 2.131637181064611,
+        "analog": 2.1658359094957076
+      }
+    },
+    {
+      "symbol": "UNI",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 16.26015784167126,
+        "allReturns": 16.145648577761765,
+        "returnOnly": 17.698391464476412,
+        "ratioReturn": 15.840975395314844,
+        "spotReturn": 15.17256365695167,
+        "withoutMemory": 15.008777869187481,
+        "analog": 15.088393789819321
+      }
+    },
+    {
+      "symbol": "XIU.TO",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 2.6709982952363,
+        "allReturns": 2.4782863667705364,
+        "returnOnly": 2.5103275953139703,
+        "ratioReturn": 2.5719184702022733,
+        "spotReturn": 2.4139030371134824,
+        "withoutMemory": 2.5427580353623696,
+        "analog": 2.6012671888295626
+      }
+    },
+    {
+      "symbol": "XLE",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 5.06226911646922,
+        "allReturns": 4.721896462988344,
+        "returnOnly": 4.348134249660954,
+        "ratioReturn": 5.259003647217356,
+        "spotReturn": 5.020591110562222,
+        "withoutMemory": 5.35866699713447,
+        "analog": 5.0604671614131
+      }
+    },
+    {
+      "symbol": "XLM",
+      "group": "crypto",
+      "windows": 12,
+      "mape": {
+        "noChange": 9.7725767976089,
+        "allReturns": 8.380828234109604,
+        "returnOnly": 7.8586161687420555,
+        "ratioReturn": 8.114582523616615,
+        "spotReturn": 9.199750688247882,
+        "withoutMemory": 6.743146273339849,
+        "analog": 6.999385787268938
+      }
+    },
+    {
+      "symbol": "XLP",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 2.2819087013508415,
+        "allReturns": 2.32237979079592,
+        "returnOnly": 2.3496001598395857,
+        "ratioReturn": 2.301043898915838,
+        "spotReturn": 2.4261586436045226,
+        "withoutMemory": 2.542984079948805,
+        "analog": 2.600555557605553
+      }
+    },
+    {
+      "symbol": "XLV",
+      "group": "etfs",
+      "windows": 14,
+      "mape": {
+        "noChange": 3.439842473035871,
+        "allReturns": 3.4221611381004706,
+        "returnOnly": 3.557071358454806,
+        "ratioReturn": 3.5613527664966553,
+        "spotReturn": 3.6283408851947065,
+        "withoutMemory": 3.7993808826188373,
+        "analog": 3.5294919423827085
+      }
+    },
+    {
+      "symbol": "ZEC",
+      "group": "crypto",
+      "windows": 28,
+      "mape": {
+        "noChange": 26.208342360994596,
+        "allReturns": 27.376898142750072,
+        "returnOnly": 28.726110931626014,
+        "ratioReturn": 27.05043435442545,
+        "spotReturn": 29.519702043708495,
+        "withoutMemory": 26.404023416516537,
+        "analog": 25.137421696029786
+      }
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 An early beta for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
+**[12 December 2026 ENT v2 market experiment](docs/ENT_V2_AUDIT_2026_12_12.md)** · Research only. The expanded regression lost to repeating the last close. Matching similar histories lowered average error in crypto, with weaker results in earlier windows, stocks and ETFs. [35 frozen forecasts](examples/research/ent-v2-2026-12-12/forecasts.json) await future verification. The live model and copper rules remain unchanged.
+
 **[12 December 2026 beta audit and ENT consistency review](docs/BETA_AUDIT_2026_12_12.md)** · The separate historical comparison could measure 35 of 75 markets. None qualified for copper. Repeating the last close had lower mean error than ENT across those markets. [Review the market comparisons](public/validation/threshold-comparisons-2026-12-12.json) or [check all 235 public options](public/validation/public-issuance-2026-12-12.json).
 
 Select a market and choose **Compare historical forecasts** to see relative errors, the threshold reading, and the effect of neutralizing groups of indicators. This free check preserves the preview. [Method](https://enecessity.io/?view=method) links the [reviewed ENT mapping](public/ent-bundle/market-application-v2.json) and the [source inventory](docs/ENT_BUNDLE.md). Previous receipts retain their original model identity.
