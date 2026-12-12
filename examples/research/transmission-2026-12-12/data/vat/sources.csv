@@ -1,0 +1,13 @@
+id,country_scope,source,date_or_period,locator,url
+TF,all_23,Tax Foundation,January 2025 and January 2026,"Standard Rate in each annual table, January 2026 publication",https://taxfoundation.org/data/all/eu/value-added-tax-vat-rates-europe/
+OECD,18_covered,OECD Consumption Tax Trends 2026,January 1 of 2025 and 2026,"Annex Table 2.A.1 pp. 89–91, standard columns and date note, published December 10 2026",https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/12/consumption-tax-trends-2026_a90a62ae/1597a636-en.pdf#page=89
+EC,EU_22,"European Commission, Your Europe",page checked 2026-07-13,"List of VAT rates applied in EU member countries, standard rate, Greece under EL",https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm
+D27,EU_22,Duty27,"history from 2016, live page","Every change and rate history, CC BY 4.0, used to check for intervening changes",https://duty27.com/vat-rates/history
+EF,EU_22,Eurofiscalis,table 2026-09-28,Standard column and separate EU change summary covering 2025 and 2026,https://www.eurofiscalis.com/en/vat-rates-in-ue/
+VS,all_23,VAT Sense,page generated 2026-12-10,"Standard rates, EU table and United Kingdom entry",https://vatsense.com/eu-vat-rates
+CV,EU_22,CalcVAT,rates labelled valid 2026-12-11,"Standard column, third-party TEDB mirror",https://calcvat.eu/
+UK24,GBR,Autumn Budget 2024,April 2024 to April 2026,"Annex A, VAT, standard 20% both periods",https://www.gov.uk/government/publications/autumn-budget-2024-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+UK25,GBR,Budget 2025,April 2025 to April 2027,"Annex A, VAT, standard 20% both periods",https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+UK26,GBR,Budget 2026,April 2026 to April 2028,"Annex A, VAT, standard 20% both periods",https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+RO141,ROU,Romania Law 141/2025,gazetted 2025-07-25,"Monitorul Oficial 699, cover, art. II point 42 amending art. 291(1) pp. 8–9, art. VII(1) p. 14",https://static.anaf.ro/static/10/Anaf/legislatie/L_141_2025.pdf
+ROANAF,ROU,ANAF Vrancea,2025-08-07,"p. 1, item 1, 19% to 21% from 2025-08-01",https://static.anaf.ro/static/10/Galati/Vrancea/Modif-TVA-Legea-141-25.pdf#page=1

@@ -1,0 +1,136 @@
+[
+  {
+    "id": 1,
+    "check": "Reproduce the parent experiment and compare the ENT reference.",
+    "evidence": "All six prior tables reproduced byte for byte. The application research branch began at 554074d39748bca2cc4503090606401394fac4b9. ENT remained at 09f96b801ae61922aa3614b0d3f083f04a1d1a6f. Its stated persistence measure is a time average.",
+    "decision": "Include a fixed mean control. Treat the two-threshold memory rule as a proposed measurement, without changing any axiom.",
+    "pins": {}
+  },
+  {
+    "id": 2,
+    "check": "Freeze the comparison before new scoring.",
+    "evidence": "Protocol 3f2ea9482750250a76b06d5619a63d22fea46617 was checked on the research branch. The earlier target values and sources were already known.",
+    "decision": "Preserve all 164 historical series. Use only genuinely later publications for prospective evaluation.",
+    "pins": {
+      "DESIGN.md": "b3f8ff1de339dc7afbe237b5f1da19156e416dc616830a0970a48d4fd0def8cd"
+    }
+  },
+  {
+    "id": 3,
+    "check": "Trace physical measurements to dated publications.",
+    "evidence": "Both energy series span 393 months. The gas reconstruction matches the parent stocks. Net flows track stock changes very closely and share reporters. All 32 yearly refinery checks reconcile. The combined scope also matches refinery-only levels over 261 months.",
+    "decision": "Keep gross withdrawals and US refinery use, disclose dependence and geographic limitations. Do not count flows as independent validation.",
+    "pins": {
+      "data/gas.csv": "1967411c414d150d6a79277728b217088abb34fb0fb1e4a9f4bd8ffbd291a55a",
+      "data/crude_use.csv": "73e65cd43bfdc72c506016b5109ff8859ee83a748880f6f3ae48a9d358709af7",
+      "data/crude_use_annual_check.csv": "cec41a06f62157c4bfbe180531949567ba46dd1c0fdc4fcb593377fa330ec6ab"
+    }
+  },
+  {
+    "id": 4,
+    "check": "Confirm rates, revisions and input lags.",
+    "evidence": "The 23 VAT schedules have one documented 2025 change. All opening levels match the previous panel. A common EU reading ends on 11 December 2026. The Cboe close file has six gaps and two secondary discrepancies. The Brent extract contains all 300 published monthly values.",
+    "decision": "Use only the complete 2025 tax year. Require exact common VIX dates and run a second calculation for disputed values. Avoid multiplying the count of independent global oil shocks by the number of countries.",
+    "pins": {
+      "data/vat/changes.csv": "514f222a8c071a7d875e490d17336bcd947a1545e6bdf29dd20f039a16dab81f",
+      "data/vat/SHA256SUMS": "598a7abe568de728417190f658da7816fb48ef901b7a26c6424811ee67edf8e3",
+      "data/vix.csv": "f4c9f84caf65f118d6b51398d7ba9254caa925f84e655ae849df1a15ec406f26",
+      "data/brent.csv": "594ee3ffdf745902adc89bea12f1ba9dd820a65a38d875420264755b2ccac249"
+    }
+  },
+  {
+    "id": 5,
+    "check": "Reconcile observation clocks and denominators.",
+    "evidence": "All 2,811 targets retain the same parent predictions, current adjustments and calibration counts. Common support includes 278 energy, 438 market and 230 inflation cases. Funding exposure uses separate blocks and origin-day information is embargoed.",
+    "decision": "Retain all fallback targets and report common support separately. Pressure and the follow-up measurement are sign tests with separate units.",
+    "pins": {
+      "paths_model.py": "8357168eb3a24007a5d0ea844c6de37f2670967b42756c2e58a24d9d45391bba"
+    }
+  },
+  {
+    "id": 6,
+    "check": "Independently reconstruct trajectories.",
+    "evidence": "The second calculation recomputed 2,811 primary forecasts and activation flags plus 1,991 intervals, including VAT integrated from dated legal segments. The original source export and CSV-based replay match. Activation is sparse and synchronized.",
+    "decision": "Require calendar and individual-series omissions. Identify actual changes versus persistence separately from a combined forecast gain.",
+    "pins": {
+      "reference.py": "e15e23e3e0491436b1b8b35d3c7c1dcde5f86d7b9c1f21d774099d197fe1a02c"
+    }
+  },
+  {
+    "id": 7,
+    "check": "Probe boundaries and tamper with future responses.",
+    "evidence": "Both sign directions pass exact entry and exit tests. The same in-band pressure is off without prior entry. Altered future targets across 164 histories leave 1,567 earlier or coincident sets unchanged. Alternative closes for disputed VIX observations change zero forecasts.",
+    "decision": "Keep embargoes and report source vintage uncertainty. An unchanged result under two alternative quotes does not rule out other revisions.",
+    "pins": {
+      "out/integrity.json": "009fbd2c7b5d4f18538bd7469e730f3d2e503d8a403b7ccbe0b10eed70c3d8be"
+    }
+  },
+  {
+    "id": 8,
+    "check": "Compare all variants without retuning.",
+    "evidence": "Common energy coverage is 202/270, or 74.815%, below 75%. Its interval score also trails the ungated lag. Market error rises relative to both A and B. Inflation trails the raw lag. No field satisfies the locked gates.",
+    "decision": "Maintain all gates at full precision. Do not promote this combination or select another variant to declare success.",
+    "pins": {
+      "historical.py": "ed6f8329edbebb2ac7e3af4ab60b692e4bc5b4ea3ec58cf48910bdc2d3690391",
+      "out/results.json": "d6673b669e441a2d36208b6c3a1df373fb38759a978255bace1e65f778a05d46",
+      "out/series.csv": "f3b8e5e95f2ea608d11d0be5c63c7b981de05875a215067c07da9529096c510a",
+      "out/omissions.csv": "92b519c82fe30a16c514c9cf91bae2f5b21e9c4f5fef4c1dc9ca6313bcaa2833"
+    }
+  },
+  {
+    "id": 9,
+    "check": "Challenge dependence and the extra value of the exit threshold.",
+    "evidence": "Market changes share two dates. All eight changed inflation estimates beat A, six for 2013 targets. Removing Greece reverses the CPI interval gain versus A. Only 11 energy and zero market or inflation points use the additional half-band after confirmation.",
+    "decision": "Restrict the evidence to the identified cases. No independent gain for the memory rule is established. Continue prospective testing separately.",
+    "pins": {}
+  },
+  {
+    "id": 10,
+    "check": "Check first-release chronology and replicate the monthly pilot.",
+    "evidence": "The CPI archive spans 35 months with 34 releases and 33 reported annual changes. October 2025 was unpublished. October 2026 lacks an annual change. Two independent calculations match across the 19 eligible monthly dates and the pending release, including the prior-error intervals.",
+    "decision": "Preserve the missing data. The gated model falls back in December. The lead model and simple repeat both round to 3.7%. Compare their unrounded predictions against the same published value.",
+    "pins": {
+      "data/cpi.csv": "9f59ee98ca99c877a733a28362b63f6310278e85d3a1acf9348077edac825ffd",
+      "prospective.py": "6dc8f9db4ebd3f9d9119debd84f8f62eacb066cc9519be1a02f8e6f76542c438",
+      "reference_cpi.py": "16d79a3ca83bc824dedb950ea782b5420d5dbfbdf14f2cea4f9354ced78c69b1",
+      "out/first-release.json": "e7068e9ac5f4d67b2c104f6f007b8f542cb3cac4c79c1fff337762fe1a567173"
+    }
+  },
+  {
+    "id": 11,
+    "check": "Reconcile every economy and check the forward record.",
+    "evidence": "The parent WDI vintage has 118 usable references. GMB, QAT and USA lack 2025 values. Among 23 tax jurisdictions, the raw delayed forecast changes only Finland and Luxembourg. The current-year version changes Finland and Romania.",
+    "decision": "Lock all 121 rows. Record explicit absences. Changes in adjacent annual tax means can arise from one legal event. Reject interpretation of this cohort as 121 independent tax experiments.",
+    "pins": {
+      "out/pending-2027.csv": "6560f1b5c0116e28ddf303a42f7af4f49da0af3310243f6ba7b03e4deefacc35"
+    }
+  },
+  {
+    "id": 12,
+    "check": "Validate reweighting independently and inspect every elimination.",
+    "evidence": "A separate NumPy implementation agrees on all 652 omission rows, 2,987 across-series rows and six scoring subsets. The primary jointly beats all four controls on 235, zero and nine of 800 reweightings for commodities, markets and inflation. No stress candidate reaches 20% on both losses in any draw.",
+    "decision": "Present frequencies as perturbations of the same outcomes. The witnesses alone and reversal tests must be visible. Reweighting cannot certify future performance.",
+    "pins": {
+      "verify_weights.py": "7163c26385a66728dea7633f0e5eda3e8b418b0baeacf5092e5e310a22bc4391"
+    }
+  },
+  {
+    "id": 13,
+    "check": "Read the prospective lock back and repeat from clean inputs.",
+    "evidence": "Read back the US record from d51103a4e6835cd88d82d209b17f5bb626493c86. The release pilot remains pending. A clean offline replay passed the six byte comparisons, independent scoring, archived source projections and both prospective hashes.",
+    "decision": "Separate input publication date from the Git commit time. Do not score any forecast without verified first-publication evidence.",
+    "pins": {
+      "audit.py": "112bad26234fa9039252c1d911309f960264af6761086573598d71101cd55dde",
+      "replay.sh": "97ce60fb7d954c29a89a6beb22c56d90a4bbf9326b2f58c9b4d9928f599459e1"
+    }
+  },
+  {
+    "id": 14,
+    "check": "Challenge reporting integrity and inspect scope.",
+    "evidence": "The verifier rejected a one-count change in market joint wins. The study links resolve to the supplied sources and files. The pending monthly record has no outcome. All three primary decisions and the previous open forecasts remain unchanged.",
+    "decision": "Keep the work on the research branch. The next independent evidence is the first US publication. Annual evidence requires separately archived releases. No software deployment or copper calculation follows from this study.",
+    "pins": {
+      "README.md": "b130ce3dad70c880d1e51e119a4f08eada37891f42ecf270736c995b5f54440f"
+    }
+  }
+]
