@@ -24,7 +24,7 @@ export async function publicMarketReview(symbol:Market) {
             return {instrument,historyProvider,referenceAt,holdoutFrom:fit.holdoutFrom,domains:sources.length+1,indicators,excluded,
                 checkedAt:issuedAt,backtest:{ent,standard,noChange},review};
         } catch(e){
-            // A verified turnover refusal is a valid result for this close.
+            // A verified market refusal is a valid result for this close.
             // Provider errors stay transient and are never recorded as refusals.
             if(e instanceof HttpError&&e.status===422)return {instrument:symbol,checkedAt:Date.now(),rejection:e.message};
             failure=e;

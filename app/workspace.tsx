@@ -280,6 +280,8 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
         const state=screens[market.symbol]?.state;
         return state==='below'||state==='low-turnover'||state==='short-history';
     });
+    const unverified=markets.filter(m=>!screens[m.symbol]||['awaiting-check','unavailable'].includes(screens[m.symbol]!.state)).length;
+    const incompleteScreen=markets.length>unverified&&unverified>0&&!markets.some(m=>screens[m.symbol]?.state==='passed');
     const qualifiedChoices=choices.filter(m=>screens[m.symbol]?.state==='passed');
     const otherChoices=choices.filter(m=>screens[m.symbol]?.state!=='passed');
     const alternativesOutsideGroup=qualifiedChoices.length===0?markets.filter(m=>m.group!==financialField&&screens[m.symbol]?.state==='passed'):[];
@@ -501,6 +503,8 @@ function Desk({initialField,initialBranch,initialView,initialScreens,wallet,sess
     {!field&&!review?<MarketInterests onSelect={changeField}/>:<div className="field-actions"><button className="text-action" onClick={()=>changeField('')} disabled={!!busy}>Choose another category</button>{review&&field&&financial&&<button className="text-action" disabled={!!busy} onClick={clear}>Back to {interests[field].title}</button>}</div>}
     {!review&&(field==='markets'||domainCopper)&&allMarketsScreenedOut&&
         <p role="status">No market qualified for copper in the latest check. Your copper stays available. Signed-in users can still run public outlooks without copper.</p>}
+    {!review&&financial&&incompleteScreen&&<p role="status">No confirmed copper match yet. {unverified} of {markets.length} markets still need a verified check. Choose a market to compare earlier results for free.</p>}
+    {!review&&financial&&(incompleteScreen||allMarketsScreenedOut)&&<button type="button" className="text-action" disabled={!!busy} onClick={()=>changeBranch('commodities')}>Explore monthly commodities without copper</button>}
     {!review&&field&&<BranchPicker field={field} branch={branch} disabled={!!busy} onChange={changeBranch}/>}
     {specialized&&branch&&!review&&guest&&canRequestPreview&&<p className="muted-note">You can try one free forecast across Markets and World events. It uses no copper. You can reopen it in this browser session.</p>}
     {specialized&&branch&&!review&&session==='verified'&&<section className="domain-actions" aria-label="Forecast options">

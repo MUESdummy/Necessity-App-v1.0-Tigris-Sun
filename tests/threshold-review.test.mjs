@@ -65,3 +65,38 @@ test('Joint threshold uses the estimate and MAPE uses the observed close',()=>{
     f.backtest.cases[0].actual=112.0001;
     assert.equal(resolvedEvidence(f).all.jointHits,0);
 });
+
+import audit from '../public/validation/threshold-comparisons-2026-12-12.json' with {type:'json'};
+import {copperConfidence} from '../lib/core/copper-confidence.ts';
+import {ENT_MODEL,THEORY_REVISION} from '../lib/core/ent-forecast.ts';
+
+test('The Method panel reports the exact matched markets, not an outcome-selected subset',()=>{
+    const {rows,summary:s}=audit;
+    assert.equal(audit.model,ENT_MODEL);
+    assert.equal(audit.entRevision,THEORY_REVISION);
+    assert.equal(rows.length,75);
+    assert.equal(new Set(rows.map(r=>r.symbol)).size,s.attempted);
+    const accepted=rows.filter(r=>r.status===200);
+    assert.equal(s.returned,accepted.length);
+    assert.equal(s.turnoverRefused,rows.filter(r=>r.status===422).length);
+    assert.equal(s.unavailable,rows.filter(r=>r.status===503).length);
+    const total=key=>accepted.reduce((n,r)=>n+r[key],0);
+    for(const [field,key] of Object.entries({aboveOrAtThreshold:'aboveOrAtThreshold',windowCount:'cases',
+        jointHits:'jointHits',rollingCount:'rollingOrigins',singleGroupChecks:'groups',groupPairChecks:'pairs',indicatorRows:'indicators'}))
+        assert.equal(total(key),s[field]);
+    let eligible=0;
+    for(const r of accepted){
+        const result=copperConfidence(r.jointHits,r.cases,{count:r.rollingOrigins,jointHits:r.rollingJointHits});
+        assert.equal(result.confidenceScore==null?null:Number(result.confidenceScore.toFixed(6)),r.historicalLowerPercent);
+        eligible+=Number(result.eligible);
+        assert.equal(r.pairs,r.groups*(r.groups-1)/2);
+        assert.ok(r.lastResolutionUTC<=r.referenceUTC);
+    }
+    assert.equal(eligible,s.copperEligible);
+    for(const key of ['ent','standard','noChange']){
+        const best=accepted.filter(r=>r.mapePercent[key]===Math.min(...Object.values(r.mapePercent)));
+        assert.equal(best.length,s.lowestMapeCount[key]);
+        const error=accepted.reduce((n,r)=>n+r.mapePercent[key],0)/accepted.length;
+        assert.ok(Math.abs(error-s.meanPerMarketMapePercent[key])<1e-6);
+    }
+});

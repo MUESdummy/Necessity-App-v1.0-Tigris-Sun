@@ -126,7 +126,7 @@ export async function quote(v:Visitor,instrument:unknown,funding:CopperFunding='
         .bind(v.userId,instrument,f.maturesAt,v.userId,instrument,f.maturesAt).first();
     if(existing)throw new HttpError(409,'This account has already confirmed this market and target date.');
     // No pre-confirmation client access to the predicted price or signed snapshot.
-    const review={id:f.id,instrument,days:f.days,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status,thresholdReview:reviewThreshold(panel)};
+    const review={id:f.id,instrument,days:f.days,...g,expiresAt,policyVersion,funding,referenceAt:f.referenceAt,maturesAt:f.maturesAt,model:f.model,skillStatus:f.confidence.status,historyProvider:f.historyProvider,thresholdReview:reviewThreshold(panel)};
     if(!g.eligible)return review;
     const packed=JSON.stringify({...panel,authorization:{method:'copper-confidence-v1',jointHits:g.jointHits,confidenceScore:g.confidenceScore},auditLock:await lockCopperPanel(panel)});
     if(new TextEncoder().encode(packed).length>1_800_000)throw new HttpError(503,'The complete evidence exceeds the storage limit. No copper was reserved.');

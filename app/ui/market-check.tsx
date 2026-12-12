@@ -39,7 +39,7 @@ export function MarketCheck({asset,forecastRunning}:{asset:Market;forecastRunnin
 
     return <section className="market-check" aria-label="Past performance">
         <h3>Past performance</h3>
-        <p className="muted-note">Compare {asset} with two simpler forecasts over {horizonLabel(asset)}. No copper needed. Your preview stays available if unused.</p>
+        <p className="muted-note">Compare {asset} with two simpler forecasts over {horizonLabel(asset)}. No copper needed. This check leaves your preview untouched.</p>
         <Button type="button" variant="outline" disabled={busy||forecastRunning} onClick={check}>
             {busy?'Checking past results…':error?'Retry comparison':'Compare historical forecasts'}
         </Button>
@@ -47,7 +47,7 @@ export function MarketCheck({asset,forecastRunning}:{asset:Market;forecastRunnin
         {error&&<p role="alert" className="error">{asset} comparison unavailable. {error}</p>}
         {result?.instrument===asset&&<div role="status">
             <ErrorComparison sample={result.review.all}/>
-            <p className="muted-note">{result.historyProvider} · {utcDate(result.holdoutFrom)} to {utcDate(result.referenceAt)} UTC. Checks can be reused for 10 minutes. Historical data may include revisions.</p>
+            <p className="muted-note">{result.historyProvider} · {utcDate(result.holdoutFrom)} to {utcDate(result.referenceAt)} UTC. Checks can be reused for 10 minutes. Historical data may include revisions. A new check can use another exchange if this one lacks a complete history.</p>
             <ThresholdDetails review={result.review}/>
             <details className="research-detail">
                 <summary>Which sources counted?</summary>

@@ -136,12 +136,13 @@ export function QuoteReview({quote:q,instrument,wallet,funding='regular',screens
         <p><strong>{symbol} · {horizonLabel(symbol,q?.days)}</strong></p>
         {checking&&<div role="status" className="copper-check-status"><span className="copper-spinner" aria-hidden="true"/><span><strong>Checking this market’s eligibility…</strong><br/>We’re gathering source prices, checking the closing date and testing earlier forecasts. This can take up to 55 seconds. You can go back at any time. Your copper is still available.</span></div>}
         {q&&<>
+            {q.historyProvider&&<p>Checked against <strong>{q.historyProvider}</strong>. The same source will be used to verify the close.</p>}
             {hasScore&&<p><strong>Historical confidence score · {q.confidenceScore!.toLocaleString('en',{maximumFractionDigits:2})}%</strong><br/>Copper requires a score above {COPPER_CONFIDENCE_FLOOR}%. This measures past results. It cannot tell you the chance of success today.</p>}
             {hasScore&&<p>Success rate across {q.studyCount} dated checks · <strong>{(100*q.studyHits/q.studyCount).toFixed(2)}%</strong>. This must also exceed 70%. Dates can overlap.</p>}
             {q.thresholdReview&&!expired&&<ErrorComparison sample={q.thresholdReview.all}/>}
             {blocked?<div role="status" className="copper-check-result"><strong>Your copper is still available.</strong>
                 <p>{!hasScore?`A score needs at least ${MIN_COPPER_STUDIES} distinct dated forecasts and verified outcomes.`:
-                    !result?.eligible?'The historical evidence did not clear the copper requirement.':'The market did not pass the full source checks.'} No copper was reserved.</p>
+                    !result?.eligible?(100*q.studyHits<=COPPER_CONFIDENCE_FLOOR*q.studyCount?'The success rate across dated checks must be higher.':'The conservative score for separate windows must be higher.'):'The market did not pass the full source checks.'} No copper was reserved.</p>
                 {examples.length>0&&<div className="copper-alternatives">
                     <p>These alternatives passed their latest check. Choose one for a fresh, free review.</p>
                     {examples.map(m=><Button key={m} type="button" variant="outline" onClick={()=>onCheck(m)}>Check {m}{marketField(m)!==marketField(symbol)?' · '+branches[marketField(m)].title:''}</Button>)}
