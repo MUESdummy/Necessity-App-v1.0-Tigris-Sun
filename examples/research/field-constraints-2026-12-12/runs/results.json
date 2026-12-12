@@ -1,0 +1,3242 @@
+{
+  "commodity": {
+    "active": {
+      "intervalSeries": 2,
+      "intervals": 152,
+      "n": 157,
+      "origins": 112,
+      "periods": 112,
+      "scores": {
+        "A": {
+          "coverage": 0.7694040194,
+          "interval": 0.6834014246,
+          "point": 12.97282798,
+          "width": 0.3889534678
+        },
+        "B": {
+          "coverage": 0.7761607762,
+          "interval": 0.695483563,
+          "point": 13.43489335,
+          "width": 0.4104761467
+        },
+        "altPersistent": {
+          "coverage": 0.7822245322,
+          "interval": 0.6854196731,
+          "point": 13.27051315,
+          "width": 0.4037383875
+        },
+        "altRaw": {
+          "coverage": 0.7822245322,
+          "interval": 0.6870519423,
+          "point": 13.27051315,
+          "width": 0.4060341866
+        },
+        "lagPersistent": {
+          "coverage": 0.7758142758,
+          "interval": 0.6687693949,
+          "point": 13.26789508,
+          "width": 0.4047193643
+        },
+        "lagRaw": {
+          "coverage": 0.7758142758,
+          "interval": 0.6684730466,
+          "point": 13.19528582,
+          "width": 0.4034224675
+        },
+        "magnitude": {
+          "coverage": 0.7886347886,
+          "interval": 0.6734225069,
+          "point": 13.19655635,
+          "width": 0.4036394735
+        },
+        "median6": {
+          "coverage": 0.7626472626,
+          "interval": 0.7793575024,
+          "point": 14.81431013,
+          "width": 0.4320837467
+        },
+        "persistent": {
+          "coverage": 0.7886347886,
+          "interval": 0.6723521977,
+          "point": 13.19655635,
+          "width": 0.401618633
+        },
+        "raw": {
+          "coverage": 0.7886347886,
+          "interval": 0.6747546983,
+          "point": 13.19655635,
+          "width": 0.4031541959
+        },
+        "reverse": {
+          "coverage": 0.7690575191,
+          "interval": 0.7346347758,
+          "point": 13.87288923,
+          "width": 0.4004564385
+        }
+      },
+      "series": 2
+    },
+    "all": {
+      "intervalSeries": 8,
+      "intervals": 1080,
+      "n": 1120,
+      "origins": 140,
+      "periods": 140,
+      "scores": {
+        "A": {
+          "coverage": 0.812962963,
+          "interval": 0.4512834519,
+          "point": 8.801176786,
+          "width": 0.2807433857
+        },
+        "B": {
+          "coverage": 0.8111111111,
+          "interval": 0.4748111606,
+          "point": 9.337432344,
+          "width": 0.2948278417
+        },
+        "altPersistent": {
+          "coverage": 0.8166666667,
+          "interval": 0.4519054108,
+          "point": 8.843698834,
+          "width": 0.2842061979
+        },
+        "altRaw": {
+          "coverage": 0.8157407407,
+          "interval": 0.45214696,
+          "point": 8.859248275,
+          "width": 0.2850630891
+        },
+        "lagPersistent": {
+          "coverage": 0.8148148148,
+          "interval": 0.4494915527,
+          "point": 8.842604053,
+          "width": 0.2844280371
+        },
+        "lagRaw": {
+          "coverage": 0.8166666667,
+          "interval": 0.4493489734,
+          "point": 8.84059083,
+          "width": 0.284301435
+        },
+        "magnitude": {
+          "coverage": 0.8166666667,
+          "interval": 0.4503309401,
+          "point": 8.84254153,
+          "width": 0.2835167094
+        },
+        "median6": {
+          "coverage": 0.8037037037,
+          "interval": 0.5007030435,
+          "point": 9.771526117,
+          "width": 0.311943127
+        },
+        "persistent": {
+          "coverage": 0.8166666667,
+          "interval": 0.4499307586,
+          "point": 8.833001512,
+          "width": 0.2829593114
+        },
+        "raw": {
+          "coverage": 0.8157407407,
+          "interval": 0.4505727861,
+          "point": 8.849663949,
+          "width": 0.2835458832
+        },
+        "reverse": {
+          "coverage": 0.8148148148,
+          "interval": 0.4572395196,
+          "point": 8.940907381,
+          "width": 0.2840731194
+        }
+      },
+      "series": 8
+    },
+    "changed": {
+      "intervalSeries": 2,
+      "intervals": 152,
+      "n": 157,
+      "origins": 112,
+      "periods": 112,
+      "scores": {
+        "A": {
+          "coverage": 0.7694040194,
+          "interval": 0.6834014246,
+          "point": 12.97282798,
+          "width": 0.3889534678
+        },
+        "B": {
+          "coverage": 0.7761607762,
+          "interval": 0.695483563,
+          "point": 13.43489335,
+          "width": 0.4104761467
+        },
+        "altPersistent": {
+          "coverage": 0.7822245322,
+          "interval": 0.6854196731,
+          "point": 13.27051315,
+          "width": 0.4037383875
+        },
+        "altRaw": {
+          "coverage": 0.7822245322,
+          "interval": 0.6870519423,
+          "point": 13.27051315,
+          "width": 0.4060341866
+        },
+        "lagPersistent": {
+          "coverage": 0.7758142758,
+          "interval": 0.6687693949,
+          "point": 13.26789508,
+          "width": 0.4047193643
+        },
+        "lagRaw": {
+          "coverage": 0.7758142758,
+          "interval": 0.6684730466,
+          "point": 13.19528582,
+          "width": 0.4034224675
+        },
+        "magnitude": {
+          "coverage": 0.7886347886,
+          "interval": 0.6734225069,
+          "point": 13.19655635,
+          "width": 0.4036394735
+        },
+        "median6": {
+          "coverage": 0.7626472626,
+          "interval": 0.7793575024,
+          "point": 14.81431013,
+          "width": 0.4320837467
+        },
+        "persistent": {
+          "coverage": 0.7886347886,
+          "interval": 0.6723521977,
+          "point": 13.19655635,
+          "width": 0.401618633
+        },
+        "raw": {
+          "coverage": 0.7886347886,
+          "interval": 0.6747546983,
+          "point": 13.19655635,
+          "width": 0.4031541959
+        },
+        "reverse": {
+          "coverage": 0.7690575191,
+          "interval": 0.7346347758,
+          "point": 13.87288923,
+          "width": 0.4004564385
+        }
+      },
+      "series": 2
+    },
+    "commonReady": {
+      "intervalSeries": 2,
+      "intervals": 226,
+      "n": 230,
+      "origins": 139,
+      "periods": 139,
+      "scores": {
+        "A": {
+          "coverage": 0.7586894587,
+          "interval": 0.721208248,
+          "point": 13.65715138,
+          "width": 0.3946266072
+        },
+        "B": {
+          "coverage": 0.7606023606,
+          "interval": 0.747660614,
+          "point": 14.61295338,
+          "width": 0.4157796735
+        },
+        "altPersistent": {
+          "coverage": 0.7770858771,
+          "interval": 0.7268845746,
+          "point": 13.90151265,
+          "width": 0.4101494234
+        },
+        "altRaw": {
+          "coverage": 0.7733821734,
+          "interval": 0.7279410153,
+          "point": 13.96223089,
+          "width": 0.4136115952
+        },
+        "lagPersistent": {
+          "coverage": 0.7660968661,
+          "interval": 0.7160739855,
+          "point": 13.88960202,
+          "width": 0.4075739907
+        },
+        "lagRaw": {
+          "coverage": 0.7735042735,
+          "interval": 0.7158576255,
+          "point": 13.87840279,
+          "width": 0.4072939918
+        },
+        "magnitude": {
+          "coverage": 0.7715913716,
+          "interval": 0.7197878262,
+          "point": 14.00755792,
+          "width": 0.4033981713
+        },
+        "median6": {
+          "coverage": 0.7623931624,
+          "interval": 0.7816761748,
+          "point": 15.34756707,
+          "width": 0.441993759
+        },
+        "persistent": {
+          "coverage": 0.7715913716,
+          "interval": 0.7201248573,
+          "point": 13.98217598,
+          "width": 0.4012266461
+        },
+        "raw": {
+          "coverage": 0.7678876679,
+          "interval": 0.7218829251,
+          "point": 14.04581662,
+          "width": 0.4034209451
+        },
+        "reverse": {
+          "coverage": 0.7733821734,
+          "interval": 0.7428297366,
+          "point": 14.12175837,
+          "width": 0.4097507291
+        }
+      },
+      "series": 2
+    },
+    "decision": {
+      "deltaPercentVsBetter": {
+        "interval": 0.299743619,
+        "point": -0.3615962597
+      },
+      "gates": {
+        "coverage": true,
+        "latest": true,
+        "lowerBoth": false
+      },
+      "lagBeatsControls": false,
+      "promising": false,
+      "thresholdAdds": true,
+      "twentyPercent": false
+    },
+    "latest": {
+      "intervalSeries": 8,
+      "intervals": 376,
+      "n": 376,
+      "origins": 47,
+      "periods": 47,
+      "scores": {
+        "A": {
+          "coverage": 0.795212766,
+          "interval": 0.5093679084,
+          "point": 9.437148112,
+          "width": 0.2710330238
+        },
+        "B": {
+          "coverage": 0.7845744681,
+          "interval": 0.534750234,
+          "point": 10.12228471,
+          "width": 0.2817609671
+        },
+        "altPersistent": {
+          "coverage": 0.795212766,
+          "interval": 0.5053381424,
+          "point": 9.362285206,
+          "width": 0.2725585063
+        },
+        "altRaw": {
+          "coverage": 0.795212766,
+          "interval": 0.5057186126,
+          "point": 9.368830717,
+          "width": 0.2725738739
+        },
+        "lagPersistent": {
+          "coverage": 0.7925531915,
+          "interval": 0.5049776769,
+          "point": 9.372512444,
+          "width": 0.2691709171
+        },
+        "lagRaw": {
+          "coverage": 0.7925531915,
+          "interval": 0.5044150698,
+          "point": 9.356901482,
+          "width": 0.2680870569
+        },
+        "magnitude": {
+          "coverage": 0.7925531915,
+          "interval": 0.5058117908,
+          "point": 9.361733298,
+          "width": 0.2685719306
+        },
+        "median6": {
+          "coverage": 0.7925531915,
+          "interval": 0.5432979601,
+          "point": 10.38507643,
+          "width": 0.3032269165
+        },
+        "persistent": {
+          "coverage": 0.7925531915,
+          "interval": 0.5052659526,
+          "point": 9.349769445,
+          "width": 0.2689891281
+        },
+        "raw": {
+          "coverage": 0.7925531915,
+          "interval": 0.506073268,
+          "point": 9.358553874,
+          "width": 0.2685222078
+        },
+        "reverse": {
+          "coverage": 0.8005319149,
+          "interval": 0.5110729213,
+          "point": 9.605077478,
+          "width": 0.2763639381
+        }
+      },
+      "series": 8
+    },
+    "measured": {
+      "intervalSeries": 2,
+      "intervals": 270,
+      "n": 280,
+      "origins": 140,
+      "periods": 140,
+      "scores": {
+        "A": {
+          "coverage": 0.7555555556,
+          "interval": 0.7052423961,
+          "point": 13.56284467,
+          "width": 0.3918016051
+        },
+        "B": {
+          "coverage": 0.7592592593,
+          "interval": 0.7323717123,
+          "point": 14.46451784,
+          "width": 0.4154172323
+        },
+        "altPersistent": {
+          "coverage": 0.7703703704,
+          "interval": 0.7077302316,
+          "point": 13.73293286,
+          "width": 0.4056528538
+        },
+        "altRaw": {
+          "coverage": 0.7666666667,
+          "interval": 0.7086964283,
+          "point": 13.79513062,
+          "width": 0.4090804187
+        },
+        "lagPersistent": {
+          "coverage": 0.762962963,
+          "interval": 0.6980747994,
+          "point": 13.72855374,
+          "width": 0.4065402108
+        },
+        "lagRaw": {
+          "coverage": 0.7703703704,
+          "interval": 0.6975044822,
+          "point": 13.72050084,
+          "width": 0.4060338024
+        },
+        "magnitude": {
+          "coverage": 0.7703703704,
+          "interval": 0.7014323488,
+          "point": 13.72830364,
+          "width": 0.4028948998
+        },
+        "median6": {
+          "coverage": 0.7555555556,
+          "interval": 0.7790859155,
+          "point": 15.40223644,
+          "width": 0.4380274974
+        },
+        "persistent": {
+          "coverage": 0.7703703704,
+          "interval": 0.6998316227,
+          "point": 13.69014357,
+          "width": 0.4006653079
+        },
+        "raw": {
+          "coverage": 0.7666666667,
+          "interval": 0.7023997327,
+          "point": 13.75679332,
+          "width": 0.403011595
+        },
+        "reverse": {
+          "coverage": 0.762962963,
+          "interval": 0.7290666668,
+          "point": 14.12176705,
+          "width": 0.4051205398
+        }
+      },
+      "series": 2
+    },
+    "ready": {
+      "intervalSeries": 2,
+      "intervals": 270,
+      "n": 278,
+      "origins": 139,
+      "periods": 139,
+      "scores": {
+        "A": {
+          "coverage": 0.7555555556,
+          "interval": 0.7052423961,
+          "point": 13.61195205,
+          "width": 0.3918016051
+        },
+        "B": {
+          "coverage": 0.7592592593,
+          "interval": 0.7323717123,
+          "point": 14.52011208,
+          "width": 0.4154172323
+        },
+        "altPersistent": {
+          "coverage": 0.7703703704,
+          "interval": 0.7077302316,
+          "point": 13.78326389,
+          "width": 0.4056528538
+        },
+        "altRaw": {
+          "coverage": 0.7666666667,
+          "interval": 0.7086964283,
+          "point": 13.84590913,
+          "width": 0.4090804187
+        },
+        "lagPersistent": {
+          "coverage": 0.762962963,
+          "interval": 0.6980747994,
+          "point": 13.77885327,
+          "width": 0.4065402108
+        },
+        "lagRaw": {
+          "coverage": 0.7703703704,
+          "interval": 0.6975044822,
+          "point": 13.77074244,
+          "width": 0.4060338024
+        },
+        "magnitude": {
+          "coverage": 0.7703703704,
+          "interval": 0.7014323488,
+          "point": 13.77860138,
+          "width": 0.4028948998
+        },
+        "median6": {
+          "coverage": 0.7555555556,
+          "interval": 0.7790859155,
+          "point": 15.46457686,
+          "width": 0.4380274974
+        },
+        "persistent": {
+          "coverage": 0.7703703704,
+          "interval": 0.6998316227,
+          "point": 13.74016677,
+          "width": 0.4006653079
+        },
+        "raw": {
+          "coverage": 0.7666666667,
+          "interval": 0.7023997327,
+          "point": 13.80729601,
+          "width": 0.403011595
+        },
+        "reverse": {
+          "coverage": 0.762962963,
+          "interval": 0.7290666668,
+          "point": 14.17489545,
+          "width": 0.4051205398
+        }
+      },
+      "series": 2
+    },
+    "stress": {
+      "block": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": 0.09041795103,
+              "median": -0.1335709542,
+              "min": -0.3698168251,
+              "ties": 0,
+              "wins": 4
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.287559686,
+              "median": -0.4869784131,
+              "min": -0.5840537409,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 0.036598942,
+              "median": -0.1874096934,
+              "min": -0.4361935138,
+              "ties": 0,
+              "wins": 2
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.4655234831,
+              "median": -0.6633035343,
+              "min": -0.7622255141,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 0.5611309534,
+              "median": 0.4002217395,
+              "min": 0.04676679238,
+              "ties": 0,
+              "wins": 140
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.3145020556,
+              "median": -0.4743559325,
+              "min": -0.580896083,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 0.5928987168,
+              "median": 0.4317026374,
+              "min": 0.078847189,
+              "ties": 0,
+              "wins": 140
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2914606591,
+              "median": -0.4527508444,
+              "min": -0.5449137617,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": 0.4291239999,
+              "median": 0.2117661179,
+              "min": -0.02694228818,
+              "ties": 0,
+              "wins": 138
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2775052908,
+              "median": -0.4747691492,
+              "min": -0.5472727859,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": 0.5119827531,
+              "median": 0.3008577013,
+              "min": 0.07807285976,
+              "ties": 0,
+              "wins": 140
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.1683195093,
+              "median": -0.3652627498,
+              "min": -0.4379882171,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": 0.3754086239,
+              "median": 0.1575882027,
+              "min": -0.08103762059,
+              "ties": 0,
+              "wins": 138
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.3590215784,
+              "median": -0.557056649,
+              "min": -0.6280106391,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": -1.178084116,
+              "median": -1.321795174,
+              "min": -1.481280905,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -1.450671404,
+              "median": -1.585300277,
+              "min": -1.768930025,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 140
+      },
+      "blocks": [
+        "2003-09",
+        "2003-11",
+        "2004-01",
+        "2004-03",
+        "2004-05",
+        "2004-07",
+        "2004-09",
+        "2004-11",
+        "2005-01",
+        "2005-03",
+        "2005-05",
+        "2005-07",
+        "2005-09",
+        "2005-11",
+        "2006-01",
+        "2006-03",
+        "2006-05",
+        "2006-07",
+        "2006-09",
+        "2006-11",
+        "2007-01",
+        "2007-03",
+        "2007-05",
+        "2007-07",
+        "2007-09",
+        "2007-11",
+        "2008-01",
+        "2008-03",
+        "2008-05",
+        "2008-07",
+        "2008-09",
+        "2008-11",
+        "2009-01",
+        "2009-03",
+        "2009-05",
+        "2009-07",
+        "2009-09",
+        "2009-11",
+        "2010-01",
+        "2010-03",
+        "2010-05",
+        "2010-07",
+        "2010-09",
+        "2010-11",
+        "2011-01",
+        "2011-03",
+        "2011-05",
+        "2011-07",
+        "2011-09",
+        "2011-11",
+        "2012-01",
+        "2012-03",
+        "2012-05",
+        "2012-07",
+        "2012-09",
+        "2012-11",
+        "2013-01",
+        "2013-03",
+        "2013-05",
+        "2013-07",
+        "2013-09",
+        "2013-11",
+        "2014-01",
+        "2014-03",
+        "2014-05",
+        "2014-07",
+        "2014-09",
+        "2014-11",
+        "2015-01",
+        "2015-03",
+        "2015-05",
+        "2015-07",
+        "2015-09",
+        "2015-11",
+        "2016-01",
+        "2016-03",
+        "2016-05",
+        "2016-07",
+        "2016-09",
+        "2016-11",
+        "2017-01",
+        "2017-03",
+        "2017-05",
+        "2017-07",
+        "2017-09",
+        "2017-11",
+        "2018-01",
+        "2018-03",
+        "2018-05",
+        "2018-07",
+        "2018-09",
+        "2018-11",
+        "2019-01",
+        "2019-03",
+        "2019-05",
+        "2019-07",
+        "2019-09",
+        "2019-11",
+        "2020-01",
+        "2020-03",
+        "2020-05",
+        "2020-07",
+        "2020-09",
+        "2020-11",
+        "2021-01",
+        "2021-03",
+        "2021-05",
+        "2021-07",
+        "2021-09",
+        "2021-11",
+        "2022-01",
+        "2022-03",
+        "2022-05",
+        "2022-07",
+        "2022-09",
+        "2022-11",
+        "2023-01",
+        "2023-03",
+        "2023-05",
+        "2023-07",
+        "2023-09",
+        "2023-11",
+        "2024-01",
+        "2024-03",
+        "2024-05",
+        "2024-07",
+        "2024-09",
+        "2024-11",
+        "2025-01",
+        "2025-03",
+        "2025-05",
+        "2025-07",
+        "2025-09",
+        "2025-11",
+        "2026-01",
+        "2026-03",
+        "2026-05",
+        "2026-07",
+        "2026-09",
+        "2026-11"
+      ],
+      "key": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": 0.2674835926,
+              "median": -0.1540459486,
+              "min": -0.4814208192,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.1091967469,
+              "median": -0.5368784491,
+              "min": -0.5550402509,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 0.2167064917,
+              "median": -0.2138725345,
+              "min": -0.4950464887,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.3297655021,
+              "median": -0.7332038924,
+              "min": -0.7580070928,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 0.4559576446,
+              "median": 0.4423168072,
+              "min": 0.03684801432,
+              "ties": 0,
+              "wins": 8
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2692440065,
+              "median": -0.5230558805,
+              "min": -0.5407500853,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 0.4922376602,
+              "median": 0.4775114374,
+              "min": 0.08241024455,
+              "ties": 0,
+              "wins": 8
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2566008316,
+              "median": -0.4976371579,
+              "min": -0.514471485,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": 0.2710195011,
+              "median": 0.2359168784,
+              "min": -0.02560871383,
+              "ties": 0,
+              "wins": 7
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2007180346,
+              "median": -0.5222664687,
+              "min": -0.5399339688,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": 0.3441995404,
+              "median": 0.3339021586,
+              "min": 0.09521490756,
+              "ties": 0,
+              "wins": 8
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.1091967469,
+              "median": -0.4018153022,
+              "min": -0.415408118,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": 0.2167064917,
+              "median": 0.1760167817,
+              "min": -0.03535798842,
+              "ties": 0,
+              "wins": 7
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.3297655021,
+              "median": -0.6121933052,
+              "min": -0.6329028969,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": -0.7312665452,
+              "median": -1.470210412,
+              "min": -1.515550994,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.5940878863,
+              "median": -1.764222296,
+              "min": -1.82390332,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 8
+      },
+      "reweight": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": 2.024022614,
+              "median": -0.1084001654,
+              "min": -2.110344037,
+              "ties": 0,
+              "wins": 338
+            },
+            "joint20": 0,
+            "jointWins": 92,
+            "point": {
+              "max": 0.9533085178,
+              "median": -0.443409487,
+              "min": -2.234670116,
+              "ties": 0,
+              "wins": 114
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 1.990898933,
+              "median": -0.1461475134,
+              "min": -2.331264526,
+              "ties": 0,
+              "wins": 316
+            },
+            "joint20": 0,
+            "jointWins": 53,
+            "point": {
+              "max": 0.8646272491,
+              "median": -0.6113985049,
+              "min": -2.392628862,
+              "ties": 0,
+              "wins": 67
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 2.838394251,
+              "median": 0.3906624406,
+              "min": -1.631607942,
+              "ties": 0,
+              "wins": 607
+            },
+            "joint20": 0,
+            "jointWins": 128,
+            "point": {
+              "max": 1.103085931,
+              "median": -0.438439183,
+              "min": -1.970718335,
+              "ties": 0,
+              "wins": 135
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 2.915938428,
+              "median": 0.4188860919,
+              "min": -1.817830026,
+              "ties": 0,
+              "wins": 628
+            },
+            "joint20": 0,
+            "jointWins": 146,
+            "point": {
+              "max": 1.048040413,
+              "median": -0.4228142046,
+              "min": -2.045949973,
+              "ties": 0,
+              "wins": 155
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": 2.2625813,
+              "median": 0.2967516988,
+              "min": -2.02997582,
+              "ties": 0,
+              "wins": 540
+            },
+            "joint20": 0,
+            "jointWins": 135,
+            "point": {
+              "max": 0.9333393079,
+              "median": -0.4523874561,
+              "min": -2.736041457,
+              "ties": 0,
+              "wins": 146
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": 2.291384095,
+              "median": 0.3393598985,
+              "min": -1.74293159,
+              "ties": 0,
+              "wins": 593
+            },
+            "joint20": 0,
+            "jointWins": 194,
+            "point": {
+              "max": 0.9743732743,
+              "median": -0.3322531442,
+              "min": -2.822706573,
+              "ties": 0,
+              "wins": 207
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": 2.2250217,
+              "median": 0.2202157976,
+              "min": -2.051863327,
+              "ties": 0,
+              "wins": 521
+            },
+            "joint20": 0,
+            "jointWins": 108,
+            "point": {
+              "max": 0.8487148597,
+              "median": -0.530801343,
+              "min": -2.695079817,
+              "ties": 0,
+              "wins": 119
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 0.3497642363,
+              "median": -1.358665041,
+              "min": -3.078440714,
+              "ties": 0,
+              "wins": 3
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2581471975,
+              "median": -1.59315805,
+              "min": -3.331684631,
+              "ties": 0,
+              "wins": 2
+            }
+          }
+        },
+        "n": 800
+      }
+    },
+    "versusA": {
+      "interval": {
+        "better": 133,
+        "tied": 815,
+        "worse": 132
+      },
+      "point": {
+        "better": 88,
+        "tied": 963,
+        "worse": 69
+      }
+    }
+  },
+  "economy": {
+    "active": {
+      "intervalSeries": 3,
+      "intervals": 4,
+      "n": 18,
+      "origins": 9,
+      "periods": 9,
+      "scores": {
+        "A": {
+          "coverage": 0.6666666667,
+          "interval": 9.385293507,
+          "point": 2.178895468,
+          "width": 6.40474347
+        },
+        "B": {
+          "coverage": 0.6666666667,
+          "interval": 16.8349877,
+          "point": 2.090538611,
+          "width": 11.2523961
+        },
+        "altPersistent": {
+          "coverage": 0.6666666667,
+          "interval": 14.25928738,
+          "point": 1.685485733,
+          "width": 6.255962691
+        },
+        "altRaw": {
+          "coverage": 0.6666666667,
+          "interval": 14.25928738,
+          "point": 1.685485733,
+          "width": 6.255962691
+        },
+        "lagPersistent": {
+          "coverage": 0.6666666667,
+          "interval": 7.272973169,
+          "point": 1.942805046,
+          "width": 6.40474347
+        },
+        "lagRaw": {
+          "coverage": 0.6666666667,
+          "interval": 7.272973169,
+          "point": 1.895482627,
+          "width": 6.40474347
+        },
+        "magnitude": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "median6": {
+          "coverage": 0.6666666667,
+          "interval": 19.19442925,
+          "point": 2.49389622,
+          "width": 13.96269894
+        },
+        "persistent": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "raw": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "reverse": {
+          "coverage": 1.0,
+          "interval": 7.266812436,
+          "point": 2.614566378,
+          "width": 7.266812436
+        }
+      },
+      "series": 14
+    },
+    "all": {
+      "intervalSeries": 121,
+      "intervals": 600,
+      "n": 1205,
+      "origins": 10,
+      "periods": 10,
+      "scores": {
+        "A": {
+          "coverage": 0.81184573,
+          "interval": 19.9128187,
+          "point": 3.013046219,
+          "width": 12.22212688
+        },
+        "B": {
+          "coverage": 0.8362258953,
+          "interval": 20.32930306,
+          "point": 3.510607544,
+          "width": 15.12600513
+        },
+        "altPersistent": {
+          "coverage": 0.8085399449,
+          "interval": 19.95798832,
+          "point": 3.00668115,
+          "width": 12.19626075
+        },
+        "altRaw": {
+          "coverage": 0.8085399449,
+          "interval": 19.93746639,
+          "point": 3.002559388,
+          "width": 12.1670451
+        },
+        "lagPersistent": {
+          "coverage": 0.81184573,
+          "interval": 19.87540731,
+          "point": 3.006452395,
+          "width": 12.21733023
+        },
+        "lagRaw": {
+          "coverage": 0.81184573,
+          "interval": 19.87034361,
+          "point": 3.004431137,
+          "width": 12.21077717
+        },
+        "magnitude": {
+          "coverage": 0.8101928375,
+          "interval": 19.92830343,
+          "point": 3.00654353,
+          "width": 12.19181246
+        },
+        "median6": {
+          "coverage": 0.8349862259,
+          "interval": 20.80536811,
+          "point": 3.501479334,
+          "width": 14.53829504
+        },
+        "persistent": {
+          "coverage": 0.8101928375,
+          "interval": 19.93776193,
+          "point": 3.008618958,
+          "width": 12.20127097
+        },
+        "raw": {
+          "coverage": 0.8101928375,
+          "interval": 19.92750097,
+          "point": 3.006275749,
+          "width": 12.18666314
+        },
+        "reverse": {
+          "coverage": 0.8151515152,
+          "interval": 19.89554192,
+          "point": 3.021568479,
+          "width": 12.28626433
+        }
+      },
+      "series": 121
+    },
+    "changed": {
+      "intervalSeries": 3,
+      "intervals": 4,
+      "n": 18,
+      "origins": 9,
+      "periods": 9,
+      "scores": {
+        "A": {
+          "coverage": 0.6666666667,
+          "interval": 9.385293507,
+          "point": 2.178895468,
+          "width": 6.40474347
+        },
+        "B": {
+          "coverage": 0.6666666667,
+          "interval": 16.8349877,
+          "point": 2.090538611,
+          "width": 11.2523961
+        },
+        "altPersistent": {
+          "coverage": 0.6666666667,
+          "interval": 14.25928738,
+          "point": 1.685485733,
+          "width": 6.255962691
+        },
+        "altRaw": {
+          "coverage": 0.6666666667,
+          "interval": 14.25928738,
+          "point": 1.685485733,
+          "width": 6.255962691
+        },
+        "lagPersistent": {
+          "coverage": 0.6666666667,
+          "interval": 7.272973169,
+          "point": 1.942805046,
+          "width": 6.40474347
+        },
+        "lagRaw": {
+          "coverage": 0.6666666667,
+          "interval": 7.272973169,
+          "point": 1.895482627,
+          "width": 6.40474347
+        },
+        "magnitude": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "median6": {
+          "coverage": 0.6666666667,
+          "interval": 19.19442925,
+          "point": 2.49389622,
+          "width": 13.96269894
+        },
+        "persistent": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "raw": {
+          "coverage": 0.6666666667,
+          "interval": 12.119852,
+          "point": 1.867571786,
+          "width": 6.255962691
+        },
+        "reverse": {
+          "coverage": 1.0,
+          "interval": 7.266812436,
+          "point": 2.614566378,
+          "width": 7.266812436
+        }
+      },
+      "series": 14
+    },
+    "commonReady": {
+      "intervalSeries": 23,
+      "intervals": 115,
+      "n": 230,
+      "origins": 10,
+      "periods": 10,
+      "scores": {
+        "A": {
+          "coverage": 0.7565217391,
+          "interval": 12.43017389,
+          "point": 2.008465473,
+          "width": 6.781392506
+        },
+        "B": {
+          "coverage": 0.7565217391,
+          "interval": 12.2148782,
+          "point": 2.16798795,
+          "width": 8.11698757
+        },
+        "altPersistent": {
+          "coverage": 0.7391304348,
+          "interval": 12.66780539,
+          "point": 1.974979679,
+          "width": 6.64531421
+        },
+        "altRaw": {
+          "coverage": 0.7391304348,
+          "interval": 12.55984217,
+          "point": 1.953295626,
+          "width": 6.491614485
+        },
+        "lagPersistent": {
+          "coverage": 0.7565217391,
+          "interval": 12.23335748,
+          "point": 1.973776227,
+          "width": 6.756157991
+        },
+        "lagRaw": {
+          "coverage": 0.7565217391,
+          "interval": 12.20671798,
+          "point": 1.963142655,
+          "width": 6.721683208
+        },
+        "magnitude": {
+          "coverage": 0.747826087,
+          "interval": 12.51163705,
+          "point": 1.974255677,
+          "width": 6.621912322
+        },
+        "median6": {
+          "coverage": 0.7391304348,
+          "interval": 13.82702892,
+          "point": 2.338277611,
+          "width": 8.136827
+        },
+        "persistent": {
+          "coverage": 0.747826087,
+          "interval": 12.56139702,
+          "point": 1.985174233,
+          "width": 6.671672289
+        },
+        "raw": {
+          "coverage": 0.747826087,
+          "interval": 12.5074154,
+          "point": 1.972846917,
+          "width": 6.594822426
+        },
+        "reverse": {
+          "coverage": 0.7739130435,
+          "interval": 12.33928303,
+          "point": 2.053299975,
+          "width": 7.1188113
+        }
+      },
+      "series": 23
+    },
+    "decision": {
+      "deltaPercentVsBetter": {
+        "interval": -0.1252622173,
+        "point": 0.1469363637
+      },
+      "gates": {
+        "coverage": true,
+        "latest": false,
+        "lowerBoth": false
+      },
+      "lagBeatsControls": false,
+      "promising": false,
+      "thresholdAdds": false,
+      "twentyPercent": false
+    },
+    "latest": {
+      "intervalSeries": 121,
+      "intervals": 480,
+      "n": 480,
+      "origins": 4,
+      "periods": 4,
+      "scores": {
+        "A": {
+          "coverage": 0.7954545455,
+          "interval": 21.0833532,
+          "point": 3.37291805,
+          "width": 12.46593638
+        },
+        "B": {
+          "coverage": 0.8188705234,
+          "interval": 21.20004159,
+          "point": 3.596946338,
+          "width": 15.34255668
+        },
+        "altPersistent": {
+          "coverage": 0.7933884298,
+          "interval": 21.11104107,
+          "point": 3.375614391,
+          "width": 12.44348595
+        },
+        "altRaw": {
+          "coverage": 0.7933884298,
+          "interval": 21.09182319,
+          "point": 3.375500023,
+          "width": 12.41340093
+        },
+        "lagPersistent": {
+          "coverage": 0.7954545455,
+          "interval": 21.0355411,
+          "point": 3.367785236,
+          "width": 12.4588927
+        },
+        "lagRaw": {
+          "coverage": 0.7954545455,
+          "interval": 21.02858054,
+          "point": 3.366953073,
+          "width": 12.45193215
+        },
+        "magnitude": {
+          "coverage": 0.7954545455,
+          "interval": 21.08924187,
+          "point": 3.374209037,
+          "width": 12.43705463
+        },
+        "median6": {
+          "coverage": 0.8112947658,
+          "interval": 21.9597404,
+          "point": 3.670916869,
+          "width": 14.75774673
+        },
+        "persistent": {
+          "coverage": 0.7954545455,
+          "interval": 21.09870038,
+          "point": 3.37426622,
+          "width": 12.44651314
+        },
+        "raw": {
+          "coverage": 0.7954545455,
+          "interval": 21.08909144,
+          "point": 3.374209037,
+          "width": 12.43147063
+        },
+        "reverse": {
+          "coverage": 0.7975206612,
+          "interval": 21.05357393,
+          "point": 3.371627064,
+          "width": 12.53182307
+        }
+      },
+      "series": 121
+    },
+    "measured": {
+      "intervalSeries": 23,
+      "intervals": 115,
+      "n": 230,
+      "origins": 10,
+      "periods": 10,
+      "scores": {
+        "A": {
+          "coverage": 0.7565217391,
+          "interval": 12.43017389,
+          "point": 2.008465473,
+          "width": 6.781392506
+        },
+        "B": {
+          "coverage": 0.7565217391,
+          "interval": 12.2148782,
+          "point": 2.16798795,
+          "width": 8.11698757
+        },
+        "altPersistent": {
+          "coverage": 0.7391304348,
+          "interval": 12.66780539,
+          "point": 1.974979679,
+          "width": 6.64531421
+        },
+        "altRaw": {
+          "coverage": 0.7391304348,
+          "interval": 12.55984217,
+          "point": 1.953295626,
+          "width": 6.491614485
+        },
+        "lagPersistent": {
+          "coverage": 0.7565217391,
+          "interval": 12.23335748,
+          "point": 1.973776227,
+          "width": 6.756157991
+        },
+        "lagRaw": {
+          "coverage": 0.7565217391,
+          "interval": 12.20671798,
+          "point": 1.963142655,
+          "width": 6.721683208
+        },
+        "magnitude": {
+          "coverage": 0.747826087,
+          "interval": 12.51163705,
+          "point": 1.974255677,
+          "width": 6.621912322
+        },
+        "median6": {
+          "coverage": 0.7391304348,
+          "interval": 13.82702892,
+          "point": 2.338277611,
+          "width": 8.136827
+        },
+        "persistent": {
+          "coverage": 0.747826087,
+          "interval": 12.56139702,
+          "point": 1.985174233,
+          "width": 6.671672289
+        },
+        "raw": {
+          "coverage": 0.747826087,
+          "interval": 12.5074154,
+          "point": 1.972846917,
+          "width": 6.594822426
+        },
+        "reverse": {
+          "coverage": 0.7739130435,
+          "interval": 12.33928303,
+          "point": 2.053299975,
+          "width": 7.1188113
+        }
+      },
+      "series": 23
+    },
+    "ready": {
+      "intervalSeries": 23,
+      "intervals": 115,
+      "n": 230,
+      "origins": 10,
+      "periods": 10,
+      "scores": {
+        "A": {
+          "coverage": 0.7565217391,
+          "interval": 12.43017389,
+          "point": 2.008465473,
+          "width": 6.781392506
+        },
+        "B": {
+          "coverage": 0.7565217391,
+          "interval": 12.2148782,
+          "point": 2.16798795,
+          "width": 8.11698757
+        },
+        "altPersistent": {
+          "coverage": 0.7391304348,
+          "interval": 12.66780539,
+          "point": 1.974979679,
+          "width": 6.64531421
+        },
+        "altRaw": {
+          "coverage": 0.7391304348,
+          "interval": 12.55984217,
+          "point": 1.953295626,
+          "width": 6.491614485
+        },
+        "lagPersistent": {
+          "coverage": 0.7565217391,
+          "interval": 12.23335748,
+          "point": 1.973776227,
+          "width": 6.756157991
+        },
+        "lagRaw": {
+          "coverage": 0.7565217391,
+          "interval": 12.20671798,
+          "point": 1.963142655,
+          "width": 6.721683208
+        },
+        "magnitude": {
+          "coverage": 0.747826087,
+          "interval": 12.51163705,
+          "point": 1.974255677,
+          "width": 6.621912322
+        },
+        "median6": {
+          "coverage": 0.7391304348,
+          "interval": 13.82702892,
+          "point": 2.338277611,
+          "width": 8.136827
+        },
+        "persistent": {
+          "coverage": 0.747826087,
+          "interval": 12.56139702,
+          "point": 1.985174233,
+          "width": 6.671672289
+        },
+        "raw": {
+          "coverage": 0.747826087,
+          "interval": 12.5074154,
+          "point": 1.972846917,
+          "width": 6.594822426
+        },
+        "reverse": {
+          "coverage": 0.7739130435,
+          "interval": 12.33928303,
+          "point": 2.053299975,
+          "width": 7.1188113
+        }
+      },
+      "series": 23
+    },
+    "stress": {
+      "block": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": -0.1313257163,
+              "median": -0.2268369178,
+              "min": -1.456927755,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2910181505,
+              "median": 0.2329886044,
+              "min": 0.05898541975,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": -0.002720930397,
+              "median": -0.123778001,
+              "min": -1.371883309,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.461638439,
+              "median": 0.3791979219,
+              "min": 0.1369435837,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 0.2267765668,
+              "median": 0.1878758847,
+              "min": -0.9562199821,
+              "ties": 0,
+              "wins": 9
+            },
+            "joint20": 0,
+            "jointWins": 9,
+            "point": {
+              "max": 0.3093712596,
+              "median": 0.2368959148,
+              "min": 0.1262877945,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 0.2597910124,
+              "median": 0.2133052621,
+              "min": -0.9346514098,
+              "ties": 0,
+              "wins": 9
+            },
+            "joint20": 0,
+            "jointWins": 9,
+            "point": {
+              "max": 0.3691677836,
+              "median": 0.3082706214,
+              "min": 0.1692375308,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": -0.01377125533,
+              "median": -0.07776263297,
+              "min": -1.29142024,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2801693542,
+              "median": 0.2315969364,
+              "min": 0.09070281661,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": -0.06705710958,
+              "median": -0.1252622173,
+              "min": -1.335785479,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.1942891262,
+              "median": 0.1564128263,
+              "min": 0.07374934614,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": -0.0006794466452,
+              "median": -0.07373275892,
+              "min": -1.293263256,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2906635149,
+              "median": 0.2381992101,
+              "min": 0.1004082606,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 0.1879133552,
+              "median": 0.08676208192,
+              "min": -0.9900411684,
+              "ties": 0,
+              "wins": 7
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.1639001744,
+              "median": -0.2952879491,
+              "min": -0.3593151242,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 10
+      },
+      "blocks": [
+        "2007",
+        "2009",
+        "2011",
+        "2013",
+        "2015",
+        "2017",
+        "2019",
+        "2021",
+        "2023",
+        "2025"
+      ],
+      "key": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": -0.102155994,
+              "median": -0.227915928,
+              "min": -0.4198263872,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2833950662,
+              "median": 0.2125068469,
+              "min": 0.1335246379,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 0.001303872903,
+              "median": -0.1243689587,
+              "min": -0.3140799005,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 1,
+            "point": {
+              "max": 0.4206760727,
+              "median": 0.3501177358,
+              "min": 0.2709657401,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 0.257203892,
+              "median": 0.1887623729,
+              "min": 0.005701293776,
+              "ties": 0,
+              "wins": 121
+            },
+            "joint20": 0,
+            "jointWins": 121,
+            "point": {
+              "max": 0.2547136679,
+              "median": 0.2201604633,
+              "min": 0.1465873418,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 0.2827946339,
+              "median": 0.2143124974,
+              "min": 0.03179381845,
+              "ties": 0,
+              "wins": 121
+            },
+            "joint20": 0,
+            "jointWins": 121,
+            "point": {
+              "max": 0.2988352343,
+              "median": 0.2876480161,
+              "min": 0.2141473438,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": -0.005985093027,
+              "median": -0.07813389783,
+              "min": -0.2668645439,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2522798812,
+              "median": 0.2171014978,
+              "min": 0.1608751633,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": -0.05366947423,
+              "median": -0.1258580604,
+              "min": -0.3156028222,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.1831548734,
+              "median": 0.1478103846,
+              "min": 0.09166954253,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": -0.001939540778,
+              "median": -0.07408478381,
+              "min": -0.2627295788,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.2611986909,
+              "median": 0.2260417392,
+              "min": 0.169804374,
+              "ties": 0,
+              "wins": 121
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 0.134737114,
+              "median": 0.08717478885,
+              "min": -0.09804935425,
+              "ties": 0,
+              "wins": 120
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.228218258,
+              "median": -0.284467338,
+              "min": -0.3195445326,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 121
+      },
+      "reweight": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": 0.1056274832,
+              "median": -0.2795680919,
+              "min": -6.721793329,
+              "ties": 0,
+              "wins": 27
+            },
+            "joint20": 0,
+            "jointWins": 27,
+            "point": {
+              "max": 1.239576998,
+              "median": 0.1957758573,
+              "min": -0.2070283618,
+              "ties": 0,
+              "wins": 707
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 0.2980382067,
+              "median": -0.1598262664,
+              "min": -6.680846486,
+              "ties": 0,
+              "wins": 176
+            },
+            "joint20": 0,
+            "jointWins": 176,
+            "point": {
+              "max": 1.531349829,
+              "median": 0.3298115516,
+              "min": -0.1554038901,
+              "ties": 0,
+              "wins": 752
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 0.2777592438,
+              "median": 0.1074150039,
+              "min": -6.238745329,
+              "ties": 0,
+              "wins": 552
+            },
+            "joint20": 0,
+            "jointWins": 516,
+            "point": {
+              "max": 0.8238540544,
+              "median": 0.2114262574,
+              "min": -0.1482643179,
+              "ties": 0,
+              "wins": 752
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": 0.3013723028,
+              "median": 0.1344237327,
+              "min": -6.211710021,
+              "ties": 0,
+              "wins": 554
+            },
+            "joint20": 0,
+            "jointWins": 541,
+            "point": {
+              "max": 0.9915475644,
+              "median": 0.2764670537,
+              "min": -0.08485109542,
+              "ties": 0,
+              "wins": 785
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": 0.1708437395,
+              "median": -0.1005326306,
+              "min": -6.613362353,
+              "ties": 0,
+              "wins": 163
+            },
+            "joint20": 0,
+            "jointWins": 163,
+            "point": {
+              "max": 0.8987560745,
+              "median": 0.2034562716,
+              "min": -0.065695156,
+              "ties": 0,
+              "wins": 770
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": 0.1096136448,
+              "median": -0.1526994588,
+              "min": -6.652298991,
+              "ties": 0,
+              "wins": 56
+            },
+            "joint20": 0,
+            "jointWins": 56,
+            "point": {
+              "max": 0.6523240612,
+              "median": 0.1427753435,
+              "min": -0.08705828148,
+              "ties": 0,
+              "wins": 750
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": 0.2058190065,
+              "median": -0.09188110692,
+              "min": -6.631825569,
+              "ties": 0,
+              "wins": 188
+            },
+            "joint20": 0,
+            "jointWins": 188,
+            "point": {
+              "max": 0.9077025444,
+              "median": 0.212366353,
+              "min": -0.06579093146,
+              "ties": 0,
+              "wins": 772
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 0.2857273436,
+              "median": -0.1022632379,
+              "min": -6.008324726,
+              "ties": 0,
+              "wins": 261
+            },
+            "joint20": 0,
+            "jointWins": 3,
+            "point": {
+              "max": 0.0443235083,
+              "median": -0.2740977767,
+              "min": -0.9551515372,
+              "ties": 0,
+              "wins": 12
+            }
+          }
+        },
+        "n": 800
+      }
+    },
+    "versusA": {
+      "interval": {
+        "better": 9,
+        "tied": 585,
+        "worse": 6
+      },
+      "point": {
+        "better": 12,
+        "tied": 1187,
+        "worse": 6
+      }
+    }
+  },
+  "market": {
+    "active": {
+      "intervalSeries": 33,
+      "intervals": 169,
+      "n": 246,
+      "origins": 16,
+      "periods": 8,
+      "scores": {
+        "A": {
+          "coverage": 0.7407407407,
+          "interval": 0.4874245097,
+          "point": 9.06905405,
+          "width": 0.3520226381
+        },
+        "B": {
+          "coverage": 0.7550505051,
+          "interval": 0.5069541819,
+          "point": 8.384844563,
+          "width": 0.3502338389
+        },
+        "altPersistent": {
+          "coverage": 0.7188552189,
+          "interval": 0.5186272971,
+          "point": 9.990686844,
+          "width": 0.3586574979
+        },
+        "altRaw": {
+          "coverage": 0.7188552189,
+          "interval": 0.514669868,
+          "point": 9.761163288,
+          "width": 0.3589650861
+        },
+        "lagPersistent": {
+          "coverage": 0.7441077441,
+          "interval": 0.5068032177,
+          "point": 9.800824808,
+          "width": 0.3632459692
+        },
+        "lagRaw": {
+          "coverage": 0.7441077441,
+          "interval": 0.5222009384,
+          "point": 9.939112605,
+          "width": 0.3647433781
+        },
+        "magnitude": {
+          "coverage": 0.7222222222,
+          "interval": 0.5207913371,
+          "point": 9.775044008,
+          "width": 0.3591265163
+        },
+        "median6": {
+          "coverage": 0.7491582492,
+          "interval": 0.5332792659,
+          "point": 10.34146806,
+          "width": 0.389360733
+        },
+        "persistent": {
+          "coverage": 0.7222222222,
+          "interval": 0.5207913371,
+          "point": 9.775044008,
+          "width": 0.3591265163
+        },
+        "raw": {
+          "coverage": 0.7188552189,
+          "interval": 0.5182570403,
+          "point": 9.775044008,
+          "width": 0.360141737
+        },
+        "recordedENT": {
+          "coverage": 0.781986532,
+          "interval": 0.5416169272,
+          "point": 8.223480492,
+          "width": 0.3764977304
+        },
+        "reverse": {
+          "coverage": 0.8038720539,
+          "interval": 0.4853262043,
+          "point": 8.99322151,
+          "width": 0.3534686539
+        }
+      },
+      "series": 33
+    },
+    "all": {
+      "intervalSeries": 35,
+      "intervals": 311,
+      "n": 486,
+      "origins": 37,
+      "periods": 12,
+      "scores": {
+        "A": {
+          "coverage": 0.7214985994,
+          "interval": 0.5390904842,
+          "point": 9.689314586,
+          "width": 0.3357784072
+        },
+        "B": {
+          "coverage": 0.7474789916,
+          "interval": 0.567188215,
+          "point": 9.017180263,
+          "width": 0.337586571
+        },
+        "altPersistent": {
+          "coverage": 0.6990896359,
+          "interval": 0.5603722834,
+          "point": 10.09563,
+          "width": 0.3421953571
+        },
+        "altRaw": {
+          "coverage": 0.6955182073,
+          "interval": 0.557570375,
+          "point": 9.997449889,
+          "width": 0.3429387741
+        },
+        "lagPersistent": {
+          "coverage": 0.7231792717,
+          "interval": 0.5508401399,
+          "point": 10.22421511,
+          "width": 0.347182081
+        },
+        "lagRaw": {
+          "coverage": 0.7231792717,
+          "interval": 0.5660256728,
+          "point": 10.25190806,
+          "width": 0.348657972
+        },
+        "magnitude": {
+          "coverage": 0.7007703081,
+          "interval": 0.5626736274,
+          "point": 9.991608914,
+          "width": 0.3425524295
+        },
+        "median6": {
+          "coverage": 0.7347338936,
+          "interval": 0.5768242352,
+          "point": 11.23520789,
+          "width": 0.375388638
+        },
+        "persistent": {
+          "coverage": 0.7007703081,
+          "interval": 0.5626736274,
+          "point": 9.991608914,
+          "width": 0.3425524295
+        },
+        "raw": {
+          "coverage": 0.6955182073,
+          "interval": 0.5606656512,
+          "point": 10.00473024,
+          "width": 0.3438653052
+        },
+        "recordedENT": {
+          "coverage": 0.7609243697,
+          "interval": 0.6079570262,
+          "point": 9.657051277,
+          "width": 0.3607063567
+        },
+        "reverse": {
+          "coverage": 0.7777310924,
+          "interval": 0.5344842567,
+          "point": 9.731970723,
+          "width": 0.3367870519
+        }
+      },
+      "series": 35
+    },
+    "changed": {
+      "intervalSeries": 33,
+      "intervals": 169,
+      "n": 246,
+      "origins": 16,
+      "periods": 8,
+      "scores": {
+        "A": {
+          "coverage": 0.7407407407,
+          "interval": 0.4874245097,
+          "point": 9.06905405,
+          "width": 0.3520226381
+        },
+        "B": {
+          "coverage": 0.7550505051,
+          "interval": 0.5069541819,
+          "point": 8.384844563,
+          "width": 0.3502338389
+        },
+        "altPersistent": {
+          "coverage": 0.7188552189,
+          "interval": 0.5186272971,
+          "point": 9.990686844,
+          "width": 0.3586574979
+        },
+        "altRaw": {
+          "coverage": 0.7188552189,
+          "interval": 0.514669868,
+          "point": 9.761163288,
+          "width": 0.3589650861
+        },
+        "lagPersistent": {
+          "coverage": 0.7441077441,
+          "interval": 0.5068032177,
+          "point": 9.800824808,
+          "width": 0.3632459692
+        },
+        "lagRaw": {
+          "coverage": 0.7441077441,
+          "interval": 0.5222009384,
+          "point": 9.939112605,
+          "width": 0.3647433781
+        },
+        "magnitude": {
+          "coverage": 0.7222222222,
+          "interval": 0.5207913371,
+          "point": 9.775044008,
+          "width": 0.3591265163
+        },
+        "median6": {
+          "coverage": 0.7491582492,
+          "interval": 0.5332792659,
+          "point": 10.34146806,
+          "width": 0.389360733
+        },
+        "persistent": {
+          "coverage": 0.7222222222,
+          "interval": 0.5207913371,
+          "point": 9.775044008,
+          "width": 0.3591265163
+        },
+        "raw": {
+          "coverage": 0.7188552189,
+          "interval": 0.5182570403,
+          "point": 9.775044008,
+          "width": 0.360141737
+        },
+        "recordedENT": {
+          "coverage": 0.781986532,
+          "interval": 0.5416169272,
+          "point": 8.223480492,
+          "width": 0.3764977304
+        },
+        "reverse": {
+          "coverage": 0.8038720539,
+          "interval": 0.4853262043,
+          "point": 8.99322151,
+          "width": 0.3534686539
+        }
+      },
+      "series": 33
+    },
+    "commonReady": {
+      "intervalSeries": 33,
+      "intervals": 306,
+      "n": 438,
+      "origins": 28,
+      "periods": 11,
+      "scores": {
+        "A": {
+          "coverage": 0.734922757,
+          "interval": 0.562005528,
+          "point": 9.715871363,
+          "width": 0.351571773
+        },
+        "B": {
+          "coverage": 0.7422756982,
+          "interval": 0.5904643202,
+          "point": 8.922080823,
+          "width": 0.3516101293
+        },
+        "altPersistent": {
+          "coverage": 0.7111556744,
+          "interval": 0.5845771332,
+          "point": 10.21926009,
+          "width": 0.358377629
+        },
+        "altRaw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5816054122,
+          "point": 10.10216035,
+          "width": 0.3591661016
+        },
+        "lagPersistent": {
+          "coverage": 0.7367052882,
+          "interval": 0.5744672841,
+          "point": 10.35734607,
+          "width": 0.3636665786
+        },
+        "lagRaw": {
+          "coverage": 0.7367052882,
+          "interval": 0.5905731522,
+          "point": 10.39698959,
+          "width": 0.3652319175
+        },
+        "magnitude": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.09401881,
+          "width": 0.3587563422
+        },
+        "median6": {
+          "coverage": 0.7287581699,
+          "interval": 0.6024165603,
+          "point": 11.49867194,
+          "width": 0.3926083801
+        },
+        "persistent": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.09401881,
+          "width": 0.3587563422
+        },
+        "raw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5848882808,
+          "point": 10.11117822,
+          "width": 0.3601487861
+        },
+        "recordedENT": {
+          "coverage": 0.7565359477,
+          "interval": 0.6380518679,
+          "point": 9.51598319,
+          "width": 0.3776115538
+        },
+        "reverse": {
+          "coverage": 0.7945632799,
+          "interval": 0.5571201352,
+          "point": 9.747186888,
+          "width": 0.3526415477
+        }
+      },
+      "series": 33
+    },
+    "decision": {
+      "deltaPercentVsBetter": {
+        "interval": -4.374616842,
+        "point": -10.80635656
+      },
+      "gates": {
+        "coverage": false,
+        "latest": false,
+        "lowerBoth": false
+      },
+      "lagBeatsControls": false,
+      "promising": false,
+      "thresholdAdds": false,
+      "twentyPercent": false
+    },
+    "latest": {
+      "intervalSeries": 35,
+      "intervals": 173,
+      "n": 178,
+      "origins": 14,
+      "periods": 5,
+      "scores": {
+        "A": {
+          "coverage": 0.6623809524,
+          "interval": 0.6554532578,
+          "point": 11.90449519,
+          "width": 0.3227883672
+        },
+        "B": {
+          "coverage": 0.7014285714,
+          "interval": 0.6695457207,
+          "point": 10.88157037,
+          "width": 0.327840193
+        },
+        "altPersistent": {
+          "coverage": 0.6361904762,
+          "interval": 0.6875725716,
+          "point": 13.13267677,
+          "width": 0.3315548319
+        },
+        "altRaw": {
+          "coverage": 0.634047619,
+          "interval": 0.6816839587,
+          "point": 13.04844992,
+          "width": 0.3313878981
+        },
+        "lagPersistent": {
+          "coverage": 0.6695238095,
+          "interval": 0.6615238906,
+          "point": 13.03152187,
+          "width": 0.3343249065
+        },
+        "lagRaw": {
+          "coverage": 0.665952381,
+          "interval": 0.6772627901,
+          "point": 13.23144258,
+          "width": 0.3356201837
+        },
+        "magnitude": {
+          "coverage": 0.6397619048,
+          "interval": 0.6884187185,
+          "point": 13.00835818,
+          "width": 0.3313255129
+        },
+        "median6": {
+          "coverage": 0.6895238095,
+          "interval": 0.6919256346,
+          "point": 13.92346631,
+          "width": 0.379370457
+        },
+        "persistent": {
+          "coverage": 0.6397619048,
+          "interval": 0.6884187185,
+          "point": 13.00835818,
+          "width": 0.3313255129
+        },
+        "raw": {
+          "coverage": 0.634047619,
+          "interval": 0.6845164863,
+          "point": 13.03641844,
+          "width": 0.3323420825
+        },
+        "recordedENT": {
+          "coverage": 0.7214285714,
+          "interval": 0.7251228628,
+          "point": 10.82531084,
+          "width": 0.3558813954
+        },
+        "reverse": {
+          "coverage": 0.7321428571,
+          "interval": 0.647539549,
+          "point": 11.04293045,
+          "width": 0.3228861428
+        }
+      },
+      "series": 35
+    },
+    "measured": {
+      "intervalSeries": 33,
+      "intervals": 306,
+      "n": 471,
+      "origins": 30,
+      "periods": 12,
+      "scores": {
+        "A": {
+          "coverage": 0.734922757,
+          "interval": 0.562005528,
+          "point": 10.1106755,
+          "width": 0.351571773
+        },
+        "B": {
+          "coverage": 0.7422756982,
+          "interval": 0.5904643202,
+          "point": 9.393191472,
+          "width": 0.3516101293
+        },
+        "altPersistent": {
+          "coverage": 0.7111556744,
+          "interval": 0.5845771332,
+          "point": 10.54161609,
+          "width": 0.358377629
+        },
+        "altRaw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5816054122,
+          "point": 10.43748567,
+          "width": 0.3591661016
+        },
+        "lagPersistent": {
+          "coverage": 0.7367052882,
+          "interval": 0.5744672841,
+          "point": 10.67799424,
+          "width": 0.3636665786
+        },
+        "lagRaw": {
+          "coverage": 0.7367052882,
+          "interval": 0.5905731522,
+          "point": 10.70736555,
+          "width": 0.3652319175
+        },
+        "magnitude": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.4312907,
+          "width": 0.3587563422
+        },
+        "median6": {
+          "coverage": 0.7287581699,
+          "interval": 0.6024165603,
+          "point": 11.74336431,
+          "width": 0.3926083801
+        },
+        "persistent": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.4312907,
+          "width": 0.3587563422
+        },
+        "raw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5848882808,
+          "point": 10.44520726,
+          "width": 0.3601487861
+        },
+        "recordedENT": {
+          "coverage": 0.7565359477,
+          "interval": 0.6380518679,
+          "point": 10.09609027,
+          "width": 0.3776115538
+        },
+        "reverse": {
+          "coverage": 0.7945632799,
+          "interval": 0.5571201352,
+          "point": 10.15591686,
+          "width": 0.3526415477
+        }
+      },
+      "series": 33
+    },
+    "ready": {
+      "intervalSeries": 33,
+      "intervals": 306,
+      "n": 438,
+      "origins": 28,
+      "periods": 11,
+      "scores": {
+        "A": {
+          "coverage": 0.734922757,
+          "interval": 0.562005528,
+          "point": 9.715871363,
+          "width": 0.351571773
+        },
+        "B": {
+          "coverage": 0.7422756982,
+          "interval": 0.5904643202,
+          "point": 8.922080823,
+          "width": 0.3516101293
+        },
+        "altPersistent": {
+          "coverage": 0.7111556744,
+          "interval": 0.5845771332,
+          "point": 10.21926009,
+          "width": 0.358377629
+        },
+        "altRaw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5816054122,
+          "point": 10.10216035,
+          "width": 0.3591661016
+        },
+        "lagPersistent": {
+          "coverage": 0.7367052882,
+          "interval": 0.5744672841,
+          "point": 10.35734607,
+          "width": 0.3636665786
+        },
+        "lagRaw": {
+          "coverage": 0.7367052882,
+          "interval": 0.5905731522,
+          "point": 10.39698959,
+          "width": 0.3652319175
+        },
+        "magnitude": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.09401881,
+          "width": 0.3587563422
+        },
+        "median6": {
+          "coverage": 0.7287581699,
+          "interval": 0.6024165603,
+          "point": 11.49867194,
+          "width": 0.3926083801
+        },
+        "persistent": {
+          "coverage": 0.7129382056,
+          "interval": 0.5870179525,
+          "point": 10.09401881,
+          "width": 0.3587563422
+        },
+        "raw": {
+          "coverage": 0.7073677956,
+          "interval": 0.5848882808,
+          "point": 10.11117822,
+          "width": 0.3601487861
+        },
+        "recordedENT": {
+          "coverage": 0.7565359477,
+          "interval": 0.6380518679,
+          "point": 9.51598319,
+          "width": 0.3776115538
+        },
+        "reverse": {
+          "coverage": 0.7945632799,
+          "interval": 0.5571201352,
+          "point": 9.747186888,
+          "width": 0.3526415477
+        }
+      },
+      "series": 33
+    },
+    "stress": {
+      "block": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": 2.378987782,
+              "median": -3.990857813,
+              "min": -5.186033421,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -8.204776901,
+              "median": -11.85685017,
+              "min": -17.04840525,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": 1.697295003,
+              "median": -3.425407281,
+              "min": -4.817923314,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -7.124055367,
+              "median": -10.80182317,
+              "min": -15.7774383,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": -0.9210475139,
+              "median": -2.179533128,
+              "min": -3.760291515,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -9.295782688,
+              "median": -13.46082755,
+              "min": -18.56150322,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": -2.526520361,
+              "median": -4.996413276,
+              "min": -7.188245615,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -11.2406491,
+              "median": -13.7357852,
+              "min": -18.9988798,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": 2.340558976,
+              "median": -4.389693206,
+              "min": -5.650771792,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -6.842528507,
+              "median": -10.70926012,
+              "min": -15.60786613,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": 2.340558976,
+              "median": -4.389693206,
+              "min": -5.650771792,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -6.842528507,
+              "median": -10.70926012,
+              "min": -15.60786613,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": 1.815627186,
+              "median": -4.002142045,
+              "min": -5.479121122,
+              "ties": 0,
+              "wins": 1
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -7.021464343,
+              "median": -10.86891978,
+              "min": -15.8751768,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 1.751433384,
+              "median": 0.8544442312,
+              "min": -2.437635317,
+              "ties": 0,
+              "wins": 11
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -3.246626089,
+              "median": -7.887769682,
+              "min": -11.26428947,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 12
+      },
+      "blocks": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "key": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": -2.237464505,
+              "median": -4.003934502,
+              "min": -5.063718645,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -8.991638917,
+              "median": -12.17923805,
+              "min": -12.69582795,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": -2.236395788,
+              "median": -3.464995204,
+              "min": -4.632624107,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -8.015889702,
+              "median": -11.05209427,
+              "min": -11.86128176,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": -1.819664727,
+              "median": -2.203228065,
+              "min": -2.42012768,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -11.07887352,
+              "median": -13.57164067,
+              "min": -14.25520265,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": -2.626165618,
+              "median": -5.051268377,
+              "min": -5.554124355,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -11.14347639,
+              "median": -13.90343156,
+              "min": -14.71923046,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": -2.489557187,
+              "median": -4.450939514,
+              "min": -5.772200543,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -7.974647163,
+              "median": -11.00593828,
+              "min": -11.72579542,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": -2.489557187,
+              "median": -4.450939514,
+              "min": -5.772200543,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -7.974647163,
+              "median": -11.00593828,
+              "min": -11.72579542,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": -2.507924313,
+              "median": -4.045423123,
+              "min": -5.334845431,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -8.079420792,
+              "median": -11.13232264,
+              "min": -11.91968646,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 1.590314859,
+              "median": 0.8703233606,
+              "min": -0.4632229924,
+              "ties": 0,
+              "wins": 33
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -6.679650181,
+              "median": -7.976462495,
+              "min": -8.698720439,
+              "ties": 0,
+              "wins": 0
+            }
+          }
+        },
+        "n": 35
+      },
+      "reweight": {
+        "models": {
+          "altPersistent": {
+            "interval": {
+              "max": -0.6140831843,
+              "median": -3.976342538,
+              "min": -11.71090693,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.006391046466,
+              "median": -12.24075858,
+              "min": -29.46149138,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "altRaw": {
+            "interval": {
+              "max": -0.3290511537,
+              "median": -3.461786662,
+              "min": -10.21196002,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 1.68044889,
+              "median": -11.24367812,
+              "min": -28.91325952,
+              "ties": 0,
+              "wins": 10
+            }
+          },
+          "lagPersistent": {
+            "interval": {
+              "max": 1.562474158,
+              "median": -2.126695725,
+              "min": -8.327592586,
+              "ties": 0,
+              "wins": 38
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2264344614,
+              "median": -13.67824208,
+              "min": -28.10664446,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "lagRaw": {
+            "interval": {
+              "max": -0.04648731073,
+              "median": -5.169600521,
+              "min": -10.82569232,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": -0.2875381273,
+              "median": -14.17479766,
+              "min": -29.68560201,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "magnitude": {
+            "interval": {
+              "max": -1.493296489,
+              "median": -4.380167964,
+              "min": -12.14515571,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.6893286068,
+              "median": -10.88070261,
+              "min": -29.74676084,
+              "ties": 0,
+              "wins": 5
+            }
+          },
+          "persistent": {
+            "interval": {
+              "max": -1.493296489,
+              "median": -4.380167964,
+              "min": -12.14515571,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 0.6893286068,
+              "median": -10.88070261,
+              "min": -29.74676084,
+              "ties": 0,
+              "wins": 5
+            }
+          },
+          "raw": {
+            "interval": {
+              "max": -0.9607451763,
+              "median": -4.068951738,
+              "min": -11.0897042,
+              "ties": 0,
+              "wins": 0
+            },
+            "joint20": 0,
+            "jointWins": 0,
+            "point": {
+              "max": 1.577173586,
+              "median": -11.29823054,
+              "min": -29.60490749,
+              "ties": 0,
+              "wins": 9
+            }
+          },
+          "reverse": {
+            "interval": {
+              "max": 4.123610486,
+              "median": 1.001535989,
+              "min": -1.58542659,
+              "ties": 0,
+              "wins": 681
+            },
+            "joint20": 0,
+            "jointWins": 1,
+            "point": {
+              "max": 0.3068165384,
+              "median": -7.216031391,
+              "min": -22.23529515,
+              "ties": 0,
+              "wins": 2
+            }
+          }
+        },
+        "n": 800
+      }
+    },
+    "versusA": {
+      "interval": {
+        "better": 120,
+        "tied": 109,
+        "worse": 82
+      },
+      "point": {
+        "better": 114,
+        "tied": 240,
+        "worse": 132
+      }
+    }
+  }
+}

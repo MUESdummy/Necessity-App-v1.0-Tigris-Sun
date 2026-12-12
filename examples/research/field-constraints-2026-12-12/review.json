@@ -1,0 +1,166 @@
+[
+  {
+    "id": 1,
+    "task": "Reproduce the previous analysis and lock the comparison cohort.",
+    "verdict": "The prior stage, stress and calendar fingerprints matched. An independent replay of the continuity verifier matched its saved output. The panel and scored rows match the separate clean rebuild.",
+    "decision": "Reuse the verified historical panel. Leave the shipping estimates and all prospective market records untouched.",
+    "pins": {}
+  },
+  {
+    "id": 2,
+    "task": "Reconcile time, identity and eligibility.",
+    "verdict": "Verified ordered, nonoverlapping within-series windows. There are 35 × multiple market histories (486 scored rows, 34 end dates), eight commodity series (1,120 rows, 140 end months) and 121 economies (1,205 rows, ten end years).",
+    "decision": "Score the identical historical targets by field. Preserve all fallback cases, distinguish coverage from activation and examine common calendar shocks.",
+    "pins": {}
+  },
+  {
+    "id": 3,
+    "task": "Adjudicate the ENT mapping before scoring.",
+    "verdict": "Stocks, spreads and a statutory wedge are observable quantities with their own units and release clocks. They do not measure the complete support and drift terms from the practical ENT paper.",
+    "decision": "Test signed exposure, relative magnitude and persistence separately. Require incremental performance over raw inputs. Treat each threshold as an experimental proxy.",
+    "pins": {
+      "PROTOCOL.md": "cb21d68e138de0f542113874ab51e510c8d96d60e3915965b44f179cb0a82fa4"
+    }
+  },
+  {
+    "id": 4,
+    "task": "Verify design lock and research boundaries.",
+    "verdict": "The exact plan was read back from Necessity commit bc15f5b5207ed729b550688e25666d985654ff4a before computing signal performance.",
+    "decision": "Hold the primary variant, comparison set, duration and decision conditions fixed. Do not change application files.",
+    "pins": {}
+  },
+  {
+    "id": 5,
+    "task": "Independently reconcile energy stocks before use.",
+    "verdict": "393 national working gas totals agree with total less base to one MMcf. All 261 official commercial oil totals reconcile and 132 lease-adjusted overlap months match exactly. Gas composition disagrees by up to 107 MMcf in 2009.",
+    "decision": "Keep reported national totals, preserve discrepancies in the record, and separately test excluding reconstructed crude.",
+    "pins": {
+      "data/energy/us_gas.csv": "71f1758593a2084586fd6b14ebce4df099448c25192d88ea6c72ce09de5844de",
+      "data/energy/us_gas_check.csv": "89568d73874f5276d0f4d5b01a2f7acc1935059a2b9481dfb66c81dfdf6bf0c4",
+      "data/energy/crude.csv": "94de888f6609c36be9afaa984664cea8207f5a7ba73584ad7bdd45887379070b",
+      "data/energy/crude_history.csv": "3eeb02140d99c84292f3567b3e6dd65df51a59fa8f3778589d84c63b8bd68f85",
+      "data/energy/verify_energy.py": "068389487a7988aefa78f083d2d5951ae54249a9f4feb74c889df2a377538ddc"
+    }
+  },
+  {
+    "id": 6,
+    "task": "Recheck money-market units, trading calendars and timing.",
+    "verdict": "620 of 650 weekdays pair. All 620 index intervals reconcile within rounding. On 54 distinct origins, dropping the latest paired date leaves an additional two to five calendar days of lag relative to origin.",
+    "decision": "Exclude unmatched dates. Verify that even the slower 65-observation window starts after the SOFR methodology change. Retain the index solely for arithmetic checks.",
+    "pins": {
+      "data/funding/funding.csv": "589642fafc55ae0c3f5ed74b103a5749a26bc1d9419f16cbd54fca96538fafa0",
+      "data/funding/percentiles.csv": "8ce817d90e3090abf730dfa85811599629142d7cd07c764d0fb02fa20aee9f9b",
+      "data/funding/sofrindex.csv": "3ab2859f70afe825ac4dba6583cae6656c032711b88c9160c457d965c52e995e",
+      "data/funding/verify_funding.py": "c4f330c918207430455ab0a790631f56a13d429259033765cbb7bb73b4259fab"
+    }
+  },
+  {
+    "id": 7,
+    "task": "Rebuild target and comparator inputs twice.",
+    "verdict": "3,795 rows agree byte for byte with a second projection from a clean continuity replay. All 696 historical market rows match their source symbol, dates, A, B and outcomes. Currency labels are the only information used from the 35 outstanding records.",
+    "decision": "Freeze the projection and keep both non-USD listings as fallback cases. Await reconciliation of a separate Irish tax annotation before scoring.",
+    "pins": {
+      "project.py": "26e463b4b919e04861db6b197ef4b7f0406694c38791c6a2570259a9f193f232",
+      "data/panel.csv": "8e6d009a1e6fa8b3a91bb49067a273327c63093ef97b317028fdace1cdbb2ce8"
+    }
+  },
+  {
+    "id": 8,
+    "task": "Resolve statutory-rate dates before interpreting tax effects.",
+    "verdict": "The first tax verifier flagged an extra 2022 Irish temporary-rate marker. Irish Revenue and the OECD country note place the 21% cut in September 2020 to February 2021. The corrected verifier explicitly checks the marker and the dated law. Across 203 anchors there are 200 headline agreements and three timing differences. Verified 25 notice dates in 11 countries.",
+    "decision": "Use the unchanged dated schedule. The notice file is incomplete and stays outside all predictors. Retain all exceptions. Interpretation is limited to standard rates.",
+    "pins": {
+      "data/tax/vat.csv": "5a61c26baa2ec2e8d6bd90e547b9846157f8d6a99b457d4716886cef9a943fef",
+      "data/tax/sources.csv": "f287017b74cf9aeb20a7fa57abde313a5123d4236d65d27a62e87fb9746264fc",
+      "data/tax/anchors.csv": "aa36f98a04f194df6a8f70782656fadcf48198b4844a6df48993cea6e598ff68",
+      "data/tax/notices.csv": "d4950243a253ea3fdddd6314eca2c020d9f7ae262654c3277a8a438a3072d7d0",
+      "data/tax/verify.py": "248d34affccfbfc20901151fa103afcf9e732a671f76e64a2c037832c6511667"
+    }
+  },
+  {
+    "id": 9,
+    "task": "Test whether magnitude and persistence are logically distinct.",
+    "verdict": "A five-value median above a common cutoff necessarily has at least three readings above it. The converse also holds, including the negative direction. Exhaustive checks of 3,125 boundary/sign patterns agree.",
+    "decision": "Keep the locked definitions. Count market magnitude and persistence as one test. Do not claim a separate duration effect. Independent reconstruction of primary outputs began after design lock.",
+    "pins": {}
+  },
+  {
+    "id": 10,
+    "task": "Verify the input clock and geographical matching in every mode.",
+    "verdict": "Main inputs exist for 292 monthly, 669 market and 230 annual rows including warm-up. The official-only energy replay has 244 monthly inputs. Even the most delayed financing window starts on or after 9 July 2025, past the methodology change. No source through-date breaches the respective cutoff.",
+    "decision": "Keep missing evidence visible. Annual VAT is conditional on usable origin-year CPI. No historical release vintage is inferred.",
+    "pins": {
+      "signals.py": "a239c363f339b882b23afd81493f9e928d226df8540e2420e3b553e52f0d356e"
+    }
+  },
+  {
+    "id": 11,
+    "task": "Reproduce fixed point controls before attributing changes.",
+    "verdict": "All six field × control point losses match the prior continuity metrics within 1e-11. The stricter calibration history provides 1,080 commodity, 311 market and 600 inflation interval comparisons.",
+    "decision": "Compare intervals recomputed on identical clocks. Never silently mix interval scores from the previous study. Retain the historical controls as recorded.",
+    "pins": {
+      "forecast.py": "8538e023606a20b596c471ce2e51d2f77075cc5bbfb92437a64e9a48d8ceb926"
+    }
+  },
+  {
+    "id": 12,
+    "task": "Test for future response leakage and threshold boundary mistakes.",
+    "verdict": "For each of 164 histories, altered outcomes from a midpoint cutoff inclusive. All 1,567 earlier or coincident point and interval sets stayed identical. Strict equality at the threshold is inactive. Calendar and opposite-direction identities pass.",
+    "decision": "Accept the new estimator timing conditional on fixed recorded inputs. This test does not establish first-release data or independence of simultaneous series.",
+    "pins": {}
+  },
+  {
+    "id": 13,
+    "task": "Independently reconstruct the primary method and both controls.",
+    "verdict": "Compared 92,763 values and flags across 8,433 forecast rows with a second implementation using exact rational tax arithmetic. The original independent export also matches all 2,811 primary points and 1,991 intervals within 1e-11 absolute or relative tolerance.",
+    "decision": "Retain both implementations. Numerical agreement justifies comparing performance without making a prospective claim.",
+    "pins": {
+      "independent.py": "3e55bf32c50cd8b0251ee2f8882bd0e2bc337e75b25eab0d2eb6a96112333157",
+      "checks.py": "26cb5839985f6ac143fda2a7e04fa913ba17f5a7311317b0ade0aeda4372c68a"
+    }
+  },
+  {
+    "id": 14,
+    "task": "Compare all 2,811 eligible points without screening on performance.",
+    "verdict": "Relative to the better of A and B per metric, the persistent rule changes commodity point and interval loss by +0.36% and −0.30%, market by +10.81% and +4.37%, inflation by −0.15% and +0.13%. No field improves both. Portfolio coverage in markets is 70.08%.",
+    "decision": "Stop any promotion. Continue the planned diagnostics to identify specific limitations. Do not convert coverage into confidence or relax the gate.",
+    "pins": {
+      "evaluate.py": "53105ffe21703b740ec94305c4869e5eb5d0220feb89bba59cde6c8177faa5cf"
+    }
+  },
+  {
+    "id": 15,
+    "task": "Repeat on measured, changed and recent cases.",
+    "verdict": "Eligible inputs cover 280 commodity, 471 market and 230 inflation cases. Changed points number 157, 246 and 18. Only four changed inflation points have intervals. The small inflation point advantage reverses in the latest third. Commodity performance improves on the latest dates and deteriorates over the full record.",
+    "decision": "Do not use fallback volume or the most favorable period to imply broad gains. Attribute the energy measurements to two series only.",
+    "pins": {}
+  },
+  {
+    "id": 16,
+    "task": "Compare raw, threshold, alternative, delayed and opposite signs.",
+    "verdict": "Only commodities improve both losses relative to the same unrestricted signal. Delaying tax data one year improves both losses versus A in the full sample and latest third, with the unrestricted delay ahead of its thresholded version. Reversing the funding direction helps interval loss but misses the point benchmark.",
+    "decision": "Keep delayed VAT as a secondary hypothesis. Measure its calendar and country dependence alongside the primary rule and the other sensitivities. Do not switch the main result or optimize the clock.",
+    "pins": {}
+  },
+  {
+    "id": 17,
+    "task": "Remove each calendar period and each series in turn from evaluation.",
+    "verdict": "The primary rule achieves no joint win across 162 omitted-period and 164 omitted-series comparisons. Removing December 2026 leaves only 31 market series with intervals. Omitting the 2021 target year lets B outperform the delayed VAT variants on interval loss.",
+    "decision": "Report both comparator means and changing denominators. Treat these as scoring sensitivity tests. The histories are not retrained on deleted panels.",
+    "pins": {
+      "stress.py": "bade280216f370aaa6365d7f07e5a4a93ee7e5925d197550d228a4a1799e5235",
+      "study.py": "d4c52053f67c01615b5511ea9080a6d9e39ab91b5fe86613c64e1a148b367a5d",
+      "runs/deletions.csv": "d7d33b9ce34d87ff9616b0a4b3e3461cc017f85a0b4f522560099248406d69af"
+    }
+  },
+  {
+    "id": 18,
+    "task": "Reweight shared calendar periods 800 times per field.",
+    "verdict": "Primary joint wins against A and B are 194/800 in commodities, 0/800 in markets and 56/800 in inflation. None of the eight variants gains 20% on both measures in any draw. Unrestricted delayed VAT has 541 joint wins in 800.",
+    "decision": "Retain the original decision. Test the geographical specificity of the VAT lead separately as an explicitly post-analysis control. Request a separate stress calculation.",
+    "pins": {
+      "runs/results.json": "31b771f8086ffc626e740bd698de35b533ef3aac6e5a03be715e04d0c0c241cc",
+      "runs/series.csv": "b2c0690acbfc6521574b305c117c52557e2f475fa05bf56fe23e14a2ea351058"
+    }
+  }
+]
