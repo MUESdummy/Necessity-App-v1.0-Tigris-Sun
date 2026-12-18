@@ -19,3 +19,6 @@ See [the methods and sources for each field](docs/ENT_DOMAIN_METHODS.md), [the c
 ## Research progress · 12 December 2026
 
 We replayed 3,647 historical forecasts across 172 series and tested 1,600 scenarios. We then added Panama Canal booking notices to a shipping experiment. Average error fell 5.46% across 117 target weeks versus the four-week average. Only 21 weeks had complete booking records, so the result still needs independent testing. [Explore the data, methods and results](examples/research/constraints-2026-12-12/README.md). Live predictions and copper rules are unchanged.
+
+
+>emergence prediction tool under development. To be tested more accurately remaina after sufficient verification checks in its adgacent repositories<
