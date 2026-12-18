@@ -1,0 +1,2976 @@
+{
+ "protocol": "ent-v2-shadow-1",
+ "design": "ca6cb52a618589ea101ff929a4d1baa19c93d067",
+ "sourceCapture": "61c1545ed4703137ff1b6f29e0a6b40df5130f3ff88992f3386de97a28adc153",
+ "transactionCapture": "d6e15a425b8a895e726d7c1c581c484fccee37e47b61d66255c36f194f402358",
+ "timing": "Reference cutoffs in UTC. Use the first published Git commit as the freeze time.",
+ "status": "unvalidated research only",
+ "forecasts": [
+  {
+   "symbol": "AAPL",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "65b6ea14550150eeff7ab118a862d7c0426f2d382340f0a7610a87813ba9fc3f",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 338.6499938964844,
+    "standard": 353.5100266953751,
+    "ratio": 353.5300412892181,
+    "hinge": 353.5244830395133,
+    "ent": 354.10066863818565,
+    "placebo": 353.8846286195177,
+    "dynamics": 352.7544087504194,
+    "analog": 337.75111512437826
+   },
+   "threshold": 1.609455506660362,
+   "tau": 0.7760899860961569,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0187207488299532,
+    "distinct": 26,
+    "disjoint": 13,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.7176980590578703,
+    "residence": 643,
+    "velocity": 0.2211082649967363,
+    "acceleration": 0.5049891248466695
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.03023967760656754,
+    "drawdown": 0.05547502140460692,
+    "maxDrawdown": 0.05547502140460692,
+    "downsideRms": 0.01098869093639596,
+    "lossCount": 9,
+    "lossStreak": 3,
+    "observationsSinceHigh": 10
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.2046323151113444,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.433292361669922,
+     1.6068355867769806
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 4.373911918741792,
+    "standard": 4.894336636169398,
+    "ratio": 4.896955786411444,
+    "hinge": 4.896432804564977,
+    "ent": 4.781043462715967,
+    "placebo": 4.80332930260652,
+    "dynamics": 4.8417490426843,
+    "analog": 4.577257647764696
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "AAVE",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "df341425a38c1b6b15adbbda5755449c36a4919fc663acd0648b487177282fd3",
+   "inputsHash": "72566483f5d5e8ec362466c47591a99b1fdba1b98ab673b4a612226d197d2147",
+   "prices": {
+    "noChange": 88.52,
+    "standard": 79.7070954924552,
+    "ratio": 79.75275162368662,
+    "hinge": 79.75251373238196,
+    "ent": 79.59913397410867,
+    "placebo": 78.76359903475316,
+    "dynamics": 78.02687121175347,
+    "analog": 81.25297200780527
+   },
+   "threshold": 1.369316349416478,
+   "tau": 0.7087341250043873,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.052878965922444184,
+    "distinct": 30,
+    "disjoint": 19,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.03333333333333333,
+    "higherBoundary": 0,
+    "memory": -0.5868182364929567,
+    "residence": 733,
+    "velocity": -0.17774327693335745,
+    "acceleration": -0.10021602480978697
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.06318128902529363,
+    "drawdown": 0.08685785021662884,
+    "maxDrawdown": 0.21260573550649886,
+    "downsideRms": 0.05010273866449779,
+    "lossCount": 9,
+    "lossStreak": 2,
+    "observationsSinceHigh": 10
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.156863290390031,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.1853298364565488,
+     1.3917683341349123
+    ],
+    "seedFlips": 0
+   },
+   "direct": {
+    "price": 79.18004833706154,
+    "cutoff": 1.300162774833802,
+    "tau": 0.7555675680328722
+   },
+   "flags": [
+    "no-direct-external-series",
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 13.452029125533235,
+    "standard": 12.559344881605053,
+    "ratio": 12.546325090291315,
+    "hinge": 12.545757252938477,
+    "ent": 12.40231258806185,
+    "placebo": 12.295620330892145,
+    "dynamics": 12.785857517149083,
+    "analog": 12.961220569866297
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "ADA",
+   "venue": "Kraken",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "8cd461915a7a0f3e84d63f3baffeca514a6578190385d38ee737d409840b1c9e",
+   "inputsHash": "3ade5b379122e5e7e0694d90164d12b27f6bc37cdc566711477565ea9f358808",
+   "prices": {
+    "noChange": 0.12512,
+    "standard": 0.10849147165275935,
+    "ratio": 0.10852830662737298,
+    "hinge": 0.10852736935805245,
+    "ent": 0.10863856603734376,
+    "placebo": 0.1088990673062644,
+    "dynamics": 0.10939471724759368,
+    "analog": 0.11542774722798162
+   },
+   "threshold": 1.2149669384241502,
+   "tau": 0.6785946176451874,
+   "event": {
+    "probability": 0.12,
+    "baseProbability": 0.10147299509001637,
+    "distinct": 25,
+    "disjoint": 14,
+    "crossing": 0.12,
+    "reversal": 0.12,
+    "expectedFirstStepIfAttained": 5.666666666666667,
+    "lowerBoundary": 0.16,
+    "higherBoundary": 0,
+    "memory": -0.44318050334078685,
+    "residence": 121,
+    "velocity": 0.004514780646097005,
+    "acceleration": 0.2933568838670556
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.15726515299490118,
+    "drawdown": 0.15726515299490118,
+    "maxDrawdown": 0.18310893183088717,
+    "downsideRms": 0.041785431744965545,
+    "lossCount": 8,
+    "lossStreak": 0,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.13511433890697389,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.235927349649539,
+     1.3368797970277955
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 12,
+   "pastErrors": {
+    "noChange": 13.214571759417726,
+    "standard": 13.593229467771364,
+    "ratio": 13.68397234535067,
+    "hinge": 13.68374880115684,
+    "ent": 13.622533537475642,
+    "placebo": 13.58296771452951,
+    "dynamics": 14.540800897256897,
+    "analog": 11.262445420056466
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "ALGO",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "923b46b6f67cf951041dcb20ca96364987158a56329d7710903e7f906865fa9f",
+   "inputsHash": "a1549672b503f93dd901f0d98f61611473c74b6db4bf071174632bd064767156",
+   "prices": {
+    "noChange": 0.10227,
+    "standard": 0.10808409595733004,
+    "ratio": 0.10797582755900188,
+    "hinge": 0.10797534671776406,
+    "ent": 0.10793646721770268,
+    "placebo": 0.10777347480139236,
+    "dynamics": 0.10648205686487024,
+    "analog": 0.09612388926145722
+   },
+   "threshold": 1.3626764459756238,
+   "tau": 0.861438958822338,
+   "event": {
+    "probability": 0.06666666666666667,
+    "baseProbability": 0.03525264394829612,
+    "distinct": 30,
+    "disjoint": 16,
+    "crossing": 0.06666666666666667,
+    "reversal": 0.06666666666666667,
+    "expectedFirstStepIfAttained": 9.5,
+    "lowerBoundary": 0.06666666666666667,
+    "higherBoundary": 0.06666666666666667,
+    "memory": -0.5001313452081783,
+    "residence": 123,
+    "velocity": -0.006606588708377714,
+    "acceleration": 0.3253128517889573
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.24948075748320098,
+    "drawdown": 0.21984895873064314,
+    "maxDrawdown": 0.2815622854527424,
+    "downsideRms": 0.048601697116672116,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 6
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.20389569693800846,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2048636302409317,
+     1.2903836334506564
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 11.04011379537503,
+    "standard": 12.608123951294845,
+    "ratio": 12.589943946261695,
+    "hinge": 12.59007498749893,
+    "ent": 12.55703096169033,
+    "placebo": 12.535752592151002,
+    "dynamics": 13.783212084407742,
+    "analog": 10.448111962072758
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "AVAX",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "8b1adbd6f6990834ae0a4f8ab7e7edaf4b89f3145ad29b2c7b9d66613e20890c",
+   "inputsHash": "cd6278959cc36950050f488b08d45b0918c189c622ddfdedd81c8b890f600c7f",
+   "prices": {
+    "noChange": 5.68,
+    "standard": 5.235063933552009,
+    "ratio": 5.22905539680731,
+    "hinge": 5.228481760659499,
+    "ent": 5.228339125821235,
+    "placebo": 5.225390644643927,
+    "dynamics": 5.216857031809225,
+    "analog": 5.367031010026057
+   },
+   "threshold": 1.253831798419218,
+   "tau": 0.6241929956115533,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.11868390129259694,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.5232997965904366,
+    "residence": 115,
+    "velocity": -0.13625339601962116,
+    "acceleration": -0.032236846755504756
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.13756453082295783,
+    "drawdown": 0.14017559794126555,
+    "maxDrawdown": 0.18982742960944587,
+    "downsideRms": 0.03823081770595026,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.12650624570268487,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.23079800918467,
+     1.311452346989781
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 11.32988486734414,
+    "standard": 12.099316408048333,
+    "ratio": 12.09660288868861,
+    "hinge": 12.097676191292848,
+    "ent": 12.090099575810545,
+    "placebo": 12.274475646759605,
+    "dynamics": 13.194339447729217,
+    "analog": 9.314026057078703
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "BCH",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "98051087babacf3211496f4d0c63f7491377f47448310e1dfee6c415577e0cc9",
+   "inputsHash": "367dce6de4d28bdf8fed6ca1f44aaf4cc9a097ce39eb942d2c1d543c635ba0a9",
+   "prices": {
+    "noChange": 188.66,
+    "standard": 180.97713245305619,
+    "ratio": 181.86723617367943,
+    "hinge": 181.86449409727038,
+    "ent": 182.08512523520355,
+    "placebo": 180.7570171855467,
+    "dynamics": 182.35913754319714,
+    "analog": 183.80580298724044
+   },
+   "threshold": 1.267166960256327,
+   "tau": 0.8013737139111661,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.08343125734430082,
+    "distinct": 30,
+    "disjoint": 15,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.4852184694950329,
+    "residence": 119,
+    "velocity": 0.08986237485284154,
+    "acceleration": 0.2590039386305062
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.10037671069572274,
+    "drawdown": 0.11642937429748978,
+    "maxDrawdown": 0.260724990633196,
+    "downsideRms": 0.05375442689470957,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 9
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-use"
+     ],
+     "delta": -0.21484196556066337,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2076252448340234,
+     1.397671747537142
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 13.190665804514731,
+    "standard": 14.387073007495706,
+    "ratio": 14.395231020470526,
+    "hinge": 14.395416097343022,
+    "ent": 14.505861572985026,
+    "placebo": 14.562447259894945,
+    "dynamics": 14.80881413863487,
+    "analog": 12.995546885495113
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "BTC",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "2841999fc34fbd12308d0afe5feef6ac3f06acf8c06fbd0fb904c8d08bc6d702",
+   "inputsHash": "127de7400cef10eb75fc1593c702c6c591a611560f348bcab2e9b394c52a9f7c",
+   "prices": {
+    "noChange": 46934.52,
+    "standard": 40602.89261106457,
+    "ratio": 40818.89019399412,
+    "hinge": 40818.89343743149,
+    "ent": 40512.74182754721,
+    "placebo": 40296.290064815184,
+    "dynamics": 40871.825583301754,
+    "analog": 46919.535672744874
+   },
+   "threshold": 1.4056933793002309,
+   "tau": 0.6816659171508255,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.024676850763807285,
+    "distinct": 30,
+    "disjoint": 15,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6493520627423579,
+    "residence": 749,
+    "velocity": 0.06348150806733066,
+    "acceleration": 0.15303747288043112
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.22416600091543903,
+    "drawdown": 0.22416600091543903,
+    "maxDrawdown": 0.2888494149241011,
+    "downsideRms": 0.053571278166651214,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.13971713694502252,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2230680154208424,
+     1.3866332371742498
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 8.842955552436774,
+    "standard": 8.77885415986418,
+    "ratio": 8.77410502933684,
+    "hinge": 8.774508742448635,
+    "ent": 8.73995500751617,
+    "placebo": 8.746737916232457,
+    "dynamics": 9.551109797916588,
+    "analog": 9.11402966259008
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "DOGE",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "0dc18f437e0985b6c38938a5c8cf151556ef2aee9e275fa018b88b36be4a5afc",
+   "inputsHash": "34a0f08074ad6598ad9a726a583c7caf83ec9a22bd6a11df8cf27304aebc0b17",
+   "prices": {
+    "noChange": 0.04732,
+    "standard": 0.04196416323574215,
+    "ratio": 0.04197246051458712,
+    "hinge": 0.04197246197214983,
+    "ent": 0.041837618953893325,
+    "placebo": 0.04185591462908837,
+    "dynamics": 0.04190326365507082,
+    "analog": 0.042149055329194655
+   },
+   "threshold": 1.2569188226278347,
+   "tau": 0.6395237089235826,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.043478260869565216,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.5075187019247376,
+    "residence": 123,
+    "velocity": -0.06770555344498108,
+    "acceleration": 0.10370219301721584
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.16114164155291621,
+    "drawdown": 0.20148498143773197,
+    "maxDrawdown": 0.24856564292946337,
+    "downsideRms": 0.05146191901359878,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 11
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.12986542117382205,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2455846650462565,
+     1.306419858289573
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 11.403054278352542,
+    "standard": 13.083963544721538,
+    "ratio": 13.037607348383021,
+    "hinge": 13.03775256397784,
+    "ent": 13.102523199438467,
+    "placebo": 13.109389091213423,
+    "dynamics": 14.372456932736641,
+    "analog": 11.514845732384874
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "DOT",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "40a8ae264a89b9eca50ca07bd03cd2d131eb3aa9fc458328f4bd87b15fc1498d",
+   "inputsHash": "595c0dc94c073cbd497e1d239d66c7d5a07b37311e294e888919d1530a79520c",
+   "prices": {
+    "noChange": 0.5433,
+    "standard": 0.44917973585212007,
+    "ratio": 0.4507266212711253,
+    "hinge": 0.45068149556933773,
+    "ent": 0.45052785646634347,
+    "placebo": 0.4489511500169755,
+    "dynamics": 0.445820939801158,
+    "analog": 0.49220247393171135
+   },
+   "threshold": 1.210348550249442,
+   "tau": 0.7070079242867731,
+   "event": {
+    "probability": 0.07407407407407407,
+    "baseProbability": 0.08039492242595205,
+    "distinct": 27,
+    "disjoint": 12,
+    "crossing": 0.07407407407407407,
+    "reversal": 0.07407407407407407,
+    "expectedFirstStepIfAttained": 3.5,
+    "lowerBoundary": 0.14814814814814814,
+    "higherBoundary": 0,
+    "memory": -0.4804721574872604,
+    "residence": 115,
+    "velocity": -0.02648046226035572,
+    "acceleration": 0.1108579973479954
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.19247919143876335,
+    "drawdown": 0.19247919143876335,
+    "maxDrawdown": 0.24360879904875143,
+    "downsideRms": 0.06041574443238441,
+    "lossCount": 8,
+    "lossStreak": 0,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-use"
+     ],
+     "delta": -0.15200405926249494,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.1416880761064028,
+     1.2798696309035045
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 19,
+   "pastErrors": {
+    "noChange": 13.626187957245014,
+    "standard": 10.170673927647362,
+    "ratio": 10.111145019918395,
+    "hinge": 10.11151238077466,
+    "ent": 10.143707625942657,
+    "placebo": 10.269480977110538,
+    "dynamics": 10.660936178173264,
+    "analog": 11.14921688347305
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "ETH",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "ddb0e55933fb9e36b61d2926bc01bc397c705c75e454d113312976c894cbf5d6",
+   "inputsHash": "79cf9cdcc30cde14f5e31997173a8a6ee86c2bd079f2ed8adc8405aed68b5210",
+   "prices": {
+    "noChange": 1449.03,
+    "standard": 1318.3894353488513,
+    "ratio": 1323.1978737003576,
+    "hinge": 1323.1214526023211,
+    "ent": 1322.0921392734772,
+    "placebo": 1309.21144971363,
+    "dynamics": 1329.5002465637906,
+    "analog": 1407.768604757831
+   },
+   "threshold": 1.3757227036779345,
+   "tau": 0.729041862882672,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.038777908343125736,
+    "distinct": 30,
+    "disjoint": 13,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.5818179653965235,
+    "residence": 116,
+    "velocity": -0.10791543410032356,
+    "acceleration": -0.2075631169794
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.14137152541167686,
+    "drawdown": 0.14137152541167686,
+    "maxDrawdown": 0.21308240648017018,
+    "downsideRms": 0.03981684800284355,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.1606160693397901,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.235775368643673,
+     1.3985968641950794
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 11.047138200438052,
+    "standard": 11.530526863265882,
+    "ratio": 11.52849391973175,
+    "hinge": 11.531446586034802,
+    "ent": 11.488910223858507,
+    "placebo": 11.564311909728765,
+    "dynamics": 11.777474554825654,
+    "analog": 10.238535635271298
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "FIL",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "7222bb7971768dd3ed6b1e7ec8f4bd06dc5ce1cc8e2290f1166733fcd79e09c3",
+   "inputsHash": "17abae2aa72b0800829b6e30f37557599f957ce13bd1ec5fe6c530ea26c03655",
+   "prices": {
+    "noChange": 0.3969,
+    "standard": 0.3482317752524672,
+    "ratio": 0.3482652913402708,
+    "hinge": 0.34826306438007143,
+    "ent": 0.34784652835829993,
+    "placebo": 0.34775613208044476,
+    "dynamics": 0.349115692306371,
+    "analog": 0.3620375973709834
+   },
+   "threshold": 1.3324460712856943,
+   "tau": 0.6641587276725559,
+   "event": {
+    "probability": 0.03333333333333333,
+    "baseProbability": 0.043478260869565216,
+    "distinct": 30,
+    "disjoint": 16,
+    "crossing": 0.03333333333333333,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": 15,
+    "lowerBoundary": 0.03333333333333333,
+    "higherBoundary": 0,
+    "memory": -0.5901802360086527,
+    "residence": 116,
+    "velocity": 0.012896161741940748,
+    "acceleration": 0.07492219208576911
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.26418242491657395,
+    "drawdown": 0.26418242491657395,
+    "maxDrawdown": 0.28272154245457914,
+    "downsideRms": 0.058247056205204706,
+    "lossCount": 10,
+    "lossStreak": 0,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.13333603223474488,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2735064403472134,
+     1.3634020852209399
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 14.319514827989547,
+    "standard": 16.27929838551314,
+    "ratio": 16.17305971237797,
+    "hinge": 16.17294082361442,
+    "ent": 16.186865822954122,
+    "placebo": 16.226372713005414,
+    "dynamics": 16.965026589866515,
+    "analog": 12.659347149306873
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "GLD",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "a8e545dd63e0163415e5504b60f4fe65d4688dea11f83c5be76e896236986cdf",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 340.7900085449219,
+    "standard": 334.11032607489597,
+    "ratio": 334.44583631166915,
+    "hinge": 334.44583631166915,
+    "ent": 334.96141820465397,
+    "placebo": 337.41419007537417,
+    "dynamics": 335.35457183183456,
+    "analog": 343.3072618845372
+   },
+   "threshold": 1.641327918616959,
+   "tau": 0.8359304160759635,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0,
+    "distinct": 26,
+    "disjoint": 17,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.7515948316839886,
+    "residence": 658,
+    "velocity": 0.28128232412398524,
+    "acceleration": 0.3365402941270508
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.016737323204631727,
+    "drawdown": 0.03379542173155137,
+    "maxDrawdown": 0.041308659123982516,
+    "downsideRms": 0.015924732303919872,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 2
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.23096114589136096,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3794574042807104,
+     1.5382955135857017
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 5.907119851201896,
+    "standard": 9.109604365430094,
+    "ratio": 9.082788938265846,
+    "hinge": 9.0798649540906,
+    "ent": 9.073864460180085,
+    "placebo": 9.158179430371394,
+    "dynamics": 9.549586500724887,
+    "analog": 6.343842872999408
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "ICP",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "eefbfa78234a2695a8c7a4864a32b82d73800380dd2728fac00dde9093912c5d",
+   "inputsHash": "6c90f48b7c4ea17d846b504d27af135a7dfd1448f2b8775bd546dd5bee77d4d7",
+   "prices": {
+    "noChange": 1.5126,
+    "standard": 1.4464095032986977,
+    "ratio": 1.4464751034628922,
+    "hinge": 1.4464641821550352,
+    "ent": 1.450023351835676,
+    "placebo": 1.4418676167449975,
+    "dynamics": 1.4479888586279657,
+    "analog": 1.4338930113457389
+   },
+   "threshold": 1.3676682333531531,
+   "tau": 0.6490218277368436,
+   "event": {
+    "probability": 0.06666666666666667,
+    "baseProbability": 0.01762632197414806,
+    "distinct": 30,
+    "disjoint": 17,
+    "crossing": 0.06666666666666667,
+    "reversal": 0.03333333333333333,
+    "expectedFirstStepIfAttained": 14.5,
+    "lowerBoundary": 0.06666666666666667,
+    "higherBoundary": 0.06666666666666667,
+    "memory": -0.6023626393098236,
+    "residence": 753,
+    "velocity": -0.02567806071501566,
+    "acceleration": 0.07108833561361072
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.25107689260781296,
+    "drawdown": 0.25107689260781296,
+    "maxDrawdown": 0.25107689260781296,
+    "downsideRms": 0.05733046848228447,
+    "lossCount": 9,
+    "lossStreak": 2,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.133479302933734,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2435566540477692,
+     1.277501147366623
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 14.626471560333174,
+    "standard": 16.64312205949086,
+    "ratio": 16.628305559582365,
+    "hinge": 16.631938534786368,
+    "ent": 17.010279615590232,
+    "placebo": 17.33361524869753,
+    "dynamics": 17.481611324566128,
+    "analog": 14.648149263312762
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "IEF",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "af4c0c1380f4d1646ee86ff9289ecd1099d6f6fbc65479ac87ee9052c2f3fe7a",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 91.7300033569336,
+    "standard": 91.6321159828159,
+    "ratio": 91.642744232922,
+    "hinge": 91.64274353187884,
+    "ent": 91.64286408922742,
+    "placebo": 91.65874857033965,
+    "dynamics": 91.4539810208902,
+    "analog": 91.23724678851477
+   },
+   "threshold": 1.6586568395819514,
+   "tau": 0.8527456437675112,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0187207488299532,
+    "distinct": 26,
+    "disjoint": 13,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.7167255064145306,
+    "residence": 643,
+    "velocity": 0.17968010735256434,
+    "acceleration": 0.36087505106658124
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.01001985977942299,
+    "drawdown": 0.003584555837622294,
+    "maxDrawdown": 0.018140323845679096,
+    "downsideRms": 0.0033700850061005377,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 11
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.23746835408867994,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3527462852620697,
+     1.5142770463701085
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 1.015416929297938,
+    "standard": 1.2854140865793924,
+    "ratio": 1.2849926840177972,
+    "hinge": 1.284942267693364,
+    "ent": 1.285729870981804,
+    "placebo": 1.3053121808241919,
+    "dynamics": 1.362456773455159,
+    "analog": 1.1551776136641725
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "IOZ.AX",
+   "venue": "Yahoo Finance",
+   "currency": "AUD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-07",
+   "panelHash": "dd37fd226748368606e5fe0962426b260e3289e2bf5db3459e84b0d8fd330bf0",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 35.63999938964844,
+    "standard": 36.58991003848973,
+    "ratio": 36.597413255888846,
+    "hinge": 36.597445629213304,
+    "ent": 36.552989354373736,
+    "placebo": 36.55435954331355,
+    "dynamics": 36.01629638211637,
+    "analog": 35.76129895469564
+   },
+   "threshold": 1.5670647379931038,
+   "tau": 0.6295080140038058,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0,
+    "distinct": 16,
+    "disjoint": 6,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6586399212735121,
+    "residence": 258,
+    "velocity": -0.3457447320864142,
+    "acceleration": -0.3297825268179577
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.03274416467908514,
+    "drawdown": 0.03046787222589986,
+    "maxDrawdown": 0.03046787222589986,
+    "downsideRms": 0.006676528517556131,
+    "lossCount": 6,
+    "lossStreak": 1,
+    "observationsSinceHigh": 5
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.1516198335901065,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3409284438520583,
+     1.4541400899144277
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 13,
+   "pastErrors": {
+    "noChange": 2.1603567005662185,
+    "standard": 2.286266864817923,
+    "ratio": 2.284072683819526,
+    "hinge": 2.285685224785265,
+    "ent": 2.3049843019532315,
+    "placebo": 2.298715112305184,
+    "dynamics": 2.3226834400729626,
+    "analog": 2.438127802247094
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "IWM",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "a0f0745f6c4de26d40d69c79bb9dab57709f9e6187a00d65380d412b50820f15",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 263.25,
+    "standard": 268.19284967029967,
+    "ratio": 268.16815613444095,
+    "hinge": 268.1641742452266,
+    "ent": 268.0262335500266,
+    "placebo": 268.62380491860745,
+    "dynamics": 263.4914662842651,
+    "analog": 268.13981456262775
+   },
+   "threshold": 1.4208995060635672,
+   "tau": 0.8819023562722835,
+   "event": {
+    "probability": 0.07692307692307693,
+    "baseProbability": 0.11232449297971919,
+    "distinct": 26,
+    "disjoint": 14,
+    "crossing": 0.07692307692307693,
+    "reversal": 0.07692307692307693,
+    "expectedFirstStepIfAttained": 7.5,
+    "lowerBoundary": 0.07692307692307693,
+    "higherBoundary": 0,
+    "memory": -0.6130903238505833,
+    "residence": 236,
+    "velocity": 0.2352755564344774,
+    "acceleration": 0.4443359897931237
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.0036711877080527477,
+    "drawdown": 0.04953605502485581,
+    "maxDrawdown": 0.04953605502485581,
+    "downsideRms": 0.011841230080070726,
+    "lossCount": 8,
+    "lossStreak": 2,
+    "observationsSinceHigh": 7
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.22540371913226476,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3282471304678927,
+     1.4928596395491391
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 3.1036625277231793,
+    "standard": 3.337607147949612,
+    "ratio": 3.3634324824745203,
+    "hinge": 3.3639635248794306,
+    "ent": 3.4287846220151215,
+    "placebo": 3.3621644693043553,
+    "dynamics": 3.38342099367952,
+    "analog": 3.971035202464472
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "JPM",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "6f6a5352a754c69161aa0e97dda5af9c464edf13ad3c8904412de4b13e8fc5d8",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 302.8999938964844,
+    "standard": 311.5860558826935,
+    "ratio": 311.39291886719934,
+    "hinge": 311.3919997749132,
+    "ent": 311.3678541216326,
+    "placebo": 311.34856725659137,
+    "dynamics": 309.4192198834487,
+    "analog": 303.010464012935
+   },
+   "threshold": 1.431615197601549,
+   "tau": 0.7878715409931546,
+   "event": {
+    "probability": 0.038461538461538464,
+    "baseProbability": 0.07020280811232449,
+    "distinct": 26,
+    "disjoint": 14,
+    "crossing": 0.038461538461538464,
+    "reversal": 0.038461538461538464,
+    "expectedFirstStepIfAttained": 12,
+    "lowerBoundary": 0.07692307692307693,
+    "higherBoundary": 0.038461538461538464,
+    "memory": -0.6493475027284138,
+    "residence": 249,
+    "velocity": 0.2771845806914638,
+    "acceleration": 0.6193849567536546
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.05408783729371547,
+    "drawdown": 0.06828671728773361,
+    "maxDrawdown": 0.06828671728773361,
+    "downsideRms": 0.01255999647019672,
+    "lossCount": 9,
+    "lossStreak": 2,
+    "observationsSinceHigh": 7
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.20998874086914932,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.369800126767829,
+     1.5189854915898575
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 4.302767015799159,
+    "standard": 4.175500071495489,
+    "ratio": 4.214011027624492,
+    "hinge": 4.2154830027690116,
+    "ent": 4.2101736578994915,
+    "placebo": 4.232973344272007,
+    "dynamics": 4.107628201174781,
+    "analog": 5.719931490046852
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "LINK",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "fe8624febd7705d57204aa0abac3073d885d5216a32e58c4ae303769d41d567f",
+   "inputsHash": "72566483f5d5e8ec362466c47591a99b1fdba1b98ab673b4a612226d197d2147",
+   "prices": {
+    "noChange": 7.227,
+    "standard": 6.64137058529563,
+    "ratio": 6.650327885257442,
+    "hinge": 6.65032715346051,
+    "ent": 6.650704003961227,
+    "placebo": 6.634998162430265,
+    "dynamics": 6.7141213299221,
+    "analog": 6.736796499174885
+   },
+   "threshold": 1.3798314285609876,
+   "tau": 0.6544163413729792,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0199764982373678,
+    "distinct": 30,
+    "disjoint": 15,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6005918880857837,
+    "residence": 115,
+    "velocity": -0.07944925823917937,
+    "acceleration": -0.02722299534097372
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.2202201122140699,
+    "drawdown": 0.2282968499733048,
+    "maxDrawdown": 0.23427656166577682,
+    "downsideRms": 0.040325439767856755,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.13389294513616778,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.240676886314452,
+     1.3954397800165592
+    ],
+    "seedFlips": 0
+   },
+   "direct": {
+    "price": 6.7305415011091005,
+    "cutoff": 1.2947901856945847,
+    "tau": 0.6871106937545157
+   },
+   "flags": [
+    "no-direct-external-series",
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 11.5543721383029,
+    "standard": 11.124628325905038,
+    "ratio": 11.126765638383599,
+    "hinge": 11.12718185543106,
+    "ent": 11.135172721059481,
+    "placebo": 11.196723483464517,
+    "dynamics": 11.977996101707841,
+    "analog": 11.750667503897436
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "LTC",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "5f889a2e138177963d483b672fc4e65ac1b1a4f56ac6d1625a9a470071304712",
+   "inputsHash": "8db86ee8657b0f33eabe00f66a5bb5b57ee73e086055c8c89f14b7b57e33f9bc",
+   "prices": {
+    "noChange": 38.666,
+    "standard": 37.75090861918387,
+    "ratio": 37.64659890049348,
+    "hinge": 37.6470652393902,
+    "ent": 37.69247039141082,
+    "placebo": 37.75723245460424,
+    "dynamics": 37.56422653891491,
+    "analog": 37.4913857937771
+   },
+   "threshold": 1.2711589138974426,
+   "tau": 0.5100023191959898,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.06227967097532315,
+    "distinct": 30,
+    "disjoint": 20,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.06666666666666667,
+    "higherBoundary": 0,
+    "memory": -0.500921689171502,
+    "residence": 115,
+    "velocity": -0.14671327875992168,
+    "acceleration": 0.04991875517816102
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.11608449158741774,
+    "drawdown": 0.14398937347797225,
+    "maxDrawdown": 0.28620765995129516,
+    "downsideRms": 0.04894832921187698,
+    "lossCount": 8,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "unwind",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.10770135182460328,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2021198688113994,
+     1.3544003835184892
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 9.01518802271796,
+    "standard": 8.629803133765432,
+    "ratio": 8.637973471071762,
+    "hinge": 8.638145492779877,
+    "ent": 8.652495998119198,
+    "placebo": 8.750703861811395,
+    "dynamics": 9.3962420211103,
+    "analog": 8.844832469809115
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "MSFT",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "5accd5de5cc90006e723cb18952f62c8992f2a9d5a34a9b7e61205b2e8a5fac7",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 439.9100036621094,
+    "standard": 448.23185434462766,
+    "ratio": 448.16452486206646,
+    "hinge": 448.16652218932984,
+    "ent": 449.1459676446096,
+    "placebo": 451.63705797375786,
+    "dynamics": 449.14390802282634,
+    "analog": 429.500396465709
+   },
+   "threshold": 1.487916720405784,
+   "tau": 0.7400779994475188,
+   "event": {
+    "probability": 0.07692307692307693,
+    "baseProbability": 0.11544461778471139,
+    "distinct": 26,
+    "disjoint": 16,
+    "crossing": 0.07692307692307693,
+    "reversal": 0.07692307692307693,
+    "expectedFirstStepIfAttained": 5.5,
+    "lowerBoundary": 0.07692307692307693,
+    "higherBoundary": 0,
+    "memory": -0.6991060636213081,
+    "residence": 87,
+    "velocity": 0.29965354498138913,
+    "acceleration": 0.48812849925109625
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.11717837760638072,
+    "drawdown": 0.11717837760638072,
+    "maxDrawdown": 0.11717837760638072,
+    "downsideRms": 0.020724768143059357,
+    "lossCount": 9,
+    "lossStreak": 3,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.1972180250328328,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3198739862154678,
+     1.6052807445461104
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 8.163247101031864,
+    "standard": 9.16399643760827,
+    "ratio": 9.163631524995111,
+    "hinge": 9.163014675881197,
+    "ent": 9.308085606274904,
+    "placebo": 9.511379686358069,
+    "dynamics": 9.240529984564805,
+    "analog": 9.330991260271196
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "NEAR",
+   "venue": "Kraken",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "1cdb76d8eb3d44f24344e0ed64a8e78b2b2b523610578ae2dd123dff5eb1568c",
+   "inputsHash": "72566483f5d5e8ec362466c47591a99b1fdba1b98ab673b4a612226d197d2147",
+   "prices": {
+    "noChange": 2.5648,
+    "standard": 2.3793714496863956,
+    "ratio": 2.3710428866113156,
+    "hinge": 2.3710310074889005,
+    "ent": 2.3722527854921376,
+    "placebo": 2.377618709185931,
+    "dynamics": 2.4978361923262518,
+    "analog": 2.411571936038335
+   },
+   "threshold": 1.261494583413758,
+   "tau": 0.6482690200812949,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.049099836333878884,
+    "distinct": 25,
+    "disjoint": 12,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.04,
+    "higherBoundary": 0,
+    "memory": -0.5036328905282891,
+    "residence": 481,
+    "velocity": -0.1062166064751473,
+    "acceleration": 0.044653579342751604
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.1581435042342284,
+    "drawdown": 0.26326372332174763,
+    "maxDrawdown": 0.26326372332174763,
+    "downsideRms": 0.050042353582401514,
+    "lossCount": 9,
+    "lossStreak": 3,
+    "observationsSinceHigh": 8
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.13338852462631856,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2508083007747155,
+     1.3126432862699922
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 12,
+   "pastErrors": {
+    "noChange": 18.518537708657114,
+    "standard": 23.52372047039247,
+    "ratio": 23.207187876120283,
+    "hinge": 23.20743906909457,
+    "ent": 22.907793685938863,
+    "placebo": 22.925333810362854,
+    "dynamics": 25.36108682425091,
+    "analog": 16.42313044219931
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "NVDA",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "9afe602426a5f8e456528452614091a3b625690950da3da51c555e0105e8f2d6",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 127.52999877929688,
+    "standard": 123.82808128660024,
+    "ratio": 124.35288778590845,
+    "hinge": 124.35049149449469,
+    "ent": 125.47682822876772,
+    "placebo": 125.66590949152834,
+    "dynamics": 120.84884142395613,
+    "analog": 123.82291732217799
+   },
+   "threshold": 1.4804392082509055,
+   "tau": 0.8219262645430115,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0234009360374415,
+    "distinct": 26,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6736938648855871,
+    "residence": 640,
+    "velocity": 0.21782760214203079,
+    "acceleration": 0.4364364839854885
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.12638715911923815,
+    "drawdown": 0.2273250746968789,
+    "maxDrawdown": 0.23920025826690294,
+    "downsideRms": 0.05316563568704581,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 13
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.21392781731029398,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3405307760877059,
+     1.5070327181309886
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 9.984240565728433,
+    "standard": 10.567626496991297,
+    "ratio": 10.575452485244822,
+    "hinge": 10.582799548379095,
+    "ent": 10.584887590375114,
+    "placebo": 10.541826410048309,
+    "dynamics": 10.566864616802565,
+    "analog": 9.999199144951012
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "QNT",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "fa45affaeaad76f72e3a608b0748440ff579319497f352202b99b8f0c599d649",
+   "inputsHash": "72566483f5d5e8ec362466c47591a99b1fdba1b98ab673b4a612226d197d2147",
+   "prices": {
+    "noChange": 114.13,
+    "standard": 116.01354974263292,
+    "ratio": 116.0194632076901,
+    "hinge": 116.01925194347945,
+    "ent": 116.23330759346875,
+    "placebo": 115.73179586031861,
+    "dynamics": 118.90140443982752,
+    "analog": 108.89459855205179
+   },
+   "threshold": 1.372333821803243,
+   "tau": 0.6736423415254537,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.01762632197414806,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.5646447390638678,
+    "residence": 733,
+    "velocity": -0.07320193454794943,
+    "acceleration": 0.05912179326472966
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.22723271717787263,
+    "drawdown": 0.22723271717787263,
+    "maxDrawdown": 0.2430090053490419,
+    "downsideRms": 0.04644182122354859,
+    "lossCount": 10,
+    "lossStreak": 2,
+    "observationsSinceHigh": 15
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.13546276951025837,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.1778155710859015,
+     1.2833321108625149
+    ],
+    "seedFlips": 0
+   },
+   "direct": {
+    "price": 116.92919166115666,
+    "cutoff": 1.4314714086451266,
+    "tau": 0.6954620181106179
+   },
+   "flags": [
+    "no-direct-external-series",
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 12.832241463392032,
+    "standard": 14.450927153418943,
+    "ratio": 14.404814306047559,
+    "hinge": 14.404894285207368,
+    "ent": 14.109636924843663,
+    "placebo": 13.601191383369809,
+    "dynamics": 14.306990312001187,
+    "analog": 12.737566560366135
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "QQQ",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "f97189c76ab63350da50c50654862f49631a4d4c856f8654930c45ea429aafd6",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 640.5700073242188,
+    "standard": 661.5391572167837,
+    "ratio": 661.4749861187105,
+    "hinge": 661.4684969413554,
+    "ent": 658.4223632366012,
+    "placebo": 657.1640393282477,
+    "dynamics": 636.3800177435731,
+    "analog": 640.426355704519
+   },
+   "threshold": 1.51924085445723,
+   "tau": 0.8341412588950307,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0452418096723869,
+    "distinct": 26,
+    "disjoint": 15,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.07692307692307693,
+    "higherBoundary": 0,
+    "memory": -0.6862908262710634,
+    "residence": 408,
+    "velocity": 0.2965251725319682,
+    "acceleration": 0.570066842144493
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.006929757620287358,
+    "drawdown": 0.04699768966088058,
+    "maxDrawdown": 0.058855033234904264,
+    "downsideRms": 0.019879899918652633,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 6
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.20537642558446645,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3245601872149386,
+     1.4875940056251775
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 4.136532014679455,
+    "standard": 5.8420492638473105,
+    "ratio": 5.837937180280343,
+    "hinge": 5.838864326982325,
+    "ent": 5.931359804405885,
+    "placebo": 6.040788886272953,
+    "dynamics": 5.709795437594656,
+    "analog": 5.037731308168194
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "SOL",
+   "venue": "Kraken",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "fb16e1b1d56f8ece505f155b5c7562c881648a993d7700fd416be1fb8e19006a",
+   "inputsHash": "785089852f99ebd1db0696956d547d8225c0178ce4e1e33fbefffa623960f8ee",
+   "prices": {
+    "noChange": 57.29,
+    "standard": 52.07142012003567,
+    "ratio": 52.28090385244529,
+    "hinge": 52.27239239691289,
+    "ent": 52.11444481617253,
+    "placebo": 51.74282761922645,
+    "dynamics": 50.23074843925959,
+    "analog": 52.4667946625708
+   },
+   "threshold": 1.1975948998335675,
+   "tau": 0.6068613171127709,
+   "event": {
+    "probability": 0.04,
+    "baseProbability": 0.16530278232405893,
+    "distinct": 25,
+    "disjoint": 10,
+    "crossing": 0.04,
+    "reversal": 0.04,
+    "expectedFirstStepIfAttained": 9,
+    "lowerBoundary": 0.04,
+    "higherBoundary": 0.04,
+    "memory": -0.48522214277818715,
+    "residence": 115,
+    "velocity": -0.04941805991245041,
+    "acceleration": 0.029364058455605302
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.19230226984350773,
+    "drawdown": 0.20957505518763797,
+    "maxDrawdown": 0.2196467991169978,
+    "downsideRms": 0.051460843430065475,
+    "lossCount": 9,
+    "lossStreak": 2,
+    "observationsSinceHigh": 11
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "crypto-use"
+     ],
+     "delta": 0.15561312522346504,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.1833879970108783,
+     1.385863264895881
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 12,
+   "pastErrors": {
+    "noChange": 12.185618437566788,
+    "standard": 12.201955858770008,
+    "ratio": 12.28717963376692,
+    "hinge": 12.28854957666191,
+    "ent": 12.208048042156062,
+    "placebo": 12.178230349231763,
+    "dynamics": 12.90139366602491,
+    "analog": 14.327872135483988
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "SPY",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "a2ed13156914f57197e2d82b3748b8bf1af9088c219bad5b3584378a3d39a2e4",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 705.2899780273438,
+    "standard": 720.0171719804804,
+    "ratio": 720.2479849265336,
+    "hinge": 720.2421785359655,
+    "ent": 718.8217126872771,
+    "placebo": 719.4881258248613,
+    "dynamics": 702.3602331332966,
+    "analog": 708.2234564186776
+   },
+   "threshold": 1.5051044451514644,
+   "tau": 0.8542079274156239,
+   "event": {
+    "probability": 0.07692307692307693,
+    "baseProbability": 0.0686427457098284,
+    "distinct": 26,
+    "disjoint": 17,
+    "crossing": 0.07692307692307693,
+    "reversal": 0.07692307692307693,
+    "expectedFirstStepIfAttained": 9.5,
+    "lowerBoundary": 0.11538461538461539,
+    "higherBoundary": 0,
+    "memory": -0.6907707943965965,
+    "residence": 408,
+    "velocity": 0.3451371728898862,
+    "acceleration": 0.5714197389703851
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.014779243664363673,
+    "drawdown": 0.04584812222224521,
+    "maxDrawdown": 0.048269694836601484,
+    "downsideRms": 0.013199879944515247,
+    "lossCount": 7,
+    "lossStreak": 0,
+    "observationsSinceHigh": 6
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.21339007841064694,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2973025022067783,
+     1.5186953415478945
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 3.0680901060543686,
+    "standard": 3.0308219795904217,
+    "ratio": 3.033470935571992,
+    "hinge": 3.033646697732719,
+    "ent": 3.0573311321963925,
+    "placebo": 3.1044085506231025,
+    "dynamics": 3.099985422999076,
+    "analog": 3.4428689904206102
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "SUI",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "1f0a06d57c8f8bbc0d382e586f4a882df30196ac019a69322f386fd4f0e583c3",
+   "inputsHash": "72566483f5d5e8ec362466c47591a99b1fdba1b98ab673b4a612226d197d2147",
+   "prices": {
+    "noChange": 0.5773,
+    "standard": 0.5225796538700649,
+    "ratio": 0.5221344684482541,
+    "hinge": 0.5221351770366687,
+    "ent": 0.522131345249952,
+    "placebo": 0.5228036679281144,
+    "dynamics": 0.5135091677520192,
+    "analog": 0.5096427779595815
+   },
+   "threshold": 1.375349046335833,
+   "tau": 0.6633703708151673,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.03760282021151586,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.5859490827465238,
+    "residence": 753,
+    "velocity": -0.08681987092907639,
+    "acceleration": 0.062289954400549075
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.13526063511084474,
+    "drawdown": 0.14168896818316967,
+    "maxDrawdown": 0.17365447517097832,
+    "downsideRms": 0.04305132389592767,
+    "lossCount": 6,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.1346181043219924,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.1694750527031532,
+     1.4211795267710803
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "missing-direct-history"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 16.609775617421832,
+    "standard": 15.019756025982932,
+    "ratio": 14.962898317232526,
+    "hinge": 14.962300752298635,
+    "ent": 14.924906789045709,
+    "placebo": 15.02818127806089,
+    "dynamics": 15.109264223263466,
+    "analog": 14.557515430665436
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "TLT",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "d4d815ad2c8967e855fe6177b8a2c2cf0ee5798b4a10f7cb632222bf549ef22b",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 81.77999877929688,
+    "standard": 80.86581131510393,
+    "ratio": 80.89140965553406,
+    "hinge": 80.89140155955069,
+    "ent": 80.88707053852526,
+    "placebo": 80.82605477955478,
+    "dynamics": 80.67749885025032,
+    "analog": 80.83736030621031
+   },
+   "threshold": 1.6021037242662761,
+   "tau": 0.8592426899681747,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0124804992199688,
+    "distinct": 26,
+    "disjoint": 15,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.7007163161831607,
+    "residence": 647,
+    "velocity": 0.10144581194367375,
+    "acceleration": 0.1584762806786164
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.017797141659390947,
+    "drawdown": 0.005593374226913861,
+    "maxDrawdown": 0.029669198387548223,
+    "downsideRms": 0.006139936475529555,
+    "lossCount": 5,
+    "lossStreak": 0,
+    "observationsSinceHigh": 11
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.23984008605960638,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.350334085950364,
+     1.5795276297244707
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 1.8869974956985385,
+    "standard": 2.3627452925673675,
+    "ratio": 2.358139774829816,
+    "hinge": 2.358215435680486,
+    "ent": 2.3787198995656826,
+    "placebo": 2.3634978120013206,
+    "dynamics": 2.4225959746900916,
+    "analog": 2.1658359094957076
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "UNI",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "491cdb1c1464f422879ed37a9101bb2d8209f7c2964147cf5c3dacb6fd87f2be",
+   "inputsHash": "4e3287761057537d6b09e0f5deaefc8002e5752e07854597d65b8d317e073728",
+   "prices": {
+    "noChange": 3.77,
+    "standard": 3.6194213930688135,
+    "ratio": 3.6100168471556646,
+    "hinge": 3.6100168471556646,
+    "ent": 3.611555538927388,
+    "placebo": 3.6050271389677326,
+    "dynamics": 3.651365793000227,
+    "analog": 3.599427567223238
+   },
+   "threshold": 1.4043329985603854,
+   "tau": 0.6272910172276777,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6031330538830196,
+    "residence": 868,
+    "velocity": -0.09529674514217945,
+    "acceleration": 0.04086722093100226
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.18992672812050115,
+    "drawdown": 0.21819916220812074,
+    "maxDrawdown": 0.2272199411057193,
+    "downsideRms": 0.05451534639692918,
+    "lossCount": 9,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "geopolitics",
+      "crypto-liquidity"
+     ],
+     "delta": -0.12830600453837215,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.227869315715712,
+     1.3957342847253607
+    ],
+    "seedFlips": 0
+   },
+   "direct": {
+    "price": 3.675822687164129,
+    "cutoff": 1.3800396243771842,
+    "tau": 0.6461104347435187
+   },
+   "flags": [
+    "uses-btc-proxy",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 16.26015784167126,
+    "standard": 18.619301154207953,
+    "ratio": 18.597804837020433,
+    "hinge": 18.59790462768927,
+    "ent": 18.739110892270865,
+    "placebo": 18.896086211667043,
+    "dynamics": 19.21319826130872,
+    "analog": 15.088393789819321
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "XIU.TO",
+   "venue": "Yahoo Finance",
+   "currency": "CAD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-07",
+   "panelHash": "d199ccbb7c3ab397edeb52ffc0d349523aaa078e4def0844941a79d3ac1e9618",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 51.880001068115234,
+    "standard": 53.75564040080913,
+    "ratio": 53.74102527098775,
+    "hinge": 53.74420579343889,
+    "ent": 53.74243676400013,
+    "placebo": 53.8474429591683,
+    "dynamics": 53.328748174004446,
+    "analog": 52.89910466049566
+   },
+   "threshold": 1.5199424503786634,
+   "tau": 0.8745317661595818,
+   "event": {
+    "probability": 0.07692307692307693,
+    "baseProbability": 0.11682242990654206,
+    "distinct": 26,
+    "disjoint": 13,
+    "crossing": 0.07692307692307693,
+    "reversal": 0.038461538461538464,
+    "expectedFirstStepIfAttained": 9.5,
+    "lowerBoundary": 0.07692307692307693,
+    "higherBoundary": 0.038461538461538464,
+    "memory": -0.670816871005462,
+    "residence": 236,
+    "velocity": 0.2121642299143659,
+    "acceleration": 0.5225486829546057
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.03100161730429174,
+    "drawdown": 0.025544713889474213,
+    "maxDrawdown": 0.025544713889474213,
+    "downsideRms": 0.006008741351896477,
+    "lossCount": 6,
+    "lossStreak": 2,
+    "observationsSinceHigh": 2
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.1938560453889132,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.4065006753283618,
+     1.5564445335122903
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 2.6709982952363,
+    "standard": 2.3697620262654633,
+    "ratio": 2.3775337929751625,
+    "hinge": 2.378304309895457,
+    "ent": 2.3602149782814825,
+    "placebo": 2.3327520096558256,
+    "dynamics": 2.3425101818836445,
+    "analog": 2.6012671888295626
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "XLE",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "192ec2ed7d58008c04ae8853a4dc3552f8b043b4b9cdda76fe6ce3e22b72afcb",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 58.81999969482422,
+    "standard": 59.389235245858494,
+    "ratio": 59.15035303214528,
+    "hinge": 59.150297556483395,
+    "ent": 59.18401901168294,
+    "placebo": 59.28579888506081,
+    "dynamics": 59.47874662753726,
+    "analog": 59.3194433236604
+   },
+   "threshold": 1.438007399216495,
+   "tau": 0.9088614708286841,
+   "event": {
+    "probability": 0.038461538461538464,
+    "baseProbability": 0.046801872074883,
+    "distinct": 26,
+    "disjoint": 15,
+    "crossing": 0.038461538461538464,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": 15,
+    "lowerBoundary": 0.038461538461538464,
+    "higherBoundary": 0.038461538461538464,
+    "memory": -0.6272903720278109,
+    "residence": 556,
+    "velocity": 0.16411476502467126,
+    "acceleration": 0.28345338721098523
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.03399572533377504,
+    "drawdown": 0.07573852515794066,
+    "maxDrawdown": 0.07573852515794066,
+    "downsideRms": 0.014285246230605137,
+    "lossCount": 6,
+    "lossStreak": 2,
+    "observationsSinceHigh": 7
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.25433507241632414,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3651070364051088,
+     1.5296351808454614
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 5.06226911646922,
+    "standard": 6.333095176242173,
+    "ratio": 6.347986006963777,
+    "hinge": 6.348000231563741,
+    "ent": 6.538478788410791,
+    "placebo": 6.51093603139256,
+    "dynamics": 6.496150417299,
+    "analog": 5.0604671614131
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "XLM",
+   "venue": "Kraken",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "b1e8a21d16d1fda930869aa9c7ea5f7b7cb0aa79b796362a849868899102a525",
+   "inputsHash": "b452249f864fb3a534da25734cc76ae292b2862bc18d50594ad6c03e2867b07e",
+   "prices": {
+    "noChange": 0.123583,
+    "standard": 0.11620267273472021,
+    "ratio": 0.11622251391078084,
+    "hinge": 0.11622251391078084,
+    "ent": 0.11618623296257613,
+    "placebo": 0.11635412630824601,
+    "dynamics": 0.11179982618821536,
+    "analog": 0.12829130696532987
+   },
+   "threshold": 1.2703898545475754,
+   "tau": 0.6544419069199772,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0,
+    "distinct": 25,
+    "disjoint": 13,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.04,
+    "higherBoundary": 0,
+    "memory": -0.48863995614983563,
+    "residence": 628,
+    "velocity": -0.05271346824128931,
+    "acceleration": 0.03978018193068833
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.024239457415142107,
+    "drawdown": 0.024686096708257277,
+    "maxDrawdown": 0.18244666998129588,
+    "downsideRms": 0.035693943861331734,
+    "lossCount": 8,
+    "lossStreak": 0,
+    "observationsSinceHigh": 14
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.13345133364809847,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.189888259669408,
+     1.3001915205173715
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 12,
+   "pastErrors": {
+    "noChange": 9.7725767976089,
+    "standard": 11.000614139975182,
+    "ratio": 10.993805537874803,
+    "hinge": 10.993805603511557,
+    "ent": 11.127714071564315,
+    "placebo": 10.944713579656142,
+    "dynamics": 11.202667269724603,
+    "analog": 6.999385787268938
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "XLP",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "678db6ed4cd9ba3296985b8b6deb6c30526ecccde0fda8870bd4fc1d59d87e8a",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 89.27999877929688,
+    "standard": 89.82422466212921,
+    "ratio": 89.82391392577833,
+    "hinge": 89.82355671635658,
+    "ent": 89.8166379261464,
+    "placebo": 89.7694700511949,
+    "dynamics": 89.57051321019063,
+    "analog": 88.8455461690708
+   },
+   "threshold": 1.4926581293340744,
+   "tau": 0.6613015383309215,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.0187207488299532,
+    "distinct": 26,
+    "disjoint": 13,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0,
+    "higherBoundary": 0,
+    "memory": -0.6480145042296602,
+    "residence": 643,
+    "velocity": -0.053750821870180765,
+    "acceleration": -0.009656608530102084
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": -0.006454505086970541,
+    "drawdown": 0.03668538535480592,
+    "maxDrawdown": 0.03668538535480592,
+    "downsideRms": 0.0068354153635080414,
+    "lossCount": 8,
+    "lossStreak": 5,
+    "observationsSinceHigh": 10
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "energy",
+      "geopolitics"
+     ],
+     "delta": -0.18138139435747302,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.4163592026866259,
+     1.7266194408684679
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 2.2819087013508415,
+    "standard": 2.8860388142282445,
+    "ratio": 2.89500494821917,
+    "hinge": 2.8958564763674173,
+    "ent": 2.8942634927045403,
+    "placebo": 2.8940780915772386,
+    "dynamics": 2.750865284505042,
+    "analog": 2.600555557605553
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "XLV",
+   "venue": "Yahoo Finance",
+   "currency": "USD",
+   "unit": "trading sessions",
+   "asOf": "2026-12-12",
+   "target": "2027-01-06",
+   "panelHash": "b9bb55d6b85a06f7b87be896831550ddcb6629448f71c9ec1fb7ac828d335f6c",
+   "inputsHash": "155f20cb273308df64df125160799c24e27dd11c93706f11b53008afe456a295",
+   "prices": {
+    "noChange": 179.4600067138672,
+    "standard": 181.0766711005659,
+    "ratio": 181.06203260636866,
+    "hinge": 181.0619650983185,
+    "ent": 181.0813299534279,
+    "placebo": 180.91298922030063,
+    "dynamics": 180.37130188406192,
+    "analog": 179.96697450177152
+   },
+   "threshold": 1.5770957016256542,
+   "tau": 0.8294317670358963,
+   "event": {
+    "probability": 0.038461538461538464,
+    "baseProbability": 0.0234009360374415,
+    "distinct": 26,
+    "disjoint": 16,
+    "crossing": 0.038461538461538464,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": 15,
+    "lowerBoundary": 0.11538461538461539,
+    "higherBoundary": 0,
+    "memory": -0.6945476375867897,
+    "residence": 596,
+    "velocity": 0.20027869232861162,
+    "acceleration": 0.4265261080108055
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.011270144958490658,
+    "drawdown": 0.03193439428749412,
+    "maxDrawdown": 0.03193439428749412,
+    "downsideRms": 0.00764933845881399,
+    "lossCount": 10,
+    "lossStreak": 5,
+    "observationsSinceHigh": 5
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 21,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "dollar",
+      "risk"
+     ],
+     "delta": 0.22832706412634896,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.3692098356774263,
+     1.5261892953939746
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "no-direct-external-series",
+    "opposing-scores-within-group",
+    "payoff-dependent"
+   ],
+   "priorResolved": 14,
+   "pastErrors": {
+    "noChange": 3.439842473035871,
+    "standard": 2.890191363469357,
+    "ratio": 2.8946824679043193,
+    "hinge": 2.8943412201750554,
+    "ent": 2.888016381331467,
+    "placebo": 2.8608247444440575,
+    "dynamics": 2.7565476200971584,
+    "analog": 3.5294919423827085
+   },
+   "eligibility": "withheld"
+  },
+  {
+   "symbol": "ZEC",
+   "venue": "Coinbase Exchange",
+   "currency": "USD",
+   "unit": "calendar days",
+   "asOf": "2026-12-12",
+   "target": "2026-12-27",
+   "panelHash": "fd65ada1c826f9ac2a889627b7e74190cec3502c89f38b10cbfa2e548bd7398a",
+   "inputsHash": "4c8be01df652a0f7c630251b3b5f29ed975c1b100ba499977baff52d5ca631a3",
+   "prices": {
+    "noChange": 716.99,
+    "standard": 841.5572751196653,
+    "ratio": 847.9456589570146,
+    "hinge": 847.9456589570146,
+    "ent": 847.7549162589544,
+    "placebo": 838.3239405282294,
+    "dynamics": 699.5144611271894,
+    "analog": 743.5141111980395
+   },
+   "threshold": 1.3720170559544633,
+   "tau": 0.8141732533835798,
+   "event": {
+    "probability": 0,
+    "baseProbability": 0.007050528789659225,
+    "distinct": 30,
+    "disjoint": 14,
+    "crossing": 0,
+    "reversal": 0,
+    "expectedFirstStepIfAttained": null,
+    "lowerBoundary": 0.03333333333333333,
+    "higherBoundary": 0,
+    "memory": -0.5043494354067308,
+    "residence": 5,
+    "velocity": -0.1353807572448843,
+    "acceleration": -0.03619627939965786
+   },
+   "spot": {
+    "throughAt": 1797033600000,
+    "observations": 15,
+    "netReturn": 0.05170592894651915,
+    "drawdown": 0.23938895666472182,
+    "maxDrawdown": 0.23938895666472182,
+    "downsideRms": 0.04658137459284561,
+    "lossCount": 9,
+    "lossStreak": 2,
+    "observationsSinceHigh": 8
+   },
+   "game": "ambiguous",
+   "challenge": {
+    "tested": 36,
+    "flips": 0,
+    "largest": {
+     "groups": [
+      "households",
+      "rates"
+     ],
+     "delta": 0.20362117224333487,
+     "flips": false
+    },
+    "boundaryRange": [
+     1.2392699335255528,
+     1.3774831763854205
+    ],
+    "seedFlips": 0
+   },
+   "direct": null,
+   "flags": [
+    "opposing-scores-within-group",
+    "payoff-dependent",
+    "analog-direction-disagrees"
+   ],
+   "priorResolved": 28,
+   "pastErrors": {
+    "noChange": 26.208342360994596,
+    "standard": 31.123944192269903,
+    "ratio": 31.11215134739545,
+    "hinge": 31.11233302216409,
+    "ent": 31.10652572635862,
+    "placebo": 31.174422997993705,
+    "dynamics": 32.90491214470762,
+    "analog": 25.137421696029786
+   },
+   "eligibility": "withheld"
+  }
+ ]
+}
