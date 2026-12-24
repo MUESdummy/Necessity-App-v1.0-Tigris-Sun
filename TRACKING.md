@@ -13,6 +13,10 @@ The December 12 replay still reads its original shipping path. The app uses the 
 
 The Lean proof checks the strict rolling gate, its separate disjoint requirement, the equality case and an example separating price tolerance from settlement. It assumes a separately evaluated Wilson gate. The Python comparison tests that gate. A passing transfer cannot authorize copper.
 
+## Reproduce the 24 December 2026 review
+
+The [public ZIP](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/raw/70e00e219c99b61d743e6753412998317661681e/tracking/archive/2026-12-24/Research_Transfer_Receipts_2026-12-24_Public.zip) contains verification receipts, synthetic load results and a reconstruction script for ENT, SERI and Necessity. Use the [checksum and instructions](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/70e00e219c99b61d743e6753412998317661681e/tracking/archive/2026-12-24/README.md) before opening the archive. The three source histories remain separate.
+
 ## Find the automated reports
 
 Open [Research integrity](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/actions/workflows/research-integrity.yml) and select the matching commit and attempt. The workflow runs on pushes and pull requests to main, or on manual dispatch. The integrity artifact contains the release receipt and, when completed, the [million-row synthetic comparison](tracking/sqlstate/SQLITE.md). Two individual FAIL verdicts are intentional changes to test detection. Each actual verdict must agree with its expected value.
