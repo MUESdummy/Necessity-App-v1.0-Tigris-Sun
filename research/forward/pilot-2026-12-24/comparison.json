@@ -1,0 +1,336 @@
+{
+  "purpose": "Post hoc source sensitivity only. No additional prospective cases.",
+  "pilot": "69aa55cd4591d24c10b0fb34607e9de88cd37d3fd4ed8f37ebb29090e24311bb",
+  "scheduled": "ff4e9e103103aea48befddfd87bef9a10b5e41f01a9ac63d9e579bc33335d705",
+  "key": "1798115733011-ff4e9e103103",
+  "pilotOnly": [
+    "ICP"
+  ],
+  "scheduledOnly": [
+    "SPY",
+    "TLT"
+  ],
+  "changes": [
+    {
+      "instrument": "SUI",
+      "pilot": {
+        "venue": "Coinbase Exchange",
+        "cases": 28
+      },
+      "scheduled": {
+        "venue": "Kraken",
+        "cases": 12
+      }
+    },
+    {
+      "instrument": "QNT",
+      "pilot": {
+        "venue": "Coinbase Exchange",
+        "cases": 28
+      },
+      "scheduled": {
+        "venue": "Kraken",
+        "cases": 12
+      }
+    },
+    {
+      "instrument": "ZEC",
+      "pilot": {
+        "venue": "Coinbase Exchange",
+        "cases": 28
+      },
+      "scheduled": {
+        "venue": "Kraken",
+        "cases": 12
+      }
+    }
+  ],
+  "all": {
+    "pilot": {
+      "markets": 31,
+      "stats": {
+        "ent": {
+          "mape": 10.57571978430918,
+          "jointPct": 58.917050691244256,
+          "widthPct": 34.01833229401654,
+          "intervalLossPct": 55.71556900841874
+        },
+        "add_all": {
+          "mape": 10.806107672539767,
+          "jointPct": 60.46082949308757,
+          "widthPct": 37.06688537657667,
+          "intervalLossPct": 58.637656803229135
+        },
+        "linear_all": {
+          "mape": 10.777246984729272,
+          "jointPct": 60.230414746543794,
+          "widthPct": 36.97790956151338,
+          "intervalLossPct": 58.55412880560503
+        },
+        "standard": {
+          "mape": 10.533735764412578,
+          "jointPct": 59.19354838709678,
+          "widthPct": 33.952147108950825,
+          "intervalLossPct": 55.70577657847693
+        },
+        "noChange": {
+          "mape": 9.023938395172074,
+          "jointPct": 62.30414746543781,
+          "widthPct": 25.240277136902524,
+          "intervalLossPct": 48.75106671634434
+        }
+      }
+    },
+    "scheduled": {
+      "markets": 32,
+      "stats": {
+        "ent": {
+          "mape": 9.561529732174474,
+          "jointPct": 60.87053571428574,
+          "widthPct": 31.973575465172793,
+          "intervalLossPct": 54.29458514790707
+        },
+        "add_all": {
+          "mape": 9.639195696730305,
+          "jointPct": 63.14732142857144,
+          "widthPct": 34.87230200881874,
+          "intervalLossPct": 56.182580932704504
+        },
+        "linear_all": {
+          "mape": 9.593467903047912,
+          "jointPct": 63.51934523809525,
+          "widthPct": 34.764699573655896,
+          "intervalLossPct": 56.01446090495964
+        },
+        "standard": {
+          "mape": 9.521202557293604,
+          "jointPct": 60.43154761904762,
+          "widthPct": 32.02658852043833,
+          "intervalLossPct": 54.36779599440701
+        },
+        "noChange": {
+          "mape": 8.439477093470364,
+          "jointPct": 62.77529761904764,
+          "widthPct": 23.942621224163023,
+          "intervalLossPct": 48.20839720162638
+        }
+      }
+    }
+  },
+  "common": {
+    "pilot": {
+      "markets": 30,
+      "stats": {
+        "ent": {
+          "mape": 10.398961679725236,
+          "jointPct": 59.45238095238097,
+          "widthPct": 33.68593366944123,
+          "intervalLossPct": 54.61414861747603
+        },
+        "add_all": {
+          "mape": 10.618400667718133,
+          "jointPct": 60.809523809523824,
+          "widthPct": 36.6990416255213,
+          "intervalLossPct": 57.49670612387281
+        },
+        "linear_all": {
+          "mape": 10.58747299967334,
+          "jointPct": 60.57142857142858,
+          "widthPct": 36.6005725028706,
+          "intervalLossPct": 57.40210398578368
+        },
+        "standard": {
+          "mape": 10.356462375134498,
+          "jointPct": 59.50000000000001,
+          "widthPct": 33.624651630032574,
+          "intervalLossPct": 54.613495482440044
+        },
+        "noChange": {
+          "mape": 8.854851190460398,
+          "jointPct": 62.476190476190496,
+          "widthPct": 25.014677083200414,
+          "intervalLossPct": 47.787275879988115
+        }
+      }
+    },
+    "scheduled": {
+      "markets": 30,
+      "stats": {
+        "ent": {
+          "mape": 10.04415603469475,
+          "jointPct": 60.40476190476192,
+          "widthPct": 33.63896827502349,
+          "intervalLossPct": 57.261990959134124
+        },
+        "add_all": {
+          "mape": 10.121754930396897,
+          "jointPct": 62.5952380952381,
+          "widthPct": 36.70159659560239,
+          "intervalLossPct": 59.16503567863898
+        },
+        "linear_all": {
+          "mape": 10.077967715520465,
+          "jointPct": 62.75396825396826,
+          "widthPct": 36.58802081224001,
+          "intervalLossPct": 58.987851611008715
+        },
+        "standard": {
+          "mape": 10.002776186906916,
+          "jointPct": 60.17460317460317,
+          "widthPct": 33.69651422833539,
+          "intervalLossPct": 57.353979785311914
+        },
+        "noChange": {
+          "mape": 8.87652264233539,
+          "jointPct": 62.19841269841271,
+          "widthPct": 25.148502910432413,
+          "intervalLossPct": 50.83997257302635
+        }
+      }
+    }
+  },
+  "sameTape": {
+    "pilot": {
+      "markets": 27,
+      "stats": {
+        "ent": {
+          "mape": 9.457889218439671,
+          "jointPct": 60.63492063492064,
+          "widthPct": 28.61209718506058,
+          "intervalLossPct": 47.099953130148464
+        },
+        "add_all": {
+          "mape": 9.425604388197693,
+          "jointPct": 63.068783068783084,
+          "widthPct": 30.711470558500686,
+          "intervalLossPct": 48.413153496273324
+        },
+        "linear_all": {
+          "mape": 9.388431554606134,
+          "jointPct": 62.93650793650794,
+          "widthPct": 30.650623224182205,
+          "intervalLossPct": 48.328935786560514
+        },
+        "standard": {
+          "mape": 9.41598449831579,
+          "jointPct": 60.68783068783069,
+          "widthPct": 28.5715332436837,
+          "intervalLossPct": 47.09393016387736
+        },
+        "noChange": {
+          "mape": 8.173906774879276,
+          "jointPct": 63.86243386243387,
+          "widthPct": 21.53199805404904,
+          "intervalLossPct": 41.30802184377521
+        }
+      }
+    },
+    "scheduled": {
+      "markets": 27,
+      "stats": {
+        "ent": {
+          "mape": 9.457889218439671,
+          "jointPct": 60.63492063492064,
+          "widthPct": 28.61209718506058,
+          "intervalLossPct": 47.099953130148464
+        },
+        "add_all": {
+          "mape": 9.425604388197693,
+          "jointPct": 63.068783068783084,
+          "widthPct": 30.711470558500686,
+          "intervalLossPct": 48.413153496273324
+        },
+        "linear_all": {
+          "mape": 9.388431554606134,
+          "jointPct": 62.93650793650794,
+          "widthPct": 30.650623224182205,
+          "intervalLossPct": 48.328935786560514
+        },
+        "standard": {
+          "mape": 9.41598449831579,
+          "jointPct": 60.68783068783069,
+          "widthPct": 28.5715332436837,
+          "intervalLossPct": 47.09393016387736
+        },
+        "noChange": {
+          "mape": 8.173906774879276,
+          "jointPct": 63.86243386243387,
+          "widthPct": 21.53199805404904,
+          "intervalLossPct": 41.30802184377521
+        }
+      }
+    }
+  },
+  "samePanel": {
+    "pilot": {
+      "markets": 27,
+      "stats": {
+        "ent": {
+          "mape": 9.457889218439671,
+          "jointPct": 60.63492063492064,
+          "widthPct": 28.61209718506058,
+          "intervalLossPct": 47.099953130148464
+        },
+        "add_all": {
+          "mape": 9.425604388197693,
+          "jointPct": 63.068783068783084,
+          "widthPct": 30.711470558500686,
+          "intervalLossPct": 48.413153496273324
+        },
+        "linear_all": {
+          "mape": 9.388431554606134,
+          "jointPct": 62.93650793650794,
+          "widthPct": 30.650623224182205,
+          "intervalLossPct": 48.328935786560514
+        },
+        "standard": {
+          "mape": 9.41598449831579,
+          "jointPct": 60.68783068783069,
+          "widthPct": 28.5715332436837,
+          "intervalLossPct": 47.09393016387736
+        },
+        "noChange": {
+          "mape": 8.173906774879276,
+          "jointPct": 63.86243386243387,
+          "widthPct": 21.53199805404904,
+          "intervalLossPct": 41.30802184377521
+        }
+      }
+    },
+    "scheduled": {
+      "markets": 27,
+      "stats": {
+        "ent": {
+          "mape": 9.457889218439671,
+          "jointPct": 60.63492063492064,
+          "widthPct": 28.61209718506058,
+          "intervalLossPct": 47.099953130148464
+        },
+        "add_all": {
+          "mape": 9.425604388197693,
+          "jointPct": 63.068783068783084,
+          "widthPct": 30.711470558500686,
+          "intervalLossPct": 48.413153496273324
+        },
+        "linear_all": {
+          "mape": 9.388431554606134,
+          "jointPct": 62.93650793650794,
+          "widthPct": 30.650623224182205,
+          "intervalLossPct": 48.328935786560514
+        },
+        "standard": {
+          "mape": 9.41598449831579,
+          "jointPct": 60.68783068783069,
+          "widthPct": 28.5715332436837,
+          "intervalLossPct": 47.09393016387736
+        },
+        "noChange": {
+          "mape": 8.173906774879276,
+          "jointPct": 63.86243386243387,
+          "widthPct": 21.53199805404904,
+          "intervalLossPct": 41.30802184377521
+        }
+      }
+    }
+  }
+}
