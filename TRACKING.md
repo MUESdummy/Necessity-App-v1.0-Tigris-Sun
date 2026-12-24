@@ -13,6 +13,12 @@ The December 12 replay still reads its original shipping path. The app uses the 
 
 The Lean proof checks the strict rolling gate, its separate disjoint requirement, the equality case and an example separating price tolerance from settlement. It assumes a separately evaluated Wilson gate. The Python comparison tests that gate. A passing transfer cannot authorize copper.
 
+## Find the automated reports
+
+Open [Research integrity](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/actions/workflows/research-integrity.yml) and select the matching commit and attempt. The workflow runs on pushes and pull requests to main, or on manual dispatch. The integrity artifact contains the release receipt and, when completed, the [million-row synthetic comparison](tracking/sqlstate/SQLITE.md). Two individual FAIL verdicts are intentional changes to test detection. Each actual verdict must agree with its expected value.
+
+Check the overall job status and compare the receipt digest with the log. A failure may leave incomplete or missing files. Keep those attempts as well. GitHub retention is finite. Copy the reports and digests to independent protected storage for long-term use. Automated reports exclude the private Sites checkout, live databases and independent scientific review.
+
 ## Run the checks
 
 Use Linux, a full Git checkout, Python 3.12 and Lean 4.12.0. Run from the repository root. The commands write only to new paths outside the checkout. These checks never deploy or read live tables.
