@@ -1,5 +1,9 @@
 # How to resume the public forecast trial
 
+The [first offline comparison](pilot-2026-12-24/README.md) preserves the 24 December
+pilot data and a replay command. The five added signals increased average error
+in all three market groups. The prospective study is separate.
+
 The market refresh checks all 75 market options. For each measured option it now
 preserves the same dated numeric panel used by the website's public validator.
 Additional inputs flow from [the continuity archive](../continuity/README.md)
