@@ -62,7 +62,12 @@ registerHooks({
 
 const { LISTED_MARKETS, VERIFIED_MARKETS } = await import('../lib/core/forecast-markets.ts');
 const { ENT_MODEL, THEORY_REVISION } = await import('../lib/core/ent-forecast.ts');
-const { computeEntForecast } = await import('../lib/server/ent-trial.ts');
+const { computeEntForecast, gatherCopperPanel } = await import('../lib/server/ent-trial.ts');
+// Optional output in the public validator's temporary workspace. Never use
+// cached historical replays as newly issued forward observations.
+const panelDirectory=process.env.NECESSITY_PUBLIC_PANELS;
+if(panelDirectory && capture) throw Error('A recorded replay cannot start a new prospective run.');
+const publicPanels=new Map();
 const {researchEvidenceGate}=await import('../lib/core/demo-policy.ts');
 const { cryptoLiquidity } = await import('../lib/core/liquidity.ts');
 const { activeMarkets,marketHistory } = await import('../lib/server/ent-data.ts');
@@ -100,11 +105,13 @@ async function measure(id) {
             }
         }
     }
-    const forecast=await computeEntForecast(id,async()=>{});
+    const panel=panelDirectory ? await gatherCopperPanel(id) : null;
+    const forecast=panel ? panel.receipt : await computeEntForecast(id,async()=>{});
     const {cases,ent,standard,noChange}=forecast.backtest;
     const hits=cases.filter(row=>row.actual>=row.ent.lower && row.actual<=row.ent.upper).length;
     if (!cases.length || ent.rangeHits!==hits || ent.count!==cases.length) throw new Error('Range totals do not reproduce.');
     const gate=researchEvidenceGate(forecast.backtest,true);
+    if(panel)publicPanels.set(id,panel);
     const observation={instrument:id,referenceAt:forecast.referenceAt,barDate:day(forecast.referenceAt-86400000),
         referencePrice:forecast.referencePrice,venue:forecast.historyProvider,sourceUrl:forecast.historyUrl,checkedAt:forecast.issuedAt,
         ratio:forecast.state.tau,threshold:forecast.state.threshold,memory:forecast.state.persistence};
@@ -168,6 +175,14 @@ if (!selected.length && [Object.keys(LISTED_MARKETS),[...VERIFIED_MARKETS]].some
     throw new Error('A complete provider group could not be validated. The previous dated snapshot has been retained.');
 }
 summary.options=Object.fromEntries(Object.entries(summary.options).sort(([a],[b])=>a.localeCompare(b,'en')));
+if(panelDirectory){
+    mkdirSync(panelDirectory,{recursive:true});
+    for(const [symbol,panel] of publicPanels){
+        if(summary.options[symbol].metric==='range-coverage'){
+            writeFileSync(resolve(panelDirectory,symbol+'.json'),JSON.stringify(panel),{flag:'wx',mode:0o600});
+        }
+    }
+}
 mkdirSync(dirname(output),{recursive:true});
 const temporary=output+'.'+process.pid+'.tmp';
 writeFileSync(temporary,JSON.stringify(summary,null,2)+'\n');

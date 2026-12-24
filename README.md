@@ -2,6 +2,8 @@
 
 An early beta (early work in progress) for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
+**[Public forecast trial · 24 December 2026](research/forward/README.md)** · The public market refresh now compares five archive signals and a negative control against the original forecasts, matched regressions and repeating the last close. It records inputs before maturity and checks outcomes at the original venue. [Trial rules](research/forward/PROTOCOL.md) · [Latest evidence](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/forecast-evidence/latest.json). The trial cannot change a live percentage or qualify a copper forecast.
+
 **[Research archive and restart guide · 24 December 2026](research/continuity/README.md)** · Rebuild 587,977 dated rows across 46 fields from public evidence, examine revisions, and resume collection in a separate checkout. [Threshold methods](research/continuity/THRESHOLDS.md) · [Field results](research/continuity/editions/2026-12-24/fields.json) · [Eight review cycles](research/continuity/REVIEW.json). No new forecast qualified. Run `npm run archive:verify` from the full Git repository with Python 3.12.
 
 **[12 December 2026 ENT v2 market experiment](docs/ENT_V2_AUDIT_2026_12_12.md)** · Research only. The expanded regression lost to repeating the last close. Matching similar histories lowered average error in crypto, with weaker results in earlier windows, stocks and ETFs. [35 frozen forecasts](examples/research/ent-v2-2026-12-12/forecasts.json) await future verification. The live model and copper rules remain unchanged.

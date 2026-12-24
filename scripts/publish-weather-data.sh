@@ -12,6 +12,7 @@ export GIT_INDEX_FILE="$work/index"
 if [[ -n "$prior" ]]; then
     git fetch --quiet --depth=1 origin "$ref"
     parent=(-p "$(git rev-parse FETCH_HEAD)")
+    prior_tree=$(git rev-parse 'FETCH_HEAD^{tree}')
     git read-tree 'FETCH_HEAD^{tree}'
     for file in forecasts.json market-status.json market-nasdaq.json; do
         if git cat-file -e "FETCH_HEAD:$file" 2>/dev/null; then
@@ -34,6 +35,16 @@ else
     echo '::warning::Nasdaq source receipt preparation failed; keeping its prior publication.'
     failed=1
 fi
+# The downloadable website source can also run without the research directory.
+if [[ -f research/forward/publish.sh ]]; then
+    if ! bash research/forward/publish.sh prepare "$work"; then
+        echo '::warning::Archive preparation failed. Continue the normal public refresh.'
+        failed=1
+    fi
+    if [[ -f "$work/ready" ]]; then
+        export NECESSITY_PUBLIC_PANELS="$work/panels"
+    fi
+fi
 if (node scripts/build-option-accuracy.mjs "$work/market-replay.json" &&
       node scripts/refresh-market-status.mjs "$work/market-replay.json" "$work/previous-market-status.json" "$work/market-status.json"); then
     verified+=(market-status.json)
@@ -49,8 +60,14 @@ for file in "${verified[@]}"; do
     git update-index --add --cacheinfo "100644,$blob,$file"
 done
 tree=$(git write-tree)
-if [[ -z "$prior" || "$tree" != "$(git rev-parse 'FETCH_HEAD^{tree}')" ]]; then
+if [[ -z "$prior" || "$tree" != "$prior_tree" ]]; then
     commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parent[@]}" -m 'Refresh verified public weather and financial observations')
     git push origin "$commit:$ref"
+fi
+if [[ -f "$work/ready" && -s "$work/market-status.json" ]]; then
+    if ! bash research/forward/publish.sh publish "$work"; then
+        echo '::error::Public forecast trial failed. Inspect the run before using the evidence.'
+        failed=1
+    fi
 fi
 exit "$failed"
