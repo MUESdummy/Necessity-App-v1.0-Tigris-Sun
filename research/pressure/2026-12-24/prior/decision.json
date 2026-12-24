@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-24",
+  "scope": "Research stress test only",
+  "status": "WITHHOLD",
+  "production_change": false,
+  "trial_evidence_added": 0,
+  "replication_challenge": {
+    "actual_event_count": 14,
+    "unique_hits": 12,
+    "original_bound": 64.70626062241375,
+    "naive_if_copied_once": 71.71403472166516,
+    "copies_tested": [
+      2,
+      5,
+      10,
+      100
+    ],
+    "conflicts_rejected": true
+  },
+  "assessments": [
+    {
+      "claim": "Price model v6",
+      "finding": "worse than last close in both historical panels",
+      "status": "hold"
+    },
+    {
+      "claim": "December 2 Apple selection",
+      "finding": "3 of 15 offsets clear and the later historical sample falls below the screen",
+      "status": "hold"
+    },
+    {
+      "claim": "Similar paths",
+      "finding": "sensitive to group and simpler controls",
+      "status": "research"
+    },
+    {
+      "claim": "Crypto ratio and last return",
+      "finding": "post hoc selection, future blocks unavailable",
+      "status": "research"
+    },
+    {
+      "claim": "Broad directional proxy",
+      "finding": "lower hit rate than last change under all source-pair exclusions",
+      "status": "hold"
+    },
+    {
+      "claim": "Electricity",
+      "finding": "selected post hoc, coal and gas removal ties, cluster ranges include zero",
+      "status": "research"
+    },
+    {
+      "claim": "Weather and external science",
+      "finding": "retrospective series or input integrity checks only",
+      "status": "hold"
+    }
+  ],
+  "prospective_requirements": [
+    "Freeze identities, target clock, units, source lineage, horizon, loss, baseline and selection family before outcomes.",
+    "Keep publications from one origin together. Mark unknown upstream dependence. Preserve first release and revisions separately.",
+    "Audit incentives and shared methods. Compare alternative mechanisms, dates, regions, families, missingness and joint shocks.",
+    "Require incremental skill against the predeclared controls and account for time dependence, multiple comparisons and calibration.",
+    "Retain abstentions, failed results and conflicts. A missing critical feed is unresolved, never a substitute pass."
+  ]
+}

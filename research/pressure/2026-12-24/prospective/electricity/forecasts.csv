@@ -1,0 +1,309 @@
+geo,indicator,measure,unit,last_input_year,reference_2025,target_year,status,training_n,training_end,boundary,tau,memory,dwell,proxy,last,two_year,three_year,reverse_last,training_majority,no_change
+ARE,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+AUS,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+BGD,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+CAN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+CHL,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+CHN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+EGY,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ETH,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+GBR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+IDN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+JOR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+KEN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+KWT,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+MYS,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+NZL,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+OMN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+QAT,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+UKR,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+VNM,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.ACCS.ZS,access,% (share) of population,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2022,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,0.9524496716934844,2027,threshold_ceiling,15,2007,21.0,11.421822180448098,-0.15153919206760175,0,,1,-1,-1,-1,-1,0
+AUS,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,43.81227912378983,2027,issued,15,2007,7.4441030968368445,21.0,1.6518921972919418,7,-1,-1,-1,-1,1,1,0
+BGD,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2023,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,2.2350962436927677,2027,threshold_ceiling,15,2007,21.0,1.8491998311560331,-0.26710188115742467,0,,1,1,1,-1,1,0
+CAN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,2.419573296925961,2027,threshold_ceiling,15,2007,21.0,9.305114527568287,-0.18874338740468294,0,,1,-1,-1,-1,1,0
+CHL,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,16.957012837500272,2027,dwell_below_two,15,2007,17.36767536902103,4.852030926634514,-0.10491057046286179,0,,1,1,-1,-1,1,0
+CHN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,22.106260936250056,2027,threshold_ceiling,15,2007,21.0,21.0,-0.17939113948931346,1,,-1,-1,-1,1,-1,0
+EGY,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,0.6632552581421509,2027,dwell_below_two,15,2007,4.031462873598159,21.0,1.5402531077178883,1,,-1,-1,-1,1,-1,0
+ETH,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,0.36088701685690505,2027,issued,15,2007,4.463235757446888,21.0,1.768781532041603,2,-1,-1,-1,-1,1,-1,0
+GBR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,0.09911894273127754,2027,threshold_ceiling,15,2007,21.0,21.0,-0.27392719760366757,2,,-1,-1,-1,1,-1,0
+IDN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,1.5498929243548423,2027,threshold_ceiling,15,2007,21.0,21.0,-0.18665345834681915,1,,-1,-1,-1,1,1,0
+JOR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,28.59174161225412,2027,threshold_ceiling,15,2007,21.0,5.328580813765595,-0.5928390474167223,0,,-1,1,-1,1,1,0
+KEN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,32.01533091293565,2027,threshold_ceiling,15,2007,21.0,3.6884072528770466,-0.24144991059487902,0,,1,-1,-1,-1,1,0
+KWT,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,7.192337826551272,2027,threshold_ceiling,15,2007,21.0,1.146171975556872,-0.49392912378989845,0,,-1,-1,1,1,1,0
+MYS,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,0.07229373311359306,2027,issued,15,2007,2.6472815022389136,21.0,3.61240680516872,4,-1,-1,-1,-1,1,0,0
+NZL,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,3.60310543894185,2027,dwell_below_two,15,2007,10.726948234581007,1.2466465043580781,-0.2588542452490164,0,,-1,1,1,1,1,0
+OMN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2023,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,51.76532624145995,2027,threshold_ceiling,15,2007,21.0,21.0,-0.2981325124313887,2,,-1,-1,-1,1,-1,0
+QAT,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,33.35390311632212,2027,dwell_below_two,15,2007,8.090410512518565,1.5708496229516224,-0.23602450966373945,0,,-1,-1,-1,1,-1,0
+UKR,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2025,17.190400156482212,2027,dwell_below_two,15,2007,2.8008708352880656,2.7287798710154165,2.259687028510077,0,,1,1,-1,-1,-1,0
+VNM,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.COAL.ZS,coal,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,19.76923430130732,2027,dwell_below_two,15,2007,4.781294318224575,1.0614785844033945,-0.22786901017973193,0,,-1,-1,-1,1,-1,0
+AUS,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,4.984808674282395,2027,dwell_below_two,15,2007,10.235561460133477,21.0,0.13350973369229807,1,,-1,-1,-1,1,-1,0
+BGD,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2023,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,51.73573743869982,2027,dwell_below_two,15,2007,19.926713260601336,21.0,0.0157757279738557,1,,-1,-1,-1,1,-1,0
+CAN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,53.9534970117163,2027,dwell_below_two,15,2007,3.9706746488725453,21.0,1.171349870953357,1,,-1,-1,-1,1,0,0
+CHL,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,22.743662706084237,2027,dwell_below_two,15,2007,14.799728349912446,1.0090794085423067,-0.27292308767195217,0,,-1,-1,-1,1,-1,0
+CHN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,4.6781360639815635,2027,threshold_ceiling,15,2007,21.0,1.4515344708675197,-0.5276998976137433,0,,-1,-1,1,1,1,0
+EGY,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,13.361238788582796,2027,dwell_below_two,15,2007,2.7436848305527084,5.881914229105665,0.23687054716413947,1,,-1,1,1,1,-1,0
+ETH,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,11.519258509884754,2027,threshold_ceiling,15,2007,21.0,1.3617279383021013,-0.45049436881843574,0,,-1,1,1,1,-1,0
+GBR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,2.244975220264317,2027,dwell_below_two,15,2007,3.1023457953651983,1.129478106462547,-0.2177273016268439,0,,-1,-1,1,1,-1,0
+IDN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,15.744446126890047,2027,dwell_below_two,15,2007,3.8057335895362234,1.9839917758298249,-0.26134949744535324,0,,-1,-1,1,1,-1,0
+JOR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,8.727875651923945,2027,dwell_below_two,15,2007,3.1251799803365747,2.589077785701497,-0.05024372944521203,0,,1,1,1,-1,-1,0
+KEN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,1.279493737804072,2027,threshold_ceiling,15,2007,21.0,2.2453049408018457,-0.26157728589301427,0,,-1,1,1,1,-1,0
+KWT,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,7.565723978682858,2027,dwell_below_two,15,2007,3.0125414911982786,1.9386149694704828,-0.02949442282405272,0,,1,1,-1,-1,-1,0
+MYS,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,89.5535555650858,2027,dwell_below_two,15,2007,7.645870464000693,7.1141139059961676,-0.020370197302245832,0,,1,1,1,-1,-1,0
+NZL,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,53.59536396009821,2027,dwell_below_two,15,2007,4.761714294192738,3.4611257973132625,-0.23008629155265214,0,,1,-1,-1,-1,-1,0
+OMN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,1.5303315145123573,2027,dwell_below_two,15,2007,8.574663595049165,1.2418770515888389,-0.2504732028001794,0,,-1,-1,-1,1,-1,0
+QAT,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,15.821560805747787,2027,dwell_below_two,15,2007,9.926733590359294,3.0664098819166203,-0.2024172679540288,0,,-1,-1,-1,1,-1,0
+UKR,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2025,5.800663773730124,2027,issued,15,2007,4.369011418492005,21.0,2.4615221640625733,5,-1,-1,-1,-1,1,-1,0
+VNM,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.HYRO.ZS,hydro,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,21.493745449297798,2027,threshold_ceiling,15,2007,21.0,1.3712626900985991,-0.509998269523086,0,,-1,-1,1,1,-1,0
+AUS,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,4.2220553969928964,2027,dwell_below_two,15,2007,5.229896513804558,4.438601829039064,-0.20993258225456873,0,,-1,-1,-1,1,1,0
+BGD,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,14.874435329522681,2027,threshold_ceiling,15,2007,21.0,21.0,-0.05828481124492899,3,,-1,-1,-1,1,1,0
+CAN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,4.44891280960585,2027,issued,15,2007,11.0325648574592,21.0,0.29257674886855056,2,1,1,1,1,-1,-1,0
+CHL,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,6.219996958967787,2027,issued,15,2007,13.890942863482369,21.0,0.18876208312763154,3,1,1,1,1,-1,-1,0
+CHN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,5.314020004943817,2027,issued,15,2007,8.269955179756415,21.0,0.7345089312115245,2,1,1,1,1,-1,0,0
+EGY,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,7.810857091356986,2027,issued,15,2007,11.062508695584494,21.0,0.4443901117156914,3,-1,-1,-1,-1,1,1,0
+ETH,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,6.419273503757947,2027,dwell_below_two,15,2007,2.4513965434255693,21.0,2.1375582638496278,1,,-1,-1,-1,1,-1,0
+GBR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,9.605589207048459,2027,issued,15,2007,3.4467381059994064,4.221396939852385,0.8020722470621171,3,1,-1,-1,1,1,-1,0
+IDN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,6.924585577595593,2027,threshold_ceiling,15,2007,21.0,2.007305562075064,-0.32732534867942786,0,,-1,1,1,1,-1,0
+JOR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,4.613568231284136,2027,threshold_ceiling,15,2007,21.0,2.7484115838264285,-0.25456030855578093,0,,1,-1,1,-1,-1,0
+KEN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,2.992171283303143,2027,dwell_below_two,15,2007,3.1699289009247473,2.2958275927316327,-0.08076469653658287,0,,-1,1,-1,1,-1,0
+KWT,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,11.2530415198161,2027,threshold_ceiling,15,2007,21.0,1.1537231423074017,-0.6708049961833948,0,,-1,1,-1,1,1,0
+MYS,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,4.564920384994762,2027,dwell_below_two,15,2007,3.110366782623669,1.0668187162053921,1.8410687580291887,0,,-1,-1,1,1,1,0
+NZL,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,6.8456791488796975,2027,threshold_ceiling,15,2007,21.0,1.9513146550219356,-0.6262937720907634,0,,1,1,1,-1,-1,0
+OMN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,5.202553991471411,2027,threshold_ceiling,15,2007,21.0,1.9080325158011302,-0.6008858436978457,0,,1,-1,-1,-1,-1,0
+QAT,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,7.804028738925376,2027,threshold_ceiling,15,2007,21.0,8.19086157027415,-0.4055251201506376,0,,-1,-1,-1,1,1,0
+UKR,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2025,5.333173165852009,2027,dwell_below_two,15,2007,14.586912881724075,3.3024559330885888,-0.22658261861484646,0,,1,1,1,-1,-1,0
+VNM,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.LOSS.ZS,losses,% (share) of total electricity output,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,52.40113086999587,2027,dwell_below_two,15,2007,4.0236809761640595,2.0016292093446415,-0.1471899124457376,0,,1,1,1,-1,1,0
+AUS,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,16.979936118527753,2027,issued,15,2007,8.320344645806621,21.0,0.8687703220348169,3,-1,-1,-1,-1,1,-1,0
+BGD,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,7.558239194736401,2027,threshold_ceiling,15,2007,21.0,2.4796139724057036,-0.25830930844237066,0,,1,1,1,-1,1,0
+CAN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,18.47999219842018,2027,threshold_ceiling,15,2007,21.0,21.0,-0.05769849282533323,6,,1,1,1,-1,1,0
+CHL,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,14.346069465864414,2027,threshold_ceiling,15,2007,21.0,4.172153853777734,-0.3987694959275414,0,,-1,-1,-1,1,1,0
+CHN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,17.91374790033731,2027,threshold_ceiling,15,2007,21.0,21.0,-0.19165773009980594,1,,1,1,1,-1,1,0
+EGY,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,20.791900742031423,2027,threshold_ceiling,15,2007,21.0,3.6010306466191597,-0.6499941906704605,0,,1,-1,-1,-1,1,0
+ETH,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,2.9353522784655235,2027,threshold_ceiling,15,2007,21.0,21.0,-0.3284383974669146,1,,-1,-1,-1,1,1,0
+GBR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,31.61515693832599,2027,threshold_ceiling,15,2007,21.0,5.385656426153649,-0.4508841378213366,0,,1,-1,-1,-1,1,0
+IDN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,45.735721444692004,2027,threshold_ceiling,15,2007,21.0,2.7030481095246257,-0.3871580184000376,0,,1,1,-1,-1,1,0
+JOR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,29.60135107387787,2027,threshold_ceiling,15,2007,21.0,21.0,-0.2405128859031267,3,,-1,-1,-1,1,1,0
+KEN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,25.842072938450894,2027,dwell_below_two,15,2007,7.128583616272279,1.701513313553821,-0.3880740554692489,0,,-1,-1,-1,1,1,0
+KWT,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,61.4225391809811,2027,threshold_ceiling,15,2007,21.0,6.747920619030889,-0.3101225859382768,0,,-1,1,1,1,1,0
+MYS,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,0.6126587551999412,2027,threshold_ceiling,15,2007,21.0,1.7314615729997493,-0.26874401151022864,0,,-1,-1,-1,1,1,0
+NZL,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,8.371856406626705,2027,issued,15,2007,6.786311867503057,21.0,1.1656275584557676,3,-1,-1,-1,-1,1,1,0
+OMN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,14.339836764638452,2027,threshold_ceiling,15,2007,21.0,21.0,-0.18682381726309513,1,,1,1,1,-1,1,0
+QAT,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,22.95477586282893,2027,threshold_ceiling,15,2007,21.0,1.0223517420347676,-0.2786341763142094,0,,1,1,1,-1,1,0
+UKR,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2025,39.647085837721995,2027,threshold_ceiling,15,2007,21.0,1.358150059089473,-0.6615927499557877,0,,-1,-1,1,1,1,0
+VNM,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.NGAS.ZS,natural_gas,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,7.548754009537616,2027,dwell_below_two,15,2007,8.710029596895028,21.0,0.23248671352009026,1,,1,1,1,-1,-1,0
+AUS,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+BGD,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2023,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,2.040740048589049,2027,dwell_below_two,15,2007,14.855945352028563,2.8378438518094016,-0.3750007872477379,0,,-1,-1,-1,1,1,0
+CAN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,13.222284655499884,2027,threshold_ceiling,15,2007,21.0,1.0377965778659977,-0.7043670614328493,0,,-1,-1,-1,1,1,0
+CHL,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+CHN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2023,,2027,missing_2025,,,,,,,,,,,,,
+EGY,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,18.003358000954663,2027,threshold_ceiling,15,2007,21.0,21.0,-0.09160139544208518,3,,-1,-1,-1,1,-1,0
+ETH,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,67.22253148282512,2027,dwell_below_two,15,2007,4.512811708352409,21.0,1.0700614073896633,1,,1,1,1,-1,1,0
+GBR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,12.338243392070485,2027,dwell_below_two,15,2007,11.53729757795558,4.84616401833441,-0.01494985076941091,0,,-1,-1,-1,1,-1,0
+IDN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+JOR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,9.982238922426184,2027,threshold_ceiling,15,2007,21.0,21.0,-0.30004974012663077,1,,1,1,1,-1,1,0
+KEN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,28.717007828716696,2027,issued,15,2007,4.649235897817964,5.165442741385752,0.5561639900159323,2,1,-1,1,1,1,-1,0
+KWT,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,2.540525584967329,2027,dwell_below_two,15,2007,4.4209680407316085,2.311396062209528,-0.3927954147211965,0,,-1,-1,-1,1,1,0
+MYS,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+NZL,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+OMN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+QAT,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+UKR,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2025,17.393189196774255,2027,dwell_below_two,15,2007,4.9524697496838925,2.503439591419562,-0.29954086806488267,0,,-1,-1,-1,1,-1,0
+VNM,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2021,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.ELC.NUCL.ZS,nuclear,% (share) of total electricity production,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARE,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+ARG,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,2835.029298356093,2027,threshold_ceiling,15,2007,21.0,1.1518810672041098,-0.2768275924580388,0,,1,1,1,-1,1,0
+AUS,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,9795.90544733832,2027,threshold_ceiling,15,2007,21.0,15.246974005207802,-0.5502120626841083,0,,1,-1,-1,-1,1,0
+BGD,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+BHR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+BRA,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,3138.1770249718293,2027,threshold_ceiling,15,2007,21.0,21.0,-0.22093691810666524,3,,1,1,1,-1,1,0
+CAN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,14654.640477293902,2027,dwell_below_two,15,2007,8.648787437007853,1.5329341915053178,-0.19870107348454652,0,,1,1,-1,-1,1,0
+CHL,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,4347.801786321305,2027,threshold_ceiling,15,2007,21.0,1.7294523656285337,-0.2687720345204295,0,,-1,1,-1,1,1,0
+CHN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+COD,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+DEU,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,6057.819718652047,2027,threshold_ceiling,15,2007,21.0,3.633838089776883,-0.6952110276730857,0,,-1,-1,-1,1,1,0
+EGY,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+ESP,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,5336.168549578136,2027,threshold_ceiling,15,2007,21.0,3.0591278922067806,-0.25022665618914497,0,,1,1,1,-1,1,0
+ETH,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+FRA,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,6510.167657633169,2027,threshold_ceiling,15,2007,21.0,2.0048511374664955,-0.7078572713985851,0,,1,1,-1,-1,1,0
+GBR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,4206.785416247015,2027,threshold_ceiling,15,2007,21.0,6.829914483162847,-0.4458649976827097,0,,1,-1,-1,-1,1,0
+IDN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+IND,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+IRN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+ITA,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,5175.427860603165,2027,threshold_ceiling,15,2007,21.0,1.2820120136912767,-0.4578490732077708,0,,1,1,-1,-1,1,0
+JOR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+JPN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,7531.219882987257,2027,threshold_ceiling,15,2007,21.0,3.006933028392839,-0.7723707143356582,0,,-1,-1,-1,1,1,0
+KEN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+KOR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,12071.321719962656,2027,threshold_ceiling,15,2007,21.0,2.0325975390992954,-0.4241867184512692,0,,-1,1,1,1,1,0
+KWT,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+MAR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+MEX,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,2595.3091736145375,2027,threshold_ceiling,15,2007,21.0,5.3673211162952645,-0.30410814453597246,0,,-1,-1,1,1,1,0
+MYS,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+NGA,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+NOR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,23698.998551026845,2027,dwell_below_two,15,2007,3.401701292486097,21.0,1.5152483745324126,1,,1,1,1,-1,0,0
+NZL,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,7909.553589873608,2027,dwell_below_two,15,2007,12.330248948781078,21.0,0.15835044624175199,1,,-1,-1,-1,1,1,0
+OMN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAK,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+PAN,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+POL,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,4568.073764943308,2027,threshold_ceiling,15,2007,21.0,1.080755301243447,-0.2778196045786479,0,,1,1,1,-1,1,0
+QAT,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+RUS,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+SAU,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+SGP,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+TUR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,3872.9225954847216,2027,threshold_ceiling,15,2007,21.0,21.0,-0.4697228968872599,1,,1,1,1,-1,1,0
+UKR,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+USA,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2025,13063.560039466582,2027,threshold_ceiling,15,2007,21.0,1.3275771107803365,-0.6912611079449263,0,,1,1,1,-1,1,0
+VNM,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,
+ZAF,EG.USE.ELEC.KH.PC,consumption,kilowatt-hour (kWh) per capita,2024,,2027,missing_2025,,,,,,,,,,,,,

@@ -1,0 +1,76 @@
+symbol,status,in_scope,reason
+1306.T,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+2800.HK,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+2828.HK,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+AAPL,measured,0,listed instrument
+AAVE,measured,1,included
+ADA,measured,1,included
+ALGO,measured,1,included
+ANKR,unavailable,0,Below the live liquidity threshold.
+APE,unavailable,0,Below the live liquidity threshold.
+API3,unavailable,0,Below the live liquidity threshold.
+ARB,unavailable,0,Below the live liquidity threshold.
+ATOM,unavailable,0,Below the live liquidity threshold.
+AUDIO,unavailable,0,Below the live liquidity threshold.
+AVAX,measured,1,included
+AXS,unavailable,0,Below the live liquidity threshold.
+BAL,unavailable,0,Below the live liquidity threshold.
+BAT,unavailable,0,Below the live liquidity threshold.
+BCH,measured,1,included
+BLUR,unavailable,0,Below the live liquidity threshold.
+BTC,measured,1,included
+CHZ,unavailable,0,Below the live liquidity threshold.
+COMP,unavailable,0,Below the live liquidity threshold.
+COTI,unavailable,0,Below the live liquidity threshold.
+CRV,unavailable,0,Below the live liquidity threshold.
+CSPX.L,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+CVX,unavailable,0,Below the live liquidity threshold.
+DASH,unavailable,0,Below the live liquidity threshold.
+DOGE,measured,1,included
+DOT,measured,1,included
+EIMI.L,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+ENS,unavailable,0,Below the live liquidity threshold.
+ETC,unavailable,0,Below the live liquidity threshold.
+ETH,measured,1,included
+FIL,unavailable,0,Below the live liquidity threshold.
+GLD,measured,0,listed instrument
+GMT,unavailable,0,Below the live liquidity threshold.
+GRT,unavailable,0,Below the live liquidity threshold.
+ICP,unavailable,0,Below the live liquidity threshold.
+IEF,measured,0,listed instrument
+IMX,unavailable,0,Below the live liquidity threshold.
+IOZ.AX,unavailable,0,"Too little verified price history for separate training, range checks and testing."
+IWM,measured,0,listed instrument
+JPM,measured,0,listed instrument
+LDO,unavailable,0,Below the live liquidity threshold.
+LINK,measured,1,included
+LRC,unavailable,0,Below the live liquidity threshold.
+LTC,measured,1,included
+MANA,unavailable,0,Below the live liquidity threshold.
+MASK,unavailable,0,Below the live liquidity threshold.
+MSFT,measured,0,listed instrument
+NEAR,measured,1,included
+NMR,unavailable,0,Below the live liquidity threshold.
+NVDA,measured,0,listed instrument
+OP,unavailable,0,Below the live liquidity threshold.
+QNT,measured,1,included
+QQQ,measured,0,listed instrument
+SAND,unavailable,0,Below the live liquidity threshold.
+SHIB,unavailable,0,Below the live liquidity threshold.
+SNX,unavailable,0,Below the live liquidity threshold.
+SOL,measured,1,included
+SPY,measured,0,listed instrument
+STX,unavailable,0,Below the live liquidity threshold.
+SUI,measured,1,included
+TLT,measured,0,listed instrument
+UMA,unavailable,0,Below the live liquidity threshold.
+UNI,measured,1,included
+XIU.TO,measured,0,listed instrument
+XLE,measured,0,listed instrument
+XLM,measured,1,included
+XLP,measured,0,listed instrument
+XLV,measured,0,listed instrument
+XTZ,unavailable,0,Below the live liquidity threshold.
+YFI,unavailable,0,Below the live liquidity threshold.
+ZEC,measured,1,included
+ZRX,unavailable,0,Below the live liquidity threshold.

@@ -1,0 +1,4 @@
+24 December 2026 • CPython 3.12 • Replayed from 29 pinned repository files using local verified copies.
+Paired stresses 10653
+Case identities, point errors, historical decisions, fields, source swaps and seasonal controls verified.
+Matched 31 result files and all four evidence modules. Research decision WITHHOLD.
