@@ -1,0 +1,13 @@
+# Historical source challenges | Decision record
+
+Parent registration [4c1715a](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/commit/4c1715a6a6ac2a353e0c8677897e55752ec46a40) fixes all prospective forecasts. This addendum specifies a historical diagnostic after registration and before pulling full alternate exchange histories or scoring these replays. The past is known. The earlier audit has been read. Five BTC USD daily rows per exchange were seen to check API reachability and formats. No historical exercise can qualify as blind validation.
+
+## Crypto
+
+Keep the 18 J08 instruments. Work backwards from reference time December 24, 2026 00:00 UTC by multiples of 15 days for 24 historical origins. Forecast the next 15 days at each. Use the frozen tau and return neighbor algorithm on each prefix with the 15-day training embargo, together with returnOnly, spotReturn, allReturns and unchanged close. No threshold enters these five comparisons. The stored family scores are revised-history inputs. Do not interpret them as real-time vintages. Use equal instrument weights for the balanced sample. Report the time pattern and both original exchanges. Report performance after removing FRED-distributed inputs and after removing all external inputs. The J08 sensitivity file must also cover each individual family, every pair of families and the shared crypto feeds. Never substitute a sensitivity for the registered point.
+
+Seek actual Bitstamp and Bitfinex daily USD trades on identical clocks for all 18 symbols. No fiat conversion, stablecoin pair, nearest bar or interpolation. Require positive traded volume and coherent OHLC. A timestamp denotes the start of the preceding UTC day. Keep failed and missing pairs. Compare original close with alternate labels alone and also scale both estimates by the ratio of alternate to original origin close. This second test transfers the implied return only. Do not claim a retraining on those venues. Show exact matched coverage, equal-asset error differences, asset and date omissions, and losses on the intersection. Cross-listed assets and arbitrage-linked venues are repeated measurements of the same events. No significance or clearance. Log corrections separately.
+
+## Electricity
+
+Historical fixed-horizon replay uses every eligible 2000–2023 origin with a target two calendar years later and data only through 2025. Keep every pair on the E27 roster. Measure disagreements, selectivity, source exclusions and time clustering. An additional source-lineage investigation began with metadata before registration. Its historical results were first compared after the registration and before this addendum. Treat all alternate routes as potentially dependent unless demonstrably separate.
