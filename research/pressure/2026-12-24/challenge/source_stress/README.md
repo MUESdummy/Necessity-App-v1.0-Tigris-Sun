@@ -60,3 +60,7 @@ python3 -B offsets.py "$data"
 ```
 
 The Python programs compare deterministic output bytes. Node independently recomputes the five base estimates on all prefixes and checks that changing the boundary cannot change their values. A fresh download is optional. Use `python3 -B collect.py NEW_FOLDER` and `python3 -B opposite.py ANOTHER_NEW_FOLDER` with curl installed. They save responses separately. Compare changes by key and retain every revision. Historical API depth, especially Kraken's rolling window, can prevent subsequent recovery. Use the archived CSVs for the exact replay.
+
+### Verification correction
+
+The first historical verifier pinned a retrieved text copy of engine.mjs that omitted one trailing blank line. Testing against the actual Git checkout caught the mismatch. The verifier now checks the exact registration blob `fbda80c0f61246614863bcfb8d40a341651a88d1`. No formula, input, forecast, comparator or result changed. The two files differ only by a final newline. To inspect the expected bytes run `git show 4c1715a6a6ac2a353e0c8677897e55752ec46a40:scripts/ent-v2/engine.mjs | sha256sum`.

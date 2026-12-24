@@ -18,7 +18,7 @@ const moduleAt = async (name, digest) => {
     return import(pathToFileURL(path));
 };
 const { expand, H, maturity } = await moduleAt('engine.mjs',
-    '73212ade145177ea7b6d55a54e115ed68cd4f8bb210224996214f7ffa5408f59');
+    '882a77f01f0c58e52c1bd1a2e8d2318d2b89a23f9213a6801f88c4bc232dee86');
 const { analogControls } = await moduleAt('analog-controls.mjs',
     '9b81088a17f89bd71766eaea365b5f2c9f2c3c84a4be835d9441a7908d1ab234');
 const input = readFileSync(resolve(folder, 'inputs.json.gz'));
