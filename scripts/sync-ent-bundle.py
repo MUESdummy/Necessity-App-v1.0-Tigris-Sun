@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INVENTORIES = {
     '2026-12-02': ('manifest.json', '79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8'),
     '2026-12-12': ('manifest-2026-12-12.json', '96b6cccba030973e8696d6e18f51e1088dc6b29d644cdaf2c8dd7b50509d39f1'),
+    '2026-12-19': ('manifest-2026-12-19.json', 'b72a70d8b6ca8af8290009639e03062902c24e97df76c556c14a40dc5e88d783'),
 }
 
 
@@ -80,8 +81,22 @@ def export_assets(release, destination):
         (destination / item['path']).write_bytes(data)
 
 
+def repositories(inventory):
+    return ('main', 'wiki', 'seri') if 'seri' in inventory else ('main', 'wiki')
+
+
+def check_website(inventory):
+    site = inventory['website']
+    items = {item['path']: item for item in inventory['main']['files']}
+    for path in site['mirrorsInMain']:
+        item = items[path]
+        with urlopen(site['origin'] + '/' + path, timeout=35) as response:
+            verify(response.read(item['size'] + 1), item)
+    print(f"Verified {len(site['mirrorsInMain'])} live website mirrors against ENT.")
+
+
 def check(directory, inventory):
-    for group in ('main', 'wiki', 'release'):
+    for group in (*repositories(inventory), 'release'):
         items = inventory[group]['assets' if group == 'release' else 'files']
         folder = directory / group
         names = {p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file()}
@@ -98,7 +113,7 @@ def fetch(directory, inventory):
         temp = Path(staging)
         assembled = temp / 'verified'
         assembled.mkdir()
-        for group in ('main', 'wiki'):
+        for group in repositories(inventory):
             export_repository(inventory[group], assembled / group, temp / group)
         export_assets(inventory['release'], assembled / 'release')
         check(assembled, inventory)
@@ -112,11 +127,16 @@ if __name__ == '__main__':
     mode.add_argument('--check', type=Path, help='verify saved files offline')
     parser.add_argument('--edition', choices=INVENTORIES, default='2026-12-02',
                         help='source edition to fetch or check (defaults to the sealed v6 inventory)')
+    parser.add_argument('--website', action='store_true', help='also check live mirrors for the 19 December review')
     args = parser.parse_args()
     inventory = manifest(args.edition)
+    if args.website and 'website' not in inventory:
+        parser.error('This historical inventory does not include website checks.')
     if args.output:
         fetch(args.output.resolve(), inventory)
     else:
         check(args.check, inventory)
-    print(f"Verified {len(inventory['main']['files'])} main files, "
-          f"{len(inventory['wiki']['files'])} wiki files and {len(inventory['release']['assets'])} release assets.")
+    if args.website:
+        check_website(inventory)
+    print('Verified ' + ', '.join(f"{len(inventory[k]['files'])} {k} files" for k in repositories(inventory))
+          + f" and {len(inventory['release']['assets'])} release assets.")

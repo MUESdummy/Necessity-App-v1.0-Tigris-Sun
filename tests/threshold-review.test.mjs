@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewThreshold, resolvedEvidence} from '../lib/core/threshold-review.ts';
+import {reviewThreshold, resolvedEvidence, omitTwoWindows} from '../lib/core/threshold-review.ts';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import sensitivity from '../public/validation/window-sensitivity-2026-12-19.json' with {type:'json'};
 
 const outcome=(at,tau,threshold,estimate)=>({at,resolvesAt:at+15,tau,above:tau>=threshold,threshold,
+    trainingThrough:at,calibrationFrom:at-15,reference:101,
     ent:{estimate,lower:75,upper:120},standard:{estimate:102},noChange:{estimate:101},actual:100});
 function fixture(){
     const cases=[outcome(0,1.4,1.6,112),outcome(15,1.4,1.4,87),outcome(30,.6,1.1,95)];
@@ -52,9 +56,50 @@ test('Incomplete, overlapping, unreconciled or future histories cannot generate 
         p=>{p.rows.at(-1)[7]=NaN;},p=>{p.receipt.state.tau=4.9;},p=>{p.receipt.backtest.cases[1].at=14;},
         p=>{p.receipt.backtest.cases.at(-1).resolvesAt=61;},p=>{p.receipt.backtest.cases[1].threshold=1;},
         p=>{p.receipt.backtest.cases[0].above=true;},p=>{p.receipt.backtest.cases[0].noChange=undefined;},
+        p=>{p.receipt.backtest.cases[0].trainingThrough=1;},p=>{p.receipt.backtest.cases[1].calibrationFrom=15;},
+        p=>{delete p.receipt.backtest.cases[0].trainingThrough;},p=>{p.receipt.backtest.cases[0].reference=105;},
+        p=>{p.receipt.backtest.cases[0].actual=Number.MIN_VALUE;},
     ]){
         const f=fixture();damage(f);assert.equal(reviewThreshold(f),undefined);
     }
+});
+
+test('Removing any two resolved windows tests both controls without dropping hard cases from the estimate',()=>{
+    const f=fixture().receipt;
+    f.backtest.cases=[100,100,103,103].map((p,i)=>outcome(i*15,1.1,1.2,p));
+    const review=resolvedEvidence(f);
+    assert.equal(review.all.ent,1.5);
+    // With actual 100, ENT errors [0,0,3,3] vs [2,2,2,2] and [1,1,1,1].
+    assert.equal(review.omitTwo.pairs,6);
+    assert.deepEqual(review.omitTwo.standard,{minGain:-1,maxGain:2,strictWins:5});
+    assert.deepEqual(review.omitTwo.noChange,{minGain:-2,maxGain:1,strictWins:1});
+    f.backtest.cases=f.backtest.cases.slice(0,2);
+    assert.equal(resolvedEvidence(f).omitTwo,null);
+    f.backtest.cases=Array.from({length:12},(_,i)=>outcome(i*15,1.1,1.2,101));
+    f.referenceAt=180;
+    assert.deepEqual(resolvedEvidence(f).omitTwo.noChange,{minGain:0,maxGain:0,strictWins:0});
+});
+
+test('Every archived disjoint window enters the omission review once, with both original controls',()=>{
+    const bytes=readFileSync(new URL('../public'+sensitivity.source,import.meta.url));
+    const lines=gunzipSync(bytes).toString().trim().split('\n').slice(1);
+    const groups=Map.groupBy(lines.map(s=>s.split(',')).filter(cols=>cols[10]==='1'),cols=>cols[0]);
+    assert.equal(groups.size,35);
+    let pairs=0,cases=0,matched=0,unchanged=0,both=0;
+    for(const [market,lines] of groups){
+        const rows=lines.map((cols,i)=>{
+            if(i)assert.ok(lines[i-1][2]<=cols[1]);
+            return {actual:+cols[4],ent:{estimate:+cols[5]},standard:{estimate:+cols[8]},noChange:{estimate:+cols[3]}};
+        });
+        const result=omitTwoWindows(rows);
+        const count=result.pairs;
+        const beatsMatched=result.standard.strictWins===count,beatsFlat=result.noChange.strictWins===count;
+        assert.equal(sensitivity.markets[market].pairs,count);
+        assert.equal(sensitivity.markets[market].winsOverMatched,result.standard.strictWins);
+        assert.equal(sensitivity.markets[market].winsOverUnchanged,result.noChange.strictWins);
+        pairs+=count;cases+=rows.length;matched+=Number(beatsMatched);unchanged+=Number(beatsFlat);both+=Number(beatsMatched&&beatsFlat);
+    }
+    assert.deepEqual({cases,pairs,matched,unchanged,both},sensitivity.summary);
 });
 
 test('Joint threshold uses the estimate and MAPE uses the observed close',()=>{

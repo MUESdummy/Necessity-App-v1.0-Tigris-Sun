@@ -1,4 +1,5 @@
 import type { EntForecast } from './ent-forecast.ts';
+import { ENT_REVIEW } from './ent-review.ts';
 import { eventTargets, type EventResult } from './event-count.ts';
 import { marketPrice } from './forecast-markets.ts';
 
@@ -60,7 +61,7 @@ const day=(time:number)=>new Date(time).toISOString().slice(0,10);
 
 export function marketExplanation(f:EntForecast):ResultEvidence {
     const price=(n:number)=>marketPrice(f.instrument,n), {ent,standard,noChange}=f.backtest;
-    const condition=f.state.tau>=f.state.threshold?'above':'below';
+    const condition=f.state.tau===f.state.threshold?'exactly at':f.state.tau>f.state.threshold?'above':'below';
     const simulated=f.fit.thresholdMethod==='family-block-null-maxima';
     const boundary=simulated?
         `The model mixes historical dates across economic groups while keeping each group’s own ${f.days??12}-observation sequence intact. It uses the 95th percentile of the highest ratios in 64 such simulations, with a floor just above one. This is a comparison against chance alignment under those assumptions.`:
@@ -87,14 +88,14 @@ export function marketExplanation(f:EntForecast):ResultEvidence {
         const {k84}=manuscripts;
         const ethicalPaper='ethicalStructurism' in manuscripts?manuscripts.ethicalStructurism:manuscripts.seri;
         details.push({label:'How the manuscript informs this forecast',terms:['k84','manuscript','resilience'],
-            answer:`K84 distinguishes a system's state relative to a threshold from the way that state persists over time. This market adaptation fits its boundary from earlier observations. In this result the ratio to that boundary was ${f.state.resilience.toFixed(3)}, and the separate persistence state was ${f.state.persistence.toFixed(3)}. Both feed the price fit. The held-out comparison measures whether those extra terms helped.`,
+            answer:`K84 presents four provisional hypotheses. This market model fits its own boundary from earlier observations. The current ratio to that boundary was ${f.state.resilience.toFixed(3)}. It is a single reading. The separate memory value of ${f.state.persistence.toFixed(3)} can remain positive after a drop below the boundary. The held-out comparison measures whether the extra terms helped.`,
             source:{label:`${k84.title}, pp. ${k84.pages}`,url:k84.url}},
         {label:'Testing contradiction in AI outputs',terms:['ethical structurism','ethics','contradiction entropy'],
             answer:'The Ethical Structurism paper proposes estimating how an AI system responds to contradictions by comparing its token probabilities on paired prompts. This market calculation uses prices and indicators. Response entropy remains unmeasured for this receipt.',
             source:{label:`${ethicalPaper.title}, Appendix A`,url:ethicalPaper.url}},
         {label:'Structural Ethics Readiness Index (SERI)',terms:['seri','structural ethics readiness index'],
-            answer:'The companion SERI framework tests AI systems for recursion containment, susceptibility to drift, stability after a disturbance, symbolic overreach and traceability of external effects. This market run conducts no AI stress tests. SERI remains unmeasured for this receipt.',
-            source:{label:'SERI v0.1 framework, abstract and §1',url:'https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/94026dac23143f902b0b96bbf755ff81fac59de8/SERI%E2%80%94%20AI%20Ethics%20Framework%20(ENT).pdf'}});
+            answer:'SERI studies how AI systems respond to pressure. A model can become more certain while giving a wrong answer. The primary SERI score did not improve the next-error forecast over its baseline. SERI remains unmeasured for this receipt and contributes no price signal or copper credit.',
+            source:{label:'SERI next-error study and sensitivity checks',url:ENT_REVIEW.seriStudyUrl}});
     }
     if(f.research){
         for(const check of f.research.checks){

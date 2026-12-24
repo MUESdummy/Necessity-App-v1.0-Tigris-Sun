@@ -4,7 +4,7 @@ import {alternatePassage,shippingEstimate,shippingRoutes,type ShippingRoute} fro
 import {parseShipping,shippingURL} from './shipping-observations.ts';
 import {boundedText} from './response-size.ts';
 import {withinResearchBudget} from './research-deadline.ts';
-import saved from './shipping-publication.json' with {type:'json'};
+import saved from './shipping-publication-2026-12-19.json' with {type:'json'};
 export {parseShipping,shippingURL};
 
 const day=86_400_000;

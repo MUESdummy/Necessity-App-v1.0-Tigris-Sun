@@ -2,7 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shippingEstimate, shippingHistoryDays } from '../lib/core/shipping.ts';
 import { shippingOutlook, parseShipping, shippingURL, verifiedShippingPublication } from '../lib/server/shipping-data.ts';
-import publication from '../lib/server/shipping-publication.json' with {type:'json'};
+import publication from '../lib/server/shipping-publication-2026-12-19.json' with {type:'json'};
+import report from '../public/validation/domain-comparisons-2026-12-19.json' with {type:'json'};
+
+test('the dated traffic comparison matches all four archived sources and their issue lag',()=>{
+    const issue=Date.parse(report.shipping.publicationChecked);
+    assert.equal(report.shipping.publicationChecked,publication.checkedAt);
+    assert.equal(Object.keys(report.shipping.routes).length,4);
+    for(const [route,row] of Object.entries(report.shipping.routes)){
+        const data=verifiedShippingPublication(route,issue);
+        assert.equal(row.sha256,publication.routes[route].sha256);
+        assert.equal(row.lag,Math.floor((issue-data.latest)/86400000));
+        const r=shippingEstimate(data.counts,row.lag);
+        assert.deepEqual([r.mae,r.recentMae,r.candidateMae,r.hits],[row.selectedMae,row.fourWeekMae,row.thresholdMae,row.hits]);
+    }
+});
 const day=86400000,now=Date.parse('2026-11-27T18:42Z'),today=Date.UTC(2026,10,27);
 function fake(lag=5){
     return {exceededTransferLimit:true,features:Array.from({length:shippingHistoryDays},(_,i)=>({

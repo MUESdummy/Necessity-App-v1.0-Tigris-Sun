@@ -2,6 +2,23 @@
 
 The upstream GitHub project describes itself as the **Full Dissemination Bundle**. Necessity records the source versions it consulted. The financial model estimates future prices from dated observations acquired separately for each instrument. A paper, simulation script, or threshold for another domain cannot stand in for a missing observation.
 
+## Upstream review on 19 December 2026
+
+The [dated inventory](../public/ent-bundle/manifest-2026-12-19.json) covers the full file trees of [ENT at 23027b3b](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/tree/23027b3b9e70299bd2e6d89dde7e76710660e8bb) (229), the [wiki](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Home/285e0772de376c4751beec3bbaf306235650638e) (23), [SERI](https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/tree/48b0b6400d43fdeedc14b171a696f42689089499) (57) and two historical ENT release assets. Six files served by [emergent-necessity.org](https://emergent-necessity.org/evidence) matched ENT bytes. Shared records and mirrors count once. The inventory tracks files, not independent studies.
+
+The [review mapping](../public/ent-bundle/market-application-v3.json) identifies the current evidence separately from the original model inventory. The [16 December comparison](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/docs/integrity-2026-12-16/axioms.md) distinguishes K84 §2 from the three wiki axioms. K84 describes prior attainment, symbolic entropy and recursive depth, feedback overload, and a proposed common transition role. Wiki A1 makes a same-time equivalence claim. Its A2 denominator is syntactic energy, while K84 §3.1 uses drift energy. Wiki A3 concerns post-threshold quality. The [revised seven constraints](../public/ent-bundle/seven-constraints-2026-12-19.txt) have no established mathematical independence. The quantum evidence pause remains active. Missing physical calibrations stay unknown.
+
+The ENT-Bench comparison covers 30,110 synthetic cases near a simulated boundary. The composite beat apparent order on 98 of 100 draws, while a geometric mean achieved higher mean balanced accuracy. The [SERI paired study](https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-paired/findings.json) recorded a same-turn association. In the [S1 test](https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-s1/findings.json), the primary full-vocabulary score slightly worsened expected Brier loss against the baseline. Excluding SmolLM2 Arabic reversed the two-code improvement. Neither language weights nor an operational warning threshold follow. The [Panama study](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/Simulationa/evidence-2026-12-19/canal/panama.json) found that two weeks accounted for 61.27% of the slot adjustment’s net improvement against a four-week average. A separate [traffic replay](../public/validation/domain-comparisons-2026-12-19.json) keeps the source dates and reporting delay visible.
+
+eNecessity now checks how sensitive market comparisons are to every pair of omitted windows. It verifies training and calibration dates and the unchanged price before reporting comparisons. See [calculation and limits](ENT_MARKET_MODEL.md). These diagnostic checks leave the v6 coefficients, source edition, copper rules and recorded outcomes intact.
+
+Use a fresh destination. The first command fetches the pinned files as inert bytes and compares the six live website mirrors. Future website updates may differ. The second checks the snapshot offline.
+
+```sh
+python3 scripts/sync-ent-bundle.py --edition 2026-12-19 --output ./review-2026-12-19 --website
+python3 scripts/sync-ent-bundle.py --edition 2026-12-19 --check ./review-2026-12-19
+```
+
 ## Upstream review on 12 December 2026
 
 The [review inventory](../public/ent-bundle/manifest-2026-12-12.json) records 64 files from [main at 09f96b80](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/tree/09f96b801ae61922aa3614b0d3f083f04a1d1a6f), 23 pages from the [wiki at a1a5766c](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Home/a1a5766c99c834d89c0bc63a013eb7082ac0b01d) and the two release PDFs. The 89 entries include related copies, documentary sources and supporting code. Counting these files as independent observations would overstate the evidence.

@@ -189,6 +189,7 @@ html:has(.copper-confirmation[open]) { overflow: hidden; }
 .preview-completion { padding: .85rem 1rem; margin-block: .75rem; border: 1px solid var(--border); border-inline-start: 3px solid var(--copper-available); border-radius: .5rem; background: var(--surface); }
 .preview-completion > strong { display: block; }
 .preview-completion .text-action { text-decoration: underline; }
+.preview-completion .preview-signup { color: var(--copper-available); font-weight: 650; }
 @media (max-width: 480px) {
     .account-wallet { flex-direction: column; align-items: flex-end; gap: 0; }
     .signed-in, .wallet-link { min-height: 24px; }

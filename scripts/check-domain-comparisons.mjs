@@ -12,7 +12,7 @@ import goldFund from '../public/validation/gold-bridge-2026-11-28.json' with {ty
 import {commodityPrecisionModel,precisionForecast} from '../lib/core/commodity-precision.ts';
 import {commodityIds} from '../lib/core/commodity-model.ts';
 import {selectGoldMacro} from '../lib/core/gold-macro.ts';
-import shippingPublication from '../lib/server/shipping-publication.json' with {type:'json'};
+import shippingPublication from '../lib/server/shipping-publication-2026-12-19.json' with {type:'json'};
 import {verifiedShippingPublication} from '../lib/server/shipping-data.ts';
 import {alternatePassage,shippingEstimate,shippingRoutes} from '../lib/core/shipping.ts';
 import {parseSunspotCSV,attachRadio} from '../lib/server/sky-data.ts';

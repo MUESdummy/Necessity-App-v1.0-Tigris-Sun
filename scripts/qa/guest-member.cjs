@@ -87,7 +87,7 @@ async function exercise(browser, bundle, css, width) {
         }else await page.getByRole('button',{name:'Check the lunar calendar'}).click();
         const notice=page.getByText('Free preview used',{exact:true});
         await expect(notice).toBeInViewport();
-        await expect(page.getByRole('link',{name:'Sign up for trial copper and two regular copper tokens'})).toHaveAttribute('href','/sign-in');
+        await expect(page.getByRole('link',{name:'Sign up for 2 free Copper tokens'})).toHaveAttribute('href','/sign-in');
         await expect(page.getByText('Your forecast used no copper.',{exact:false})).toBeVisible();
         await expect(page.getByRole('button',{name:'Check the lunar calendar'})).toHaveCount(0);
         await expect(page.getByRole('heading',{name:'The next four Moon phases'})).toBeVisible();

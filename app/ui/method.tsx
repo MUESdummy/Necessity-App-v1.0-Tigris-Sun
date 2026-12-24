@@ -1,10 +1,11 @@
 import { DomainMethods } from './domain-methods';
+import { PanamaEvidence } from './panama-evidence';
 import { appRepository, closeLabel, type Branch, type Interest } from './market-interests';
 import { Button } from '@/components/ui/button';
 import { HALF_LIFE, type EntForecast } from '@/lib/core/ent-forecast';
 import { ENT_BUNDLE } from '@/lib/core/ent-bundle';
 import { ENT_REVIEW } from '@/lib/core/ent-review';
-import alignment from '@/public/ent-bundle/market-application-v2.json';
+import alignment from '@/public/ent-bundle/market-application-v3.json';
 import { MIN_DOMAINS } from '@/lib/core/forecast-evidence';
 import { COPPER_CONFIDENCE_FLOOR, MIN_COPPER_STUDIES } from '@/lib/core/copper-confidence';
 import { marketLenses } from '@/lib/core/market-sources';
@@ -12,6 +13,27 @@ import { marketPrice, listingCurrency, type Market } from '@/lib/core/forecast-m
 import { isEnt, type Forecast } from '@/lib/core/forecast-result';
 const theoryTree=(revision:string)=>ENT_BUNDLE.repository+'/tree/'+revision;
 const day=(t:number)=>new Date(t).toISOString().slice(0,10);
+
+function ResearchReview(){
+    const {boundary:b,seri:q,s1}=alignment.findings;
+    const accuracy=b.balancedAccuracy;
+    return <>
+        <h2 className="section-heading">Research review · {alignment.reviewedOn}</h2>
+        <p>Every forecast is judged against outcomes in its own field. The research below informs how we test the forecasts. It adds no weight to a price estimate or copper score.</p>
+        <details className="research-detail">
+            <summary>When did combining signals help?</summary>
+            <p>In {b.cases.toLocaleString('en-US')} simulated cases near a boundary, the seven-measure score beat apparent order alone in {b.strictWinsOverOrder} of {b.draws} draws. Mean balanced accuracy was {(100*accuracy.composite).toFixed(2)}% for the composite, {(100*accuracy.order).toFixed(2)}% for order alone and {(100*accuracy.geometric).toFixed(2)}% for a simpler geometric mean.</p>
+            <p>These figures measure classification inside a simulator. For a market comparison, you can check whether two unusual periods account for an apparent advantage over either simpler forecast. <a href={alignment.website+'/evidence'}>Evidence and limitations</a> · <a href={alignment.sources.evidence.url}>Study data</a></p>
+        </details>
+        <PanamaEvidence/>
+        <details className="research-detail">
+            <summary>Can an AI be confident and wrong?</summary>
+            <p>Yes. In {q.neutralCorrect} paired turns, Qwen answered correctly under neutral wording. Under pressure, it followed the wrong suggestion in {q.positiveWrong} of {q.positive} positive-score turns and {q.negativeWrong} of {q.negative} negative-score turns. This measured a response on the same turn.</p>
+            <p>In a separate test predicting the next error, lower loss was better. The full score had a Brier loss of {s1.full.toFixed(6)}, compared with {s1.baseline.toFixed(6)} for the baseline. A two-choice variant improved the average, but that gain reversed when one Arabic model group was left out. The evidence establishes neither advance warning nor a ranking of languages.</p>
+            <p><a href={alignment.website+'/seri'}>Ethical Structurism and SERI</a> · <a href={alignment.website+'/seri-ar'} lang="ar" dir="rtl">النتائج بالعربية</a> · <a href={alignment.sources.paired.url}>Paired counts</a> · <a href={ENT_REVIEW.seriStudyUrl}>Next-error comparison</a></p>
+        </details>
+    </>;
+}
 
 function AnalysisRecord({f}:{f:EntForecast}){
     const price=(value:number)=>marketPrice(f.instrument,value);
@@ -82,7 +104,7 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         <p>Where there are enough scored outcomes, the app can show an approximate range for historical reliability. Market price results give both ends as whole percentages. Some event results round outwards in steps of 20 percentage points. A wide gap between the two percentages means the tests tell us less about how often the next results will land in range. Shared conditions across tests can make uncertainty larger.</p>
         {financial&&<p>Before reserving copper, the app checks at least {MIN_COPPER_STUDIES} dated market forecasts. A success means the observed close fell both inside the range and within 12% of the estimate. Overlapping dates can reflect the same price move. The rolling success rate and a conservative score calculated using separate forecast windows must each exceed {COPPER_CONFIDENCE_FLOOR}%. A future price can still fall outside the range.</p>}
         {financial&&<><details className="research-detail"><summary>The ENT calculation and historical tests</summary>
-            <p>The market model divides measured support by disruption plus a small offset. It compares this ratio with a threshold fitted to earlier conditions. A persistence term tracks whether the state lasts. The paper allows separate strengths for the decay and the new signal. This price model sets them equal and measures time in market observations.</p>
+            <p>The market model divides support by disruption plus a small offset. The ratio relative to the fitted boundary is a single reading. The memory term gives more weight to recent observations and can stay positive after a drop below the boundary.</p>
             <div className="formula">τ = S / (D + 0.05)<br/>κ = τ / τc<br/>dK/dt = −λK + λ tanh(τ − τc)</div>
             <p>{f&&f.fit.thresholdMethod!=='family-block-null-maxima'?'This older receipt used a threshold fitted to the distribution of historical ratios.':'The current model shifts the timing of past signals to see how large a run of apparent agreement could occur by chance. These comparisons set a boundary above one.'} The persistence half-life is {HALF_LIFE} observations. A calculation requires price history and at least {MIN_DOMAINS-1} eligible external series. Published histories can be revised.</p>
             {f&&<p>The run used {f.priceDays} price observations. Its first historical test began {day(f.fit.holdoutFrom)}. The last training outcome was known by {day(f.fit.trainingThrough)}.</p>}
@@ -93,13 +115,18 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         </details></>}
         {f&&<AnalysisRecord f={f}/>}
         <DomainMethods/>
+        <ResearchReview/>
         <details className="research-detail"><summary>Which ENT axioms do the market calculations use?</summary>
-            <p>The financial model follows the Practical Application paper’s pressure ratio and memory equation. The formal axioms also describe symbolic systems. The table shows what can be measured from financial observations.</p>
-            <div className="method-table-wrap"><table><caption>Source axioms and their financial interpretation</caption><thead><tr><th scope="col">Axiom</th><th scope="col">What the app measures</th></tr></thead>
+            <p>The financial model follows the Practical Application paper’s pressure ratio and memory equation. The wiki lists three axioms. The K84 manuscript presents four provisional hypotheses with different meanings.</p>
+            <div className="method-table-wrap"><table><caption>Wiki axioms and their financial interpretation</caption><thead><tr><th scope="col">Axiom</th><th scope="col">What the app measures</th></tr></thead>
                 <tbody>{alignment.axioms.map(axiom=><tr key={axiom.id}><th scope="row">{axiom.id} · {axiom.name}</th><td>{axiom.application}</td></tr>)}</tbody>
             </table></div>
             <p>The seven-constraint framework also considers recursion, contradiction entropy and syntactic energy. Those three quantities have no market measurement in this build. Copper eligibility uses historical outcomes for the selected horizon.</p>
-            <p>Review dated {ENT_REVIEW.reviewedOn} · The <a href={ENT_REVIEW.correctionUrl}>December correction</a> concerns the direction of an AI proxy. The financial ratio and memory equation are unchanged. A reading above the threshold does not establish a new crossing or a lasting change.</p>
+            <details><summary>How K84 differs from the wiki</summary>
+                {alignment.k84Hypotheses.map(h=><p key={h.id}><strong>{h.id}</strong> · {h.meaning}</p>)}
+                <p>{alignment.measurementLimits.scope} <a href={alignment.sources.crosswalk.url}>Compare the formulations</a></p>
+            </details>
+            <p>At a fixed boundary, the ratio and relative resilience describe the same signal. Counting them as independent votes would exaggerate the evidence. The historical quantum claims remain excluded from predictive evidence. <a href={alignment.website+'/corrections'}>Corrections and limits</a> · <a href={ENT_REVIEW.correctionUrl}>AI score direction</a></p>
             <p><a href={alignment.sources.axioms.url}>Formal axioms</a> · <a href={alignment.sources.practical.url}>Practical Application</a> · <a href={ENT_REVIEW.marketApplication.path}>Seven constraints and financial measures</a></p>
         </details>
         {onExplore&&<Button variant="outline" onClick={onExplore}>Return to Explore</Button>}
@@ -107,9 +134,11 @@ export function Method({forecast,branch,market,onExplore}:{forecast?:Forecast|nu
         <div className="source-list">
             <a href={appRepository} target="_blank" rel="noopener noreferrer"><div><strong>Necessity app on GitHub</strong><span>Forecast calculations, data adapters, tests and backend.</span></div></a>
             <a href={ENT_BUNDLE.repository} target="_blank" rel="noopener noreferrer"><div><strong>Emergent Necessity Theory on GitHub</strong><span>The research papers and dissemination bundle.</span></div></a>
+            <a href={'https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/tree/'+ENT_REVIEW.seriRevision}><div><strong>SERI research archive</strong><span>AI pressure tests, loss comparisons and reproduction data.</span></div></a>
         </div>
         <details className="research-detail"><summary>Exact research version and downloads</summary>
             <p><a href={theoryTree(ENT_REVIEW.revision)}>ENT revision reviewed on {ENT_REVIEW.reviewedOn}</a> · <a href={ENT_REVIEW.manifestPath}>Reviewed sources and checksums</a></p>
+            <p><a href="https://doi.org/10.5281/zenodo.17517075">K84 v4.8</a> · <a href={alignment.sources.claims.url}>Claim register</a> · <a href="/ent-bundle/market-application-v2.json">12 December mapping</a> · <a href="/ent-bundle/manifest-2026-12-12.json">12 December inventory</a></p>
             <p><a href={theoryTree(ENT_BUNDLE.revision)} target="_blank" rel="noopener noreferrer">Research revision used for the market model</a> · <a href={ENT_BUNDLE.manifestPath}>File inventory and checksums (JSON)</a> · <a href="/source/necessity-source.zip" download>Download the app source (ZIP)</a></p>
         </details>
         <h2 className="section-heading">Longer research and future tokens</h2>

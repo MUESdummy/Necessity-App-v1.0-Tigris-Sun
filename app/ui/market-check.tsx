@@ -6,9 +6,34 @@ import type { publicMarketReview } from '@/lib/server/market-review';
 import { api } from './settings';
 import { horizonLabel } from './market-interests';
 import { ErrorComparison, ThresholdDetails } from './threshold-review';
+import december from '@/public/validation/threshold-comparisons-2026-12-12.json';
+import sensitivity from '@/public/validation/window-sensitivity-2026-12-19.json';
 
 type HistoricalCheck = Awaited<ReturnType<typeof publicMarketReview>>;
 const utcDate = (time:number)=>new Date(time).toISOString().slice(0,10);
+
+function ArchivedChecks({asset}:{asset:Market}) {
+    const row=december.rows.find(r=>r.symbol===asset&&r.status===200);
+    const score=row?.mapePercent&&row.cases&&row.jointHits!=null
+        ? {...row.mapePercent,count:row.cases,jointHits:row.jointHits} : null;
+    const tests=sensitivity.markets;
+    const omission=Object.hasOwn(tests,asset)?tests[asset as keyof typeof tests]:null;
+    if(!score&&!omission)return null;
+    return <details className="research-detail">
+        <summary>Archived comparisons for {asset} · December 2026</summary>
+        <p>These dated checks use historical prices. They cannot qualify a forecast for copper.</p>
+        {score&&row&&<>
+            <p><strong>12 December · Price errors</strong><br/>{row.provider} · {row.firstOriginUTC} to {row.lastResolutionUTC} UTC</p>
+            <ErrorComparison sample={score}/>
+            <p><a href="/validation/threshold-comparisons-2026-12-12.json">12 December results</a></p>
+        </>}
+        {omission&&<>
+            <p><strong>2 December · Sensitivity to dates</strong><br/>
+                {score&&'This earlier sample uses different dates. '}We left out two periods at a time. Of {omission.pairs} possible pairs, ENT had lower average percentage error in {omission.winsOverMatched} comparisons against the same inputs without ENT and {omission.winsOverUnchanged} against an unchanged price.</p>
+            <p>The comparisons reuse outcomes. They measure how much the result depends on particular dates. <a href="/validation/window-sensitivity-2026-12-19.json">19 December review of the 2 December sample</a></p>
+        </>}
+    </details>;
+}
 
 export function MarketCheck({asset,forecastRunning}:{asset:Market;forecastRunning:boolean}) {
     const [result,setResult]=useState<HistoricalCheck|null>(null);
@@ -44,7 +69,7 @@ export function MarketCheck({asset,forecastRunning}:{asset:Market;forecastRunnin
             {busy?'Checking past results…':error?'Retry comparison':'Compare historical forecasts'}
         </Button>
         {busy&&<p role="status">Checking prices and dated indicators. This can take up to 50 seconds.</p>}
-        {error&&<p role="alert" className="error">{asset} comparison unavailable. {error}</p>}
+        {error&&<p role="alert" className="error">Current {asset} comparison unavailable. {error}</p>}
         {result?.instrument===asset&&<div role="status">
             <ErrorComparison sample={result.review.all}/>
             <p className="muted-note">{result.historyProvider} · {utcDate(result.holdoutFrom)} to {utcDate(result.referenceAt)} UTC. Checks can be reused for 10 minutes. Historical data may include revisions. A new check can use another exchange if this one lacks a complete history.</p>
@@ -58,5 +83,6 @@ export function MarketCheck({asset,forecastRunning}:{asset:Market;forecastRunnin
                 </ul>
             </details>
         </div>}
+        <ArchivedChecks asset={asset}/>
     </section>;
 }

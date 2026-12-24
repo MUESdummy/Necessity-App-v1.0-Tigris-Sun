@@ -1,0 +1,189 @@
+{
+  "reviewedOn": "2026-12-19",
+  "source": "/validation/market-origins-2026-12-02.csv.gz",
+  "scope": "Reanalysis of the 2 December edition. Keep disjoint cases within each instrument. Omit each unordered pair from scoring only. Wins count lower mean absolute percentage error by more than 1e-10 percentage points. Summary matched, unchanged and both count instruments winning for every omission. Subsets overlap and supply no additional outcomes.",
+  "summary": {
+    "cases": 758,
+    "pairs": 8675,
+    "matched": 6,
+    "unchanged": 0,
+    "both": 0
+  },
+  "markets": {
+    "AAPL": {
+      "pairs": 91,
+      "winsOverMatched": 11,
+      "winsOverUnchanged": 16
+    },
+    "AAVE": {
+      "pairs": 378,
+      "winsOverMatched": 276,
+      "winsOverUnchanged": 0
+    },
+    "ADA": {
+      "pairs": 378,
+      "winsOverMatched": 298,
+      "winsOverUnchanged": 0
+    },
+    "ARB": {
+      "pairs": 378,
+      "winsOverMatched": 378,
+      "winsOverUnchanged": 142
+    },
+    "AVAX": {
+      "pairs": 378,
+      "winsOverMatched": 378,
+      "winsOverUnchanged": 0
+    },
+    "BCH": {
+      "pairs": 378,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 0
+    },
+    "BTC": {
+      "pairs": 378,
+      "winsOverMatched": 378,
+      "winsOverUnchanged": 0
+    },
+    "DOGE": {
+      "pairs": 378,
+      "winsOverMatched": 331,
+      "winsOverUnchanged": 0
+    },
+    "DOT": {
+      "pairs": 153,
+      "winsOverMatched": 153,
+      "winsOverUnchanged": 13
+    },
+    "ETH": {
+      "pairs": 378,
+      "winsOverMatched": 378,
+      "winsOverUnchanged": 0
+    },
+    "FIL": {
+      "pairs": 378,
+      "winsOverMatched": 378,
+      "winsOverUnchanged": 180
+    },
+    "GLD": {
+      "pairs": 91,
+      "winsOverMatched": 32,
+      "winsOverUnchanged": 0
+    },
+    "ICP": {
+      "pairs": 378,
+      "winsOverMatched": 330,
+      "winsOverUnchanged": 19
+    },
+    "IEF": {
+      "pairs": 91,
+      "winsOverMatched": 80,
+      "winsOverUnchanged": 0
+    },
+    "IOZ.AX": {
+      "pairs": 66,
+      "winsOverMatched": 65,
+      "winsOverUnchanged": 15
+    },
+    "IWM": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 90
+    },
+    "JPM": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 9
+    },
+    "LINK": {
+      "pairs": 378,
+      "winsOverMatched": 4,
+      "winsOverUnchanged": 0
+    },
+    "LTC": {
+      "pairs": 378,
+      "winsOverMatched": 4,
+      "winsOverUnchanged": 0
+    },
+    "MSFT": {
+      "pairs": 91,
+      "winsOverMatched": 43,
+      "winsOverUnchanged": 7
+    },
+    "NEAR": {
+      "pairs": 378,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 0
+    },
+    "NVDA": {
+      "pairs": 91,
+      "winsOverMatched": 1,
+      "winsOverUnchanged": 1
+    },
+    "QNT": {
+      "pairs": 378,
+      "winsOverMatched": 354,
+      "winsOverUnchanged": 0
+    },
+    "QQQ": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 0
+    },
+    "SOL": {
+      "pairs": 378,
+      "winsOverMatched": 376,
+      "winsOverUnchanged": 0
+    },
+    "SPY": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 1
+    },
+    "SUI": {
+      "pairs": 378,
+      "winsOverMatched": 377,
+      "winsOverUnchanged": 0
+    },
+    "TLT": {
+      "pairs": 91,
+      "winsOverMatched": 28,
+      "winsOverUnchanged": 0
+    },
+    "UNI": {
+      "pairs": 378,
+      "winsOverMatched": 2,
+      "winsOverUnchanged": 0
+    },
+    "XIU.TO": {
+      "pairs": 91,
+      "winsOverMatched": 67,
+      "winsOverUnchanged": 18
+    },
+    "XLE": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 1
+    },
+    "XLM": {
+      "pairs": 378,
+      "winsOverMatched": 365,
+      "winsOverUnchanged": 0
+    },
+    "XLP": {
+      "pairs": 91,
+      "winsOverMatched": 0,
+      "winsOverUnchanged": 0
+    },
+    "XLV": {
+      "pairs": 91,
+      "winsOverMatched": 19,
+      "winsOverUnchanged": 43
+    },
+    "ZEC": {
+      "pairs": 378,
+      "winsOverMatched": 368,
+      "winsOverUnchanged": 0
+    }
+  }
+}

@@ -19,4 +19,7 @@ const records=await Promise.all(Object.keys(shippingRoutes).map(async route=>{
         gzip:gzipSync(raw,{level:9,mtime:0}).toString('base64')}];
 }));
 const payload={publisher:'IMF/Oxford PortWatch',checkedAt,routes:Object.fromEntries(records)};
-writeFileSync(new URL('../lib/server/shipping-publication.json',import.meta.url),JSON.stringify(payload)+'\n');
+// Never overwrite an archived edition. Adoption needs a separately reviewed change.
+const dest = new URL(`../lib/server/shipping-publication-${today}.json`,import.meta.url);
+writeFileSync(dest, JSON.stringify(payload)+'\n', {flag:'wx'});
+console.log('Saved new candidate only', dest.pathname);

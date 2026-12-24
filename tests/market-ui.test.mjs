@@ -39,6 +39,7 @@ after(()=>hooks.deregister());
 const {MarketInterests,BranchPicker,interestSelection}=await import('../app/ui/market-interests.tsx');
 const {default:SignIn}=await import('../app/sign-in/page.tsx');
 const {QuoteReview,CopperReserved,CopperJobCard,CopperEvidence,ReceiptStatus,CopperTerms,WalletOverview}=await import('../app/ui/copper-wallet.tsx');
+const {GuestCompletion}=await import('../app/ui/preview-access.tsx');
 const {Method}=await import('../app/ui/method.tsx');
 const {ENT_BUNDLE}=await import('../lib/core/ent-bundle.ts');
 const {marketLenses}=await import('../lib/core/market-sources.ts');
@@ -567,4 +568,13 @@ test('financial and economic results explain the issued value before the model d
         assert.match(summary,/100 riyals/);
         assert.match(summary,/>103</);
     }
+});
+
+test('guest completion offers a clear copper-colored sign-up link',()=>{
+    const html=render(GuestCompletion,{canOpenPrevious:true,onHistory:()=>{}});
+    assert.match(html,/<a class="text-action preview-signup" href="\/sign-in">Sign up for 2 free Copper tokens<\/a>/);
+    assert.match(html,/Your forecast used no copper\./);
+    assert.match(html,/Open saved forecast/);
+    assert.doesNotMatch(html,/regular copper|trial copper/i);
+    assert.match(readFileSync(resolve(root,'app/globals.css'),'utf8'),/\.preview-completion \.preview-signup\s*\{\s*color: var\(--copper-available\)/);
 });

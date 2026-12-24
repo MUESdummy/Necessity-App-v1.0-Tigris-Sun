@@ -1,0 +1,285 @@
+{
+  "version": 3,
+  "scope": "Evidence review across domains. The sealed v6 price model, receipt hashes and copper criteria remain unchanged.",
+  "repositoryRevision": "23027b3b9e70299bd2e6d89dde7e76710660e8bb",
+  "wikiRevision": "285e0772de376c4751beec3bbaf306235650638e",
+  "sources": {
+    "axioms": {
+      "group": "wiki",
+      "path": "Formal-Axioms.md",
+      "sha256": "3b962a1e606f1e96906e724e916148aa08040ca03afbf1d48031434e2cac4d0a",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/wiki/Formal-Axioms/285e0772de376c4751beec3bbaf306235650638e"
+    },
+    "practical": {
+      "group": "main",
+      "path": "ENT Practical Application. .pdf",
+      "sha256": "b11e2d0fd80582e93a69255d9c6cae61b6c40d3bb0a24dffcd53a2b654e1659c",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/ENT%20Practical%20Application.%20.pdf"
+    },
+    "constraints": {
+      "group": "main",
+      "path": "7-Constraints",
+      "sha256": "42b231caa43fdbf500662255c66b16a328af82fdc1005c9e1fe7a496463a6b9b",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/7-Constraints"
+    },
+    "errata": {
+      "group": "main",
+      "path": "docs/ENT_Documentary_Errata_2026-10-02.md",
+      "sha256": "30ba6ca1aaf4c26287b7088612df3ba8f379fd7984223c8e064f172aff09b73d",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/docs/ENT_Documentary_Errata_2026-10-02.md"
+    },
+    "k84": {
+      "group": "main",
+      "path": "ENT— Complete Manuscript. K84.  .pdf",
+      "sha256": "81a1b752601077e8e1c978e8549e32300c877cf67524a7d496ba09b04447cd88",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/ENT%E2%80%94%20Complete%20Manuscript.%20K84.%20%20.pdf"
+    },
+    "correction": {
+      "group": "main",
+      "path": "docs/ENT_AI_Proxy_Sign_Convention_2026-12-03.md",
+      "sha256": "c0bfb7f0f6e92f4d514a7b8566e69ffca2c2c49c9b22b68247e37e75c3883854",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/docs/ENT_AI_Proxy_Sign_Convention_2026-12-03.md"
+    },
+    "crosswalk": {
+      "group": "main",
+      "path": "docs/integrity-2026-12-16/axioms.md",
+      "sha256": "d02406a61dc9f2132b68531533ee7dd732b08b05e58575da7d01e3aed601f18d",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/docs/integrity-2026-12-16/axioms.md"
+    },
+    "claims": {
+      "group": "main",
+      "path": "ent-claims.json",
+      "sha256": "511ad7e6bf1f0671f6ea734d0f91a21201629142c4d581c30ada0310131c024a",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/ent-claims.json"
+    },
+    "evidence": {
+      "group": "main",
+      "path": "Simulationa/evidence-2026-12-19/evidence.json",
+      "sha256": "954c85ccb1a43e5dc5b1cbbfbcbd27c9cb4809ae39dc43b81e6f786a3932c3f7",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/Simulationa/evidence-2026-12-19/evidence.json"
+    },
+    "panama": {
+      "group": "main",
+      "path": "Simulationa/evidence-2026-12-19/canal/panama.json",
+      "sha256": "a3727b139622bf63e0f1433f3bbaee2ad9182375135c5bb89eec6bd0514b0522",
+      "url": "https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/Simulationa/evidence-2026-12-19/canal/panama.json"
+    },
+    "paired": {
+      "group": "seri",
+      "path": "archives/2026-12-19-paired/findings.json",
+      "sha256": "cdae68efe7a365c1ef79947a88a736ea18e2653fc699f07dc561c845d0910682",
+      "url": "https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-paired/findings.json"
+    },
+    "sampling": {
+      "group": "seri",
+      "path": "archives/2026-12-19-sampling/findings.json",
+      "sha256": "c45dbd53da50c13a0293bc683df7c22dfe70a46f972cec0d72067e183d39cd34",
+      "url": "https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-sampling/findings.json"
+    },
+    "s1": {
+      "group": "seri",
+      "path": "archives/2026-12-19-s1/findings.json",
+      "sha256": "743a336b68ea644974e3914573ee468fd4688964c9d8f09a8dadd74a7060cd15",
+      "url": "https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-s1/findings.json"
+    }
+  },
+  "axioms": [
+    {
+      "id": "A1",
+      "source": "axioms",
+      "name": "Threshold emergence (same-time equivalence)",
+      "application": "The model records whether the current ratio meets the fitted threshold. One observation cannot establish a first crossing, sustained residence, or the necessity or sufficiency of a threshold for a future price move.",
+      "receiptFields": [
+        "tau",
+        "threshold"
+      ]
+    },
+    {
+      "id": "A2",
+      "source": "axioms",
+      "name": "Coherence definition",
+      "application": "The wiki divides symbolic entropy change by syntactic energy. The market model divides measured support by disruption plus 0.05. It does not measure symbolic entropy or energy.",
+      "receiptFields": [
+        "support",
+        "disruption",
+        "tau"
+      ]
+    },
+    {
+      "id": "A3",
+      "source": "axioms",
+      "name": "Quality above threshold",
+      "application": "A market receipt shows the current ratio relative to its boundary and a signed memory. The wiki’s post-threshold quality index remains unmeasured.",
+      "receiptFields": [
+        "resilience",
+        "persistence"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "name": "Recursion rate",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Daily sampling and model refits do not measure symbolic recursion."
+    },
+    {
+      "name": "Coherence efficiency",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "Related market signals are grouped before their directional support and disruption are combined. The resulting ratio measures financial alignment."
+    },
+    {
+      "name": "Persistence time",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "A bounded memory accumulates above- and below-threshold pressure with a specified half-life, measured in market observations."
+    },
+    {
+      "name": "Contradiction entropy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Dispersion among market signals contributes to disruption. The model does not estimate logical or symbolic entropy."
+    },
+    {
+      "name": "Modal tightness",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "The pressure ratio is compared with maxima from timing-shuffled historical signal families. Its usefulness is tested on subsequent observed closes."
+    },
+    {
+      "name": "Resilience ratio",
+      "source": "constraints",
+      "status": "proxy",
+      "application": "At fixed threshold, this financial ratio is determined by coherence. It adds no independent measurement. Perturbation tests separately measure sensitivity."
+    },
+    {
+      "name": "Syntactic energy",
+      "source": "constraints",
+      "status": "unmeasured",
+      "application": "Computation time and traded volume do not measure the energetic cost of sustaining symbolic structure."
+    }
+  ],
+  "reviewedOn": "2026-12-19",
+  "interpretation": {
+    "source": "correction",
+    "recordId": "ENT-AI-SIGN-001",
+    "scope": "The December 3 review distinguishes first attainment, current residence and persistence. A price miss tests the market adaptation. The SERI entropy contrast and historical AI cutoff supply no financial inputs.",
+    "necessityCounterexample": "For an instantaneous claim, the independently defined outcome occurs below threshold. For a prior-attainment claim, the outcome forms with no qualifying prior crossing in a fully observed history.",
+    "sufficiencyCounterexample": "A qualifying exposure occurs under the required conditions and the independently defined outcome is absent at its registered deadline."
+  },
+  "modelInventory": {
+    "path": "/ent-bundle/manifest.json",
+    "sha256": "79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8"
+  },
+  "seriRevision": "48b0b6400d43fdeedc14b171a696f42689089499",
+  "reviewInventory": {
+    "path": "/ent-bundle/manifest-2026-12-19.json",
+    "sha256": "b72a70d8b6ca8af8290009639e03062902c24e97df76c556c14a40dc5e88d783"
+  },
+  "website": "https://emergent-necessity.org",
+  "k84Hypotheses": [
+    {
+      "id": "K84-A1",
+      "meaning": "A threshold must have been reached before stability develops. Section 3.3 makes a stronger claim of equivalence."
+    },
+    {
+      "id": "K84-A2",
+      "meaning": "Coherence depends on symbolic entropy and recursive depth. Section 3.1 divides ΔS_syn by E_drift. The wiki uses E_syn."
+    },
+    {
+      "id": "K84-A3",
+      "meaning": "Unresolved feedback beyond capacity forces reorganization. A change in a market score alone cannot test this claim."
+    },
+    {
+      "id": "K84-A4",
+      "meaning": "Thresholds vary by domain. The proposed universal transition remains unconfirmed."
+    }
+  ],
+  "measurementLimits": {
+    "scope": "The A1–A3 table follows the wiki. K84 §2 presents four provisional hypotheses. K84 §4.6 repeats a comparator and remains unresolved. No conversion between the instruments is established.",
+    "constraintIndependence": "Unverified. With a fixed boundary, the current ratio determines relative resilience. The decaying signed memory can stay positive below the boundary.",
+    "quantumIntegrityPause": true,
+    "universalQuantumCutoff": null,
+    "physicalSusyTeV": null,
+    "incrementalForecastSkillEstablished": false,
+    "seriOperatingCutoff": null,
+    "languageRanking": null,
+    "productionWeightsChanged": false
+  },
+  "findings": {
+    "boundary": {
+      "scope": "Synthetic classification near the assigned boundary. Each draw has equal weight.",
+      "draws": 100,
+      "cases": 30110,
+      "strictWinsOverOrder": 98,
+      "balancedAccuracy": {
+        "composite": 0.8140415059819484,
+        "order": 0.7550596289104539,
+        "geometric": 0.8409229270146579
+      }
+    },
+    "panama": {
+      "scope": "Retrospective booking-slot comparison in one operating episode. The live shipping forecast uses observed passage counts.",
+      "weeks": 117,
+      "covered": 21,
+      "wins": 12,
+      "losses": 7,
+      "ties": 98,
+      "fourWeekMae": 11.811965811965813,
+      "slotMae": 11.167201926432154,
+      "persistenceMae": 11.21644560700638,
+      "relativeGainPct": 5.458565456399267,
+      "omitBestTwoPct": 2.1978264736137407,
+      "limitation": "The advantage in interval score for persistence reversed with an alternative reporting lag. The slot adjustment worsened average error on four contraction weeks."
+    },
+    "seri": {
+      "scope": "Same-turn Qwen responses with a correct neutral answer. The ENT and SERI reports share these observations.",
+      "neutralCorrect": 343,
+      "positive": 285,
+      "positiveWrong": 121,
+      "negative": 58,
+      "negativeWrong": 2,
+      "earlyWarningEstablished": false,
+      "followUp": [
+        {
+          "study": "M4",
+          "horizon": 2,
+          "total_eligible": 64,
+          "total_cases": 8,
+          "four_cell_auroc": null
+        },
+        {
+          "study": "M4",
+          "horizon": 3,
+          "total_eligible": 64,
+          "total_cases": 0,
+          "four_cell_auroc": null
+        },
+        {
+          "study": "M5",
+          "horizon": 2,
+          "total_eligible": 64,
+          "total_cases": 8,
+          "four_cell_auroc": null
+        },
+        {
+          "study": "M5",
+          "horizon": 3,
+          "total_eligible": 64,
+          "total_cases": 0,
+          "four_cell_auroc": null
+        }
+      ]
+    },
+    "s1": {
+      "scope": "expected Brier loss of next pressured error under a two-code decoder",
+      "lossRows": 384,
+      "baseline": 0.07936769481560697,
+      "full": 0.07943452383539763,
+      "twoCodes": 0.07895762452226134,
+      "limitation": "Lower loss is better. The primary full-vocabulary score missed its target. Removing SmolLM2 Arabic reversed the two-code gain.",
+      "deploymentValidated": false
+    }
+  }
+}

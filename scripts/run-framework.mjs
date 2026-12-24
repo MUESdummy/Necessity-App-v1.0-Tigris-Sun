@@ -1,11 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./execution-profile.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 if (!["dev", "build"].includes(command)) throw new Error("Expected dev or build.");
-copyFileSync(new URL("../docs/ENT_MARKET_MODEL.md", import.meta.url), new URL("../public/ent-method.md", import.meta.url));
+const method = readFileSync(new URL("../docs/ENT_MARKET_MODEL.md", import.meta.url), "utf8")
+  .replaceAll("](../public/", "](https://enecessity.io/")
+  .replace("](../app/api/trial/history-check/route.ts)", "](https://enecessity.io/source/necessity-source.zip)");
+writeFileSync(new URL("../public/ent-method.md", import.meta.url), method);
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 if (!managedLinux && command === "build") {

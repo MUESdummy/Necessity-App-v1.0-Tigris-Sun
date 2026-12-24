@@ -9,6 +9,7 @@ import {readForecastResponse} from './forecast-response';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {shippingRoutes,type ShippingRoute} from '@/lib/core/shipping';
+import { PanamaEvidence } from './panama-evidence';
 import {trackRecord} from '@/lib/core/track-record';
 import type {ShippingReport} from '@/lib/server/shipping-context';
 import {ResultExplanation} from './result-explanation';
@@ -181,6 +182,7 @@ export function ShippingResult({report}:{report:ShippingReport&WithConsensus}) {
             details:[{label:'Trade routes and the economy',terms:['trade','supply','shipping','risk','war','costs'],answer:connections[r.route],source:records},
                 {label:'When these observations end',terms:['delay','time','lag','latest'],answer:'The latest complete count is dated '+r.observedEnd+'. The latest data preceded the issue date by '+r.publicationLagDays+' days.'}],
         }}/>
+        {r.route==='panama'&&<PanamaEvidence/>}
         {r.pairedRoute&&r.alternateSource&&<details className="research-detail"><summary>Does traffic on the alternate passage help?</summary>
             <p>The four-week average at {r.alternateSource.name} was {r.pairedRoute.recent.toFixed(1)} crossings, compared with {r.pairedRoute.baseline.toFixed(1)} over 13 weeks. The two routes {r.pairedRoute.opposite?'moved in opposite directions':'showed no opposing changes'} relative to their own 13-week averages.</p>
             <p>One experimental rule accepts this route’s traffic shift only when the alternate passage moves in the opposite direction. It gives {Math.round(r.pairedRoute.estimate)} crossings for the target week. Against the same rule using this route alone, it was closer in {r.pairedRoute.comparison.wins} historical weeks, tied in {r.pairedRoute.comparison.ties} and farther in {r.pairedRoute.comparison.losses}. The issued estimate uses this route’s own history. Both count series come from PortWatch. Identifying an actual diversion would require matching individual voyages.</p>

@@ -1,4 +1,4 @@
-// 24 server-rendered UI scenarios. No browser, private account, or live API is used.
+// Server-rendered UI scenarios. No browser, private account, or live API is used.
 // As in market-ui.test.mjs, transpile the production TSX and ignore styles only.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -157,6 +157,19 @@ for (const forecastRunning of [false,true]) {
     });
 }
 
+test('Archive separates the two samples and never shows a failed check as a measurement',()=>{
+    const archived=asset=>text(render(MarketCheck,{asset,forecastRunning:false}));
+    const btc=archived('BTC');
+    assert.match(btc,/Archived comparisons for BTC.*12 December .*Coinbase Exchange.*28 separate windows.*8.74%.*8.84%.*8.78%/);
+    assert.match(btc,/2 December · Sensitivity.*378 possible pairs.*378 comparisons.*and 0 against/);
+    assert.match(archived('XLV'),/2\.8880%.*2\.8902%/);
+    assert.doesNotMatch(archived('1306.T'),/Archived comparisons/);
+    assert.doesNotMatch(archived('ARB'),/12 December/);
+    assert.match(archived('ARB'),/2 December · Sensitivity/);
+    assert.match(archived('ALGO'),/12 December · Price errors/);
+    assert.doesNotMatch(archived('ALGO'),/2 December · Sensitivity/);
+});
+
 const now = Date.UTC(2026,11,12,9);
 const cutoff = Date.UTC(2026,11,27);
 function review(t,{count=200,hits=180,expiresAt=now+60000,trial=false}={}) {
@@ -259,6 +272,14 @@ for(let hour=0;hour<24;hour++){
             if(initialView==='method'){
                 assert.match(html,/market-application-v2.json/);
                 assert.match(html,/manifest-2026-12-12.json/);
+                assert.match(html,/market-application-v3.json/);
+                assert.match(html,/manifest-2026-12-19.json/);
+                assert.match(html,/K84-A4/);
+                assert.match(html,/81.40%.*75.51%.*84.09%/);
+                assert.match(html,/121 of 285.*2 of 58/);
+                assert.match(html,/5.46% to 2.20%/);
+                assert.match(html,/SERI-ENT-Structural-Ethics/);
+                assert.match(html,/emergent-necessity.org\/evidence/);
             }
         }
     });

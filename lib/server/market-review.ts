@@ -12,13 +12,15 @@ export async function publicMarketReview(symbol:Market) {
     const today=()=>Math.floor(Date.now()/DAY)*DAY;
     const anchor=today(), ttl=600_000;
     let failure:unknown;
-    const result=await cacheRead(`threshold-review-v2:${ENT_MODEL}:${anchor}:${symbol}`,ttl,async()=>{
+    const result=await cacheRead(`threshold-review-v3:${ENT_MODEL}:${anchor}:${symbol}`,ttl,async()=>{
         try {
             const panel=await gatherCopperPanel(symbol);
             const {instrument,historyProvider,referenceAt,fit,backtest,sources,issuedAt,sourceChecks}=panel.receipt;
             const {ent,standard,noChange}=backtest;
             const review=reviewThreshold(panel);
-            if(!review||review.all.count!==ent.count)throw new HttpError(503,'The source checks disagree. Try another market or check again later.');
+            if(!review||!(['ent','standard','noChange'] as const).every(k=>
+                backtest[k].count===review.all.count && Math.abs(backtest[k].mape-review.all[k])<1e-9))
+                throw new HttpError(503,'The source checks disagree. Try another market or check again later.');
             const indicators=sources.map(({domain,provider,family,latest,sourceUrl})=>({domain,provider,group:family,latest,sourceUrl}));
             const excluded=sourceChecks.filter(s=>!s.used).map(({domain,reason})=>({domain,reason}));
             return {instrument,historyProvider,referenceAt,holdoutFrom:fit.holdoutFrom,domains:sources.length+1,indicators,excluded,

@@ -1,5 +1,15 @@
 # Necessity · ENT financial forecast specification
 
+## Research review · 19 December 2026
+
+The [reviewed application mapping](../public/ent-bundle/market-application-v3.json) and [source inventory](../public/ent-bundle/manifest-2026-12-19.json) cover the ENT and SERI repositories, ENT wiki and [public evidence](https://emergent-necessity.org/evidence). The wiki defines three axioms. K84 §2 gives four provisional hypotheses. Their A2 denominators differ. The financial model retains its own calibrated support and disruption ratio. Its relative resilience is a rescaling at a fixed boundary, so it cannot serve as independent corroboration. Positive memory alone cannot establish continuous residence above the boundary.
+
+The historical review rejects training after the forecast origin, calibration starting at or after that origin, and unchanged-price controls that differ from the recorded reference close. The public comparison reconciles sample sizes and mean absolute percentage errors for all three methods before returning results.
+
+To check whether a few dates drive a comparison, exclude every possible pair of resolved windows from scoring in turn. Keep each original fit and its forecast fixed. For each control compute the mean of 100 × (absolute control error − absolute ENT error) / observed price over the remaining windows. A positive difference favors ENT. Differences smaller than 10⁻¹⁰ percentage points in magnitude count as ties. The output gives both extrema and the number of strict wins among n(n−1)/2 overlapping comparisons. This diagnostic requires at least three windows, creates no new observations, and leaves copper eligibility unchanged.
+
+The [SERI study](https://github.com/MUESdummy/SERI-ENT-Structural-Ethics/blob/48b0b6400d43fdeedc14b171a696f42689089499/archives/2026-12-19-s1/findings.json) found no benefit for the primary full-vocabulary score on the next-error task. The [Panama replay](https://github.com/MUESdummy/Emergent-Necessity-Theory-ENT/blob/23027b3b9e70299bd2e6d89dde7e76710660e8bb/Simulationa/evidence-2026-12-19/canal/panama.json) used historical booking schedules. Neither supplies calibration data for market prices. The financial receipt retains the exact source edition used at issue.
+
 ## Twelve versus fifteen periods
 
 On 2 December 2026 the app checked all 75 financial instruments against the same dated market edition used for the copper eligibility list. Both horizons could be evaluated for 35 markets. Thirty-five markets fell below the turnover requirement and five lacked sufficient verified history. Each comparison matched the forecast origin, reference price, venue and evidence. The observed closing price falls on a different date for each horizon.
@@ -35,7 +45,7 @@ The current financial model, `ent-market-regimes-v6`, estimates a future closing
 
 ## Threshold and comparison review · 12 December 2026
 
-The [updated ENT interpretation](../public/ent-bundle/market-application-v2.json) accompanies the original v6 receipt. The Dec 3 AI sign correction leaves the financial equations unchanged. The current trading-window analysis has three distinct operations.
+The [12 December ENT interpretation](../public/ent-bundle/market-application-v2.json) accompanies the original v6 receipt. The Dec 3 AI sign correction leaves the financial equations unchanged. That review covered three operations.
 
 1. Use the original origin-specific threshold for every settled comparison. Exclude unverified, overlapping or future outcomes. Compute errors on identical cases for the full model, the regression without ENT features and the unchanged-price control.
 2. At the latest observation, recompute the ratio from the normalized panel. With the latest boundary held fixed, trace the final run on one side of it and stop at the first missing-history block. This retrospective run is distinct from the time-varying origin classification and from the signed memory term.
