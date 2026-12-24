@@ -1,0 +1,5 @@
+year,wdi_pct,generated_twh,input_residual_twh,use_residual_twh,td_chart_twh,input_residual_pct,use_residual_pct,chart_pct,chart_rounding_min_pct,chart_rounding_max_pct
+2022,8.557535469177976,325.3,25.7,25.0,,7.900400,7.685214,,,
+2023,9.616626229263089,292.7,28.9,28.7,,9.873591,9.805261,,,
+2024,9.853715295057722,285.0,28.1,27.5,,9.859649,9.649123,,,
+2025,9.605589207048459,293.6,28.5,28.8,28.5,9.707084,9.809264,9.707084,9.688405,9.725771

@@ -1,0 +1,320 @@
+symbol,bar_start_day_utc,dec02_venue,dec12_venue,dec02_usd,dec12_usd,change_bp_of_dec02,category,exact
+AAVE,2026-03-16,Coinbase Exchange,Coinbase Exchange,122.32,122.32,0.000000,same_venue,1
+AAVE,2026-03-31,Coinbase Exchange,Coinbase Exchange,98.14,98.14,0.000000,same_venue,1
+AAVE,2026-04-15,Coinbase Exchange,Coinbase Exchange,105.54,105.54,0.000000,same_venue,1
+AAVE,2026-04-30,Coinbase Exchange,Coinbase Exchange,92.76,92.84,8.624407,same_venue,0
+AAVE,2026-05-15,Coinbase Exchange,Coinbase Exchange,92.82,92.84,2.154708,same_venue,0
+AAVE,2026-05-30,Coinbase Exchange,Coinbase Exchange,82.63,82.68,6.051071,same_venue,0
+AAVE,2026-06-14,Coinbase Exchange,Coinbase Exchange,68.26,68.31,7.324934,same_venue,0
+AAVE,2026-06-29,Coinbase Exchange,Coinbase Exchange,91.34,91.38,4.379242,same_venue,0
+AAVE,2026-07-14,Coinbase Exchange,Coinbase Exchange,98.89,98.88,-1.011225,same_venue,0
+AAVE,2026-07-29,Coinbase Exchange,Coinbase Exchange,95.94,95.94,0.000000,same_venue,1
+AAVE,2026-08-13,Coinbase Exchange,Coinbase Exchange,87.84,87.84,0.000000,same_venue,1
+AAVE,2026-08-28,Coinbase Exchange,Coinbase Exchange,122.21,122.21,0.000000,same_venue,1
+AAVE,2026-09-12,Coinbase Exchange,Coinbase Exchange,125.56,125.56,0.000000,same_venue,1
+AAVE,2026-09-27,Coinbase Exchange,Coinbase Exchange,154.55,154.55,0.000000,same_venue,1
+AAVE,2026-10-12,Coinbase Exchange,Coinbase Exchange,156.65,156.65,0.000000,same_venue,1
+AAVE,2026-10-27,Coinbase Exchange,Coinbase Exchange,133.68,133.68,0.000000,same_venue,1
+AAVE,2026-11-11,Coinbase Exchange,Coinbase Exchange,120.54,120.54,0.000000,same_venue,1
+AAVE,2026-11-26,Coinbase Exchange,Coinbase Exchange,94.49,94.49,0.000000,same_venue,1
+ADA,2026-06-14,Coinbase Exchange,Kraken,0.1828,0.182918,6.455142,venue_change,0
+ADA,2026-06-29,Coinbase Exchange,Kraken,0.1455,0.145624,8.522337,venue_change,0
+ADA,2026-07-14,Coinbase Exchange,Kraken,0.1655,0.16543,-4.229607,venue_change,0
+ADA,2026-07-29,Coinbase Exchange,Kraken,0.1619,0.162045,8.956146,venue_change,0
+ADA,2026-08-13,Coinbase Exchange,Kraken,0.1823,0.182317,0.932529,venue_change,0
+ADA,2026-08-28,Coinbase Exchange,Kraken,0.20317,0.20318,0.492199,venue_change,0
+ADA,2026-09-12,Coinbase Exchange,Kraken,0.20733,0.20727,-2.893937,venue_change,0
+ADA,2026-09-27,Coinbase Exchange,Kraken,0.2551,0.255058,-1.646413,venue_change,0
+ADA,2026-10-12,Coinbase Exchange,Kraken,0.23264,0.232609,-1.332531,venue_change,0
+ADA,2026-10-27,Coinbase Exchange,Kraken,0.20569,0.20571,0.972337,venue_change,0
+ADA,2026-11-11,Coinbase Exchange,Kraken,0.17424,0.174408,9.641873,venue_change,0
+ADA,2026-11-26,Coinbase Exchange,Kraken,0.14844,0.148469,1.953651,venue_change,0
+ALGO,,,Coinbase Exchange,,,,no_prior_series,
+AVAX,2026-03-16,Coinbase Exchange,Coinbase Exchange,10.48,10.48,0.000000,same_venue,1
+AVAX,2026-03-31,Coinbase Exchange,Coinbase Exchange,8.92,8.92,0.000000,same_venue,1
+AVAX,2026-04-15,Coinbase Exchange,Coinbase Exchange,9.43,9.44,10.604454,same_venue,0
+AVAX,2026-04-30,Coinbase Exchange,Coinbase Exchange,9.09,9.09,0.000000,same_venue,1
+AVAX,2026-05-15,Coinbase Exchange,Coinbase Exchange,9.54,9.53,-10.482180,same_venue,0
+AVAX,2026-05-30,Coinbase Exchange,Coinbase Exchange,8.93,8.92,-11.198208,same_venue,0
+AVAX,2026-06-14,Coinbase Exchange,Coinbase Exchange,6.79,6.78,-14.727541,same_venue,0
+AVAX,2026-06-29,Coinbase Exchange,Coinbase Exchange,6.67,6.67,0.000000,same_venue,1
+AVAX,2026-07-14,Coinbase Exchange,Coinbase Exchange,6.7,6.7,0.000000,same_venue,1
+AVAX,2026-07-29,Coinbase Exchange,Coinbase Exchange,6.42,6.42,0.000000,same_venue,1
+AVAX,2026-08-13,Coinbase Exchange,Coinbase Exchange,6.451,6.451,0.000000,same_venue,1
+AVAX,2026-08-28,Coinbase Exchange,Coinbase Exchange,7.31,7.31,0.000000,same_venue,1
+AVAX,2026-09-12,Coinbase Exchange,Coinbase Exchange,7.399,7.399,0.000000,same_venue,1
+AVAX,2026-09-27,Coinbase Exchange,Coinbase Exchange,10.904,10.904,0.000000,same_venue,1
+AVAX,2026-10-12,Coinbase Exchange,Coinbase Exchange,10.134,10.134,0.000000,same_venue,1
+AVAX,2026-10-27,Coinbase Exchange,Coinbase Exchange,8.95,8.95,0.000000,same_venue,1
+AVAX,2026-11-11,Coinbase Exchange,Coinbase Exchange,8.507,8.507,0.000000,same_venue,1
+AVAX,2026-11-26,Coinbase Exchange,Coinbase Exchange,6.586,6.586,0.000000,same_venue,1
+BCH,2026-03-16,Coinbase Exchange,Coinbase Exchange,478.45,478.45,0.000000,same_venue,1
+BCH,2026-03-31,Coinbase Exchange,Coinbase Exchange,465.81,465.81,0.000000,same_venue,1
+BCH,2026-04-15,Coinbase Exchange,Coinbase Exchange,440.7,440.88,4.084411,same_venue,0
+BCH,2026-04-30,Coinbase Exchange,Coinbase Exchange,440.89,440.88,-0.226814,same_venue,0
+BCH,2026-05-15,Coinbase Exchange,Coinbase Exchange,426.43,426.32,-2.579556,same_venue,0
+BCH,2026-05-30,Coinbase Exchange,Coinbase Exchange,302.84,303.53,22.784309,same_venue,0
+BCH,2026-06-14,Coinbase Exchange,Coinbase Exchange,210.35,210.78,20.442120,same_venue,0
+BCH,2026-06-29,Coinbase Exchange,Coinbase Exchange,201.08,201.08,0.000000,same_venue,1
+BCH,2026-07-14,Coinbase Exchange,Coinbase Exchange,236.46,236.75,12.264231,same_venue,0
+BCH,2026-07-29,Coinbase Exchange,Coinbase Exchange,211.23,211.23,0.000000,same_venue,1
+BCH,2026-08-13,Coinbase Exchange,Coinbase Exchange,206.49,206.49,0.000000,same_venue,1
+BCH,2026-08-28,Coinbase Exchange,Coinbase Exchange,248.13,248.13,0.000000,same_venue,1
+BCH,2026-09-12,Coinbase Exchange,Coinbase Exchange,226.54,226.54,0.000000,same_venue,1
+BCH,2026-09-27,Coinbase Exchange,Coinbase Exchange,332.51,332.51,0.000000,same_venue,1
+BCH,2026-10-12,Coinbase Exchange,Coinbase Exchange,265.31,265.31,0.000000,same_venue,1
+BCH,2026-10-27,Coinbase Exchange,Coinbase Exchange,295.81,295.81,0.000000,same_venue,1
+BCH,2026-11-11,Coinbase Exchange,Coinbase Exchange,228.24,228.24,0.000000,same_venue,1
+BCH,2026-11-26,Coinbase Exchange,Coinbase Exchange,209.71,209.71,0.000000,same_venue,1
+BTC,2026-03-16,Coinbase Exchange,Coinbase Exchange,74886.47,74886.47,0.000000,same_venue,1
+BTC,2026-03-31,Coinbase Exchange,Coinbase Exchange,68221.85,68221.85,0.000000,same_venue,1
+BTC,2026-04-15,Coinbase Exchange,Coinbase Exchange,74836.39,74836.31,-0.010690,same_venue,0
+BTC,2026-04-30,Coinbase Exchange,Coinbase Exchange,76305.78,76305.78,0.000000,same_venue,1
+BTC,2026-05-15,Coinbase Exchange,Coinbase Exchange,79057.14,79058.51,0.173292,same_venue,0
+BTC,2026-05-30,Coinbase Exchange,Coinbase Exchange,73768.02,73770.69,0.361945,same_venue,0
+BTC,2026-06-14,Coinbase Exchange,Coinbase Exchange,65707.5,65706.62,-0.133927,same_venue,0
+BTC,2026-06-29,Coinbase Exchange,Coinbase Exchange,60160.4,60162.73,0.387298,same_venue,0
+BTC,2026-07-14,Coinbase Exchange,Coinbase Exchange,64978.38,64988.64,1.578987,same_venue,0
+BTC,2026-07-29,Coinbase Exchange,Coinbase Exchange,63896.15,63896.15,0.000000,same_venue,1
+BTC,2026-08-13,Coinbase Exchange,Coinbase Exchange,63425.35,63425.35,0.000000,same_venue,1
+BTC,2026-08-28,Coinbase Exchange,Coinbase Exchange,77839.19,77839.19,0.000000,same_venue,1
+BTC,2026-09-12,Coinbase Exchange,Coinbase Exchange,77262.85,77262.85,0.000000,same_venue,1
+BTC,2026-09-27,Coinbase Exchange,Coinbase Exchange,84462.14,84462.14,0.000000,same_venue,1
+BTC,2026-10-12,Coinbase Exchange,Coinbase Exchange,81742.5,81742.5,0.000000,same_venue,1
+BTC,2026-10-27,Coinbase Exchange,Coinbase Exchange,80799.51,80799.51,0.000000,same_venue,1
+BTC,2026-11-11,Coinbase Exchange,Coinbase Exchange,73927.63,73927.63,0.000000,same_venue,1
+BTC,2026-11-26,Coinbase Exchange,Coinbase Exchange,60495.57,60495.57,0.000000,same_venue,1
+DOGE,2026-03-16,Coinbase Exchange,Coinbase Exchange,0.10306,0.10306,0.000000,same_venue,1
+DOGE,2026-03-31,Coinbase Exchange,Coinbase Exchange,0.09224,0.09224,0.000000,same_venue,1
+DOGE,2026-04-15,Coinbase Exchange,Coinbase Exchange,0.0949,0.0949,0.000000,same_venue,1
+DOGE,2026-04-30,Coinbase Exchange,Coinbase Exchange,0.10645,0.10645,0.000000,same_venue,1
+DOGE,2026-05-15,Coinbase Exchange,Coinbase Exchange,0.11336,0.11328,-7.057163,same_venue,0
+DOGE,2026-05-30,Coinbase Exchange,Coinbase Exchange,0.10041,0.10047,5.975500,same_venue,0
+DOGE,2026-06-14,Coinbase Exchange,Coinbase Exchange,0.08886,0.08883,-3.376097,same_venue,0
+DOGE,2026-06-29,Coinbase Exchange,Coinbase Exchange,0.07331,0.07335,5.456282,same_venue,0
+DOGE,2026-07-14,Coinbase Exchange,Coinbase Exchange,0.0744,0.0744,0.000000,same_venue,1
+DOGE,2026-07-29,Coinbase Exchange,Coinbase Exchange,0.07006,0.07006,0.000000,same_venue,1
+DOGE,2026-08-13,Coinbase Exchange,Coinbase Exchange,0.07012,0.07012,0.000000,same_venue,1
+DOGE,2026-08-28,Coinbase Exchange,Coinbase Exchange,0.08524,0.08524,0.000000,same_venue,1
+DOGE,2026-09-12,Coinbase Exchange,Coinbase Exchange,0.08483,0.08483,0.000000,same_venue,1
+DOGE,2026-09-27,Coinbase Exchange,Coinbase Exchange,0.09684,0.09684,0.000000,same_venue,1
+DOGE,2026-10-12,Coinbase Exchange,Coinbase Exchange,0.08209,0.08209,0.000000,same_venue,1
+DOGE,2026-10-27,Coinbase Exchange,Coinbase Exchange,0.07898,0.07898,0.000000,same_venue,1
+DOGE,2026-11-11,Coinbase Exchange,Coinbase Exchange,0.06744,0.06744,0.000000,same_venue,1
+DOGE,2026-11-26,Coinbase Exchange,Coinbase Exchange,0.05641,0.05641,0.000000,same_venue,1
+DOT,2026-03-16,Coinbase Exchange,Coinbase Exchange,1.642,1.642,0.000000,same_venue,1
+DOT,2026-03-31,Coinbase Exchange,Coinbase Exchange,1.252,1.252,0.000000,same_venue,1
+DOT,2026-04-15,Coinbase Exchange,Coinbase Exchange,1.182,1.182,0.000000,same_venue,1
+DOT,2026-04-30,Coinbase Exchange,Coinbase Exchange,1.203,1.205,16.625104,same_venue,0
+DOT,2026-05-15,Coinbase Exchange,Coinbase Exchange,1.318,1.314,-30.349014,same_venue,0
+DOT,2026-05-30,Coinbase Exchange,Coinbase Exchange,1.188,1.188,0.000000,same_venue,1
+DOT,2026-06-14,Coinbase Exchange,Coinbase Exchange,0.995,0.997,20.100503,same_venue,0
+DOT,2026-06-29,Coinbase Exchange,Coinbase Exchange,0.824,0.824,0.000000,same_venue,1
+DOT,2026-07-14,Coinbase Exchange,Coinbase Exchange,0.852,0.851,-11.737089,same_venue,0
+DOT,2026-07-29,Coinbase Exchange,Coinbase Exchange,0.763,0.763,0.000000,same_venue,1
+DOT,2026-08-13,Coinbase Exchange,Coinbase Exchange,0.772,0.772,0.000000,same_venue,1
+DOT,2026-08-28,Coinbase Exchange,Coinbase Exchange,0.849,0.849,0.000000,same_venue,1
+DOT,2026-09-12,Coinbase Exchange,Coinbase Exchange,1.0195,1.0195,0.000000,same_venue,1
+DOT,2026-09-27,Coinbase Exchange,Coinbase Exchange,1.2683,1.2683,0.000000,same_venue,1
+DOT,2026-10-12,Coinbase Exchange,Coinbase Exchange,1.1688,1.1688,0.000000,same_venue,1
+DOT,2026-10-27,Coinbase Exchange,Coinbase Exchange,1.0005,1.0005,0.000000,same_venue,1
+DOT,2026-11-11,Coinbase Exchange,Coinbase Exchange,0.8394,0.8394,0.000000,same_venue,1
+DOT,2026-11-26,Coinbase Exchange,Coinbase Exchange,0.6728,0.6728,0.000000,same_venue,1
+ETH,2026-03-16,Coinbase Exchange,Coinbase Exchange,2352.94,2352.94,0.000000,same_venue,1
+ETH,2026-03-31,Coinbase Exchange,Coinbase Exchange,2103.61,2103.61,0.000000,same_venue,1
+ETH,2026-04-15,Coinbase Exchange,Coinbase Exchange,2360.6,2360.6,0.000000,same_venue,1
+ETH,2026-04-30,Coinbase Exchange,Coinbase Exchange,2256.8,2256.8,0.000000,same_venue,1
+ETH,2026-05-15,Coinbase Exchange,Coinbase Exchange,2223.0,2223.0,0.000000,same_venue,1
+ETH,2026-05-30,Coinbase Exchange,Coinbase Exchange,2019.59,2019.58,-0.049515,same_venue,0
+ETH,2026-06-14,Coinbase Exchange,Coinbase Exchange,1725.14,1724.73,-2.376619,same_venue,0
+ETH,2026-06-29,Coinbase Exchange,Coinbase Exchange,1610.82,1610.62,-1.241604,same_venue,0
+ETH,2026-07-14,Coinbase Exchange,Coinbase Exchange,1890.17,1890.63,2.433644,same_venue,0
+ETH,2026-07-29,Coinbase Exchange,Coinbase Exchange,1908.48,1908.48,0.000000,same_venue,1
+ETH,2026-08-13,Coinbase Exchange,Coinbase Exchange,1884.61,1884.61,0.000000,same_venue,1
+ETH,2026-08-28,Coinbase Exchange,Coinbase Exchange,2442.79,2442.79,0.000000,same_venue,1
+ETH,2026-09-12,Coinbase Exchange,Coinbase Exchange,2525.35,2525.35,0.000000,same_venue,1
+ETH,2026-09-27,Coinbase Exchange,Coinbase Exchange,2688.23,2688.23,0.000000,same_venue,1
+ETH,2026-10-12,Coinbase Exchange,Coinbase Exchange,2444.3,2444.3,0.000000,same_venue,1
+ETH,2026-10-27,Coinbase Exchange,Coinbase Exchange,2347.01,2347.01,0.000000,same_venue,1
+ETH,2026-11-11,Coinbase Exchange,Coinbase Exchange,2053.73,2053.73,0.000000,same_venue,1
+ETH,2026-11-26,Coinbase Exchange,Coinbase Exchange,1687.61,1687.61,0.000000,same_venue,1
+FIL,2026-03-16,Coinbase Exchange,Coinbase Exchange,0.99,0.99,0.000000,same_venue,1
+FIL,2026-03-31,Coinbase Exchange,Coinbase Exchange,0.831,0.831,0.000000,same_venue,1
+FIL,2026-04-15,Coinbase Exchange,Coinbase Exchange,0.915,0.917,21.857923,same_venue,0
+FIL,2026-04-30,Coinbase Exchange,Coinbase Exchange,0.919,0.922,32.644178,same_venue,0
+FIL,2026-05-15,Coinbase Exchange,Coinbase Exchange,1.011,1.009,-19.782394,same_venue,0
+FIL,2026-05-30,Coinbase Exchange,Coinbase Exchange,0.969,0.973,41.279670,same_venue,0
+FIL,2026-06-14,Coinbase Exchange,Coinbase Exchange,0.794,0.795,12.594458,same_venue,0
+FIL,2026-06-29,Coinbase Exchange,Coinbase Exchange,0.732,0.732,0.000000,same_venue,1
+FIL,2026-07-14,Coinbase Exchange,Coinbase Exchange,0.786,0.785,-12.722646,same_venue,0
+FIL,2026-07-29,Coinbase Exchange,Coinbase Exchange,0.68,0.68,0.000000,same_venue,1
+FIL,2026-08-13,Coinbase Exchange,Coinbase Exchange,0.677,0.677,0.000000,same_venue,1
+FIL,2026-08-28,Coinbase Exchange,Coinbase Exchange,0.6861,0.6861,0.000000,same_venue,1
+FIL,2026-09-12,Coinbase Exchange,Coinbase Exchange,0.8015,0.8015,0.000000,same_venue,1
+FIL,2026-09-27,Coinbase Exchange,Coinbase Exchange,1.14,1.14,0.000000,same_venue,1
+FIL,2026-10-12,Coinbase Exchange,Coinbase Exchange,1.097,1.097,0.000000,same_venue,1
+FIL,2026-10-27,Coinbase Exchange,Coinbase Exchange,0.9068,0.9068,0.000000,same_venue,1
+FIL,2026-11-11,Coinbase Exchange,Coinbase Exchange,0.7524,0.7524,0.000000,same_venue,1
+FIL,2026-11-26,Coinbase Exchange,Coinbase Exchange,0.5394,0.5394,0.000000,same_venue,1
+ICP,2026-03-16,Coinbase Exchange,Coinbase Exchange,2.768,2.768,0.000000,same_venue,1
+ICP,2026-03-31,Coinbase Exchange,Coinbase Exchange,2.307,2.307,0.000000,same_venue,1
+ICP,2026-04-15,Coinbase Exchange,Coinbase Exchange,2.499,2.502,12.004802,same_venue,0
+ICP,2026-04-30,Coinbase Exchange,Coinbase Exchange,2.379,2.376,-12.610340,same_venue,0
+ICP,2026-05-15,Coinbase Exchange,Coinbase Exchange,2.614,2.614,0.000000,same_venue,1
+ICP,2026-05-30,Coinbase Exchange,Coinbase Exchange,2.65,2.654,15.094340,same_venue,0
+ICP,2026-06-14,Coinbase Exchange,Coinbase Exchange,2.523,2.523,0.000000,same_venue,1
+ICP,2026-06-29,Coinbase Exchange,Coinbase Exchange,2.196,2.196,0.000000,same_venue,1
+ICP,2026-07-14,Coinbase Exchange,Coinbase Exchange,2.221,2.222,4.502476,same_venue,0
+ICP,2026-07-29,Coinbase Exchange,Coinbase Exchange,2.061,2.061,0.000000,same_venue,1
+ICP,2026-08-13,Coinbase Exchange,Coinbase Exchange,2.1744,2.1744,0.000000,same_venue,1
+ICP,2026-08-28,Coinbase Exchange,Coinbase Exchange,2.3915,2.3915,0.000000,same_venue,1
+ICP,2026-09-12,Coinbase Exchange,Coinbase Exchange,2.7356,2.7356,0.000000,same_venue,1
+ICP,2026-09-27,Coinbase Exchange,Coinbase Exchange,3.1459,3.1459,0.000000,same_venue,1
+ICP,2026-10-12,Coinbase Exchange,Coinbase Exchange,3.1131,3.1131,0.000000,same_venue,1
+ICP,2026-10-27,Coinbase Exchange,Coinbase Exchange,2.6017,2.6017,0.000000,same_venue,1
+ICP,2026-11-11,Coinbase Exchange,Coinbase Exchange,2.5874,2.5874,0.000000,same_venue,1
+ICP,2026-11-26,Coinbase Exchange,Coinbase Exchange,2.0197,2.0197,0.000000,same_venue,1
+LINK,2026-03-16,Coinbase Exchange,Coinbase Exchange,9.924,9.924,0.000000,same_venue,1
+LINK,2026-03-31,Coinbase Exchange,Coinbase Exchange,8.771,8.771,0.000000,same_venue,1
+LINK,2026-04-15,Coinbase Exchange,Coinbase Exchange,9.262,9.264,2.159361,same_venue,0
+LINK,2026-04-30,Coinbase Exchange,Coinbase Exchange,9.098,9.103,5.495713,same_venue,0
+LINK,2026-05-15,Coinbase Exchange,Coinbase Exchange,10.066,10.065,-0.993443,same_venue,0
+LINK,2026-05-30,Coinbase Exchange,Coinbase Exchange,9.171,9.177,6.542362,same_venue,0
+LINK,2026-06-14,Coinbase Exchange,Coinbase Exchange,8.172,8.18,9.789525,same_venue,0
+LINK,2026-06-29,Coinbase Exchange,Coinbase Exchange,7.367,7.37,4.072214,same_venue,0
+LINK,2026-07-14,Coinbase Exchange,Coinbase Exchange,8.339,8.341,2.398369,same_venue,0
+LINK,2026-07-29,Coinbase Exchange,Coinbase Exchange,8.325,8.325,0.000000,same_venue,1
+LINK,2026-08-13,Coinbase Exchange,Coinbase Exchange,8.879,8.879,0.000000,same_venue,1
+LINK,2026-08-28,Coinbase Exchange,Coinbase Exchange,11.432,11.432,0.000000,same_venue,1
+LINK,2026-09-12,Coinbase Exchange,Coinbase Exchange,11.505,11.505,0.000000,same_venue,1
+LINK,2026-09-27,Coinbase Exchange,Coinbase Exchange,14.023,14.023,0.000000,same_venue,1
+LINK,2026-10-12,Coinbase Exchange,Coinbase Exchange,12.607,12.607,0.000000,same_venue,1
+LINK,2026-10-27,Coinbase Exchange,Coinbase Exchange,11.571,11.571,0.000000,same_venue,1
+LINK,2026-11-11,Coinbase Exchange,Coinbase Exchange,10.178,10.178,0.000000,same_venue,1
+LINK,2026-11-26,Coinbase Exchange,Coinbase Exchange,9.268,9.268,0.000000,same_venue,1
+LTC,2026-03-16,Coinbase Exchange,Coinbase Exchange,58.71,58.71,0.000000,same_venue,1
+LTC,2026-03-31,Coinbase Exchange,Coinbase Exchange,53.9,53.9,0.000000,same_venue,1
+LTC,2026-04-15,Coinbase Exchange,Coinbase Exchange,55.15,55.18,5.439710,same_venue,0
+LTC,2026-04-30,Coinbase Exchange,Coinbase Exchange,55.17,55.17,0.000000,same_venue,1
+LTC,2026-05-15,Coinbase Exchange,Coinbase Exchange,57.49,57.48,-1.739433,same_venue,0
+LTC,2026-05-30,Coinbase Exchange,Coinbase Exchange,52.38,52.38,0.000000,same_venue,1
+LTC,2026-06-14,Coinbase Exchange,Coinbase Exchange,45.4,45.38,-4.405286,same_venue,0
+LTC,2026-06-29,Coinbase Exchange,Coinbase Exchange,43.12,43.13,2.319109,same_venue,0
+LTC,2026-07-14,Coinbase Exchange,Coinbase Exchange,45.38,45.38,0.000000,same_venue,1
+LTC,2026-07-29,Coinbase Exchange,Coinbase Exchange,45.4,45.4,0.000000,same_venue,1
+LTC,2026-08-13,Coinbase Exchange,Coinbase Exchange,44.8,44.8,0.000000,same_venue,1
+LTC,2026-08-28,Coinbase Exchange,Coinbase Exchange,49.332,49.332,0.000000,same_venue,1
+LTC,2026-09-12,Coinbase Exchange,Coinbase Exchange,53.661,53.661,0.000000,same_venue,1
+LTC,2026-09-27,Coinbase Exchange,Coinbase Exchange,71.282,71.282,0.000000,same_venue,1
+LTC,2026-10-12,Coinbase Exchange,Coinbase Exchange,60.977,60.977,0.000000,same_venue,1
+LTC,2026-10-27,Coinbase Exchange,Coinbase Exchange,57.141,57.141,0.000000,same_venue,1
+LTC,2026-11-11,Coinbase Exchange,Coinbase Exchange,50.184,50.184,0.000000,same_venue,1
+LTC,2026-11-26,Coinbase Exchange,Coinbase Exchange,43.744,43.744,0.000000,same_venue,1
+NEAR,2026-06-14,Coinbase Exchange,Kraken,2.219,2.2087,-46.417305,venue_change,0
+NEAR,2026-06-29,Coinbase Exchange,Kraken,1.862,1.8607,-6.981740,venue_change,0
+NEAR,2026-07-14,Coinbase Exchange,Kraken,2.012,2.0109,-5.467197,venue_change,0
+NEAR,2026-07-29,Coinbase Exchange,Kraken,1.62,1.6197,-1.851852,venue_change,0
+NEAR,2026-08-13,Coinbase Exchange,Kraken,1.6381,1.64,11.598803,venue_change,0
+NEAR,2026-08-28,Coinbase Exchange,Kraken,1.8237,1.8206,-16.998410,venue_change,0
+NEAR,2026-09-12,Coinbase Exchange,Kraken,2.371,2.3704,-2.530578,venue_change,0
+NEAR,2026-09-27,Coinbase Exchange,Kraken,5.3844,5.3854,1.857217,venue_change,0
+NEAR,2026-10-12,Coinbase Exchange,Kraken,5.0858,5.0856,-0.393252,venue_change,0
+NEAR,2026-10-27,Coinbase Exchange,Kraken,4.6755,4.677,3.208213,venue_change,0
+NEAR,2026-11-11,Coinbase Exchange,Kraken,3.5838,3.5816,-6.138735,venue_change,0
+NEAR,2026-11-26,Coinbase Exchange,Kraken,3.0463,3.0466,0.984801,venue_change,0
+QNT,2026-03-16,Coinbase Exchange,Coinbase Exchange,68.63,68.63,0.000000,same_venue,1
+QNT,2026-03-31,Coinbase Exchange,Coinbase Exchange,69.89,69.89,0.000000,same_venue,1
+QNT,2026-04-15,Coinbase Exchange,Coinbase Exchange,74.29,74.23,-8.076457,same_venue,0
+QNT,2026-04-30,Coinbase Exchange,Coinbase Exchange,68.94,68.96,2.901073,same_venue,0
+QNT,2026-05-15,Coinbase Exchange,Coinbase Exchange,78.58,78.56,-2.545177,same_venue,0
+QNT,2026-05-30,Coinbase Exchange,Coinbase Exchange,71.35,71.37,2.803083,same_venue,0
+QNT,2026-06-14,Coinbase Exchange,Coinbase Exchange,68.43,68.41,-2.922695,same_venue,0
+QNT,2026-06-29,Coinbase Exchange,Coinbase Exchange,65.77,65.6,-25.847651,same_venue,0
+QNT,2026-07-14,Coinbase Exchange,Coinbase Exchange,65.78,65.85,10.641532,same_venue,0
+QNT,2026-07-29,Coinbase Exchange,Coinbase Exchange,60.6,60.6,0.000000,same_venue,1
+QNT,2026-08-13,Coinbase Exchange,Coinbase Exchange,59.08,59.08,0.000000,same_venue,1
+QNT,2026-08-28,Coinbase Exchange,Coinbase Exchange,61.11,61.11,0.000000,same_venue,1
+QNT,2026-09-12,Coinbase Exchange,Coinbase Exchange,63.92,63.92,0.000000,same_venue,1
+QNT,2026-09-27,Coinbase Exchange,Coinbase Exchange,286.21,286.21,0.000000,same_venue,1
+QNT,2026-10-12,Coinbase Exchange,Coinbase Exchange,225.66,225.66,0.000000,same_venue,1
+QNT,2026-10-27,Coinbase Exchange,Coinbase Exchange,199.14,199.14,0.000000,same_venue,1
+QNT,2026-11-11,Coinbase Exchange,Coinbase Exchange,170.77,170.77,0.000000,same_venue,1
+QNT,2026-11-26,Coinbase Exchange,Coinbase Exchange,147.69,147.69,0.000000,same_venue,1
+SOL,2026-06-14,Coinbase Exchange,Kraken,71.22,71.24,2.808200,venue_change,0
+SOL,2026-06-29,Coinbase Exchange,Kraken,75.05,75.04,-1.332445,venue_change,0
+SOL,2026-07-14,Coinbase Exchange,Kraken,77.81,77.82,1.285182,venue_change,0
+SOL,2026-07-29,Coinbase Exchange,Kraken,73.6,73.57,-4.076087,venue_change,0
+SOL,2026-08-13,Coinbase Exchange,Kraken,76.21,76.19,-2.624328,venue_change,0
+SOL,2026-08-28,Coinbase Exchange,Kraken,104.15,104.14,-0.960154,venue_change,0
+SOL,2026-09-12,Coinbase Exchange,Kraken,101.74,101.75,0.982898,venue_change,0
+SOL,2026-09-27,Coinbase Exchange,Kraken,121.97,121.98,0.819874,venue_change,0
+SOL,2026-10-12,Coinbase Exchange,Kraken,105.63,105.62,-0.946701,venue_change,0
+SOL,2026-10-27,Coinbase Exchange,Kraken,101.21,101.22,0.988045,venue_change,0
+SOL,2026-11-11,Coinbase Exchange,Kraken,83.18,83.19,1.202212,venue_change,0
+SOL,2026-11-26,Coinbase Exchange,Kraken,70.93,70.93,0.000000,venue_change,1
+SUI,2026-03-16,Coinbase Exchange,Coinbase Exchange,1.0724,1.0724,0.000000,same_venue,1
+SUI,2026-03-31,Coinbase Exchange,Coinbase Exchange,0.8777,0.8777,0.000000,same_venue,1
+SUI,2026-04-15,Coinbase Exchange,Coinbase Exchange,0.9593,0.9593,0.000000,same_venue,1
+SUI,2026-04-30,Coinbase Exchange,Coinbase Exchange,0.9082,0.908,-2.202158,same_venue,0
+SUI,2026-05-15,Coinbase Exchange,Coinbase Exchange,1.0987,1.0989,1.820333,same_venue,0
+SUI,2026-05-30,Coinbase Exchange,Coinbase Exchange,0.9072,0.9075,3.306878,same_venue,0
+SUI,2026-06-14,Coinbase Exchange,Coinbase Exchange,0.8029,0.8029,0.000000,same_venue,1
+SUI,2026-06-29,Coinbase Exchange,Coinbase Exchange,0.7018,0.7018,0.000000,same_venue,1
+SUI,2026-07-14,Coinbase Exchange,Coinbase Exchange,0.7619,0.7619,0.000000,same_venue,1
+SUI,2026-07-29,Coinbase Exchange,Coinbase Exchange,0.6854,0.6854,0.000000,same_venue,1
+SUI,2026-08-13,Coinbase Exchange,Coinbase Exchange,0.6887,0.6887,0.000000,same_venue,1
+SUI,2026-08-28,Coinbase Exchange,Coinbase Exchange,0.7436,0.7436,0.000000,same_venue,1
+SUI,2026-09-12,Coinbase Exchange,Coinbase Exchange,0.7252,0.7252,0.000000,same_venue,1
+SUI,2026-09-27,Coinbase Exchange,Coinbase Exchange,1.2638,1.2638,0.000000,same_venue,1
+SUI,2026-10-12,Coinbase Exchange,Coinbase Exchange,1.0273,1.0273,0.000000,same_venue,1
+SUI,2026-10-27,Coinbase Exchange,Coinbase Exchange,0.9323,0.9323,0.000000,same_venue,1
+SUI,2026-11-11,Coinbase Exchange,Coinbase Exchange,0.8214,0.8214,0.000000,same_venue,1
+SUI,2026-11-26,Coinbase Exchange,Coinbase Exchange,0.6676,0.6676,0.000000,same_venue,1
+UNI,2026-03-16,Coinbase Exchange,Coinbase Exchange,4.152,4.152,0.000000,same_venue,1
+UNI,2026-03-31,Coinbase Exchange,Coinbase Exchange,3.541,3.541,0.000000,same_venue,1
+UNI,2026-04-15,Coinbase Exchange,Coinbase Exchange,3.224,3.227,9.305211,same_venue,0
+UNI,2026-04-30,Coinbase Exchange,Coinbase Exchange,3.185,3.187,6.279435,same_venue,0
+UNI,2026-05-15,Coinbase Exchange,Coinbase Exchange,3.599,3.603,11.114198,same_venue,0
+UNI,2026-05-30,Coinbase Exchange,Coinbase Exchange,3.047,3.051,13.127667,same_venue,0
+UNI,2026-06-14,Coinbase Exchange,Coinbase Exchange,2.59,2.59,0.000000,same_venue,1
+UNI,2026-06-29,Coinbase Exchange,Coinbase Exchange,2.888,2.889,3.462604,same_venue,0
+UNI,2026-07-14,Coinbase Exchange,Coinbase Exchange,3.667,3.661,-16.362149,same_venue,0
+UNI,2026-07-29,Coinbase Exchange,Coinbase Exchange,3.986,3.986,0.000000,same_venue,1
+UNI,2026-08-13,Coinbase Exchange,Coinbase Exchange,3.4768,3.4768,0.000000,same_venue,1
+UNI,2026-08-28,Coinbase Exchange,Coinbase Exchange,4.4373,4.4373,0.000000,same_venue,1
+UNI,2026-09-12,Coinbase Exchange,Coinbase Exchange,6.3738,6.3738,0.000000,same_venue,1
+UNI,2026-09-27,Coinbase Exchange,Coinbase Exchange,9.6763,9.6763,0.000000,same_venue,1
+UNI,2026-10-12,Coinbase Exchange,Coinbase Exchange,6.962,6.962,0.000000,same_venue,1
+UNI,2026-10-27,Coinbase Exchange,Coinbase Exchange,7.074,7.074,0.000000,same_venue,1
+UNI,2026-11-11,Coinbase Exchange,Coinbase Exchange,6.2307,6.2307,0.000000,same_venue,1
+UNI,2026-11-26,Coinbase Exchange,Coinbase Exchange,4.6539,4.6539,0.000000,same_venue,1
+XLM,2026-06-14,Coinbase Exchange,Kraken,0.190926,0.191238,16.341410,venue_change,0
+XLM,2026-06-29,Coinbase Exchange,Kraken,0.17468,0.17477,5.152278,venue_change,0
+XLM,2026-07-14,Coinbase Exchange,Kraken,0.184415,0.184336,-4.283816,venue_change,0
+XLM,2026-07-29,Coinbase Exchange,Kraken,0.171747,0.171756,0.524027,venue_change,0
+XLM,2026-08-13,Coinbase Exchange,Kraken,0.159424,0.159442,1.129065,venue_change,0
+XLM,2026-08-28,Coinbase Exchange,Kraken,0.17955,0.179515,-1.949318,venue_change,0
+XLM,2026-09-12,Coinbase Exchange,Kraken,0.179981,0.180071,5.000528,venue_change,0
+XLM,2026-09-27,Coinbase Exchange,Kraken,0.215799,0.215822,1.065807,venue_change,0
+XLM,2026-10-12,Coinbase Exchange,Kraken,0.19026,0.19021,-2.627983,venue_change,0
+XLM,2026-10-27,Coinbase Exchange,Kraken,0.17028,0.170288,0.469814,venue_change,0
+XLM,2026-11-11,Coinbase Exchange,Kraken,0.146984,0.147041,3.877973,venue_change,0
+XLM,2026-11-26,Coinbase Exchange,Kraken,0.126621,0.126653,2.527227,venue_change,0
+ZEC,2026-03-16,Coinbase Exchange,Coinbase Exchange,276.61,276.61,0.000000,same_venue,1
+ZEC,2026-03-31,Coinbase Exchange,Coinbase Exchange,248.25,248.25,0.000000,same_venue,1
+ZEC,2026-04-15,Coinbase Exchange,Coinbase Exchange,345.81,345.86,1.445881,same_venue,0
+ZEC,2026-04-30,Coinbase Exchange,Coinbase Exchange,350.44,350.65,5.992467,same_venue,0
+ZEC,2026-05-15,Coinbase Exchange,Coinbase Exchange,514.96,515.14,3.495417,same_venue,0
+ZEC,2026-05-30,Coinbase Exchange,Coinbase Exchange,527.28,527.67,7.396450,same_venue,0
+ZEC,2026-06-14,Coinbase Exchange,Coinbase Exchange,472.94,472.66,-5.920413,same_venue,0
+ZEC,2026-06-29,Coinbase Exchange,Coinbase Exchange,406.84,407.29,11.060859,same_venue,0
+ZEC,2026-07-14,Coinbase Exchange,Coinbase Exchange,564.18,564.04,-2.481478,same_venue,0
+ZEC,2026-07-29,Coinbase Exchange,Coinbase Exchange,467.04,467.04,0.000000,same_venue,1
+ZEC,2026-08-13,Coinbase Exchange,Coinbase Exchange,490.44,490.44,0.000000,same_venue,1
+ZEC,2026-08-28,Coinbase Exchange,Coinbase Exchange,800.48,800.48,0.000000,same_venue,1
+ZEC,2026-09-12,Coinbase Exchange,Coinbase Exchange,1122.82,1122.82,0.000000,same_venue,1
+ZEC,2026-09-27,Coinbase Exchange,Coinbase Exchange,1587.09,1587.09,0.000000,same_venue,1
+ZEC,2026-10-12,Coinbase Exchange,Coinbase Exchange,1165.59,1165.59,0.000000,same_venue,1
+ZEC,2026-10-27,Coinbase Exchange,Coinbase Exchange,1307.45,1307.45,0.000000,same_venue,1
+ZEC,2026-11-11,Coinbase Exchange,Coinbase Exchange,962.13,962.13,0.000000,same_venue,1
+ZEC,2026-11-26,Coinbase Exchange,Coinbase Exchange,681.74,681.74,0.000000,same_venue,1

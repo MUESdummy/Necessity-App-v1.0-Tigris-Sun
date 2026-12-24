@@ -1,0 +1,15 @@
+sample,method,n,strict_hits,strict_pct,exact_matches
+all,proxy,272,165,60.661764705882355,165
+all,last,272,157,57.720588235294116,158
+all,two_year,272,168,61.76470588235294,169
+all,three_year,272,165,60.661764705882355,165
+all,reverse_last,272,112,41.1764705882353,113
+all,training_majority,272,100,36.76470588235294,100
+all,no_change,272,0,0.0,2
+proxy differs from last,proxy,37,22,59.45945945945946,22
+proxy differs from last,last,37,14,37.83783783783784,15
+proxy differs from last,two_year,37,24,64.86486486486487,25
+proxy differs from last,three_year,37,22,59.45945945945946,22
+proxy differs from last,reverse_last,37,21,56.75675675675676,22
+proxy differs from last,training_majority,37,14,37.83783783783784,14
+proxy differs from last,no_change,37,0,0.0,1

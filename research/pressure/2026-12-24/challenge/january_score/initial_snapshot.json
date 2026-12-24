@@ -1,0 +1,35 @@
+{
+  "asOf": 1798115733011,
+  "status": {
+    "AAVE": "pending",
+    "ADA": "pending",
+    "ALGO": "pending",
+    "AVAX": "pending",
+    "BCH": "pending",
+    "BTC": "pending",
+    "DOGE": "pending",
+    "DOT": "pending",
+    "ETH": "pending",
+    "LINK": "pending",
+    "LTC": "pending",
+    "NEAR": "pending",
+    "QNT": "pending",
+    "SOL": "pending",
+    "SUI": "pending",
+    "UNI": "pending",
+    "XLM": "pending",
+    "ZEC": "pending"
+  },
+  "primaryCloses": {},
+  "review": {},
+  "releaseAllowed": false,
+  "robustLead": false,
+  "dateBlocks": 0,
+  "complete": false,
+  "evidenceCommit": "b98566b7905caf8947b9a9ab53ec7423db65e187",
+  "freeze": "4c1715a6a6ac2a353e0c8677897e55752ec46a40",
+  "source": "907e824a21bbc74f79a1c502d3d90889ace7602a",
+  "diagnosticPins": {
+    "maskFile": "d9298a6826b7e8504d4e1cc490d194e9ae91ae4428d63bdee74a8470fb05f6a1"
+  }
+}
