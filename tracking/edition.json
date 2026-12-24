@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "project": "Necessity",
+  "edition": "2026-12-24",
+  "baseline": "6f5accb596214858170688781baa3bf5ce8b7610",
+  "tree": "4815c50bd445b35e199ed6a86dbb41dac793b375",
+  "sites_role": "application",
+  "site_version": 54,
+  "site_commit": "903cce2bdb455af6140b8a7e5483723d4e192d8f",
+  "site_tree": "24baec368cb25c03424c0f3d9bfed1bc34ad3f75",
+  "operational_tables_at_review": 32,
+  "scope": "Counts and names matched during the review. No row data captured or compared. ENT refers only to the SERI collector.",
+  "files": {
+    "README.md": "7c11126c5f2573766f25c7df882c07b7b24f21731a859827a4340c179f3138e0",
+    "examples/research/ent-v2-2026-12-12/forecasts.json": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
+    "lib/server/shipping-data.ts": "fd67a27cd1e2bfab8fd9c2fb9d714302e061ec135adf28cfa905757eb8e2336a",
+    "lib/server/shipping-publication-2026-12-19.json": "ee5f6128c15e94beb07ffc7f2db5b9d7fe82a2bb8a71c3987f892cedcfbe7f0e",
+    "lib/server/shipping-publication.json": "276c51c2e0bc897516d6fb5eb3466cd15548188fd266ce88c6c0dada6ca8b3c3",
+    "package.json": "241785a2f10010002d57825daa7e7407da46b7fe07ca820ef38343a9e20d2ad4",
+    "research/continuity/editions/2026-12-24/manifest.json": "73341fae88cf1c82bda354e0d0e78149a79068439f5dd9d5a23ca62bf8b524a8",
+    "research/forward/pilot-2026-12-24/review.json": "290cf7732ef6a07735aa04588d945fca0d7e8603e84712df27804fcca8da117d",
+    "scripts/build-option-accuracy.mjs": "504d6748a04857b8782b79a1bb5650ce11fb067b3d2202b9d2584f53e3fb36cb",
+    "scripts/check-domain-comparisons.mjs": "a03400a1921b09c8f62541e063e6122127215abfe5960707813efe440e1d0d36",
+    "scripts/publish-weather-data.sh": "baa25681239406c88b6d10c2628055a6168c042dbc727b95e96a3bd9bd09be25",
+    "scripts/sync-shipping-publication.mjs": "cf3997c8404702b58ffe377c676950098e2c96a767fe7d958854bfce49c58451",
+    "tests/shipping.test.mjs": "19957529d0e9248345dbd27f5d1dbe761d7c04efb98094146810b167204656ff",
+    "tracking/formal/Boundary.lean": "7cb28eca21fd9756b46b2b2d4eae9a88575421f9484c5d85ec34f9445af4a847",
+    "tracking/meaning/meaning.json": "f60ab819d125f88d8ca61e085a724320db7d65c6501497c0a8f09382ff45e1e8",
+    "tracking/release/necessity-54.json": "8378af722644c48a2c74e933954849b58e0f3a5a51012077ac912217fd53a5a8"
+  },
+  "source_history": [
+    "5adf2c143dab4568eda26090d26c778dc22bafdc",
+    "0ec3e706ff8c89269cfea42f7b6d740f22729a15"
+  ]
+}

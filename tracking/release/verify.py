@@ -1,5 +1,6 @@
 """Reconstruct the public v54 Git commit from the reconciled checkout without writing to it."""
 import argparse
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -16,18 +17,23 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 def verify(root, destination=None, archive=None):
-    manifest = json.loads((HERE / 'necessity-54.json').read_bytes())
+    raw = (HERE / 'necessity-54.json').read_bytes()
+    require(sha(raw) == '8378af722644c48a2c74e933954849b58e0f3a5a51012077ac912217fd53a5a8', 'release record changed')
+    manifest = json.loads(raw)
     if archive:
         require(sha(archive.read_bytes()) == manifest['portable_zip_sha256'], 'ZIP changed')
     entries = manifest['export']
     require(len(entries) == len(set(x[0] for x in entries)) == 550, 'path count changed')
     with tempfile.TemporaryDirectory() as d:
-        out = Path(d) if destination is None else destination
+        out = Path(d) if destination is None else destination.resolve()
+        require(not out.is_relative_to(root.resolve()), 'destination must lie outside the source')
         if destination is not None:
             out.mkdir(mode=0o700)
         def git(*args, raw=None):
-            return subprocess.check_output(['git','-C',out,*args],input=raw).decode().strip()
-        git('init','-q','--object-format=sha1','-b','main')
+            env = dict(PATH=os.environ['PATH'], HOME=d, GIT_CONFIG_NOSYSTEM='1',
+                       GIT_CONFIG_GLOBAL=os.devnull, GIT_NO_REPLACE_OBJECTS='1')
+            return subprocess.check_output(['git','-C',out,*args],input=raw,env=env).decode().strip()
+        git('init','-q','--template=','--object-format=sha1','-b','main')
         for name,mode,digest in entries:
             path = Path(name)
             require(not path.is_absolute() and '..' not in path.parts and '.git' not in path.parts, name)
@@ -50,7 +56,7 @@ def verify(root, destination=None, archive=None):
         require(body.splitlines()[0] == 'tree '+tree, 'portable tree changed')
         commit = git('hash-object','-w','-t','commit','--stdin',raw=body.encode())
         require(commit == manifest['portable_commit'], 'portable commit changed')
-        git('update-ref','refs/heads/main',commit)
+        git('update-ref','refs/heads/main',commit,'0'*40)
         git('fsck','--full','--strict')
         print('Verified 550 portable paths, modes and Git root',commit)
 

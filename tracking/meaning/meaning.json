@@ -1,0 +1,108 @@
+{
+  "project": "necessity",
+  "repo": "MUESdummy/Necessity-App-v1.0-Tigris-Sun",
+  "commit": "6f5accb596214858170688781baa3bf5ce8b7610",
+  "scope": "Read-only reference snapshot of selected public records on 24 December 2026. An unchanged snapshot preserves these claims and limitations. New evidence needs a separately reviewed revision. A successful replay does not validate the underlying scientific hypothesis.",
+  "historical_screen": {
+    "event": "low <= close <= high and 100 * abs(estimate - close) <= 12 * estimate",
+    "rolling": "at least 200 dated origins and joint hit rate strictly above 70%",
+    "disjoint": "one-sided nominal 95% Wilson lower bound strictly above 70% before rounding",
+    "z": "1.6448536269514722",
+    "scope": "Calculate the bound on separate nonoverlapping target windows. Never pool them with rolling starts. A historical lower bound cannot certify next-event accuracy."
+  },
+  "settlement": {
+    "regular_v5": "100 * max(0, 1 - abs(estimate - close) / close) >= 70 before rounding",
+    "regular_v4": "Recorded joint range and tolerance rule",
+    "unknown_close": "pending",
+    "scope": "Honor the original receipt and venue. Preserve earlier terms and distinct trial behavior. This test has no access to wallets, production data or settlement."
+  },
+  "frozen_market_evidence": {
+    "date": "2026-12-12",
+    "markets": 75,
+    "measured": 35,
+    "qualified": 0,
+    "rolling_hits": 4757,
+    "rolling_total": 7922,
+    "disjoint_hits": 390,
+    "disjoint_total": 696,
+    "scope": "Historical evaluation only. No releases follow from aggregate counts."
+  },
+  "continuity_edition": {
+    "date": "2026-12-24",
+    "counts": {
+      "annual": 342150,
+      "daily": 111013,
+      "monthly": 111842,
+      "session": 9828,
+      "weekly": 13144
+    },
+    "rows": 587977,
+    "fields": 46,
+    "new_forecast_claims": 0,
+    "scope": "Storage rows can be dependent. Annual WDI directional hits were 2509/4958 versus 2551/4958 for last change. The retrospective persistence diagnostic cannot establish a prospective improvement."
+  },
+  "sources": {
+    "lib/core/copper-confidence.ts": {
+      "blob": "50d97e3578a37939bd4eb90eca0204579bf42d73",
+      "role": "Rolling origins and separate disjoint target windows",
+      "sha256": "b5220119586a3d9f3475e77fa9f233c5c9ef2a0f3bc7a59670b3727d15755862",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/lib/core/copper-confidence.ts"
+    },
+    "lib/core/demo-policy.ts": {
+      "blob": "fd668ee8208b50be1e983aadef5d4de128c19a6a",
+      "role": "Policy-specific settlement",
+      "sha256": "c33e132413ee723cabd9fee66b887f41c4173ecbad73ce390572687790820e87",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/lib/core/demo-policy.ts"
+    },
+    "lib/core/forecast-outcome.ts": {
+      "blob": "1f4dc8a2345cb2e87115a67fe2657cfd1b055a59",
+      "role": "Historical 12% condition",
+      "sha256": "18e36bee27bf50cbef1f6ab8e9dd50cbb38b953005203a7fb2289be87774025c",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/lib/core/forecast-outcome.ts"
+    },
+    "lib/core/predictions.ts": {
+      "blob": "468914c0f3bbedf22e2caeec7a8ced1d6e839d58",
+      "role": "Exact price denominator by metric",
+      "sha256": "de49544bc2b98e08e14246b1c602aff7a8548811a37a24fb1186ecfb67325ebc",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/lib/core/predictions.ts"
+    },
+    "lib/core/token-policy.ts": {
+      "blob": "aac5f714940ecd8c292dfcc7fc734eb44467d911",
+      "role": "Price metric identifier",
+      "sha256": "2cfea29772f1f01d3410f0562b3626000f9df3f05e736d705cbd4406e120c7de",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/lib/core/token-policy.ts"
+    },
+    "docs/ENT_MARKET_MODEL.md": {
+      "blob": "c1e679e408c4cdf48b9272558bc09ac2fe665f18",
+      "role": "Live forecast contract and prior receipts",
+      "sha256": "ea6034ad2e58a241a927826c128b157b93f6428b35bc511813a6e059a2f3d488",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/docs/ENT_MARKET_MODEL.md"
+    },
+    "research/continuity/MARKET.md": {
+      "blob": "d4963759aa2903966d4057d9e37d1878d97f286d",
+      "role": "Historical audit with frozen outcomes",
+      "sha256": "107632b5c09de9450c36171e73a2e1c8d6e868b5588fca248af879c85c74c0bf",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/research/continuity/MARKET.md"
+    },
+    "research/continuity/THRESHOLDS.md": {
+      "blob": "1d2ae327a3a3c8a020067fc109e1ee21e02e8fa4",
+      "role": "Descriptive diagnostics and limits",
+      "sha256": "3e95ffaec4d079c5f89d523b03be7bc904673ef74d437b14168fac940bcfa9c9",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/research/continuity/THRESHOLDS.md"
+    },
+    "research/continuity/editions/2026-12-24/summary.json": {
+      "blob": "e63f7f580caeb84d49bfe756086a1060cdc763e9",
+      "role": "Edition counts and withheld forecasts",
+      "sha256": "9fe0acc648e04c55dde25c3afb0d9137dab585280f67d749e9ab6f7307ab3427",
+      "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/6f5accb596214858170688781baa3bf5ce8b7610/research/continuity/editions/2026-12-24/summary.json"
+    }
+  },
+  "previous_specification": {
+    "blob": "21a2a38fc0ee967141148e8acdcb7afa43ae1202",
+    "role": "Live forecast contract and prior receipts",
+    "sha256": "995f7f89920ed0c32fc754aa225c10dc22d0b153a837ce3b0025621fb080b7cb",
+    "url": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/5adf2c143dab4568eda26090d26c778dc22bafdc/docs/ENT_MARKET_MODEL.md",
+    "commit": "5adf2c143dab4568eda26090d26c778dc22bafdc",
+    "reason": "The deployed 19 December review adds the newer comparison and dates the earlier mapping. Preserve the original specification as a separate version."
+  }
+}
