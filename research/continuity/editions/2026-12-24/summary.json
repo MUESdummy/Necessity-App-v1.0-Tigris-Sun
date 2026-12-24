@@ -1,0 +1,43 @@
+{
+  "baseline": "528e4bfa5cf33ff31facb52338a1b3f4bcf89269",
+  "branch": "3bd52238bc71c07248ca0deae3999d29a979ecfd",
+  "changes": 1534,
+  "compared": 34263,
+  "counts": {
+    "annual": 342150,
+    "daily": 111013,
+    "monthly": 111842,
+    "session": 9828,
+    "weekly": 13144
+  },
+  "edition": 1,
+  "end": "2026-12-22",
+  "fields": 46,
+  "new_forecast_claims": 0,
+  "newest_vintage": "2026-12-24",
+  "overlaps": 721,
+  "paths": 317,
+  "pathways": {
+    "degenerate comparison": 68,
+    "descriptive only": 237,
+    "inconsistent path signs": 121,
+    "insufficient common consecutive observations": 464,
+    "missing series": 163,
+    "reverse as strong or stronger": 219,
+    "unstable direction": 585
+  },
+  "precision_differences": 4176,
+  "publications": 59,
+  "rows": 587977,
+  "series": 9436,
+  "series_vintages": 9436,
+  "start": "1749-01-31",
+  "tests": {
+    "insufficient calls or weak retrospective support": 2229,
+    "insufficient contiguous non-flat training history": 2703,
+    "needs venue session calendar": 50,
+    "threshold at theoretical ceiling": 4454
+  },
+  "through_commit": "d875b56c87ee18055bacc9227b5531cc423a8571",
+  "with_calls": 1882
+}

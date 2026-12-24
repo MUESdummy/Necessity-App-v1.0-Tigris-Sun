@@ -1,0 +1,54 @@
+driver,bridge,response,hypothesized_link,alternative
+AG.CON.FERT.ZS,AG.YLD.CREL.KG,AG.PRD.CREL.MT,Nutrient input → yields → output,Area and irrigation also drive harvests
+ER.H2O.FWST.ZS,AG.YLD.CREL.KG,TM.VAL.FOOD.ZS.UN,Water pressure → harvest → import exposure,Population drives withdrawals and demand
+AG.LND.CREL.HA,AG.PRD.CREL.MT,SN.ITK.DEFC.ZS,Cropland → food supply → nutrition,Trade stocks access and reporting lags
+AG.PRD.CROP.XD,AG.PRD.FOOD.XD,FP.CPI.TOTL.ZG,Crops → food basket → price pressure,Shared inputs and nonfood inflation
+ER.FSH.AQUA.MT,AG.PRD.FOOD.XD,SN.ITK.SVFI.ZS,Aquaculture → dietary supply → access,Income and survey coverage
+ER.MRN.PTMR.ZS,ER.FSH.CAPT.MT,ER.FSH.AQUA.MT,Marine protection → catch → substitution,Designation timing and demand
+AG.LND.AGRI.ZS,AG.LND.FRST.ZS,EN.BIR.THRD.NO,Land conversion → habitat → threatened species,Inventory revisions or infrequent censuses
+SP.POP.GROW,ER.H2O.INTR.PC,ER.H2O.FWST.ZS,Population → per capita supply → stress,Shared denominators and drought
+EG.IMP.CONS.ZS,TM.VAL.FUEL.ZS.UN,BN.CAB.XOKA.GD.ZS,Energy dependence → fuel bill → external balance,Fuel prices and trade valuation
+EG.ELC.HYRO.ZS,EG.ELC.NGAS.ZS,TM.VAL.FUEL.ZS.UN,Hydrology → dispatch substitution → imports,Generation shares mechanically sum
+EG.FEC.RNEW.ZS,EN.GHG.ALL.PC.CE.AR5,EN.ATM.PM25.MC.M3,Energy mix → emissions → air quality,Dust and transport are separate sources
+EG.CFT.ACCS.ZS,EN.ATM.PM25.MC.M3,SH.DYN.MORT,Clean cooking → exposure → child health,Urbanization income and care
+EG.ELC.LOSS.ZS,EG.USE.ELEC.KH.PC,NV.IND.MANF.KD.ZG,Grid losses → usable power → production,Output also causes power demand
+NY.GDP.PETR.RT.ZS,GC.TAX.TOTL.GD.ZS,GC.XPN.TOTL.GD.ZS,Rents → revenue → budgets,Oil revenue may enter outside taxes
+SP.DYN.TFRT.IN,SP.DYN.CBRT.IN,SP.POP.GROW,Fertility → births → population,Age structure and migration
+SP.POP.65UP.TO.ZS,SP.POP.DPND,SH.XPD.CHEX.GD.ZS,Aging → dependency → care demand,Dependent age groups overlap
+SP.URB.GROW,SP.URB.TOTL.IN.ZS,SH.H2O.BASW.ZS,Urbanization → settlement → service access,Shared population denominator
+VC.BTL.DETH,SM.POP.RHCR.EO,SM.POP.NETM,Conflict → forced movement → migration,Border closures and reporting
+VC.IDP.NWDS,SP.URB.GROW,EN.POP.SLUM.UR.ZS,Disasters → displacement → housing stress,Urban definitions change
+SH.MED.PHYS.ZS,SH.IMM.MEAS,SH.DYN.MORT,Care capacity → prevention → mortality,Vaccine campaigns and wealth
+SH.STA.BASS.ZS,SH.DYN.NMRT,SP.DYN.LE00.IN,Sanitation → neonatal health → longevity,Shared demographic estimates
+SE.PRM.CMPT.ZS,SE.SEC.ENRR,SL.UEM.1524.ZS,School retention → enrollment → labor entry,One year may not capture a cohort
+SE.ENR.SECO.FM.ZS,SL.TLF.CACT.FM.ZS,SI.POV.GINI,Access → participation → distribution,Cohort replacement and income survey changes
+SL.UEM.TOTL.ZS,NE.CON.PRVT.PC.KD.ZG,SI.POV.DDAY,Job loss → consumption → poverty,Transfers and survey breaks
+BX.TRF.PWKR.DT.GD.ZS,NE.CON.PRVT.PC.KD.ZG,NE.TRD.GNFS.ZS,Remittances → purchases → trade,Migrant selection
+PA.NUS.FCRF,FP.CPI.TOTL.ZG,NE.CON.PRVT.PC.KD.ZG,Exchange rate → pass-through → real consumption,Administered prices and currency breaks
+FM.LBL.BMNY.ZG,FP.CPI.TOTL.ZG,FR.INR.LEND,Liquidity → prices → lending rate,Policy responds to anticipated inflation
+FR.INR.LEND,FS.AST.PRVT.GD.ZS,NE.GDI.FTOT.ZS,Funding cost → credit → investment,Borrower demand
+FB.AST.NPER.ZS,FR.INR.LEND,SL.UEM.TOTL.ZS,Bank impairment → funding → employment,Debt restructuring
+CM.MKT.TRNR,CM.MKT.LCAP.GD.ZS,NE.GDI.FTOT.ZS,Trading activity → valuation → investment,Listings and GDP denominator
+NE.GDI.FTOT.ZS,NV.IND.MANF.KD.ZG,TX.VAL.MANF.ZS.UN,Capital formation → manufacturing → exports,External demand cycles
+GC.DOD.TOTL.GD.ZS,GC.XPN.INTP.RV.ZS,GC.NLD.TOTL.GD.ZS,Debt → interest burden → balance,Interest rates and tax base
+DT.TDS.DECT.EX.ZS,FI.RES.TOTL.MO,PA.NUS.FCRF,Debt service → reserve cover → FX,Capital controls and import denominator
+TT.PRI.MRCH.XD.WD,BN.CAB.XOKA.GD.ZS,FI.RES.TOTL.MO,Terms of trade → balance → reserves,Common commodity shock
+IS.SHP.GCNW.XQ,IS.SHP.GOOD.TU,NE.TRD.GNFS.ZS,Connectivity → container traffic → trade,Transshipment double counting
+ST.INT.ARVL,IS.AIR.PSGR,ST.INT.RCPT.XP.ZS,Visitor flows → flights → receipts,Domestic passengers and global shutdowns
+IT.NET.BBND.P2,IT.NET.USER.ZS,BX.GSR.CCIS.ZS,Network capacity → access → service exports,Outsourcing and service composition
+GB.XPD.RSDV.GD.ZS,SP.POP.SCIE.RD.P6,IP.JRN.ARTC.SC,Research funding → staff → papers,Publication delays and database coverage
+IP.PAT.RESD,NV.MNF.TECH.ZS.UN,TX.VAL.TECH.MF.ZS,Patents → manufacturing → exports,Multinational supply chains
+GOV_WGI_RL_EST,GOV_WGI_RQ_EST,BX.KLT.DINV.WD.GD.ZS,Rule of law → regulation → investment,Shared perception surveys
+GOV_WGI_PV_EST,ST.INT.ARVL,ST.INT.RCPT.XP.ZS,Stability → tourism → receipts,Exchange rates and security reporting
+legacy.gpr.GPR,legacy.pink11.brent,study.cpi.energy,News pressure → oil → energy CPI,Common supply shock and seasonal adjustment
+study.gas.withdrawal,study.gas_monthly.consumption_mmcf,legacy.pink11.gas,Withdrawals → demand → gas price,Common temperature shock
+study.gas_monthly.dry_production_mmcf,study.us_gas.working_mmcf,legacy.pink11.gas,Production → storage → price,Supply and demand seasonality
+study.crude_monthly.production_kb,study.crude.commercial_kb,study.crude_use.input_kbd,Production → available stock → refining,Commercial stocks omit reserves and trade
+study.crude_monthly.imports_kb,study.crude_use.input_kbd,study.cpi.energy,Imports → throughput → energy CPI,Inventories and global Brent
+legacy.fred.FEDFUNDS,legacy.fred.TWEXBGSMTH,legacy.pink11.gold,Policy → dollar → bullion,Real yields and risk demand
+legacy.pink11.brent,legacy.pink11.wheat,study.cpi.headline,Energy → food → prices,Weather and subsidy policy
+week.legacy.port.suez,week.legacy.port.cape,week.legacy.port.malacca,Transits → diversion → downstream traffic,Route counts cannot identify vessel itineraries
+week.climate.cairo.temperature_2m_max,week.legacy.port.suez,week.legacy.port.cape,Weather → operations → rerouting,Cairo is a remote proxy and seasonality can dominate
+week.events.indonesia-m50,week.legacy.port.malacca,week.legacy.port.suez,Regional shocks → strait traffic → canal passages,No damage exposure or route matching
+week.events.faa-proposals,week.events.epa-proposals,week.legacy.port.panama,Negative control for calendar artifacts,Shared administrative cycles or chance
+week.events.world-m55,week.climate.riyadh.temperature_2m_max,week.events.epa-proposals,Negative control across unrelated clocks,Spurious temporal alignment

@@ -1,0 +1,2373 @@
+[
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.002904454222335301,
+      "historical": 0.004646488777448402,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "equities",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 12,
+    "joint_pct": 85.71428571428571,
+    "kappa_max": 0.6107770480298348,
+    "kappa_min": 0.19745559351271047,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 64.70626062241377,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 12
+    },
+    "prices": {
+      "ent_interval_loss": 0.2120027409458143,
+      "mape_pct": {
+        "analog": 4.577257647764695,
+        "dynamics": 4.8417490426843,
+        "ent": 4.781043462715968,
+        "hinge": 4.896432804564976,
+        "noChange": 4.373911918741791,
+        "placebo": 4.803329302606521,
+        "ratio": 4.896955786411444,
+        "standard": 4.894336636169398
+      }
+    },
+    "range_hits": 12,
+    "rolling_count": 209,
+    "rolling_hits": 178,
+    "rolling_pct": 85.16746411483254,
+    "symbol": "AAPL",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.038138158676929594,
+      "historical": 0.03682293654363434,
+      "never": 0.03571428571428571
+    },
+    "cases": 28,
+    "cross": 1,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 15,
+    "joint_pct": 53.57142857142857,
+    "kappa_max": 0.9252972410365226,
+    "kappa_min": 0.26910371095404634,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 38.44942867200059,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 15
+    },
+    "prices": {
+      "ent_interval_loss": 0.781363998403752,
+      "mape_pct": {
+        "analog": 12.961220569866295,
+        "dynamics": 12.785857517149083,
+        "ent": 12.40231258806185,
+        "hinge": 12.545757252938474,
+        "noChange": 13.45202912553324,
+        "placebo": 12.295620330892143,
+        "ratio": 12.546325090291315,
+        "standard": 12.559344881605053
+      }
+    },
+    "range_hits": 17,
+    "rolling_count": 256,
+    "rolling_hits": 113,
+    "rolling_pct": 44.140625,
+    "symbol": "AAVE",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.07889880913338707,
+      "historical": 0.07131452017154255,
+      "never": 0.08333333333333333
+    },
+    "cases": 12,
+    "cross": 1,
+    "decision": "insufficient rolling origins",
+    "eligible": false,
+    "first_origin": "2026-06-15",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "ada-transactions",
+      "stablecoins",
+      "ada-attention"
+    ],
+    "joint_hits": 5,
+    "joint_pct": 41.666666666666664,
+    "kappa_max": 0.8511800142167347,
+    "kappa_min": 0.2217210581802539,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": null,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 12,
+      "below_and_joint_hit": 5
+    },
+    "prices": {
+      "ent_interval_loss": 0.7654786753777464,
+      "mape_pct": {
+        "analog": 11.262445420056464,
+        "dynamics": 14.540800897256899,
+        "ent": 13.622533537475642,
+        "hinge": 13.683748801156838,
+        "noChange": 13.214571759417725,
+        "placebo": 13.58296771452951,
+        "ratio": 13.683972345350668,
+        "standard": 13.593229467771366
+      }
+    },
+    "range_hits": 7,
+    "rolling_count": 179,
+    "rolling_hits": 95,
+    "rolling_pct": 53.072625698324025,
+    "symbol": "ADA",
+    "venue": "Kraken"
+  },
+  {
+    "above": 0,
+    "attain": 2,
+    "brier": {
+      "conditional": 0.06161629681359835,
+      "historical": 0.06767748627648033,
+      "never": 0.07142857142857142
+    },
+    "cases": 28,
+    "cross": 2,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "algo-transactions",
+      "stablecoins",
+      "algo-attention"
+    ],
+    "joint_hits": 15,
+    "joint_pct": 53.57142857142857,
+    "kappa_max": 0.9774864500903561,
+    "kappa_min": 0.266046216446862,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 38.44942867200059,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 15
+    },
+    "prices": {
+      "ent_interval_loss": 0.6883558001879119,
+      "mape_pct": {
+        "analog": 10.448111962072762,
+        "dynamics": 13.783212084407742,
+        "ent": 12.557030961690328,
+        "hinge": 12.590074987498927,
+        "noChange": 11.040113795375031,
+        "placebo": 12.535752592151002,
+        "ratio": 12.589943946261695,
+        "standard": 12.608123951294843
+      }
+    },
+    "range_hits": 22,
+    "rolling_count": 256,
+    "rolling_hits": 139,
+    "rolling_pct": 54.296875,
+    "symbol": "ALGO",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.03116843178314363,
+      "historical": 0.03827227725352262,
+      "never": 0.03571428571428571
+    },
+    "cases": 28,
+    "cross": 1,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "avax-attention"
+    ],
+    "joint_hits": 15,
+    "joint_pct": 53.57142857142857,
+    "kappa_max": 0.9907088135277142,
+    "kappa_min": 0.2557339374672079,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 38.44942867200059,
+    "mixed_signal_families": [
+      "dollar",
+      "risk"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 15
+    },
+    "prices": {
+      "ent_interval_loss": 0.6972061637514314,
+      "mape_pct": {
+        "analog": 9.314026057078706,
+        "dynamics": 13.19433944772922,
+        "ent": 12.090099575810543,
+        "hinge": 12.097676191292848,
+        "noChange": 11.329884867344138,
+        "placebo": 12.274475646759601,
+        "ratio": 12.096602888688604,
+        "standard": 12.099316408048333
+      }
+    },
+    "range_hits": 22,
+    "rolling_count": 256,
+    "rolling_hits": 160,
+    "rolling_pct": 62.5,
+    "symbol": "AVAX",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0013053604510717908,
+      "historical": 0.002126880136869244,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "bch-transactions",
+      "stablecoins",
+      "bch-attention"
+    ],
+    "joint_hits": 15,
+    "joint_pct": 53.57142857142857,
+    "kappa_max": 0.9599065714199863,
+    "kappa_min": 0.26594491628579797,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 38.44942867200059,
+    "mixed_signal_families": [
+      "dollar",
+      "risk"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 15
+    },
+    "prices": {
+      "ent_interval_loss": 0.8358413566922305,
+      "mape_pct": {
+        "analog": 12.995546885495111,
+        "dynamics": 14.808814138634872,
+        "ent": 14.505861572985026,
+        "hinge": 14.39541609734302,
+        "noChange": 13.190665804514731,
+        "placebo": 14.56244725989494,
+        "ratio": 14.395231020470522,
+        "standard": 14.387073007495706
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 124,
+    "rolling_pct": 48.4375,
+    "symbol": "BCH",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.007196373151323658,
+      "historical": 0.004893767665238712,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-transactions",
+      "stablecoins",
+      "btc-attention"
+    ],
+    "joint_hits": 18,
+    "joint_pct": 64.28571428571429,
+    "kappa_max": 0.9294944692795915,
+    "kappa_min": 0.27308327738015203,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 48.74818034511846,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 18
+    },
+    "prices": {
+      "ent_interval_loss": 0.453451303730734,
+      "mape_pct": {
+        "analog": 9.11402966259008,
+        "dynamics": 9.55110979791659,
+        "ent": 8.73995500751617,
+        "hinge": 8.774508742448633,
+        "noChange": 8.842955552436775,
+        "placebo": 8.746737916232457,
+        "ratio": 8.774105029336841,
+        "standard": 8.77885415986418
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 160,
+    "rolling_pct": 62.5,
+    "symbol": "BTC",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.001933556364660812,
+      "historical": 0.001255150124841323,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "doge-transactions",
+      "stablecoins",
+      "doge-attention"
+    ],
+    "joint_hits": 11,
+    "joint_pct": 39.285714285714285,
+    "kappa_max": 0.9126518015395917,
+    "kappa_min": 0.25535357888264093,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 25.701954019035085,
+    "mixed_signal_families": [
+      "dollar",
+      "risk"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 11
+    },
+    "prices": {
+      "ent_interval_loss": 0.617791565659454,
+      "mape_pct": {
+        "analog": 11.51484573238487,
+        "dynamics": 14.372456932736643,
+        "ent": 13.102523199438465,
+        "hinge": 13.037752563977834,
+        "noChange": 11.403054278352542,
+        "placebo": 13.109389091213421,
+        "ratio": 13.037607348383018,
+        "standard": 13.083963544721541
+      }
+    },
+    "range_hits": 22,
+    "rolling_count": 256,
+    "rolling_hits": 162,
+    "rolling_pct": 63.28125,
+    "symbol": "DOGE",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 1,
+    "attain": 3,
+    "brier": {
+      "conditional": 0.13471310367208247,
+      "historical": 0.13066370938083005,
+      "never": 0.15789473684210525
+    },
+    "cases": 19,
+    "cross": 3,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-03-02",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "dot-attention"
+    ],
+    "joint_hits": 12,
+    "joint_pct": 63.1578947368421,
+    "kappa_max": 1.1395973262428036,
+    "kappa_min": 0.2565056721729946,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 44.408481274819415,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "at_or_above": 1,
+      "at_or_above_and_joint_hit": 1,
+      "below": 18,
+      "below_and_joint_hit": 11
+    },
+    "prices": {
+      "ent_interval_loss": 0.4981554826662341,
+      "mape_pct": {
+        "analog": 11.149216883473054,
+        "dynamics": 10.660936178173264,
+        "ent": 10.143707625942655,
+        "hinge": 10.111512380774661,
+        "noChange": 13.626187957245014,
+        "placebo": 10.26948097711054,
+        "ratio": 10.111145019918395,
+        "standard": 10.170673927647362
+      }
+    },
+    "range_hits": 14,
+    "rolling_count": 256,
+    "rolling_hits": 165,
+    "rolling_pct": 64.453125,
+    "symbol": "DOT",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 2,
+    "brier": {
+      "conditional": 0.06687969893823463,
+      "historical": 0.06486648368442477,
+      "never": 0.07142857142857142
+    },
+    "cases": 28,
+    "cross": 2,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "eth-transactions",
+      "stablecoins",
+      "eth-attention"
+    ],
+    "joint_hits": 16,
+    "joint_pct": 57.142857142857146,
+    "kappa_max": 0.9527791388461027,
+    "kappa_min": 0.26207815435294135,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 41.81035538853205,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 16
+    },
+    "prices": {
+      "ent_interval_loss": 0.6039935402264482,
+      "mape_pct": {
+        "analog": 10.238535635271296,
+        "dynamics": 11.777474554825655,
+        "ent": 11.488910223858507,
+        "hinge": 11.531446586034802,
+        "noChange": 11.04713820043805,
+        "placebo": 11.564311909728767,
+        "ratio": 11.528493919731748,
+        "standard": 11.530526863265885
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 161,
+    "rolling_pct": 62.890625,
+    "symbol": "ETH",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.004275746348221648,
+      "historical": 0.004895830842243816,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "fil-attention"
+    ],
+    "joint_hits": 11,
+    "joint_pct": 39.285714285714285,
+    "kappa_max": 0.9151319141867339,
+    "kappa_min": 0.24189669322370022,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 25.701954019035085,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 11
+    },
+    "prices": {
+      "ent_interval_loss": 0.7398952008554062,
+      "mape_pct": {
+        "analog": 12.659347149306871,
+        "dynamics": 16.965026589866515,
+        "ent": 16.186865822954122,
+        "hinge": 16.17294082361442,
+        "noChange": 14.319514827989545,
+        "placebo": 16.22637271300542,
+        "ratio": 16.17305971237797,
+        "standard": 16.279298385513144
+      }
+    },
+    "range_hits": 24,
+    "rolling_count": 256,
+    "rolling_hits": 125,
+    "rolling_pct": 48.828125,
+    "symbol": "FIL",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.003941203141002042,
+      "historical": 0.009176115093178424,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 7,
+    "joint_pct": 50.0,
+    "kappa_max": 0.6800191867630078,
+    "kappa_min": 0.1788193335882734,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 29.87819402767001,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 7
+    },
+    "prices": {
+      "ent_interval_loss": 0.34773102108030546,
+      "mape_pct": {
+        "analog": 6.343842872999409,
+        "dynamics": 9.549586500724887,
+        "ent": 9.073864460180086,
+        "hinge": 9.079864954090601,
+        "noChange": 5.907119851201896,
+        "placebo": 9.158179430371394,
+        "ratio": 9.082788938265846,
+        "standard": 9.109604365430092
+      }
+    },
+    "range_hits": 7,
+    "rolling_count": 209,
+    "rolling_hits": 131,
+    "rolling_pct": 62.67942583732057,
+    "symbol": "GLD",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.006461516400942146,
+      "historical": 0.0026667403903731525,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "icp-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 11,
+    "joint_pct": 39.285714285714285,
+    "kappa_max": 0.961504092339788,
+    "kappa_min": 0.26618073258050595,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 25.701954019035085,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 11
+    },
+    "prices": {
+      "ent_interval_loss": 0.858360995012369,
+      "mape_pct": {
+        "analog": 14.648149263312764,
+        "dynamics": 17.481611324566124,
+        "ent": 17.010279615590232,
+        "hinge": 16.631938534786364,
+        "noChange": 14.626471560333181,
+        "placebo": 17.33361524869753,
+        "ratio": 16.628305559582362,
+        "standard": 16.643122059490857
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 124,
+    "rolling_pct": 48.4375,
+    "symbol": "ICP",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0042909357833859135,
+      "historical": 0.007928731818937882,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 8,
+    "joint_pct": 57.142857142857146,
+    "kappa_max": 0.6080649923982419,
+    "kappa_min": 0.1684428618718112,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 36.03704429424055,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 8
+    },
+    "prices": {
+      "ent_interval_loss": 0.06470751881972789,
+      "mape_pct": {
+        "analog": 1.1551776136641725,
+        "dynamics": 1.362456773455159,
+        "ent": 1.285729870981804,
+        "hinge": 1.2849422676933637,
+        "noChange": 1.0154169292979378,
+        "placebo": 1.3053121808241919,
+        "ratio": 1.2849926840177972,
+        "standard": 1.2854140865793924
+      }
+    },
+    "range_hits": 8,
+    "rolling_count": 209,
+    "rolling_hits": 132,
+    "rolling_pct": 63.1578947368421,
+    "symbol": "IEF",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0,
+      "historical": 0.005845608726244183,
+      "never": 0.0
+    },
+    "cases": 13,
+    "cross": 0,
+    "decision": "insufficient rolling origins",
+    "eligible": false,
+    "first_origin": "2026-03-11",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 76.92307692307692,
+    "kappa_max": 0.6621487136994638,
+    "kappa_min": 0.1623983367069699,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": null,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "risk",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 13,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.11189848484510487,
+      "mape_pct": {
+        "analog": 2.4381278022470942,
+        "dynamics": 2.3226834400729626,
+        "ent": 2.3049843019532315,
+        "hinge": 2.285685224785265,
+        "noChange": 2.160356700566219,
+        "placebo": 2.2987151123051834,
+        "ratio": 2.284072683819526,
+        "standard": 2.286266864817923
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 183,
+    "rolling_hits": 147,
+    "rolling_pct": 80.32786885245902,
+    "symbol": "IOZ.AX",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.005637709907314783,
+      "historical": 0.005816712394371167,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 8,
+    "joint_pct": 57.142857142857146,
+    "kappa_max": 0.5805653440882452,
+    "kappa_min": 0.19919809217934448,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 36.03704429424055,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 8
+    },
+    "prices": {
+      "ent_interval_loss": 0.13100555999858868,
+      "mape_pct": {
+        "analog": 3.9710352024644715,
+        "dynamics": 3.3834209936795205,
+        "ent": 3.428784622015122,
+        "hinge": 3.363963524879431,
+        "noChange": 3.1036625277231797,
+        "placebo": 3.3621644693043544,
+        "ratio": 3.3634324824745208,
+        "standard": 3.3376071479496114
+      }
+    },
+    "range_hits": 8,
+    "rolling_count": 209,
+    "rolling_hits": 147,
+    "rolling_pct": 70.33492822966507,
+    "symbol": "IWM",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.002381518475080513,
+      "historical": 0.005778870541191957,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "equities",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.7183593426460093,
+    "kappa_min": 0.21192955014120335,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.20964851851928049,
+      "mape_pct": {
+        "analog": 5.719931490046852,
+        "dynamics": 4.107628201174782,
+        "ent": 4.2101736578994915,
+        "hinge": 4.2154830027690116,
+        "noChange": 4.302767015799159,
+        "placebo": 4.232973344272007,
+        "ratio": 4.214011027624492,
+        "standard": 4.175500071495489
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 162,
+    "rolling_pct": 77.51196172248804,
+    "symbol": "JPM",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 1,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.02491525998063148,
+      "historical": 0.03673128486974775,
+      "never": 0.03571428571428571
+    },
+    "cases": 28,
+    "cross": 1,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 19,
+    "joint_pct": 67.85714285714286,
+    "kappa_max": 1.0122915142174607,
+    "kappa_min": 0.2630937060047388,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 52.33164567782179,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "at_or_above": 1,
+      "at_or_above_and_joint_hit": 0,
+      "below": 27,
+      "below_and_joint_hit": 19
+    },
+    "prices": {
+      "ent_interval_loss": 0.6518339364645874,
+      "mape_pct": {
+        "analog": 11.750667503897438,
+        "dynamics": 11.977996101707841,
+        "ent": 11.135172721059485,
+        "hinge": 11.12718185543106,
+        "noChange": 11.554372138302899,
+        "placebo": 11.196723483464513,
+        "ratio": 11.126765638383599,
+        "standard": 11.124628325905038
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 152,
+    "rolling_pct": 59.375,
+    "symbol": "LINK",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.03707190826045504,
+      "historical": 0.0372520019147745,
+      "never": 0.03571428571428571
+    },
+    "cases": 28,
+    "cross": 1,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "ltc-transactions",
+      "stablecoins",
+      "ltc-attention"
+    ],
+    "joint_hits": 19,
+    "joint_pct": 67.85714285714286,
+    "kappa_max": 0.9189013627356925,
+    "kappa_min": 0.24815020218258071,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 52.33164567782179,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 19
+    },
+    "prices": {
+      "ent_interval_loss": 0.4361781637432155,
+      "mape_pct": {
+        "analog": 8.844832469809116,
+        "dynamics": 9.396242021110298,
+        "ent": 8.6524959981192,
+        "hinge": 8.638145492779877,
+        "noChange": 9.015188022717956,
+        "placebo": 8.750703861811393,
+        "ratio": 8.63797347107176,
+        "standard": 8.62980313376543
+      }
+    },
+    "range_hits": 22,
+    "rolling_count": 256,
+    "rolling_hits": 152,
+    "rolling_pct": 59.375,
+    "symbol": "LTC",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.004450745444237147,
+      "historical": 0.012271584834857477,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "equities",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.6399016917378837,
+    "kappa_min": 0.20553017600568527,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.5006288508148927,
+      "mape_pct": {
+        "analog": 9.330991260271196,
+        "dynamics": 9.240529984564803,
+        "ent": 9.308085606274902,
+        "hinge": 9.163014675881199,
+        "noChange": 8.163247101031862,
+        "placebo": 9.511379686358069,
+        "ratio": 9.163631524995113,
+        "standard": 9.16399643760827
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 149,
+    "rolling_pct": 71.29186602870813,
+    "symbol": "MSFT",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.007312676783588882,
+      "historical": 0.0028273755349435005,
+      "never": 0.0
+    },
+    "cases": 12,
+    "cross": 0,
+    "decision": "insufficient rolling origins",
+    "eligible": false,
+    "first_origin": "2026-06-15",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 5,
+    "joint_pct": 41.666666666666664,
+    "kappa_max": 0.8478489934155556,
+    "kappa_min": 0.2848527350546906,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": null,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 12,
+      "below_and_joint_hit": 5
+    },
+    "prices": {
+      "ent_interval_loss": 1.7584719376547513,
+      "mape_pct": {
+        "analog": 16.423130442199312,
+        "dynamics": 25.361086824250915,
+        "ent": 22.907793685938866,
+        "hinge": 23.207439069094566,
+        "noChange": 18.51853770865711,
+        "placebo": 22.925333810362854,
+        "ratio": 23.207187876120287,
+        "standard": 23.523720470392465
+      }
+    },
+    "range_hits": 9,
+    "rolling_count": 179,
+    "rolling_hits": 79,
+    "rolling_pct": 44.134078212290504,
+    "symbol": "NEAR",
+    "venue": "Kraken"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.000664110556005641,
+      "historical": 0.00385595962109871,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "equities",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.5751352603316597,
+    "kappa_min": 0.20964142721581333,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.605127570878191,
+      "mape_pct": {
+        "analog": 9.999199144951016,
+        "dynamics": 10.566864616802565,
+        "ent": 10.584887590375114,
+        "hinge": 10.582799548379096,
+        "noChange": 9.98424056572843,
+        "placebo": 10.54182641004831,
+        "ratio": 10.575452485244822,
+        "standard": 10.567626496991297
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 138,
+    "rolling_pct": 66.02870813397129,
+    "symbol": "NVDA",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 1,
+    "brier": {
+      "conditional": 0.028810921872760267,
+      "historical": 0.02960181210342743,
+      "never": 0.03571428571428571
+    },
+    "cases": 28,
+    "cross": 1,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 18,
+    "joint_pct": 64.28571428571429,
+    "kappa_max": 0.94364454595119,
+    "kappa_min": 0.2656911185899292,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 48.74818034511846,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 18
+    },
+    "prices": {
+      "ent_interval_loss": 1.7114707542894927,
+      "mape_pct": {
+        "analog": 12.737566560366133,
+        "dynamics": 14.306990312001188,
+        "ent": 14.109636924843661,
+        "hinge": 14.404894285207364,
+        "noChange": 12.832241463392032,
+        "placebo": 13.601191383369807,
+        "ratio": 14.404814306047557,
+        "standard": 14.450927153418943
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 157,
+    "rolling_pct": 61.328125,
+    "symbol": "QNT",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.004814426759784939,
+      "historical": 0.004275357725919048,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 7,
+    "joint_pct": 50.0,
+    "kappa_max": 0.5558523858489789,
+    "kappa_min": 0.19102534540741997,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 29.87819402767001,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 7
+    },
+    "prices": {
+      "ent_interval_loss": 0.29013431999584594,
+      "mape_pct": {
+        "analog": 5.037731308168195,
+        "dynamics": 5.709795437594657,
+        "ent": 5.931359804405884,
+        "hinge": 5.838864326982325,
+        "noChange": 4.136532014679456,
+        "placebo": 6.040788886272954,
+        "ratio": 5.837937180280343,
+        "standard": 5.8420492638473105
+      }
+    },
+    "range_hits": 7,
+    "rolling_count": 209,
+    "rolling_hits": 127,
+    "rolling_pct": 60.76555023923445,
+    "symbol": "QQQ",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.010314060714407639,
+      "historical": 0.008343932291119018,
+      "never": 0.0
+    },
+    "cases": 12,
+    "cross": 0,
+    "decision": "insufficient rolling origins",
+    "eligible": false,
+    "first_origin": "2026-06-15",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "sol-attention"
+    ],
+    "joint_hits": 6,
+    "joint_pct": 50.0,
+    "kappa_max": 0.9185501516273544,
+    "kappa_min": 0.27960224353101193,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": null,
+    "mixed_signal_families": [
+      "dollar",
+      "risk"
+    ],
+    "origin_state_vs_joint": {
+      "below": 12,
+      "below_and_joint_hit": 6
+    },
+    "prices": {
+      "ent_interval_loss": 0.903960341710827,
+      "mape_pct": {
+        "analog": 14.327872135483991,
+        "dynamics": 12.90139366602491,
+        "ent": 12.20804804215606,
+        "hinge": 12.288549576661909,
+        "noChange": 12.18561843756679,
+        "placebo": 12.178230349231763,
+        "ratio": 12.28717963376692,
+        "standard": 12.201955858770008
+      }
+    },
+    "range_hits": 8,
+    "rolling_count": 179,
+    "rolling_hits": 96,
+    "rolling_pct": 53.63128491620112,
+    "symbol": "SOL",
+    "venue": "Kraken"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.004624381092498932,
+      "historical": 0.010591523972382444,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.6612991798657678,
+    "kappa_min": 0.18573431303266835,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.17323927698247774,
+      "mape_pct": {
+        "analog": 3.4428689904206107,
+        "dynamics": 3.099985422999076,
+        "ent": 3.0573311321963925,
+        "hinge": 3.0336466977327197,
+        "noChange": 3.068090106054369,
+        "placebo": 3.1044085506231025,
+        "ratio": 3.033470935571992,
+        "standard": 3.0308219795904217
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 146,
+    "rolling_pct": 69.85645933014354,
+    "symbol": "SPY",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0032628780777781666,
+      "historical": 0.006584821171085127,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "btc-market-attention"
+    ],
+    "joint_hits": 14,
+    "joint_pct": 50.0,
+    "kappa_max": 0.892073861557922,
+    "kappa_min": 0.2635202941877122,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 35.15812167203613,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 14
+    },
+    "prices": {
+      "ent_interval_loss": 0.845313348580303,
+      "mape_pct": {
+        "analog": 14.557515430665443,
+        "dynamics": 15.10926422326347,
+        "ent": 14.924906789045707,
+        "hinge": 14.962300752298633,
+        "noChange": 16.609775617421835,
+        "placebo": 15.02818127806089,
+        "ratio": 14.962898317232531,
+        "standard": 15.01975602598293
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 139,
+    "rolling_pct": 54.296875,
+    "symbol": "SUI",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.002160410477990818,
+      "historical": 0.0063902316054164545,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 9,
+    "joint_pct": 64.28571428571429,
+    "kappa_max": 0.5057964676471434,
+    "kappa_min": 0.1965562933128859,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 42.55074533419055,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 9
+    },
+    "prices": {
+      "ent_interval_loss": 0.11701724998462153,
+      "mape_pct": {
+        "analog": 2.165835909495707,
+        "dynamics": 2.422595974690091,
+        "ent": 2.378719899565683,
+        "hinge": 2.358215435680486,
+        "noChange": 1.8869974956985385,
+        "placebo": 2.363497812001321,
+        "ratio": 2.358139774829816,
+        "standard": 2.3627452925673675
+      }
+    },
+    "range_hits": 9,
+    "rolling_count": 209,
+    "rolling_hits": 130,
+    "rolling_pct": 62.20095693779904,
+    "symbol": "TLT",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.003822730459307377,
+      "historical": 0.005950947404305121,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "btc-market-transactions",
+      "stablecoins",
+      "uni-attention"
+    ],
+    "joint_hits": 11,
+    "joint_pct": 39.285714285714285,
+    "kappa_max": 0.8544286230860331,
+    "kappa_min": 0.265292507464103,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 25.701954019035085,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 11
+    },
+    "prices": {
+      "ent_interval_loss": 0.7300518056868112,
+      "mape_pct": {
+        "analog": 15.088393789819317,
+        "dynamics": 19.21319826130872,
+        "ent": 18.739110892270862,
+        "hinge": 18.59790462768927,
+        "noChange": 16.26015784167126,
+        "placebo": 18.89608621166704,
+        "ratio": 18.597804837020437,
+        "standard": 18.619301154207953
+      }
+    },
+    "range_hits": 19,
+    "rolling_count": 256,
+    "rolling_hits": 99,
+    "rolling_pct": 38.671875,
+    "symbol": "UNI",
+    "venue": "Coinbase Exchange"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.007101675144344714,
+      "historical": 0.021454471946222,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.7781508466402883,
+    "kappa_min": 0.1676789892772801,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "risk",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.11748258691274668,
+      "mape_pct": {
+        "analog": 2.601267188829563,
+        "dynamics": 2.342510181883644,
+        "ent": 2.3602149782814825,
+        "hinge": 2.3783043098954564,
+        "noChange": 2.6709982952363,
+        "placebo": 2.332752009655826,
+        "ratio": 2.377533792975163,
+        "standard": 2.3697620262654633
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 210,
+    "rolling_hits": 153,
+    "rolling_pct": 72.85714285714286,
+    "symbol": "XIU.TO",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0006200396825396826,
+      "historical": 0.0011115474522928562,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.6345857506294804,
+    "kappa_min": 0.2208049967129886,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.3668258557185698,
+      "mape_pct": {
+        "analog": 5.0604671614131,
+        "dynamics": 6.496150417299,
+        "ent": 6.53847878841079,
+        "hinge": 6.3480002315637405,
+        "noChange": 5.062269116469219,
+        "placebo": 6.510936031392561,
+        "ratio": 6.347986006963778,
+        "standard": 6.333095176242173
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 126,
+    "rolling_pct": 60.28708133971292,
+    "symbol": "XLE",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0,
+      "historical": 0.000123792337047395,
+      "never": 0.0
+    },
+    "cases": 12,
+    "cross": 0,
+    "decision": "insufficient rolling origins",
+    "eligible": false,
+    "first_origin": "2026-06-15",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "xlm-transactions",
+      "stablecoins",
+      "xlm-attention"
+    ],
+    "joint_hits": 6,
+    "joint_pct": 50.0,
+    "kappa_max": 0.8259430555438715,
+    "kappa_min": 0.30352221952700903,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": null,
+    "mixed_signal_families": [
+      "dollar",
+      "risk",
+      "crypto-use"
+    ],
+    "origin_state_vs_joint": {
+      "below": 12,
+      "below_and_joint_hit": 6
+    },
+    "prices": {
+      "ent_interval_loss": 0.6731184966424785,
+      "mape_pct": {
+        "analog": 6.999385787268938,
+        "dynamics": 11.202667269724605,
+        "ent": 11.127714071564315,
+        "hinge": 10.993805603511559,
+        "noChange": 9.772576797608899,
+        "placebo": 10.94471357965614,
+        "ratio": 10.993805537874804,
+        "standard": 11.000614139975182
+      }
+    },
+    "range_hits": 7,
+    "rolling_count": 179,
+    "rolling_hits": 92,
+    "rolling_pct": 51.39664804469274,
+    "symbol": "XLM",
+    "venue": "Kraken"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.001911213233208818,
+      "historical": 0.007660643793146553,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.5525775603000531,
+    "kappa_min": 0.18915097572728845,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.16904769329417893,
+      "mape_pct": {
+        "analog": 2.6005555576055523,
+        "dynamics": 2.7508652845050423,
+        "ent": 2.89426349270454,
+        "hinge": 2.895856476367417,
+        "noChange": 2.2819087013508415,
+        "placebo": 2.8940780915772386,
+        "ratio": 2.895004948219171,
+        "standard": 2.8860388142282454
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 148,
+    "rolling_pct": 70.8133971291866,
+    "symbol": "XLP",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0016096450881538194,
+      "historical": 0.004207723187473867,
+      "never": 0.0
+    },
+    "cases": 14,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2026-02-12",
+    "group": "etfs",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER"
+    ],
+    "joint_hits": 10,
+    "joint_pct": 71.42857142857143,
+    "kappa_max": 0.715373651054786,
+    "kappa_min": 0.21166261420316232,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 49.44962194951345,
+    "mixed_signal_families": [
+      "dollar",
+      "households",
+      "rates"
+    ],
+    "origin_state_vs_joint": {
+      "below": 14,
+      "below_and_joint_hit": 10
+    },
+    "prices": {
+      "ent_interval_loss": 0.17195792363803525,
+      "mape_pct": {
+        "analog": 3.5294919423827085,
+        "dynamics": 2.7565476200971584,
+        "ent": 2.888016381331467,
+        "hinge": 2.8943412201750545,
+        "noChange": 3.4398424730358705,
+        "placebo": 2.860824744444058,
+        "ratio": 2.894682467904319,
+        "standard": 2.8901913634693566
+      }
+    },
+    "range_hits": 10,
+    "rolling_count": 209,
+    "rolling_hits": 163,
+    "rolling_pct": 77.99043062200957,
+    "symbol": "XLV",
+    "venue": "Yahoo Finance"
+  },
+  {
+    "above": 0,
+    "attain": 0,
+    "brier": {
+      "conditional": 0.0019304839351146094,
+      "historical": 0.0013432683802259472,
+      "never": 0.0
+    },
+    "cases": 28,
+    "cross": 0,
+    "decision": "below gate",
+    "eligible": false,
+    "first_origin": "2025-10-18",
+    "group": "crypto",
+    "historical_vintages_verified": false,
+    "inputs": [
+      "DEXUSEU",
+      "DEXJPUS",
+      "ICSA",
+      "SP500",
+      "VIXCLS",
+      "DGS2",
+      "T10Y2Y",
+      "DTWEXBGS",
+      "BAMLH0A0HYM2",
+      "DCOILWTICO",
+      "T5YIE",
+      "SOFR",
+      "GPRD",
+      "EU-CONSUMER",
+      "zec-transactions",
+      "stablecoins",
+      "zec-attention"
+    ],
+    "joint_hits": 7,
+    "joint_pct": 25.0,
+    "kappa_max": 0.8310408352466742,
+    "kappa_min": 0.22915753206525852,
+    "last_resolution": "2026-12-12",
+    "lower95_pct": 14.161977597215841,
+    "mixed_signal_families": [
+      "dollar",
+      "risk"
+    ],
+    "origin_state_vs_joint": {
+      "below": 28,
+      "below_and_joint_hit": 7
+    },
+    "prices": {
+      "ent_interval_loss": 1.5502781185523542,
+      "mape_pct": {
+        "analog": 25.137421696029786,
+        "dynamics": 32.90491214470763,
+        "ent": 31.10652572635862,
+        "hinge": 31.112333022164083,
+        "noChange": 26.2083423609946,
+        "placebo": 31.174422997993712,
+        "ratio": 31.112151347395443,
+        "standard": 31.123944192269903
+      }
+    },
+    "range_hits": 21,
+    "rolling_count": 256,
+    "rolling_hits": 86,
+    "rolling_pct": 33.59375,
+    "symbol": "ZEC",
+    "venue": "Coinbase Exchange"
+  }
+]

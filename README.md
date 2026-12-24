@@ -2,6 +2,8 @@
 
 An early beta (early work in progress) for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
+**[Research archive and restart guide · 24 December 2026](research/continuity/README.md)** · Rebuild 587,977 dated rows across 46 fields from public evidence, examine revisions, and resume collection in a separate checkout. [Threshold methods](research/continuity/THRESHOLDS.md) · [Field results](research/continuity/editions/2026-12-24/fields.json) · [Eight review cycles](research/continuity/REVIEW.json). No new forecast qualified. Run `npm run archive:verify` from the full Git repository with Python 3.12.
+
 **[12 December 2026 ENT v2 market experiment](docs/ENT_V2_AUDIT_2026_12_12.md)** · Research only. The expanded regression lost to repeating the last close. Matching similar histories lowered average error in crypto, with weaker results in earlier windows, stocks and ETFs. [35 frozen forecasts](examples/research/ent-v2-2026-12-12/forecasts.json) await future verification. The live model and copper rules remain unchanged.
 
 **[12 December 2026 beta audit and ENT consistency review](docs/BETA_AUDIT_2026_12_12.md)** · The separate historical comparison could measure 35 of 75 markets. None qualified for copper. Repeating the last close had lower mean error than ENT across those markets. [Review the market comparisons](public/validation/threshold-comparisons-2026-12-12.json) or [check all 235 public options](public/validation/public-issuance-2026-12-12.json).
@@ -20,5 +22,4 @@ See [the methods and sources for each field](docs/ENT_DOMAIN_METHODS.md), [the c
 
 We replayed 3,647 historical forecasts across 172 series and tested 1,600 scenarios. We then added Panama Canal booking notices to a shipping experiment. Average error fell 5.46% across 117 target weeks versus the four-week average. Only 21 weeks had complete booking records, so the result still needs independent testing. [Explore the data, methods and results](examples/research/constraints-2026-12-12/README.md). Live predictions and copper rules are unchanged.
 
-
->emergence prediction tool under development. remains to be tested more accurately after sufficient verification checks in its adgacent repositories. 
+> The emergence model remains experimental. Its predictive accuracy needs independent testing against the evidence in the related research repositories.

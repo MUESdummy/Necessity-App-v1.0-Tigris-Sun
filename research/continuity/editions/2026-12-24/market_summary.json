@@ -1,0 +1,309 @@
+{
+  "above": 2,
+  "attain": 13,
+  "attain_by_origin": {
+    "2025-12-02": 1,
+    "2026-04-16": 1,
+    "2026-07-30": 4,
+    "2026-08-14": 6,
+    "2026-08-29": 1
+  },
+  "brier": {
+    "conditional": 0.01706115545215778,
+    "historical": 0.01900647399905309,
+    "never": 0.016075904045828857
+  },
+  "cases": 696,
+  "conditional_minus_never_brier_omitting_origin": {
+    "2025-10-18": 0.0009560635115437433,
+    "2025-11-02": 0.0009387312328220604,
+    "2025-11-17": 0.00098027218345392,
+    "2025-12-02": 0.001227331521422349,
+    "2025-12-17": 0.000828429283716193,
+    "2026-01-01": 0.0009404505677601613,
+    "2026-01-16": 0.0009704562688433671,
+    "2026-01-31": 0.0009732727762019876,
+    "2026-02-12": 0.001033974831274608,
+    "2026-02-15": 0.0009071352100644214,
+    "2026-03-02": 0.0008485930551688138,
+    "2026-03-06": 0.0010797134669946907,
+    "2026-03-11": 0.0009852514063289227,
+    "2026-03-17": 0.0009386767394361714,
+    "2026-03-27": 0.001075172553362868,
+    "2026-04-01": 0.0009371966976840207,
+    "2026-04-16": 0.0010438633643506873,
+    "2026-04-18": 0.0006755721537624684,
+    "2026-04-24": 0.0009852514063289227,
+    "2026-05-01": 0.0008407814320379859,
+    "2026-05-09": 0.000955846957151209,
+    "2026-05-15": 0.0009852514063289227,
+    "2026-05-16": 0.0009082232400643512,
+    "2026-05-31": 0.0009127891963534426,
+    "2026-06-02": 0.0008893727885976453,
+    "2026-06-05": 0.0009852514063289227,
+    "2026-06-15": 0.0009615149039811385,
+    "2026-06-23": 0.0009967048480346431,
+    "2026-06-24": 0.0010274862261374432,
+    "2026-06-27": 0.0009852514063289227,
+    "2026-06-30": 0.0007100815355915464,
+    "2026-07-15": 0.0007633497507581317,
+    "2026-07-16": 0.0008709588897896908,
+    "2026-07-18": 0.0009852514063289227,
+    "2026-07-30": 0.0014526034750187052,
+    "2026-08-06": 0.0010849796654427075,
+    "2026-08-08": 0.0009852514063289227,
+    "2026-08-14": 0.0026670871402976774,
+    "2026-08-27": 0.0008941982246612666,
+    "2026-08-29": 0.000929511325939332,
+    "2026-09-13": 0.0009005397705089208,
+    "2026-09-18": 0.0010887952942583363,
+    "2026-09-19": 0.0009852514063289227,
+    "2026-09-28": 0.0007751791309106716,
+    "2026-10-09": 0.0010852788107418526,
+    "2026-10-10": 0.0009852514063289227,
+    "2026-10-13": 0.0008827432727445399,
+    "2026-10-28": 0.0007626965143665823,
+    "2026-10-30": 0.0010556047994356005,
+    "2026-10-31": 0.0009973430000527574,
+    "2026-11-12": 0.0007087556491756037,
+    "2026-11-20": 0.0009691492431575591,
+    "2026-11-21": 0.0009878547368366835,
+    "2026-11-27": 0.0009019780448929716
+  },
+  "cross": 13,
+  "decision_basis": "historical screen only",
+  "design": "ca6cb52a618589ea101ff929a4d1baa19c93d067",
+  "eligible": 0,
+  "excluded": [
+    {
+      "reason": "536 aligned states, 615 required",
+      "status": 503,
+      "symbol": "1306.T"
+    },
+    {
+      "reason": "required closing observation unavailable",
+      "status": 503,
+      "symbol": "2800.HK"
+    },
+    {
+      "reason": "required closing observation unavailable",
+      "status": 503,
+      "symbol": "2828.HK"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ANKR"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "APE"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "API3"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ARB"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ATOM"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "AUDIO"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "AXS"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "BAL"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "BAT"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "BLUR"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "CHZ"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "COMP"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "COTI"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "CRV"
+    },
+    {
+      "reason": "required closing observation unavailable",
+      "status": 503,
+      "symbol": "CSPX.L"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "CVX"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "DASH"
+    },
+    {
+      "reason": "required closing observation unavailable",
+      "status": 503,
+      "symbol": "EIMI.L"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ENS"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ETC"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "GMT"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "GRT"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "IMX"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "LDO"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "LRC"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "MANA"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "MASK"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "NMR"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "OP"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "SAND"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "SHIB"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "SNX"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "STX"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "UMA"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "XTZ"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "YFI"
+    },
+    {
+      "reason": "turnover below minimum",
+      "status": 422,
+      "symbol": "ZRX"
+    }
+  ],
+  "freeze_commit": "c2ca7871d24a3051fade8e9215e7e106f1675b4e",
+  "historical_vintages_verified": false,
+  "joint_hits": 390,
+  "markets": 35,
+  "mean_market_mape_pct": {
+    "analog": 9.147029775119202,
+    "dynamics": 10.664250290845425,
+    "ent": 10.222497789484922,
+    "hinge": 10.214992627089865,
+    "noChange": 9.445907397997956,
+    "placebo": 10.243369269082587,
+    "ratio": 10.21444187328299,
+    "standard": 10.227520946704512
+  },
+  "origin_dates": 54,
+  "pins": {
+    "examples/research/ent-v2-2026-12-12/cases.csv": "3e60a535002f1c27ecf5eeecb8ab44d2d57d32f6362349071e3c083d20d07f87",
+    "examples/research/ent-v2-2026-12-12/forecasts.json": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
+    "examples/research/ent-v2-2026-12-12/sources.json": "e100aa997be462907d858b24293b5feae0b5a96d636849139a13e6218f65df69",
+    "examples/research/ent-v2-2026-12-12/summary.json": "0edc44a19f6dff7587d220de8535393f79211aec32eab4c05a8382cf5ff675d1",
+    "lib/core/listing-closures.json": "203d8b2de0ee32fb4dfb86b3566ad7212c88605fc1a7fc6addfbf5ae7cc87826",
+    "public/ent-bundle/manifest.json": "79a140ee1be37d561b124ac2eb4a8c431907c45b74d8713d593479ed346129f8",
+    "public/ent-bundle/market-application-v2.json": "48beebd89404a0980a777564dde4a4dab4526bd5855a5f19854f5841ebc91421",
+    "public/validation/threshold-comparisons-2026-12-12.json": "a65a14d58b00cab8d78ac8fa8709bd6789a725ab94406bce65c10f3f342c0548"
+  },
+  "protocol": "ent-v2-shadow-1",
+  "release": "withheld",
+  "rolling_count": 7922,
+  "rolling_evidence": "published counts only, overlapping windows",
+  "rolling_hits": 4757
+}

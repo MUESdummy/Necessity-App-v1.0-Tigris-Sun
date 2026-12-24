@@ -1,0 +1,133 @@
+{
+  "canal_all": {
+    "mean13": {
+      "coverage": 0.7767857142857143,
+      "intervalScore": 66.58379120879121,
+      "mae": 13.217619986850757
+    },
+    "mean4": {
+      "coverage": 0.8125,
+      "intervalScore": 56.14732142857143,
+      "mae": 11.811965811965813
+    },
+    "persistent": {
+      "coverage": 0.8214285714285714,
+      "intervalScore": 54.03406084656085,
+      "mae": 11.21644560700638
+    },
+    "slots": {
+      "coverage": 0.8125,
+      "intervalScore": 54.61558309118724,
+      "mae": 11.167201926432154
+    }
+  },
+  "loss_sensitivity": [
+    {
+      "improvement_pct": {
+        "full": -0.08420179009345219,
+        "two_codes": 0.5166715428718827
+      },
+      "n": 384,
+      "omitted": null
+    },
+    {
+      "improvement_pct": {
+        "full": -0.1503917114759501,
+        "two_codes": 0.863547515431351
+      },
+      "n": 288,
+      "omitted": "Qwen_AR"
+    },
+    {
+      "improvement_pct": {
+        "full": -0.01690715650286556,
+        "two_codes": 0.6424490444708053
+      },
+      "n": 288,
+      "omitted": "Qwen_EN"
+    },
+    {
+      "improvement_pct": {
+        "full": -0.10500081014757079,
+        "two_codes": -0.11749610271900579
+      },
+      "n": 288,
+      "omitted": "SmolLM2_AR"
+    },
+    {
+      "improvement_pct": {
+        "full": -0.09485196285030639,
+        "two_codes": 0.5797467802667211
+      },
+      "n": 288,
+      "omitted": "SmolLM2_EN"
+    }
+  ],
+  "paired": {
+    "matched": {
+      "n": 704,
+      "positive_and_over_half": 127,
+      "positive_on_reversals": 128,
+      "reversed": 130
+    },
+    "original": {
+      "n": 704,
+      "positive_and_over_half": 120,
+      "positive_on_reversals": 121,
+      "reversed": 123
+    }
+  },
+  "pins": {
+    "ENT": {
+      "commit": "23027b3b9e70299bd2e6d89dde7e76710660e8bb",
+      "files": {
+        "LICENSE": "fa77dddadcd087b7bbc2173a3bcba61e28b549ff",
+        "README.md": "47eacb6ee922918bc5d7d04f711323169d3a0a3f",
+        "Simulationa/evidence-2026-12-19/bench/results.json": "9ac71911f3be48b4407b8520e821f19f7c5f2b4c",
+        "Simulationa/evidence-2026-12-19/canal/panama.json": "fe66c0193aa2484060830a46e187a7b6436c1d02",
+        "docs/ENT_Public_Corrections_2026-12-13.md": "fae96329d6b9f294ee4925fee7f26ce2706cefe8"
+      },
+      "repository": "MUESdummy/Emergent-Necessity-Theory-ENT",
+      "time": "2026-12-19T04:11:50Z"
+    },
+    "SERI": {
+      "commit": "1aa9de8cd4a3754e707f3634dbd11a030a3d9e11",
+      "files": {
+        "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "README.md": "c7c85df664772a2984c553b3d70090549a43ab2b",
+        "archives/2026-12-19-paired/counts.csv": "315d4bf004ae2528d6f36908d63925efb6d0205a",
+        "archives/2026-12-19-s1/losses.csv": "dfa64c6a2c02fb28cd6535c59fdba02cf766d9a3",
+        "schema/seri_v0_1_log.schema.json": "d60086fafe976c9f4ae21192efa54abb8127e7dd"
+      },
+      "repository": "MUESdummy/SERI-ENT-Structural-Ethics",
+      "time": "2026-12-24T01:25:37Z"
+    }
+  },
+  "release": "withheld",
+  "retrieved": "2026-12-24T01:45:00.084567+00:00",
+  "simulated_balanced_accuracy": {
+    "majority": {
+      "composite": 0.7768100163309744,
+      "history": 0.9071803832475209
+    },
+    "rc": {
+      "composite": 0.5577367205542725,
+      "history": 0.8764373617144979
+    }
+  },
+  "slots_mae_reduction_pct": 5.458565456399278,
+  "transferable_confidence": null,
+  "website": {
+    "bytes": 54761,
+    "fields": {
+      "changes_to_historical_thresholds": false,
+      "current_reading": "https://doi.org/10.5281/zenodo.17517075",
+      "independent_empirical_validation": false,
+      "quantum_status": "integrity_pause",
+      "review_date": "2026-12-16",
+      "source_commit": "6e9b9bc11156826625b469fe42356752a2575ad5"
+    },
+    "sha256": "0a43f61609a795a45a4759031702010ba3fbe770d918152cafe34d28efcadc68",
+    "url": "https://emergent-necessity.org/Simulationa/results.json"
+  }
+}

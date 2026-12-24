@@ -1,0 +1,50 @@
+[
+  {
+    "delta": -1,
+    "earlier": 532,
+    "end": "2026-12-01",
+    "id": "events.japan-m50",
+    "later": 531,
+    "start": "2020-11-24"
+  },
+  {
+    "delta": 0,
+    "earlier": 302,
+    "end": "2026-12-01",
+    "id": "events.chile-m50",
+    "later": 302,
+    "start": "2020-11-24"
+  },
+  {
+    "delta": 1,
+    "earlier": 1400,
+    "end": "2026-12-01",
+    "id": "events.indonesia-m50",
+    "later": 1401,
+    "start": "2020-11-24"
+  },
+  {
+    "delta": -2,
+    "earlier": 2866,
+    "end": "2026-12-01",
+    "id": "events.world-m55",
+    "later": 2864,
+    "start": "2020-11-24"
+  },
+  {
+    "delta": 0,
+    "earlier": 1729,
+    "end": "2026-12-01",
+    "id": "events.epa-proposals",
+    "later": 1729,
+    "start": "2020-11-24"
+  },
+  {
+    "delta": 0,
+    "earlier": 2935,
+    "end": "2026-12-01",
+    "id": "events.faa-proposals",
+    "later": 2935,
+    "start": "2020-11-24"
+  }
+]

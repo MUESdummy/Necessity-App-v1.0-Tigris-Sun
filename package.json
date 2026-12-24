@@ -7,6 +7,9 @@
   },
   "scripts": {
     "install:ci": "bash scripts/install-pnpm.sh",
+    "archive:verify": "python3 -B -m unittest discover -s research/continuity -p 'test*.py' && python3 -B research/continuity/replay.py verify && python3 -B research/continuity/audit100.py",
+    "archive:review": "python3 -B research/continuity/review.py",
+    "archive:collect": "python3 -B research/continuity/replay.py collect",
     "check": "npm run check:types && npm run check:node && npm run check:storage",
     "check:types": "tsc --noEmit --incremental false",
     "check:node": "node --experimental-strip-types --test tests/*.test.mjs",
