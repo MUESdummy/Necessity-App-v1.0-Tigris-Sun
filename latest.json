@@ -1,9 +1,9 @@
 {
-  "key": "1798169374410-065ff11103a4",
+  "key": "1798212446791-588987fccf08",
   "revision": "fec97f59e22bb1dfd1dbe8d30ec239c522b2c357",
-  "asOf": 1798169374410,
+  "asOf": 1798212446791,
   "protocol": "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be",
-  "marketFeedSha256": "065ff11103a4efa723a3fe5644ec5e162727f864baa67ee6b38e8de59911c89e",
+  "marketFeedSha256": "588987fccf08f22674d41e7e0f2198f2ea0fb798fc07aaed483e5c029b45fd06",
   "vintage": {
     "files": {
       "research/continuity/raw/daily/2026-12-25.json.gz": "94cb7805b0388693267ebef40823ea0e6a00b1352af2010556d44496d58443ce",
@@ -13,8 +13,8 @@
     "vintage": "2026-12-25"
   },
   "unavailable": {
-    "CSPX.L": "Public sources or model eligibility checks did not yield a validated score.",
-    "EIMI.L": "Public sources or model eligibility checks did not yield a validated score.",
+    "CSPX.L": "Too little verified price history for separate training, range checks and testing.",
+    "EIMI.L": "Too little verified price history for separate training, range checks and testing.",
     "2800.HK": "Public sources or model eligibility checks did not yield a validated score.",
     "2828.HK": "Public sources or model eligibility checks did not yield a validated score.",
     "1306.T": "Too little verified price history for separate training, range checks and testing.",
@@ -3115,13 +3115,13 @@
   },
   "cohorts": {
     "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be": {
-      "asOf": 1798169374410,
+      "asOf": 1798212446791,
       "counts": {
         "observed": 0,
         "pending": 65,
         "unavailable": 0,
         "withdrawn": 0,
-        "repeated": 32,
+        "repeated": 64,
         "revised": 0
       },
       "comparison": {},
@@ -3405,6 +3405,6 @@
     }
   },
   "releaseAllowed": false,
-  "ledgerSha256": "372048bb22219a046db41ca3f7455477e719a36edcc499ba8e4f360b31575812",
-  "runs": 3
+  "ledgerSha256": "41d1ef18db0299d5995caf9b3c657e82528eb5c4c09c5f911aff0f0ddfec196f",
+  "runs": 4
 }
