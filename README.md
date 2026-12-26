@@ -2,6 +2,10 @@
 
 An early beta (early work in progress) for exploring markets and world events. Choose a topic to see what might happen, when to check back, and how often similar forecasts held up. [Open eNecessity](https://enecessity.io/)
 
+**[Forward trial update · 26 December 2026, 15:27 UTC](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/0cf3b710b18174c1ddc54b94ef5814f139a6d1b2/runs/1798298844163-43f051efb93c/review.json)** · The public trial had 83 forecasts awaiting outcomes across 55 crypto, 20 ETF and eight equity cases. No outcomes had been observed in this trial. The ledger counted 110 repeats separately. The [review protocol](research/forward/PROTOCOL.md) requires at least 24 nonoverlapping target periods per field before the first comparison. Accuracy remains unknown. [Latest public record](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/forecast-evidence/latest.json)
+
+**[Electricity study · E27 source correction](research/pressure/README.md)** · The World Bank API guide explains the registered query. The 12 forecasts, controls and scoring dates remain frozen.
+
 **[Public forecast trial · 24 December 2026](research/forward/README.md)** · The public market refresh now compares five archive signals and a negative control against the original forecasts, matched regressions and repeating the last close. It records inputs before maturity and checks outcomes at the original venue. [Trial rules](research/forward/PROTOCOL.md) · [Latest evidence](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/forecast-evidence/latest.json). The trial cannot change a live percentage or qualify a copper forecast.
 
 **[Research archive and restart guide · 24 December 2026](research/continuity/README.md)** · Rebuild 587,977 dated rows across 46 fields from public evidence, examine revisions, and resume collection in a separate checkout. [Threshold methods](research/continuity/THRESHOLDS.md) · [Field results](research/continuity/editions/2026-12-24/fields.json) · [Eight review cycles](research/continuity/REVIEW.json). No new forecast qualified. Run `npm run archive:verify` from the full Git repository with Python 3.12.

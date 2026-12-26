@@ -1,5 +1,7 @@
 # Recreate Necessity version 54
 
+**Reconstruction note · 26 December 2026.** The discovery update adds the homepage sitemap and crawler instructions. They fall outside this 550-file snapshot. To reproduce the original release, the verifier also reverses the one sitemap entry added to the public archive builder. It checks the resulting file against the original digest. The v54 inventory and archive hashes are unchanged. Use the matching v54 ZIP for the optional archive comparison. A subsequent live download may have a different digest.
+
 On 24 December 2026 we compared the version 54 Sites checkout, the [public ZIP](https://enecessity.io/source/necessity-source.zip) and the GitHub research tree at [5adf2c1](https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/tree/5adf2c143dab4568eda26090d26c778dc22bafdc). The hosted download and the independent build of the release ZIP had identical SHA-256 digests. [The inventory](necessity-54.json) records the source commit, tree, public archive digest and each portable file.
 
 | Files | Disposition |

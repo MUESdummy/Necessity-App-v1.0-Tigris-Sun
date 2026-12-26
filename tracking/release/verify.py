@@ -42,6 +42,11 @@ def verify(root, destination=None, archive=None):
             require(src.resolve().is_relative_to(root.resolve()) and src.is_file() and not src.is_symlink(), name)
             content = (manifest['overlays'][name].encode('utf8') if name in manifest['overlays']
                        else src.read_bytes())
+            if name == 'scripts/package-source.py':
+                # The v54 packager predates the public sitemap. Reverse only that insertion.
+                addition = b'    "public/sitemap.xml",\n'
+                require(content.count(addition) == 1, 'unexpected sitemap export line')
+                content = content.replace(addition, b'', 1)
             if name in manifest['rewritten_imports']:
                 require(content.count(b'shipping-publication-2026-12-19.json') == 1, name)
                 content = content.replace(b'shipping-publication-2026-12-19.json',b'shipping-publication.json')

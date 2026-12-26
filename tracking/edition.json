@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": "Necessity",
-  "edition": "2026-12-24",
+  "edition": "2026-12-26-public-discovery",
   "baseline": "6f5accb596214858170688781baa3bf5ce8b7610",
   "tree": "4815c50bd445b35e199ed6a86dbb41dac793b375",
   "sites_role": "application",
@@ -11,7 +11,7 @@
   "operational_tables_at_review": 32,
   "scope": "Counts and names matched during the review. No row data captured or compared. ENT refers only to the SERI collector.",
   "files": {
-    "README.md": "7c11126c5f2573766f25c7df882c07b7b24f21731a859827a4340c179f3138e0",
+    "README.md": "40dc3814607e90aaa1433d889e5f61525a105e2ad4355161c6b48170a98e9d82",
     "examples/research/ent-v2-2026-12-12/forecasts.json": "e2faf95127fc03bc5296013b7c7e25bebf225c57f4c366b99cc3b1137e2accfb",
     "lib/server/shipping-data.ts": "fd67a27cd1e2bfab8fd9c2fb9d714302e061ec135adf28cfa905757eb8e2336a",
     "lib/server/shipping-publication-2026-12-19.json": "ee5f6128c15e94beb07ffc7f2db5b9d7fe82a2bb8a71c3987f892cedcfbe7f0e",
@@ -26,10 +26,30 @@
     "tests/shipping.test.mjs": "19957529d0e9248345dbd27f5d1dbe761d7c04efb98094146810b167204656ff",
     "tracking/formal/Boundary.lean": "7cb28eca21fd9756b46b2b2d4eae9a88575421f9484c5d85ec34f9445af4a847",
     "tracking/meaning/meaning.json": "f60ab819d125f88d8ca61e085a724320db7d65c6501497c0a8f09382ff45e1e8",
-    "tracking/release/necessity-54.json": "8378af722644c48a2c74e933954849b58e0f3a5a51012077ac912217fd53a5a8"
+    "tracking/release/necessity-54.json": "8378af722644c48a2c74e933954849b58e0f3a5a51012077ac912217fd53a5a8",
+    "public/robots.txt": "8cebdb80337506dc5e2f787f0ea88bc2c605ab7bca64f3d766a214b6706e1271",
+    "public/sitemap.xml": "d9efa1aff2ee6e9efca07d2878345f9843058ab2327446195a00f9ed4d886f98",
+    "research/pressure/README.md": "600fbcbae353d559f6ce3a1a261688f34ffade60e65dfe1f7790539e5eaed6d9",
+    "scripts/package-source.py": "037bf6b6a2f62113f17a2dce498a173b29c56d0f30f982729ea797c7bc8107c5",
+    "tracking/release/README.md": "a5c5221f19f75dd0e5e00a33618be879a82af87258a9f6088d8b0250152e38d2",
+    "tracking/release/edition-2026-12-24-before-discovery.json": "a13839fdbf6b63d4c9d23c6b2da3b5a805f4275039887487d1106c3fadef6871",
+    "tracking/release/verify.py": "e5d18cd77c76d2fb955569db4702f438041418d84bb67dbbbd5404861e39e27c",
+    "research/pressure/2026-12-24/FREEZE.sha256": "234ecea05b6bff60e1db2f9d0cc61ccc3e049c3b605700b8af2b4d1d153314c4",
+    "research/pressure/2026-12-24/prospective/electricity/PROTOCOL.md": "cfd5ebe19a2946202ae4a1aa59865e5e69837d3599744599df8892db3ba81d92"
   },
   "source_history": [
     "5adf2c143dab4568eda26090d26c778dc22bafdc",
     "0ec3e706ff8c89269cfea42f7b6d740f22729a15"
-  ]
+  ],
+  "predecessor": {
+    "path": "tracking/release/edition-2026-12-24-before-discovery.json",
+    "sha256": "a13839fdbf6b63d4c9d23c6b2da3b5a805f4275039887487d1106c3fadef6871",
+    "source_revision": "fec97f59e22bb1dfd1dbe8d30ec239c522b2c357"
+  },
+  "publication_scope": {
+    "review": "Documentation and public discovery. The Sites fields retain the historical v54 verification point. Hosted publication must be checked separately.",
+    "forecast_review": "https://github.com/MUESdummy/Necessity-App-v1.0-Tigris-Sun/blob/0cf3b710b18174c1ddc54b94ef5814f139a6d1b2/runs/1798298844163-43f051efb93c/review.json",
+    "electricity_registration": "research/pressure/2026-12-24/FREEZE.sha256",
+    "scope": "Source correction only. E27 inputs and forecasts, model code, thresholds and release criteria are unchanged."
+  }
 }

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /delete-account
+Disallow: /*?*view=settings
+Disallow: /*?*view=previous
+
+Sitemap: https://enecessity.io/sitemap.xml
