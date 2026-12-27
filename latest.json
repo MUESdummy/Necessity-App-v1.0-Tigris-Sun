@@ -1,9 +1,9 @@
 {
-  "key": "1798342180887-a97b83e71dab",
+  "key": "1798385242814-1e33ccff971b",
   "revision": "31cef7efe0ef80615ca58de268269beab13af9c7",
-  "asOf": 1798342180887,
+  "asOf": 1798385242814,
   "protocol": "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be",
-  "marketFeedSha256": "a97b83e71dab7fa75e6e78602a743b59e9358e2f19eee1a0520eb4d5a68fe80d",
+  "marketFeedSha256": "1e33ccff971b723cc2c24028e902d2aaa01992162395478934c36b09505eff71",
   "vintage": {
     "files": {
       "research/continuity/raw/daily/2026-12-27.json.gz": "1e89b14700a69fea6986e1283805926620ea4f7848b3aa8a4be4eb160d3c4848",
@@ -3115,13 +3115,13 @@
   },
   "cohorts": {
     "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be": {
-      "asOf": 1798342180887,
+      "asOf": 1798385242814,
       "counts": {
         "observed": 0,
         "pending": 101,
         "unavailable": 0,
         "withdrawn": 0,
-        "repeated": 124,
+        "repeated": 156,
         "revised": 0
       },
       "comparison": {},
@@ -3405,6 +3405,6 @@
     }
   },
   "releaseAllowed": false,
-  "ledgerSha256": "5c8b8614d305b80c4ee0f15dbc40c6042250cfde8c0a8db6597761ed021f3443",
-  "runs": 7
+  "ledgerSha256": "12a077ea6c66d8014182ebc4b42bd46af9d4baae46ce323ad015d35324220628",
+  "runs": 8
 }
