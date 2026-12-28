@@ -1,16 +1,16 @@
 {
-  "key": "1798385242814-1e33ccff971b",
+  "key": "1798428737857-532789c19bdf",
   "revision": "31cef7efe0ef80615ca58de268269beab13af9c7",
-  "asOf": 1798385242814,
+  "asOf": 1798428737857,
   "protocol": "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be",
-  "marketFeedSha256": "1e33ccff971b723cc2c24028e902d2aaa01992162395478934c36b09505eff71",
+  "marketFeedSha256": "532789c19bdfc0514742915c450aea734ea0f0d253083970b9574f5342f2f3cc",
   "vintage": {
     "files": {
-      "research/continuity/raw/daily/2026-12-27.json.gz": "1e89b14700a69fea6986e1283805926620ea4f7848b3aa8a4be4eb160d3c4848",
-      "research/continuity/raw/events/2026-12-27.json.gz": "925c06dcedc75c6a753dbba271fdffcb88f32751e6056a65c806e674778d37ec"
+      "research/continuity/raw/daily/2026-12-28.json.gz": "4fd4bf60a77f9dde2503b61f7bc00fe71b33edd0376198cc8a0681472ac4146d",
+      "research/continuity/raw/events/2026-12-28.json.gz": "0546f1623f79e2ae2f637f64be8c72cc7f32b33719a788194170bc5c46abc716"
     },
     "manifestSha256": null,
-    "vintage": "2026-12-27"
+    "vintage": "2026-12-28"
   },
   "unavailable": {
     "CSPX.L": "Too little verified price history for separate training, range checks and testing.",
@@ -22,6 +22,7 @@
     "DOT": "Below the live liquidity threshold.",
     "ATOM": "Below the live liquidity threshold.",
     "ETC": "Below the live liquidity threshold.",
+    "ICP": "Below the live liquidity threshold.",
     "FIL": "Below the live liquidity threshold.",
     "XTZ": "Below the live liquidity threshold.",
     "OP": "Below the live liquidity threshold.",
@@ -59,765 +60,765 @@
   },
   "history": {
     "interpretation": "Retrieval-vintage diagnostic only. Equal market weight. Negative error delta favors the named model.",
-    "markets": 32,
+    "markets": 31,
     "eligibleCore": 0,
     "exclusions": [],
     "all": {
       "ent": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.836434210397499,
-        "width": 0.3178439595181714,
-        "intervalLoss": 0.5813739050119477,
-        "rangePct": 73.72767857142856,
-        "jointPct": 60.14880952380955,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.713430153499326,
+        "width": 0.325070656991273,
+        "intervalLoss": 0.5812826130245479,
+        "rangePct": 73.91705069124423,
+        "jointPct": 61.93548387096774,
         "paired": {
           "standard": {
-            "mapeDelta": 0.04576110114195419,
-            "intervalLossDelta": 0.0008732851647135628,
-            "earlyMapeDelta": 0.021575761099032538,
-            "lateMapeDelta": 0.06968090218463126,
-            "marketsImproved": 11,
-            "improvedBothHalves": 5,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -1.1532738095238093
-          },
-          "noChange": {
-            "mapeDelta": 0.7132796720248038,
-            "intervalLossDelta": 0.0603017402982381,
-            "earlyMapeDelta": 0.7095153582587292,
-            "lateMapeDelta": 0.7139164970639004,
+            "mapeDelta": 0.047898682521528374,
+            "intervalLossDelta": 0.0008408170632753133,
+            "earlyMapeDelta": 0.040899490168009256,
+            "lateMapeDelta": 0.0546237701006,
             "marketsImproved": 8,
             "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.27529761904761924
+            "improvedEveryDeletion": 5,
+            "jointHitDeltaPct": -1.0368663594470044
+          },
+          "noChange": {
+            "mapeDelta": 0.9825042208533313,
+            "intervalLossDelta": 0.08264439586704136,
+            "earlyMapeDelta": 0.8342978363982453,
+            "lateMapeDelta": 1.1274822298483116,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -0.8986175115207378
           }
         }
       },
       "standard": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.790673109255543,
-        "width": 0.31780565981663594,
-        "intervalLoss": 0.5805006198472342,
-        "rangePct": 74.76934523809523,
-        "jointPct": 61.30208333333334,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.665531470977799,
+        "width": 0.32418589901668304,
+        "intervalLoss": 0.5804417959612725,
+        "rangePct": 75.06912442396315,
+        "jointPct": 62.97235023041474,
         "paired": {
           "ent": {
-            "mapeDelta": -0.04576110114195419,
-            "intervalLossDelta": -0.0008732851647135628,
-            "earlyMapeDelta": -0.021575761099032538,
-            "lateMapeDelta": -0.06968090218463126,
-            "marketsImproved": 21,
-            "improvedBothHalves": 12,
+            "mapeDelta": -0.047898682521528374,
+            "intervalLossDelta": -0.0008408170632753133,
+            "earlyMapeDelta": -0.040899490168009256,
+            "lateMapeDelta": -0.0546237701006,
+            "marketsImproved": 23,
+            "improvedBothHalves": 11,
             "improvedEveryDeletion": 14,
-            "jointHitDeltaPct": 1.1532738095238093
+            "jointHitDeltaPct": 1.0368663594470044
           },
           "noChange": {
-            "mapeDelta": 0.6675185708828497,
-            "intervalLossDelta": 0.059428455133524544,
-            "earlyMapeDelta": 0.6879395971596965,
-            "lateMapeDelta": 0.6442355948792692,
-            "marketsImproved": 9,
-            "improvedBothHalves": 2,
+            "mapeDelta": 0.9346055383318032,
+            "intervalLossDelta": 0.08180357880376603,
+            "earlyMapeDelta": 0.7933983462302359,
+            "lateMapeDelta": 1.072858459747712,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
             "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": 0.8779761904761904
+            "jointHitDeltaPct": 0.138248847926267
           }
         }
       },
       "noChange": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.123154538372695,
-        "width": 0.24717397630147248,
-        "intervalLoss": 0.5210721647137097,
-        "rangePct": 70.50595238095237,
-        "jointPct": 60.42410714285715,
+        "markets": 31,
+        "cases": 641,
+        "mape": 8.730925932645995,
+        "width": 0.24761315259783132,
+        "intervalLoss": 0.49863821715750634,
+        "rangePct": 71.62826420890937,
+        "jointPct": 62.834101382488484,
         "paired": {
           "ent": {
-            "mapeDelta": -0.7132796720248038,
-            "intervalLossDelta": -0.0603017402982381,
-            "earlyMapeDelta": -0.7095153582587292,
-            "lateMapeDelta": -0.7139164970639004,
-            "marketsImproved": 24,
-            "improvedBothHalves": 17,
-            "improvedEveryDeletion": 18,
-            "jointHitDeltaPct": 0.27529761904761924
+            "mapeDelta": -0.9825042208533313,
+            "intervalLossDelta": -0.08264439586704136,
+            "earlyMapeDelta": -0.8342978363982453,
+            "lateMapeDelta": -1.1274822298483116,
+            "marketsImproved": 25,
+            "improvedBothHalves": 18,
+            "improvedEveryDeletion": 21,
+            "jointHitDeltaPct": 0.8986175115207378
           },
           "standard": {
-            "mapeDelta": -0.6675185708828497,
-            "intervalLossDelta": -0.059428455133524544,
-            "earlyMapeDelta": -0.6879395971596965,
-            "lateMapeDelta": -0.6442355948792692,
-            "marketsImproved": 23,
-            "improvedBothHalves": 17,
-            "improvedEveryDeletion": 18,
-            "jointHitDeltaPct": -0.8779761904761904
+            "mapeDelta": -0.9346055383318032,
+            "intervalLossDelta": -0.08180357880376603,
+            "earlyMapeDelta": -0.7933983462302359,
+            "lateMapeDelta": -1.072858459747712,
+            "marketsImproved": 25,
+            "improvedBothHalves": 18,
+            "improvedEveryDeletion": 21,
+            "jointHitDeltaPct": -0.138248847926267
           }
         }
       },
       "add_treasury-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.86664152959779,
-        "width": 0.32689776402982496,
-        "intervalLoss": 0.594607152394024,
-        "rangePct": 73.72767857142856,
-        "jointPct": 59.29315476190477,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.872618882684863,
+        "width": 0.33086246750899895,
+        "intervalLoss": 0.5899446953678792,
+        "rangePct": 73.22580645161287,
+        "jointPct": 60.09216589861751,
         "paired": {
           "ent": {
-            "mapeDelta": 0.030207319200291877,
-            "intervalLossDelta": 0.013233247382076081,
-            "earlyMapeDelta": -0.02489112711203641,
-            "lateMapeDelta": 0.08506964870207201,
-            "marketsImproved": 17,
-            "improvedBothHalves": 6,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.8556547619047619
+            "mapeDelta": 0.15918872918553403,
+            "intervalLossDelta": 0.008662082343331386,
+            "earlyMapeDelta": 0.17922475650053132,
+            "lateMapeDelta": 0.1389089683886809,
+            "marketsImproved": 11,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -1.84331797235023
           },
           "standard": {
-            "mapeDelta": 0.07596842034224607,
-            "intervalLossDelta": 0.014106532546789643,
-            "earlyMapeDelta": -0.0033153660130038603,
-            "lateMapeDelta": 0.15475055088670323,
-            "marketsImproved": 14,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 3,
-            "jointHitDeltaPct": -2.0089285714285707
+            "mapeDelta": 0.20708741170706244,
+            "intervalLossDelta": 0.009502899406606698,
+            "earlyMapeDelta": 0.22012424666854064,
+            "lateMapeDelta": 0.19353273848928088,
+            "marketsImproved": 10,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 0,
+            "jointHitDeltaPct": -2.880184331797234
           },
           "noChange": {
-            "mapeDelta": 0.7434869912250955,
-            "intervalLossDelta": 0.0735349876803142,
-            "earlyMapeDelta": 0.6846242311466926,
-            "lateMapeDelta": 0.7989861457659726,
-            "marketsImproved": 8,
+            "mapeDelta": 1.1416929500388657,
+            "intervalLossDelta": 0.09130647821037277,
+            "earlyMapeDelta": 1.0135225928987763,
+            "lateMapeDelta": 1.2663911982369926,
+            "marketsImproved": 6,
             "improvedBothHalves": 1,
-            "improvedEveryDeletion": 5,
-            "jointHitDeltaPct": -1.1309523809523805
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -2.7419354838709666
           },
           "linear_treasury-pressure": {
-            "mapeDelta": 0.051046584557920986,
-            "intervalLossDelta": 0.0021593840007448737,
-            "earlyMapeDelta": -0.0024582160729054374,
-            "lateMapeDelta": 0.10416625048031473,
-            "marketsImproved": 14,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 2,
-            "jointHitDeltaPct": -0.5580357142857142
-          }
-        },
-        "control": false,
-        "thresholdFlips": 0,
-        "directionDisagreements": 2
-      },
-      "linear_treasury-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.81559494503987,
-        "width": 0.32662628849964875,
-        "intervalLoss": 0.5924477683932791,
-        "rangePct": 74.17410714285712,
-        "jointPct": 59.851190476190496,
-        "paired": {
-          "ent": {
-            "mapeDelta": -0.02083926535762911,
-            "intervalLossDelta": 0.011073863381331208,
-            "earlyMapeDelta": -0.022432911039130983,
-            "lateMapeDelta": -0.019096601778242753,
-            "marketsImproved": 17,
-            "improvedBothHalves": 9,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.29761904761904756
-          },
-          "standard": {
-            "mapeDelta": 0.02492183578432508,
-            "intervalLossDelta": 0.01194714854604477,
-            "earlyMapeDelta": -0.000857149940098452,
-            "lateMapeDelta": 0.05058430040638853,
-            "marketsImproved": 12,
+            "mapeDelta": 0.06580635700304238,
+            "intervalLossDelta": 0.0027591379479663036,
+            "earlyMapeDelta": 0.022796494642337132,
+            "lateMapeDelta": 0.10841866095504278,
+            "marketsImproved": 13,
             "improvedBothHalves": 4,
-            "improvedEveryDeletion": 5,
-            "jointHitDeltaPct": -1.4508928571428568
-          },
-          "noChange": {
-            "mapeDelta": 0.6924404066671749,
-            "intervalLossDelta": 0.07137560367956933,
-            "earlyMapeDelta": 0.687082447219598,
-            "lateMapeDelta": 0.6948198952856578,
-            "marketsImproved": 9,
-            "improvedBothHalves": 1,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.5729166666666669
-          }
-        }
-      },
-      "add_thermal-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.858349497685678,
-        "width": 0.3191396511448112,
-        "intervalLoss": 0.5857643657287122,
-        "rangePct": 74.07738095238093,
-        "jointPct": 59.71726190476192,
-        "paired": {
-          "ent": {
-            "mapeDelta": 0.021915287288180596,
-            "intervalLossDelta": 0.00439046071676431,
-            "earlyMapeDelta": 0.06060809215861364,
-            "lateMapeDelta": -0.017338235391704204,
-            "marketsImproved": 18,
-            "improvedBothHalves": 3,
-            "improvedEveryDeletion": 11,
-            "jointHitDeltaPct": -0.43154761904761907
-          },
-          "standard": {
-            "mapeDelta": 0.06767638843013479,
-            "intervalLossDelta": 0.005263745881477872,
-            "earlyMapeDelta": 0.08218385325764618,
-            "lateMapeDelta": 0.05234266679292706,
-            "marketsImproved": 16,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 11,
-            "jointHitDeltaPct": -1.5848214285714282
-          },
-          "noChange": {
-            "mapeDelta": 0.7351949593129845,
-            "intervalLossDelta": 0.06469220101500242,
-            "earlyMapeDelta": 0.7701234504173424,
-            "lateMapeDelta": 0.6965782616721965,
-            "marketsImproved": 9,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.7068452380952378
-          },
-          "linear_thermal-pressure": {
-            "mapeDelta": 0.045612897005570856,
-            "intervalLossDelta": 0.0006273615019742862,
-            "earlyMapeDelta": 0.014140400280142814,
-            "lateMapeDelta": 0.0767210623378912,
-            "marketsImproved": 12,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.11160714285714285
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -1.0752688172043008
           }
         },
         "control": false,
         "thresholdFlips": 0,
         "directionDisagreements": 4
       },
-      "linear_thermal-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.812736600680108,
-        "width": 0.3192904240033214,
-        "intervalLoss": 0.5851370042267379,
-        "rangePct": 74.15178571428571,
-        "jointPct": 59.82886904761905,
+      "linear_treasury-pressure": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.80681252568182,
+        "width": 0.3288315297487659,
+        "intervalLoss": 0.587185557419913,
+        "rangePct": 73.45622119815667,
+        "jointPct": 61.16743471582181,
         "paired": {
           "ent": {
-            "mapeDelta": -0.023697609717390253,
-            "intervalLossDelta": 0.0037630992147900232,
-            "earlyMapeDelta": 0.04646769187847083,
-            "lateMapeDelta": -0.09405929772959533,
-            "marketsImproved": 19,
-            "improvedBothHalves": 5,
-            "improvedEveryDeletion": 12,
-            "jointHitDeltaPct": -0.31994047619047616
+            "mapeDelta": 0.09338237218249167,
+            "intervalLossDelta": 0.005902944395365083,
+            "earlyMapeDelta": 0.15642826185819422,
+            "lateMapeDelta": 0.030490307433638116,
+            "marketsImproved": 10,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -0.7680491551459293
           },
           "standard": {
-            "mapeDelta": 0.02206349142456393,
-            "intervalLossDelta": 0.004636384379503586,
-            "earlyMapeDelta": 0.06804345297750336,
-            "lateMapeDelta": -0.0243783955449641,
-            "marketsImproved": 18,
-            "improvedBothHalves": 3,
-            "improvedEveryDeletion": 9,
-            "jointHitDeltaPct": -1.4732142857142856
+            "mapeDelta": 0.14128105470402005,
+            "intervalLossDelta": 0.006743761458640396,
+            "earlyMapeDelta": 0.1973277520262035,
+            "lateMapeDelta": 0.08511407753423811,
+            "marketsImproved": 8,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -1.8049155145929334
           },
           "noChange": {
-            "mapeDelta": 0.6895820623074137,
-            "intervalLossDelta": 0.06406483951302813,
-            "earlyMapeDelta": 0.7559830501371997,
-            "lateMapeDelta": 0.6198571993343052,
-            "marketsImproved": 9,
+            "mapeDelta": 1.0758865930358237,
+            "intervalLossDelta": 0.08854734026240645,
+            "earlyMapeDelta": 0.9907260982564395,
+            "lateMapeDelta": 1.1579725372819494,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -1.666666666666667
+          }
+        }
+      },
+      "add_thermal-pressure": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.73239106067311,
+        "width": 0.3237208455985164,
+        "intervalLoss": 0.577310269190203,
+        "rangePct": 75.46850998463903,
+        "jointPct": 62.02764976958526,
+        "paired": {
+          "ent": {
+            "mapeDelta": 0.01896090717378159,
+            "intervalLossDelta": -0.0039723438343448915,
+            "earlyMapeDelta": 0.024133086216620067,
+            "lateMapeDelta": 0.013209922650220373,
+            "marketsImproved": 15,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": 0.09216589861751147
+          },
+          "standard": {
+            "mapeDelta": 0.06685958969530996,
+            "intervalLossDelta": -0.003131526771069578,
+            "earlyMapeDelta": 0.06503257638462932,
+            "lateMapeDelta": 0.06783369275082042,
+            "marketsImproved": 14,
+            "improvedBothHalves": 3,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": -0.944700460829493
+          },
+          "noChange": {
+            "mapeDelta": 1.001465128027113,
+            "intervalLossDelta": 0.07867205203269648,
+            "earlyMapeDelta": 0.8584309226148649,
+            "lateMapeDelta": 1.1406921524985314,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.8064516129032258
+          },
+          "linear_thermal-pressure": {
+            "mapeDelta": 0.06540247895941968,
+            "intervalLossDelta": 0.0006842825691007609,
+            "earlyMapeDelta": 0.04743297561458371,
+            "lateMapeDelta": 0.08299589828556213,
+            "marketsImproved": 8,
             "improvedBothHalves": 2,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.5952380952380953
+            "improvedEveryDeletion": 5,
+            "jointHitDeltaPct": 0
+          }
+        },
+        "control": false,
+        "thresholdFlips": 0,
+        "directionDisagreements": 6
+      },
+      "linear_thermal-pressure": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.666988581713689,
+        "width": 0.32347215655134676,
+        "intervalLoss": 0.576625986621102,
+        "rangePct": 75.81413210445469,
+        "jointPct": 62.027649769585246,
+        "paired": {
+          "ent": {
+            "mapeDelta": -0.04644157178563808,
+            "intervalLossDelta": -0.004656626403445652,
+            "earlyMapeDelta": -0.02329988939796364,
+            "lateMapeDelta": -0.06978597563534175,
+            "marketsImproved": 17,
+            "improvedBothHalves": 7,
+            "improvedEveryDeletion": 10,
+            "jointHitDeltaPct": 0.09216589861751147
+          },
+          "standard": {
+            "mapeDelta": 0.0014571107358902912,
+            "intervalLossDelta": -0.003815809340170339,
+            "earlyMapeDelta": 0.0175996007700456,
+            "lateMapeDelta": -0.015162205534741733,
+            "marketsImproved": 16,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 10,
+            "jointHitDeltaPct": -0.9447004608294929
+          },
+          "noChange": {
+            "mapeDelta": 0.9360626490676937,
+            "intervalLossDelta": 0.07798776946359572,
+            "earlyMapeDelta": 0.8109979470002812,
+            "lateMapeDelta": 1.0576962542129695,
+            "marketsImproved": 7,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.8064516129032258
           }
         }
       },
       "add_rain-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.8505629739345,
-        "width": 0.32405623760088637,
-        "intervalLoss": 0.5866466992819653,
-        "rangePct": 73.61607142857142,
-        "jointPct": 59.73958333333334,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.814699089129677,
+        "width": 0.3268082309702602,
+        "intervalLoss": 0.5834798783131318,
+        "rangePct": 73.45622119815668,
+        "jointPct": 61.62826420890938,
         "paired": {
           "ent": {
-            "mapeDelta": 0.01412876353700157,
-            "intervalLossDelta": 0.005272794270017488,
-            "earlyMapeDelta": -0.0076411894897571025,
-            "lateMapeDelta": 0.036172518945607926,
-            "marketsImproved": 11,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 5,
-            "jointHitDeltaPct": -0.4092261904761904
-          },
-          "standard": {
-            "mapeDelta": 0.059889864678955754,
-            "intervalLossDelta": 0.006146079434731051,
-            "earlyMapeDelta": 0.013934571609275463,
-            "lateMapeDelta": 0.10585342113023917,
-            "marketsImproved": 11,
-            "improvedBothHalves": 5,
-            "improvedEveryDeletion": 5,
-            "jointHitDeltaPct": -1.5624999999999996
-          },
-          "noChange": {
-            "mapeDelta": 0.7274084355618055,
-            "intervalLossDelta": 0.0655745345682556,
-            "earlyMapeDelta": 0.7018741687689718,
-            "lateMapeDelta": 0.7500890160095086,
-            "marketsImproved": 9,
-            "improvedBothHalves": 1,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.6845238095238093
-          },
-          "linear_rain-pressure": {
-            "mapeDelta": 0.04814116494449041,
-            "intervalLossDelta": 0.000911804988142959,
-            "earlyMapeDelta": 0.00010377070527363592,
-            "lateMapeDelta": 0.0957384618640607,
+            "mapeDelta": 0.10126893563034702,
+            "intervalLossDelta": 0.002197265288583972,
+            "earlyMapeDelta": 0.051481707224786184,
+            "lateMapeDelta": 0.15133879875265502,
             "marketsImproved": 14,
             "improvedBothHalves": 6,
+            "improvedEveryDeletion": 4,
+            "jointHitDeltaPct": -0.3072196620583717
+          },
+          "standard": {
+            "mapeDelta": 0.14916761815187538,
+            "intervalLossDelta": 0.0030380823518592857,
+            "earlyMapeDelta": 0.09238119739279542,
+            "lateMapeDelta": 0.20596256885325492,
+            "marketsImproved": 9,
+            "improvedBothHalves": 6,
+            "improvedEveryDeletion": 4,
+            "jointHitDeltaPct": -1.3440860215053763
+          },
+          "noChange": {
+            "mapeDelta": 1.0837731564836788,
+            "intervalLossDelta": 0.08484166115562533,
+            "earlyMapeDelta": 0.8857795436230311,
+            "lateMapeDelta": 1.2788210286009662,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -1.2058371735791091
+          },
+          "linear_rain-pressure": {
+            "mapeDelta": 0.06427319982935478,
+            "intervalLossDelta": 0.0018073323867275413,
+            "earlyMapeDelta": 0.02994261836071691,
+            "lateMapeDelta": 0.09814948729061615,
+            "marketsImproved": 11,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 5,
+            "jointHitDeltaPct": -0.9216589861751152
+          }
+        },
+        "control": false,
+        "thresholdFlips": 0,
+        "directionDisagreements": 2
+      },
+      "linear_rain-pressure": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.75042588930032,
+        "width": 0.3256268157685879,
+        "intervalLoss": 0.5816725459264042,
+        "rangePct": 74.72350230414747,
+        "jointPct": 62.5499231950845,
+        "paired": {
+          "ent": {
+            "mapeDelta": 0.03699573580099223,
+            "intervalLossDelta": 0.000389932901856431,
+            "earlyMapeDelta": 0.0215390888640693,
+            "lateMapeDelta": 0.053189311462038834,
+            "marketsImproved": 14,
+            "improvedBothHalves": 5,
+            "improvedEveryDeletion": 9,
+            "jointHitDeltaPct": 0.6144393241167435
+          },
+          "standard": {
+            "mapeDelta": 0.0848944183225206,
+            "intervalLossDelta": 0.0012307499651317442,
+            "earlyMapeDelta": 0.062438579032078514,
+            "lateMapeDelta": 0.10781308156263879,
+            "marketsImproved": 13,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 7,
+            "jointHitDeltaPct": -0.42242703533026105
+          },
+          "noChange": {
+            "mapeDelta": 1.0194999566543241,
+            "intervalLossDelta": 0.0830343287688978,
+            "earlyMapeDelta": 0.8558369252623143,
+            "lateMapeDelta": 1.1806715413103503,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.2841781874039942
+          }
+        }
+      },
+      "add_epa-proposals": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.734054540584962,
+        "width": 0.3302908760922374,
+        "intervalLoss": 0.58376129673686,
+        "rangePct": 73.45622119815665,
+        "jointPct": 61.85867895545316,
+        "paired": {
+          "ent": {
+            "mapeDelta": 0.020624387085636266,
+            "intervalLossDelta": 0.0024786837123122567,
+            "earlyMapeDelta": -0.057329719601024585,
+            "lateMapeDelta": 0.09847281491727662,
+            "marketsImproved": 15,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": -0.07680491551459294
+          },
+          "standard": {
+            "mapeDelta": 0.06852306960716464,
+            "intervalLossDelta": 0.00331950077558757,
+            "earlyMapeDelta": -0.016430229433015354,
+            "lateMapeDelta": 0.15309658501787657,
+            "marketsImproved": 14,
+            "improvedBothHalves": 3,
+            "improvedEveryDeletion": 8,
+            "jointHitDeltaPct": -1.1136712749615978
+          },
+          "noChange": {
+            "mapeDelta": 1.003128607938968,
+            "intervalLossDelta": 0.08512307957935362,
+            "earlyMapeDelta": 0.7769681167972202,
+            "lateMapeDelta": 1.225955044765588,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.9754224270353304
+          },
+          "linear_epa-proposals": {
+            "mapeDelta": 0.04446005319479062,
+            "intervalLossDelta": 0.0005093659660629397,
+            "earlyMapeDelta": 0.018371298421543673,
+            "lateMapeDelta": 0.07014584761608246,
+            "marketsImproved": 10,
+            "improvedBothHalves": 2,
             "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -0.78125
+            "jointHitDeltaPct": -0.8064516129032258
+          }
+        },
+        "control": false,
+        "thresholdFlips": 0,
+        "directionDisagreements": 4
+      },
+      "linear_epa-proposals": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.689594487390174,
+        "width": 0.32861288415300627,
+        "intervalLoss": 0.583251930770797,
+        "rangePct": 74.37788018433181,
+        "jointPct": 62.66513056835639,
+        "paired": {
+          "ent": {
+            "mapeDelta": -0.023835666109154358,
+            "intervalLossDelta": 0.0019693177462493166,
+            "earlyMapeDelta": -0.07570101802256829,
+            "lateMapeDelta": 0.028326967301194148,
+            "marketsImproved": 15,
+            "improvedBothHalves": 7,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": 0.7296466973886329
+          },
+          "standard": {
+            "mapeDelta": 0.024063016412374013,
+            "intervalLossDelta": 0.00281013480952463,
+            "earlyMapeDelta": -0.03480152785455902,
+            "lateMapeDelta": 0.08295073740179411,
+            "marketsImproved": 12,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": -0.3072196620583717
+          },
+          "noChange": {
+            "mapeDelta": 0.9586685547441774,
+            "intervalLossDelta": 0.08461371361329066,
+            "earlyMapeDelta": 0.7585968183756767,
+            "lateMapeDelta": 1.1558091971495057,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 4,
+            "jointHitDeltaPct": -0.16897081413210419
+          }
+        }
+      },
+      "add_policy-funding-cascade": {
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.792306937580165,
+        "width": 0.32879107459787876,
+        "intervalLoss": 0.5861306205406162,
+        "rangePct": 73.45622119815665,
+        "jointPct": 61.129032258064505,
+        "paired": {
+          "ent": {
+            "mapeDelta": 0.07887678408083615,
+            "intervalLossDelta": 0.00484800751606849,
+            "earlyMapeDelta": 0.026112387872467006,
+            "lateMapeDelta": 0.13162381788831795,
+            "marketsImproved": 7,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -0.8064516129032256
+          },
+          "standard": {
+            "mapeDelta": 0.12677546660236452,
+            "intervalLossDelta": 0.005688824579343803,
+            "earlyMapeDelta": 0.06701187804047626,
+            "lateMapeDelta": 0.18624758798891794,
+            "marketsImproved": 4,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -1.8433179723502304
+          },
+          "noChange": {
+            "mapeDelta": 1.0613810049341679,
+            "intervalLossDelta": 0.08749240338310985,
+            "earlyMapeDelta": 0.8604102242707119,
+            "lateMapeDelta": 1.2591060477366294,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -1.705069124423963
+          },
+          "linear_policy-funding-cascade": {
+            "mapeDelta": 0.04736999883080118,
+            "intervalLossDelta": 0.0012899709852600416,
+            "earlyMapeDelta": 0.029579488866175275,
+            "lateMapeDelta": 0.0648262468863181,
+            "marketsImproved": 10,
+            "improvedBothHalves": 2,
+            "improvedEveryDeletion": 5,
+            "jointHitDeltaPct": -0.9216589861751152
           }
         },
         "control": false,
         "thresholdFlips": 0,
         "directionDisagreements": 1
       },
-      "linear_rain-pressure": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.802421808990012,
-        "width": 0.3236263911091646,
-        "intervalLoss": 0.5857348942938223,
-        "rangePct": 74.6205357142857,
-        "jointPct": 60.520833333333336,
-        "paired": {
-          "ent": {
-            "mapeDelta": -0.034012401407488846,
-            "intervalLossDelta": 0.00436098928187453,
-            "earlyMapeDelta": -0.007744960195030695,
-            "lateMapeDelta": -0.059565942918452776,
-            "marketsImproved": 13,
-            "improvedBothHalves": 5,
-            "improvedEveryDeletion": 10,
-            "jointHitDeltaPct": 0.37202380952380953
-          },
-          "standard": {
-            "mapeDelta": 0.011748699734465351,
-            "intervalLossDelta": 0.005234274446588092,
-            "earlyMapeDelta": 0.013830800904001843,
-            "lateMapeDelta": 0.010114959266178484,
-            "marketsImproved": 12,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.78125
-          },
-          "noChange": {
-            "mapeDelta": 0.6792672706173151,
-            "intervalLossDelta": 0.06466272958011264,
-            "earlyMapeDelta": 0.7017703980636983,
-            "lateMapeDelta": 0.6543505541454478,
-            "marketsImproved": 8,
-            "improvedBothHalves": 1,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": 0.09672619047618997
-          }
-        }
-      },
-      "add_epa-proposals": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.814963870465503,
-        "width": 0.3198459061104661,
-        "intervalLoss": 0.5829474490662798,
-        "rangePct": 73.2440476190476,
-        "jointPct": 59.851190476190474,
-        "paired": {
-          "ent": {
-            "mapeDelta": -0.021470339931995132,
-            "intervalLossDelta": 0.0015735440543320745,
-            "earlyMapeDelta": -0.07919128420743786,
-            "lateMapeDelta": 0.03614822795264551,
-            "marketsImproved": 18,
-            "improvedBothHalves": 7,
-            "improvedEveryDeletion": 12,
-            "jointHitDeltaPct": -0.29761904761904756
-          },
-          "standard": {
-            "mapeDelta": 0.024290761209959058,
-            "intervalLossDelta": 0.0024468292190456373,
-            "earlyMapeDelta": -0.05761552310840533,
-            "lateMapeDelta": 0.10582913013727678,
-            "marketsImproved": 16,
-            "improvedBothHalves": 6,
-            "improvedEveryDeletion": 9,
-            "jointHitDeltaPct": -1.450892857142857
-          },
-          "noChange": {
-            "mapeDelta": 0.6918093320928088,
-            "intervalLossDelta": 0.0618752843525702,
-            "earlyMapeDelta": 0.630324074051291,
-            "lateMapeDelta": 0.7500647250165463,
-            "marketsImproved": 9,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.5729166666666666
-          },
-          "linear_epa-proposals": {
-            "mapeDelta": 0.04029446062553757,
-            "intervalLossDelta": 0.0010332296213389374,
-            "earlyMapeDelta": 0.010192874695766203,
-            "lateMapeDelta": 0.0700056787143522,
-            "marketsImproved": 11,
-            "improvedBothHalves": 3,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -0.6324404761904762
-          }
-        },
-        "control": false,
-        "thresholdFlips": 0,
-        "directionDisagreements": 2
-      },
-      "linear_epa-proposals": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.774669409839966,
-        "width": 0.31953819958538493,
-        "intervalLoss": 0.5819142194449409,
-        "rangePct": 74.50892857142856,
-        "jointPct": 60.48363095238096,
-        "paired": {
-          "ent": {
-            "mapeDelta": -0.0617648005575327,
-            "intervalLossDelta": 0.0005403144329931371,
-            "earlyMapeDelta": -0.08938415890320407,
-            "lateMapeDelta": -0.033857450761706695,
-            "marketsImproved": 23,
-            "improvedBothHalves": 12,
-            "improvedEveryDeletion": 11,
-            "jointHitDeltaPct": 0.33482142857142855
-          },
-          "standard": {
-            "mapeDelta": -0.016003699415578512,
-            "intervalLossDelta": 0.0014135995977066999,
-            "earlyMapeDelta": -0.06780839780417156,
-            "lateMapeDelta": 0.03582345142292456,
-            "marketsImproved": 18,
-            "improvedBothHalves": 9,
-            "improvedEveryDeletion": 13,
-            "jointHitDeltaPct": -0.8184523809523808
-          },
-          "noChange": {
-            "mapeDelta": 0.6515148714672712,
-            "intervalLossDelta": 0.06084205473123125,
-            "earlyMapeDelta": 0.6201311993555247,
-            "lateMapeDelta": 0.6800590463021939,
-            "marketsImproved": 9,
-            "improvedBothHalves": 1,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": 0.05952380952380992
-          }
-        }
-      },
-      "add_policy-funding-cascade": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.908600451112248,
-        "width": 0.32426266906252366,
-        "intervalLoss": 0.5889722490699058,
-        "rangePct": 73.72767857142857,
-        "jointPct": 59.36755952380953,
-        "paired": {
-          "ent": {
-            "mapeDelta": 0.07216624071474895,
-            "intervalLossDelta": 0.007598344057957974,
-            "earlyMapeDelta": 0.05154430911337472,
-            "lateMapeDelta": 0.09277135249026353,
-            "marketsImproved": 9,
-            "improvedBothHalves": 3,
-            "improvedEveryDeletion": 1,
-            "jointHitDeltaPct": -0.7812499999999999
-          },
-          "standard": {
-            "mapeDelta": 0.11792734185670314,
-            "intervalLossDelta": 0.008471629222671537,
-            "earlyMapeDelta": 0.07312007021240727,
-            "lateMapeDelta": 0.1624522546748948,
-            "marketsImproved": 8,
-            "improvedBothHalves": 0,
-            "improvedEveryDeletion": 3,
-            "jointHitDeltaPct": -1.9345238095238095
-          },
-          "noChange": {
-            "mapeDelta": 0.7854459127395531,
-            "intervalLossDelta": 0.0679000843561961,
-            "earlyMapeDelta": 0.7610596673721037,
-            "lateMapeDelta": 0.8066878495541642,
-            "marketsImproved": 7,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -1.0565476190476188
-          },
-          "linear_policy-funding-cascade": {
-            "mapeDelta": 0.04669522323437364,
-            "intervalLossDelta": 0.0011465268567817455,
-            "earlyMapeDelta": 0.013460117834464764,
-            "lateMapeDelta": 0.07960651240983285,
-            "marketsImproved": 11,
-            "improvedBothHalves": 5,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -1.1532738095238093
-          }
-        },
-        "control": false,
-        "thresholdFlips": 0,
-        "directionDisagreements": 0
-      },
       "linear_policy-funding-cascade": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.861905227877877,
-        "width": 0.3240936800060091,
-        "intervalLoss": 0.587825722213124,
-        "rangePct": 74.6205357142857,
-        "jointPct": 60.520833333333336,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.744936938749364,
+        "width": 0.327750798898102,
+        "intervalLoss": 0.5848406495553562,
+        "rangePct": 75.06912442396313,
+        "jointPct": 62.050691244239644,
         "paired": {
           "ent": {
-            "mapeDelta": 0.025471017480375308,
-            "intervalLossDelta": 0.006451817201176229,
-            "earlyMapeDelta": 0.03808419127890997,
-            "lateMapeDelta": 0.013164840080430671,
-            "marketsImproved": 10,
-            "improvedBothHalves": 4,
-            "improvedEveryDeletion": 3,
-            "jointHitDeltaPct": 0.3720238095238095
+            "mapeDelta": 0.031506785250034974,
+            "intervalLossDelta": 0.0035580365308084485,
+            "earlyMapeDelta": -0.0034671009937082653,
+            "lateMapeDelta": 0.06679757100199984,
+            "marketsImproved": 9,
+            "improvedBothHalves": 3,
+            "improvedEveryDeletion": 5,
+            "jointHitDeltaPct": 0.1152073732718894
           },
           "standard": {
-            "mapeDelta": 0.0712321186223295,
-            "intervalLossDelta": 0.0073251023658897916,
-            "earlyMapeDelta": 0.0596599523779425,
-            "lateMapeDelta": 0.08284574226506194,
+            "mapeDelta": 0.07940546777156335,
+            "intervalLossDelta": 0.004398853594083762,
+            "earlyMapeDelta": 0.03743238917430097,
+            "lateMapeDelta": 0.12142134110259986,
             "marketsImproved": 6,
             "improvedBothHalves": 1,
-            "improvedEveryDeletion": 2,
-            "jointHitDeltaPct": -0.7812499999999998
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -0.9216589861751152
           },
           "noChange": {
-            "mapeDelta": 0.7387506895051792,
-            "intervalLossDelta": 0.06675355749941433,
-            "earlyMapeDelta": 0.7475995495376389,
-            "lateMapeDelta": 0.7270813371443312,
-            "marketsImproved": 8,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": 0.0967261904761906
+            "mapeDelta": 1.0140110061033665,
+            "intervalLossDelta": 0.08620243239784982,
+            "earlyMapeDelta": 0.8308307354045368,
+            "lateMapeDelta": 1.1942798008503115,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.783410138248848
           }
         }
       },
       "add_seismic-control": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.793268844768892,
-        "width": 0.3172095761851911,
-        "intervalLoss": 0.5801181881129834,
-        "rangePct": 73.35565476190476,
-        "jointPct": 60.03720238095238,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.727716798984645,
+        "width": 0.3257716434563825,
+        "intervalLoss": 0.5808099849019415,
+        "rangePct": 74.49308755760369,
+        "jointPct": 62.28110599078342,
         "paired": {
           "ent": {
-            "mapeDelta": -0.043165365628607226,
-            "intervalLossDelta": -0.0012557168989644533,
-            "earlyMapeDelta": -0.00558561261362947,
-            "lateMapeDelta": -0.0809305510878757,
-            "marketsImproved": 19,
+            "mapeDelta": 0.014286645485314711,
+            "intervalLossDelta": -0.00047262812260628136,
+            "earlyMapeDelta": 0.01799000828224725,
+            "lateMapeDelta": 0.010391868552340401,
+            "marketsImproved": 18,
             "improvedBothHalves": 12,
-            "improvedEveryDeletion": 11,
-            "jointHitDeltaPct": -0.11160714285714285
+            "improvedEveryDeletion": 8,
+            "jointHitDeltaPct": 0.3456221198156682
           },
           "standard": {
-            "mapeDelta": 0.002595735513346964,
-            "intervalLossDelta": -0.0003824317342508905,
-            "earlyMapeDelta": 0.01599014848540306,
-            "lateMapeDelta": -0.011249648903244426,
-            "marketsImproved": 18,
-            "improvedBothHalves": 10,
-            "improvedEveryDeletion": 13,
-            "jointHitDeltaPct": -1.2648809523809523
+            "mapeDelta": 0.06218532800684309,
+            "intervalLossDelta": 0.00036818894066903196,
+            "earlyMapeDelta": 0.05888949845025649,
+            "lateMapeDelta": 0.06501563865294042,
+            "marketsImproved": 13,
+            "improvedBothHalves": 6,
+            "improvedEveryDeletion": 9,
+            "jointHitDeltaPct": -0.6912442396313364
           },
           "noChange": {
-            "mapeDelta": 0.6701143063961968,
-            "intervalLossDelta": 0.05904602339927365,
-            "earlyMapeDelta": 0.7039297456450997,
-            "lateMapeDelta": 0.6329859459760249,
-            "marketsImproved": 8,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.38690476190476203
+            "mapeDelta": 0.9967908663386464,
+            "intervalLossDelta": 0.08217176774443505,
+            "earlyMapeDelta": 0.8522878446804921,
+            "lateMapeDelta": 1.1378740984006521,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -0.5529953917050695
           },
           "linear_seismic-control": {
-            "mapeDelta": 0.026486282318761933,
-            "intervalLossDelta": -0.0007616709859796279,
-            "earlyMapeDelta": 0.011110869228365593,
-            "lateMapeDelta": 0.041534127973250526,
-            "marketsImproved": 12,
-            "improvedBothHalves": 6,
+            "mapeDelta": 0.03287583690443819,
+            "intervalLossDelta": -0.000490086618189675,
+            "earlyMapeDelta": 0.037373504862652104,
+            "lateMapeDelta": 0.028040034818835647,
+            "marketsImproved": 9,
+            "improvedBothHalves": 4,
             "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": 0.29761904761904756
+            "jointHitDeltaPct": 1.075268817204301
           }
         },
         "control": true,
         "thresholdFlips": 0,
-        "directionDisagreements": 0
+        "directionDisagreements": 2
       },
       "linear_seismic-control": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.76678256245013,
-        "width": 0.3176435588509505,
-        "intervalLoss": 0.5808798590989631,
-        "rangePct": 73.8392857142857,
-        "jointPct": 59.73958333333334,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.694840962080205,
+        "width": 0.3249806899316474,
+        "intervalLoss": 0.5813000715201313,
+        "rangePct": 74.26267281105991,
+        "jointPct": 61.20583717357913,
         "paired": {
           "ent": {
-            "mapeDelta": -0.06965164794736917,
-            "intervalLossDelta": -0.0004940459129848251,
-            "earlyMapeDelta": -0.016696481841995063,
-            "lateMapeDelta": -0.12246467906112622,
-            "marketsImproved": 23,
-            "improvedBothHalves": 14,
-            "improvedEveryDeletion": 11,
-            "jointHitDeltaPct": -0.4092261904761904
+            "mapeDelta": -0.01858919141912348,
+            "intervalLossDelta": 0.00001745849558339398,
+            "earlyMapeDelta": -0.01938349658040486,
+            "lateMapeDelta": -0.017648166266495232,
+            "marketsImproved": 21,
+            "improvedBothHalves": 15,
+            "improvedEveryDeletion": 12,
+            "jointHitDeltaPct": -0.7296466973886329
           },
           "standard": {
-            "mapeDelta": -0.02389054680541497,
-            "intervalLossDelta": 0.00037923925172873743,
-            "earlyMapeDelta": 0.004879279257037471,
-            "lateMapeDelta": -0.05278377687649496,
-            "marketsImproved": 17,
-            "improvedBothHalves": 12,
-            "improvedEveryDeletion": 12,
-            "jointHitDeltaPct": -1.5624999999999996
+            "mapeDelta": 0.029309491102404894,
+            "intervalLossDelta": 0.0008582755588587071,
+            "earlyMapeDelta": 0.021515993587604393,
+            "lateMapeDelta": 0.03697560383410476,
+            "marketsImproved": 14,
+            "improvedBothHalves": 8,
+            "improvedEveryDeletion": 11,
+            "jointHitDeltaPct": -1.7665130568356373
           },
           "noChange": {
-            "mapeDelta": 0.6436280240774346,
-            "intervalLossDelta": 0.059807694385253296,
-            "earlyMapeDelta": 0.6928188764167338,
-            "lateMapeDelta": 0.5914518180027744,
-            "marketsImproved": 7,
-            "improvedBothHalves": 2,
-            "improvedEveryDeletion": 4,
-            "jointHitDeltaPct": -0.6845238095238093
+            "mapeDelta": 0.9639150294342083,
+            "intervalLossDelta": 0.08266185436262476,
+            "earlyMapeDelta": 0.8149143398178402,
+            "lateMapeDelta": 1.109834063581816,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 1,
+            "jointHitDeltaPct": -1.6282642089093704
           }
         }
       },
       "add_all": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.986528301925079,
-        "width": 0.33674692262969036,
-        "intervalLoss": 0.6060180510589788,
-        "rangePct": 74.47172619047618,
-        "jointPct": 57.95386904761906,
+        "markets": 31,
+        "cases": 641,
+        "mape": 10.059002772433743,
+        "width": 0.34078955941687933,
+        "intervalLoss": 0.597444835892499,
+        "rangePct": 74.03225806451613,
+        "jointPct": 60.43778801843319,
         "paired": {
           "ent": {
-            "mapeDelta": 0.15009409152758044,
-            "intervalLossDelta": 0.024644146047031138,
-            "earlyMapeDelta": 0.006466349212842407,
-            "lateMapeDelta": 0.29350836042856027,
-            "marketsImproved": 11,
-            "improvedBothHalves": 7,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -2.194940476190476
-          },
-          "standard": {
-            "mapeDelta": 0.1958551926695346,
-            "intervalLossDelta": 0.025517431211744702,
-            "earlyMapeDelta": 0.028042110311874972,
-            "lateMapeDelta": 0.3631892626131915,
-            "marketsImproved": 10,
-            "improvedBothHalves": 6,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -3.3482142857142856
-          },
-          "noChange": {
-            "mapeDelta": 0.863373763552384,
-            "intervalLossDelta": 0.08494588634526924,
-            "earlyMapeDelta": 0.7159817074715715,
-            "lateMapeDelta": 1.0074248574924605,
-            "marketsImproved": 10,
-            "improvedBothHalves": 1,
-            "improvedEveryDeletion": 5,
-            "jointHitDeltaPct": -2.4702380952380953
-          },
-          "linear_all": {
-            "mapeDelta": 0.06720846019384549,
-            "intervalLossDelta": 0.0033267698534083625,
-            "earlyMapeDelta": 0.006568625230230406,
-            "lateMapeDelta": 0.1276180080648278,
-            "marketsImproved": 8,
+            "mapeDelta": 0.34557261893441665,
+            "intervalLossDelta": 0.01616222286795112,
+            "earlyMapeDelta": 0.21190852393449972,
+            "lateMapeDelta": 0.4790163542814224,
+            "marketsImproved": 7,
             "improvedBothHalves": 2,
             "improvedEveryDeletion": 2,
-            "jointHitDeltaPct": -1.2053571428571426
+            "jointHitDeltaPct": -1.497695852534562
+          },
+          "standard": {
+            "mapeDelta": 0.39347130145594494,
+            "intervalLossDelta": 0.017003039931226434,
+            "earlyMapeDelta": 0.252808014102509,
+            "lateMapeDelta": 0.5336401243820225,
+            "marketsImproved": 7,
+            "improvedBothHalves": 2,
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -2.5345622119815663
+          },
+          "noChange": {
+            "mapeDelta": 1.328076839787748,
+            "intervalLossDelta": 0.09880661873499248,
+            "earlyMapeDelta": 1.0462063603327447,
+            "lateMapeDelta": 1.606498584129734,
+            "marketsImproved": 6,
+            "improvedBothHalves": 1,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -2.3963133640552994
+          },
+          "linear_all": {
+            "mapeDelta": 0.07761615741109099,
+            "intervalLossDelta": 0.002266417193951441,
+            "earlyMapeDelta": 0.02080477330184047,
+            "lateMapeDelta": 0.13418982581181757,
+            "marketsImproved": 8,
+            "improvedBothHalves": 3,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.7450076804915513
           }
         },
         "control": false,
         "thresholdFlips": 0,
-        "directionDisagreements": 2
+        "directionDisagreements": 6
       },
       "linear_all": {
-        "markets": 32,
-        "cases": 669,
-        "mape": 9.919319841731234,
-        "width": 0.3344553782732673,
-        "intervalLoss": 0.6026912812055707,
-        "rangePct": 74.59821428571428,
-        "jointPct": 59.15922619047619,
+        "markets": 31,
+        "cases": 641,
+        "mape": 9.981386615022654,
+        "width": 0.3383321653257314,
+        "intervalLoss": 0.5951784186985475,
+        "rangePct": 74.39324116743471,
+        "jointPct": 61.18279569892474,
         "paired": {
           "ent": {
-            "mapeDelta": 0.08288563133373494,
-            "intervalLossDelta": 0.021317376193622777,
-            "earlyMapeDelta": -0.00010227601738794362,
-            "lateMapeDelta": 0.1658903523637324,
-            "marketsImproved": 13,
-            "improvedBothHalves": 8,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -0.9895833333333331
+            "mapeDelta": 0.26795646152332564,
+            "intervalLossDelta": 0.01389580567399968,
+            "earlyMapeDelta": 0.19110375063265925,
+            "lateMapeDelta": 0.344826528469605,
+            "marketsImproved": 9,
+            "improvedBothHalves": 5,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -0.7526881720430106
           },
           "standard": {
-            "mapeDelta": 0.12864673247568914,
-            "intervalLossDelta": 0.02219066135833634,
-            "earlyMapeDelta": 0.021473485081644567,
-            "lateMapeDelta": 0.2355712545483637,
-            "marketsImproved": 11,
-            "improvedBothHalves": 8,
-            "improvedEveryDeletion": 7,
-            "jointHitDeltaPct": -2.1428571428571423
+            "mapeDelta": 0.315855144044854,
+            "intervalLossDelta": 0.014736622737274994,
+            "earlyMapeDelta": 0.2320032408006686,
+            "lateMapeDelta": 0.399450298570205,
+            "marketsImproved": 8,
+            "improvedBothHalves": 4,
+            "improvedEveryDeletion": 3,
+            "jointHitDeltaPct": -1.789554531490015
           },
           "noChange": {
-            "mapeDelta": 0.796165303358539,
-            "intervalLossDelta": 0.08161911649186089,
-            "earlyMapeDelta": 0.709413082241341,
-            "lateMapeDelta": 0.8798068494276329,
-            "marketsImproved": 9,
+            "mapeDelta": 1.250460682376657,
+            "intervalLossDelta": 0.09654020154104105,
+            "earlyMapeDelta": 1.0254015870309043,
+            "lateMapeDelta": 1.4723087583179162,
+            "marketsImproved": 6,
             "improvedBothHalves": 1,
-            "improvedEveryDeletion": 6,
-            "jointHitDeltaPct": -1.2648809523809523
+            "improvedEveryDeletion": 2,
+            "jointHitDeltaPct": -1.6513056835637479
           }
         }
       }
@@ -825,760 +826,760 @@
     "byField": {
       "crypto": {
         "ent": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.115492066889688,
-          "width": 0.46199263647352307,
-          "intervalLoss": 0.8766730229882183,
-          "rangePct": 74.66931216931218,
-          "jointPct": 50.92592592592592,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.142899837045505,
+          "width": 0.4836500658041996,
+          "intervalLoss": 0.8938770857156811,
+          "rangePct": 75.07002801120449,
+          "jointPct": 53.641456582633054,
           "paired": {
             "standard": {
-              "mapeDelta": 0.05841031367442411,
-              "intervalLossDelta": 0.00022392417993616663,
-              "earlyMapeDelta": 0.018818653311509392,
-              "lateMapeDelta": 0.09800197403733997,
-              "marketsImproved": 8,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -0.4629629629629629
+              "mapeDelta": 0.06305232751555762,
+              "intervalLossDelta": 0.00012651993703245303,
+              "earlyMapeDelta": 0.05389385880273027,
+              "lateMapeDelta": 0.07221079622838347,
+              "marketsImproved": 5,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": -0.21008403361344538
             },
             "noChange": {
-              "mapeDelta": 0.6614262775864483,
-              "intervalLossDelta": 0.08951267392160993,
-              "earlyMapeDelta": 0.5737850545923978,
-              "lateMapeDelta": 0.7490675005805009,
-              "marketsImproved": 6,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.46296296296296274
+              "mapeDelta": 1.1493149610715077,
+              "intervalLossDelta": 0.13197345370139066,
+              "earlyMapeDelta": 0.7933454380429078,
+              "lateMapeDelta": 1.505284484100109,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -1.6106442577030815
             }
           }
         },
         "standard": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.057081753215265,
-          "width": 0.46249068161582013,
-          "intervalLoss": 0.876449098808282,
-          "rangePct": 74.93386243386246,
-          "jointPct": 51.388888888888886,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.079847509529952,
+          "width": 0.48263611908644616,
+          "intervalLoss": 0.8937505657786486,
+          "rangePct": 75.49019607843137,
+          "jointPct": 53.851540616246496,
           "paired": {
             "ent": {
-              "mapeDelta": -0.05841031367442411,
-              "intervalLossDelta": -0.00022392417993616663,
-              "earlyMapeDelta": -0.018818653311509392,
-              "lateMapeDelta": -0.09800197403733997,
-              "marketsImproved": 10,
-              "improvedBothHalves": 7,
+              "mapeDelta": -0.06305232751555762,
+              "intervalLossDelta": -0.00012651993703245303,
+              "earlyMapeDelta": -0.05389385880273027,
+              "lateMapeDelta": -0.07221079622838347,
+              "marketsImproved": 12,
+              "improvedBothHalves": 6,
               "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": 0.4629629629629629
+              "jointHitDeltaPct": 0.21008403361344538
             },
             "noChange": {
-              "mapeDelta": 0.6030159639120242,
-              "intervalLossDelta": 0.08928874974167374,
-              "earlyMapeDelta": 0.5549664012808888,
-              "lateMapeDelta": 0.6510655265431611,
-              "marketsImproved": 7,
-              "improvedBothHalves": 1,
+              "mapeDelta": 1.0862626335559495,
+              "intervalLossDelta": 0.13184693376435816,
+              "earlyMapeDelta": 0.7394515792401771,
+              "lateMapeDelta": 1.4330736878717256,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
               "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": 2.3129646346357425e-16
+              "jointHitDeltaPct": -1.4005602240896358
             }
           }
         },
         "noChange": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 13.454065789303238,
-          "width": 0.3536608177391593,
-          "intervalLoss": 0.7871603490666081,
-          "rangePct": 69.3121693121693,
-          "jointPct": 51.388888888888886,
+          "markets": 17,
+          "cases": 444,
+          "mape": 12.993584875974001,
+          "width": 0.3607256004817952,
+          "intervalLoss": 0.7619036320142906,
+          "rangePct": 71.28851540616246,
+          "jointPct": 55.25210084033614,
           "paired": {
             "ent": {
-              "mapeDelta": -0.6614262775864483,
-              "intervalLossDelta": -0.08951267392160993,
-              "earlyMapeDelta": -0.5737850545923978,
-              "lateMapeDelta": -0.7490675005805009,
-              "marketsImproved": 12,
-              "improvedBothHalves": 7,
-              "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": 0.46296296296296274
+              "mapeDelta": -1.1493149610715077,
+              "intervalLossDelta": -0.13197345370139066,
+              "earlyMapeDelta": -0.7933454380429078,
+              "lateMapeDelta": -1.505284484100109,
+              "marketsImproved": 13,
+              "improvedBothHalves": 8,
+              "improvedEveryDeletion": 11,
+              "jointHitDeltaPct": 1.6106442577030815
             },
             "standard": {
-              "mapeDelta": -0.6030159639120242,
-              "intervalLossDelta": -0.08928874974167374,
-              "earlyMapeDelta": -0.5549664012808888,
-              "lateMapeDelta": -0.6510655265431611,
-              "marketsImproved": 11,
-              "improvedBothHalves": 7,
-              "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": -2.3129646346357425e-16
+              "mapeDelta": -1.0862626335559495,
+              "intervalLossDelta": -0.13184693376435816,
+              "earlyMapeDelta": -0.7394515792401771,
+              "lateMapeDelta": -1.4330736878717256,
+              "marketsImproved": 13,
+              "improvedBothHalves": 8,
+              "improvedEveryDeletion": 11,
+              "jointHitDeltaPct": 1.4005602240896358
             }
           }
         },
         "add_treasury-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.124942190464301,
-          "width": 0.47730715400126605,
-          "intervalLoss": 0.8968490572141941,
-          "rangePct": 75.46296296296298,
-          "jointPct": 50.595238095238095,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.386330343791698,
+          "width": 0.49338451857925625,
+          "intervalLoss": 0.906125865273587,
+          "rangePct": 74.6498599439776,
+          "jointPct": 51.540616246498594,
           "paired": {
             "ent": {
-              "mapeDelta": 0.00945012357461186,
-              "intervalLossDelta": 0.020176034225975668,
-              "earlyMapeDelta": -0.1481872494031203,
-              "lateMapeDelta": 0.16708749655234298,
-              "marketsImproved": 9,
-              "improvedBothHalves": 3,
-              "improvedEveryDeletion": 2,
-              "jointHitDeltaPct": -0.3306878306878305
+              "mapeDelta": 0.24343050674618993,
+              "intervalLossDelta": 0.012248779557905905,
+              "earlyMapeDelta": 0.21677135469679243,
+              "lateMapeDelta": 0.270089658795587,
+              "marketsImproved": 3,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -2.1008403361344534
             },
             "standard": {
-              "mapeDelta": 0.06786043724903597,
-              "intervalLossDelta": 0.020399958405911835,
-              "earlyMapeDelta": -0.12936859609161097,
-              "lateMapeDelta": 0.2650894705896829,
-              "marketsImproved": 7,
-              "improvedBothHalves": 3,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.7936507936507934
+              "mapeDelta": 0.30648283426174755,
+              "intervalLossDelta": 0.012375299494938359,
+              "earlyMapeDelta": 0.2706652134995227,
+              "lateMapeDelta": 0.34230045502397044,
+              "marketsImproved": 3,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -2.310924369747899
             },
             "noChange": {
-              "mapeDelta": 0.6708764011610603,
-              "intervalLossDelta": 0.1096887081475856,
-              "earlyMapeDelta": 0.4255978051892773,
-              "lateMapeDelta": 0.916154997132844,
-              "marketsImproved": 6,
-              "improvedBothHalves": 0,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -0.7936507936507933
-            },
-            "linear_treasury-pressure": {
-              "mapeDelta": 0.07503634311462311,
-              "intervalLossDelta": 0.0015868803537544274,
-              "earlyMapeDelta": -0.006228761137620423,
-              "lateMapeDelta": 0.15630144736686613,
-              "marketsImproved": 6,
+              "mapeDelta": 1.3927454678176974,
+              "intervalLossDelta": 0.14422223325929656,
+              "earlyMapeDelta": 1.0101167927397001,
+              "lateMapeDelta": 1.775374142895696,
+              "marketsImproved": 4,
               "improvedBothHalves": 0,
               "improvedEveryDeletion": 1,
-              "jointHitDeltaPct": -0.1984126984126984
+              "jointHitDeltaPct": -3.7114845938375343
+            },
+            "linear_treasury-pressure": {
+              "mapeDelta": 0.10336238454729753,
+              "intervalLossDelta": 0.002646872631217597,
+              "earlyMapeDelta": 0.039602149868721015,
+              "lateMapeDelta": 0.16712261922587324,
+              "marketsImproved": 5,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -1.1204481792717087
             }
           },
           "control": false,
           "thresholdFlips": 0,
-          "directionDisagreements": 0
+          "directionDisagreements": 2
         },
         "linear_treasury-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.04990584734968,
-          "width": 0.47704002043113064,
-          "intervalLoss": 0.8952621768604394,
-          "rangePct": 75.46296296296298,
-          "jointPct": 50.79365079365079,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.282967959244399,
+          "width": 0.48990920929313725,
+          "intervalLoss": 0.9034789926423695,
+          "rangePct": 74.2296918767507,
+          "jointPct": 52.66106442577031,
           "paired": {
             "ent": {
-              "mapeDelta": -0.06558621954001126,
-              "intervalLossDelta": 0.01858915387222124,
-              "earlyMapeDelta": -0.1419584882654999,
-              "lateMapeDelta": 0.01078604918547684,
-              "marketsImproved": 9,
-              "improvedBothHalves": 6,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -0.13227513227513218
+              "mapeDelta": 0.14006812219889242,
+              "intervalLossDelta": 0.009601906926688308,
+              "earlyMapeDelta": 0.1771692048280714,
+              "lateMapeDelta": 0.10296703956971377,
+              "marketsImproved": 2,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -0.980392156862745
             },
             "standard": {
-              "mapeDelta": -0.00717590586558714,
-              "intervalLossDelta": 0.018813078052157407,
-              "earlyMapeDelta": -0.12313983495399056,
-              "lateMapeDelta": 0.10878802322281683,
-              "marketsImproved": 7,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -0.5952380952380951
+              "mapeDelta": 0.20312044971445004,
+              "intervalLossDelta": 0.00972842686372076,
+              "earlyMapeDelta": 0.23106306363080167,
+              "lateMapeDelta": 0.17517783579809712,
+              "marketsImproved": 3,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -1.1904761904761905
             },
             "noChange": {
-              "mapeDelta": 0.5958400580464374,
-              "intervalLossDelta": 0.10810182779383117,
-              "earlyMapeDelta": 0.43182656632689803,
-              "lateMapeDelta": 0.759853549765978,
-              "marketsImproved": 7,
+              "mapeDelta": 1.2893830832704,
+              "intervalLossDelta": 0.14157536062807896,
+              "earlyMapeDelta": 0.9705146428709789,
+              "lateMapeDelta": 1.608251523669823,
+              "marketsImproved": 4,
               "improvedBothHalves": 0,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.595238095238095
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -2.591036414565826
             }
           }
         },
         "add_thermal-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.157816194104413,
-          "width": 0.46243115918613614,
-          "intervalLoss": 0.8828583030420153,
-          "rangePct": 75.26455026455028,
-          "jointPct": 50.92592592592592,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.18103708522377,
+          "width": 0.47921401425120586,
+          "intervalLoss": 0.8849181233137517,
+          "rangePct": 77.87114845938375,
+          "jointPct": 54.621848739495796,
           "paired": {
             "ent": {
-              "mapeDelta": 0.042324127214721424,
-              "intervalLossDelta": 0.006185280053796992,
-              "earlyMapeDelta": 0.13689819368169612,
-              "lateMapeDelta": -0.05224993925225653,
-              "marketsImproved": 10,
-              "improvedBothHalves": 2,
-              "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": 0
-            },
-            "standard": {
-              "mapeDelta": 0.10073444088914554,
-              "intervalLossDelta": 0.006409204233733158,
-              "earlyMapeDelta": 0.1557168469932055,
-              "lateMapeDelta": 0.04575203478508337,
-              "marketsImproved": 10,
+              "mapeDelta": 0.03813724817826092,
+              "intervalLossDelta": -0.00895896240192963,
+              "earlyMapeDelta": 0.07487260058294797,
+              "lateMapeDelta": 0.0014018957735734466,
+              "marketsImproved": 7,
               "improvedBothHalves": 3,
               "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": -0.4629629629629629
+              "jointHitDeltaPct": 0.9803921568627453
+            },
+            "standard": {
+              "mapeDelta": 0.10118957569381853,
+              "intervalLossDelta": -0.008832442464897176,
+              "earlyMapeDelta": 0.12876645938567827,
+              "lateMapeDelta": 0.07361269200195697,
+              "marketsImproved": 8,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": 0.7703081232493
             },
             "noChange": {
-              "mapeDelta": 0.7037504048011698,
-              "intervalLossDelta": 0.0956979539754069,
-              "earlyMapeDelta": 0.7106832482740939,
-              "lateMapeDelta": 0.6968175613282446,
-              "marketsImproved": 7,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -0.46296296296296274
+              "mapeDelta": 1.1874522092497681,
+              "intervalLossDelta": 0.12301449129946102,
+              "earlyMapeDelta": 0.8682180386258556,
+              "lateMapeDelta": 1.5066863798736827,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -0.630252100840336
             },
             "linear_thermal-pressure": {
-              "mapeDelta": 0.05521304890251856,
-              "intervalLossDelta": 0.00014561708567855904,
-              "earlyMapeDelta": 0.0023489026798741213,
-              "lateMapeDelta": 0.10807719512516446,
-              "marketsImproved": 9,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 6,
-              "jointHitDeltaPct": 0.992063492063492
+              "mapeDelta": 0.09186464845935743,
+              "intervalLossDelta": 0.0002210764188917936,
+              "earlyMapeDelta": 0.06236527548972113,
+              "lateMapeDelta": 0.12136402142899225,
+              "marketsImproved": 5,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": 1.2605042016806722
             }
           },
           "control": false,
           "thresholdFlips": 0,
-          "directionDisagreements": 0
+          "directionDisagreements": 2
         },
         "linear_thermal-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.102603145201893,
-          "width": 0.4636485602666489,
-          "intervalLoss": 0.8827126859563367,
-          "rangePct": 74.20634920634922,
-          "jointPct": 49.93386243386243,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.089172436764411,
+          "width": 0.4797657276344204,
+          "intervalLoss": 0.8846970468948596,
+          "rangePct": 77.24089635854342,
+          "jointPct": 53.36134453781513,
           "paired": {
             "ent": {
-              "mapeDelta": -0.012888921687797131,
-              "intervalLossDelta": 0.006039662968118432,
-              "earlyMapeDelta": 0.134549291001822,
-              "lateMapeDelta": -0.16032713437742094,
-              "marketsImproved": 10,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": -0.992063492063492
+              "mapeDelta": -0.053727400281096516,
+              "intervalLossDelta": -0.009180038820821423,
+              "earlyMapeDelta": 0.012507325093226863,
+              "lateMapeDelta": -0.11996212565541885,
+              "marketsImproved": 8,
+              "improvedBothHalves": 6,
+              "improvedEveryDeletion": 6,
+              "jointHitDeltaPct": -0.2801120448179272
             },
             "standard": {
-              "mapeDelta": 0.04552139198662698,
-              "intervalLossDelta": 0.006263587148054599,
-              "earlyMapeDelta": 0.1533679443133314,
-              "lateMapeDelta": -0.06232516034008103,
-              "marketsImproved": 10,
-              "improvedBothHalves": 2,
-              "improvedEveryDeletion": 6,
-              "jointHitDeltaPct": -1.4550264550264547
+              "mapeDelta": 0.0093249272344611,
+              "intervalLossDelta": -0.009053518883788969,
+              "earlyMapeDelta": 0.0664011838959571,
+              "lateMapeDelta": -0.047751329427035305,
+              "marketsImproved": 8,
+              "improvedBothHalves": 3,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": -0.49019607843137253
             },
             "noChange": {
-              "mapeDelta": 0.6485373558986514,
-              "intervalLossDelta": 0.09555233688972835,
-              "earlyMapeDelta": 0.7083343455942196,
-              "lateMapeDelta": 0.58874036620308,
-              "marketsImproved": 7,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -1.4550264550264551
+              "mapeDelta": 1.0955875607904106,
+              "intervalLossDelta": 0.12279341488056925,
+              "earlyMapeDelta": 0.8058527631361343,
+              "lateMapeDelta": 1.38532235844469,
+              "marketsImproved": 5,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -1.890756302521009
             }
           }
         },
         "add_rain-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.163236740547234,
-          "width": 0.47082185795486375,
-          "intervalLoss": 0.8876528333322513,
-          "rangePct": 74.86772486772489,
-          "jointPct": 50.99206349206349,
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.351524583939188,
+          "width": 0.48447347059042645,
+          "intervalLoss": 0.8995842853332187,
+          "rangePct": 74.64985994397759,
+          "jointPct": 53.92156862745098,
           "paired": {
             "ent": {
-              "mapeDelta": 0.04774467365754504,
-              "intervalLossDelta": 0.010979810344033043,
-              "earlyMapeDelta": 0.034216458536933066,
-              "lateMapeDelta": 0.06127288877815521,
-              "marketsImproved": 3,
-              "improvedBothHalves": 2,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": 0.06613756613756613
-            },
-            "standard": {
-              "mapeDelta": 0.10615498733196915,
-              "intervalLossDelta": 0.01120373452396921,
-              "earlyMapeDelta": 0.053035111848442486,
-              "lateMapeDelta": 0.15927486281549513,
+              "mapeDelta": 0.20862474689367752,
+              "intervalLossDelta": 0.005707199617537547,
+              "earlyMapeDelta": 0.1444910141944349,
+              "lateMapeDelta": 0.27275847959292027,
               "marketsImproved": 6,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.3968253968253968
-            },
-            "noChange": {
-              "mapeDelta": 0.7091709512439934,
-              "intervalLossDelta": 0.10049248426564297,
-              "earlyMapeDelta": 0.6080015131293308,
-              "lateMapeDelta": 0.810340389358656,
-              "marketsImproved": 7,
-              "improvedBothHalves": 0,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.39682539682539647
-            },
-            "linear_rain-pressure": {
-              "mapeDelta": 0.06459529245259482,
-              "intervalLossDelta": -0.00032861741455589906,
-              "earlyMapeDelta": -0.016024585794371327,
-              "lateMapeDelta": 0.14521517069956094,
-              "marketsImproved": 8,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": 0.1984126984126984
-            }
-          },
-          "control": false,
-          "thresholdFlips": 0,
-          "directionDisagreements": 0
-        },
-        "linear_rain-pressure": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.09864144809464,
-          "width": 0.47047294842613496,
-          "intervalLoss": 0.8879814507468071,
-          "rangePct": 74.66931216931216,
-          "jointPct": 50.793650793650805,
-          "paired": {
-            "ent": {
-              "mapeDelta": -0.016850618795049774,
-              "intervalLossDelta": 0.011308427758588943,
-              "earlyMapeDelta": 0.050241044331304385,
-              "lateMapeDelta": -0.08394228192140572,
-              "marketsImproved": 5,
-              "improvedBothHalves": 3,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -0.13227513227513227
+              "improvedBothHalves": 4,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": 0.2801120448179272
             },
             "standard": {
-              "mapeDelta": 0.04155969487937434,
-              "intervalLossDelta": 0.011532351938525108,
-              "earlyMapeDelta": 0.06905969764281378,
-              "lateMapeDelta": 0.014059692115934228,
+              "mapeDelta": 0.27167707440923516,
+              "intervalLossDelta": 0.0058337195545699995,
+              "earlyMapeDelta": 0.19838487299716517,
+              "lateMapeDelta": 0.34496927582130366,
               "marketsImproved": 4,
               "improvedBothHalves": 2,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.5952380952380952
-            },
-            "noChange": {
-              "mapeDelta": 0.6445756587913986,
-              "intervalLossDelta": 0.10082110168019885,
-              "earlyMapeDelta": 0.6240260989237019,
-              "lateMapeDelta": 0.6651252186590956,
-              "marketsImproved": 6,
-              "improvedBothHalves": 0,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.5952380952380953
-            }
-          }
-        },
-        "add_epa-proposals": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.071177513276245,
-          "width": 0.464545449462783,
-          "intervalLoss": 0.8797421633843008,
-          "rangePct": 74.60317460317462,
-          "jointPct": 51.19047619047619,
-          "paired": {
-            "ent": {
-              "mapeDelta": -0.04431455361344315,
-              "intervalLossDelta": 0.0030691403960825753,
-              "earlyMapeDelta": -0.10704998771495818,
-              "lateMapeDelta": 0.018420880488070068,
-              "marketsImproved": 11,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": 0.26455026455026454
-            },
-            "standard": {
-              "mapeDelta": 0.014095760060980962,
-              "intervalLossDelta": 0.003293064576018742,
-              "earlyMapeDelta": -0.08823133440344874,
-              "lateMapeDelta": 0.11642285452541001,
-              "marketsImproved": 10,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": -0.1984126984126984
-            },
-            "noChange": {
-              "mapeDelta": 0.6171117239730053,
-              "intervalLossDelta": 0.0925818143176925,
-              "earlyMapeDelta": 0.4667350668774394,
-              "lateMapeDelta": 0.7674883810685714,
-              "marketsImproved": 7,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.19841269841269818
-            },
-            "linear_epa-proposals": {
-              "mapeDelta": 0.04965862853547599,
-              "intervalLossDelta": 0.0010852425634915175,
-              "earlyMapeDelta": 0.002693037821584353,
-              "lateMapeDelta": 0.09662421924936845,
-              "marketsImproved": 6,
-              "improvedBothHalves": 3,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": 0.8597883597883598
-            }
-          },
-          "control": false,
-          "thresholdFlips": 0,
-          "directionDisagreements": 0
-        },
-        "linear_epa-proposals": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.021518884740773,
-          "width": 0.46440794482352327,
-          "intervalLoss": 0.8786569208208093,
-          "rangePct": 75.26455026455028,
-          "jointPct": 50.330687830687836,
-          "paired": {
-            "ent": {
-              "mapeDelta": -0.09397318214891914,
-              "intervalLossDelta": 0.001983897832591058,
-              "earlyMapeDelta": -0.10974302553654251,
-              "lateMapeDelta": -0.0782033387612984,
-              "marketsImproved": 15,
-              "improvedBothHalves": 7,
-              "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": -0.5952380952380952
-            },
-            "standard": {
-              "mapeDelta": -0.03556286847449503,
-              "intervalLossDelta": 0.0022078220125272244,
-              "earlyMapeDelta": -0.09092437222503315,
-              "lateMapeDelta": 0.019798635276041556,
-              "marketsImproved": 13,
-              "improvedBothHalves": 7,
-              "improvedEveryDeletion": 9,
-              "jointHitDeltaPct": -1.0582010582010581
-            },
-            "noChange": {
-              "mapeDelta": 0.5674530954375292,
-              "intervalLossDelta": 0.09149657175420096,
-              "earlyMapeDelta": 0.46404202905585534,
-              "lateMapeDelta": 0.6708641618192027,
-              "marketsImproved": 7,
-              "improvedBothHalves": 0,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -1.0582010582010577
-            }
-          }
-        },
-        "add_policy-funding-cascade": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.198381416415053,
-          "width": 0.4694308951355502,
-          "intervalLoss": 0.884595989298616,
-          "rangePct": 75.46296296296298,
-          "jointPct": 50.72751322751322,
-          "paired": {
-            "ent": {
-              "mapeDelta": 0.08288934952536348,
-              "intervalLossDelta": 0.00792296631039794,
-              "earlyMapeDelta": 0.09722342462067163,
-              "lateMapeDelta": 0.06855527443005353,
-              "marketsImproved": 5,
-              "improvedBothHalves": 2,
-              "improvedEveryDeletion": 1,
-              "jointHitDeltaPct": -0.1984126984126984
-            },
-            "standard": {
-              "mapeDelta": 0.1412996631997876,
-              "intervalLossDelta": 0.008146890490334105,
-              "earlyMapeDelta": 0.116042077932181,
-              "lateMapeDelta": 0.1665572484673935,
-              "marketsImproved": 5,
-              "improvedBothHalves": 0,
               "improvedEveryDeletion": 2,
-              "jointHitDeltaPct": -0.6613756613756614
+              "jointHitDeltaPct": 0.0700280112044818
             },
             "noChange": {
-              "mapeDelta": 0.744315627111812,
-              "intervalLossDelta": 0.09743564023200785,
-              "earlyMapeDelta": 0.6710084792130693,
-              "lateMapeDelta": 0.8176227750105546,
-              "marketsImproved": 5,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.6613756613756611
-            },
-            "linear_policy-funding-cascade": {
-              "mapeDelta": 0.06031623273171998,
-              "intervalLossDelta": 0.00026689746462448753,
-              "earlyMapeDelta": 0.00851927264002414,
-              "lateMapeDelta": 0.112113192823416,
-              "marketsImproved": 7,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -0.06613756613756613
-            }
-          },
-          "control": false,
-          "thresholdFlips": 0,
-          "directionDisagreements": 0
-        },
-        "linear_policy-funding-cascade": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.138065183683334,
-          "width": 0.46951484847958685,
-          "intervalLoss": 0.8843290918339917,
-          "rangePct": 75.06613756613758,
-          "jointPct": 50.79365079365079,
-          "paired": {
-            "ent": {
-              "mapeDelta": 0.022573116793643502,
-              "intervalLossDelta": 0.0076560688457734515,
-              "earlyMapeDelta": 0.08870415198064749,
-              "lateMapeDelta": -0.04355791839336249,
-              "marketsImproved": 7,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.13227513227513227
-            },
-            "standard": {
-              "mapeDelta": 0.08098343046806761,
-              "intervalLossDelta": 0.007879993025709619,
-              "earlyMapeDelta": 0.1075228052921569,
-              "lateMapeDelta": 0.0544440556439775,
-              "marketsImproved": 3,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 2,
-              "jointHitDeltaPct": -0.5952380952380952
-            },
-            "noChange": {
-              "mapeDelta": 0.6839993943800919,
-              "intervalLossDelta": 0.09716874276738337,
-              "earlyMapeDelta": 0.6624892065730452,
-              "lateMapeDelta": 0.7055095821871386,
-              "marketsImproved": 6,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.5952380952380948
-            }
-          }
-        },
-        "add_seismic-control": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.024322027453609,
-          "width": 0.46069794222214167,
-          "intervalLoss": 0.8748923393100547,
-          "rangePct": 74.40476190476191,
-          "jointPct": 50.72751322751322,
-          "paired": {
-            "ent": {
-              "mapeDelta": -0.09117003943608193,
-              "intervalLossDelta": -0.0017806836781634101,
-              "earlyMapeDelta": -0.05720555007826125,
-              "lateMapeDelta": -0.12513452879390513,
-              "marketsImproved": 12,
-              "improvedBothHalves": 6,
-              "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": -0.1984126984126984
-            },
-            "standard": {
-              "mapeDelta": -0.03275972576165782,
-              "intervalLossDelta": -0.0015567594982272435,
-              "earlyMapeDelta": -0.03838689676675184,
-              "lateMapeDelta": -0.027132554756565164,
-              "marketsImproved": 12,
-              "improvedBothHalves": 6,
-              "improvedEveryDeletion": 8,
-              "jointHitDeltaPct": -0.6613756613756614
-            },
-            "noChange": {
-              "mapeDelta": 0.5702562381503664,
-              "intervalLossDelta": 0.0877319902434465,
-              "earlyMapeDelta": 0.5165795045141367,
-              "lateMapeDelta": 0.6239329717865959,
-              "marketsImproved": 6,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.6613756613756611
-            },
-            "linear_seismic-control": {
-              "mapeDelta": 0.023136222918614183,
-              "intervalLossDelta": -0.0018632889096995996,
-              "earlyMapeDelta": 0.0013054613519165824,
-              "lateMapeDelta": 0.04496698448531134,
-              "marketsImproved": 8,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 5,
-              "jointHitDeltaPct": -0.26455026455026454
-            }
-          },
-          "control": true,
-          "thresholdFlips": 0,
-          "directionDisagreements": 0
-        },
-        "linear_seismic-control": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.001185804534995,
-          "width": 0.4617741432107333,
-          "intervalLoss": 0.8767556282197545,
-          "rangePct": 74.86772486772489,
-          "jointPct": 50.99206349206349,
-          "paired": {
-            "ent": {
-              "mapeDelta": -0.11430626235469611,
-              "intervalLossDelta": 0.00008260523153618939,
-              "earlyMapeDelta": -0.05851101143017782,
-              "lateMapeDelta": -0.17010151327921647,
-              "marketsImproved": 13,
-              "improvedBothHalves": 8,
-              "improvedEveryDeletion": 6,
-              "jointHitDeltaPct": 0.06613756613756613
-            },
-            "standard": {
-              "mapeDelta": -0.055895948680272,
-              "intervalLossDelta": 0.000306529411472356,
-              "earlyMapeDelta": -0.039692358118668426,
-              "lateMapeDelta": -0.0720995392418765,
-              "marketsImproved": 12,
-              "improvedBothHalves": 7,
-              "improvedEveryDeletion": 7,
-              "jointHitDeltaPct": -0.3968253968253968
-            },
-            "noChange": {
-              "mapeDelta": 0.5471200152317525,
-              "intervalLossDelta": 0.08959527915314612,
-              "earlyMapeDelta": 0.5152740431622197,
-              "lateMapeDelta": 0.5789659873012845,
-              "marketsImproved": 5,
-              "improvedBothHalves": 1,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -0.39682539682539647
-            }
-          }
-        },
-        "add_all": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.340928843425523,
-          "width": 0.4883679368363308,
-          "intervalLoss": 0.9129245708747202,
-          "rangePct": 75.19841269841271,
-          "jointPct": 47.420634920634924,
-          "paired": {
-            "ent": {
-              "mapeDelta": 0.22543677653583455,
-              "intervalLossDelta": 0.03625154788650195,
-              "earlyMapeDelta": 0.02742808878527958,
-              "lateMapeDelta": 0.4234454642863877,
-              "marketsImproved": 6,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -3.5052910052910042
-            },
-            "standard": {
-              "mapeDelta": 0.28384709021025867,
-              "intervalLossDelta": 0.03647547206643812,
-              "earlyMapeDelta": 0.04624674209678898,
-              "lateMapeDelta": 0.5214474383237276,
-              "marketsImproved": 5,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -3.968253968253968
-            },
-            "noChange": {
-              "mapeDelta": 0.886863054122283,
-              "intervalLossDelta": 0.1257642218081119,
-              "earlyMapeDelta": 0.6012131433776771,
-              "lateMapeDelta": 1.1725129648668888,
-              "marketsImproved": 8,
+              "mapeDelta": 1.3579397079651851,
+              "intervalLossDelta": 0.1376806533189282,
+              "earlyMapeDelta": 0.9378364522373421,
+              "lateMapeDelta": 1.778042963693029,
+              "marketsImproved": 4,
               "improvedBothHalves": 0,
-              "improvedEveryDeletion": 3,
-              "jointHitDeltaPct": -3.968253968253968
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -1.3305322128851538
             },
-            "linear_all": {
-              "mapeDelta": 0.08664804987716786,
-              "intervalLossDelta": 0.003258017242944241,
-              "earlyMapeDelta": -0.018677930066016573,
-              "lateMapeDelta": 0.19197402982035236,
+            "linear_rain-pressure": {
+              "mapeDelta": 0.09498042239017715,
+              "intervalLossDelta": 0.0012314371121160536,
+              "earlyMapeDelta": 0.037438703665575515,
+              "lateMapeDelta": 0.15252214111477974,
               "marketsImproved": 5,
               "improvedBothHalves": 0,
-              "improvedEveryDeletion": 1,
-              "jointHitDeltaPct": -1.7195767195767195
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": 0
             }
           },
           "control": false,
           "thresholdFlips": 0,
           "directionDisagreements": 1
         },
-        "linear_all": {
-          "markets": 18,
-          "cases": 472,
-          "mape": 14.254280793548357,
-          "width": 0.48479091368770155,
-          "intervalLoss": 0.9096665536317761,
-          "rangePct": 75.3968253968254,
-          "jointPct": 49.14021164021165,
+        "linear_rain-pressure": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.256544161549007,
+          "width": 0.4827588144119636,
+          "intervalLoss": 0.8983528482211026,
+          "rangePct": 74.85994397759104,
+          "jointPct": 53.92156862745098,
           "paired": {
             "ent": {
-              "mapeDelta": 0.13878872665866668,
-              "intervalLossDelta": 0.032993530643557714,
-              "earlyMapeDelta": 0.04610601885129616,
-              "lateMapeDelta": 0.23147143446603524,
+              "mapeDelta": 0.11364432450350037,
+              "intervalLossDelta": 0.004475762505421493,
+              "earlyMapeDelta": 0.10705231052885944,
+              "lateMapeDelta": 0.1202363384781406,
               "marketsImproved": 6,
-              "improvedBothHalves": 4,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -1.7857142857142856
+              "improvedBothHalves": 3,
+              "improvedEveryDeletion": 3,
+              "jointHitDeltaPct": 0.2801120448179272
             },
             "standard": {
-              "mapeDelta": 0.1971990403330908,
-              "intervalLossDelta": 0.033217454823493885,
-              "earlyMapeDelta": 0.06492467216280556,
-              "lateMapeDelta": 0.3294734085033752,
-              "marketsImproved": 6,
-              "improvedBothHalves": 5,
-              "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -2.2486772486772484
+              "mapeDelta": 0.176696652019058,
+              "intervalLossDelta": 0.004602282442453946,
+              "earlyMapeDelta": 0.16094616933158962,
+              "lateMapeDelta": 0.19244713470652394,
+              "marketsImproved": 5,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 3,
+              "jointHitDeltaPct": 0.0700280112044818
             },
             "noChange": {
-              "mapeDelta": 0.8002150042451149,
-              "intervalLossDelta": 0.12250620456516764,
-              "earlyMapeDelta": 0.6198910734436941,
-              "lateMapeDelta": 0.9805389350465362,
-              "marketsImproved": 7,
+              "mapeDelta": 1.2629592855750083,
+              "intervalLossDelta": 0.1364492162068121,
+              "earlyMapeDelta": 0.9003977485717669,
+              "lateMapeDelta": 1.6255208225782494,
+              "marketsImproved": 4,
               "improvedBothHalves": 0,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -1.3305322128851538
+            }
+          }
+        },
+        "add_epa-proposals": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.17400247895354,
+          "width": 0.4921038972737963,
+          "intervalLoss": 0.8986847511552422,
+          "rangePct": 75.0700280112045,
+          "jointPct": 54.341736694677856,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.031102641908034807,
+              "intervalLossDelta": 0.004807665439561172,
+              "earlyMapeDelta": -0.06882352893311751,
+              "lateMapeDelta": 0.13102881274918704,
+              "marketsImproved": 8,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": 0.7002801120448179
+            },
+            "standard": {
+              "mapeDelta": 0.09415496942359243,
+              "intervalLossDelta": 0.004934185376593625,
+              "earlyMapeDelta": -0.014929670130387243,
+              "lateMapeDelta": 0.20323960897757046,
+              "marketsImproved": 8,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 6,
+              "jointHitDeltaPct": 0.49019607843137253
+            },
+            "noChange": {
+              "mapeDelta": 1.1804176029795423,
+              "intervalLossDelta": 0.1367811191409518,
+              "earlyMapeDelta": 0.7245219091097896,
+              "lateMapeDelta": 1.6363132968492957,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -0.9103641456582641
+            },
+            "linear_epa-proposals": {
+              "mapeDelta": 0.05780554250940441,
+              "intervalLossDelta": 0.00013302136517367349,
+              "earlyMapeDelta": 0.017165467152461988,
+              "lateMapeDelta": 0.09844561786634812,
+              "marketsImproved": 5,
+              "improvedBothHalves": 2,
               "improvedEveryDeletion": 4,
-              "jointHitDeltaPct": -2.2486772486772484
+              "jointHitDeltaPct": 0.6302521008403361
+            }
+          },
+          "control": false,
+          "thresholdFlips": 0,
+          "directionDisagreements": 2
+        },
+        "linear_epa-proposals": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.116196936444135,
+          "width": 0.4894776487549586,
+          "intervalLoss": 0.8985517297900686,
+          "rangePct": 75.07002801120449,
+          "jointPct": 53.711484593837525,
+          "paired": {
+            "ent": {
+              "mapeDelta": -0.0267029006013696,
+              "intervalLossDelta": 0.004674644074387498,
+              "earlyMapeDelta": -0.08598899608557949,
+              "lateMapeDelta": 0.032583194882838874,
+              "marketsImproved": 7,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": 0.0700280112044818
+            },
+            "standard": {
+              "mapeDelta": 0.03634942691418802,
+              "intervalLossDelta": 0.004801164011419952,
+              "earlyMapeDelta": -0.032095137282849184,
+              "lateMapeDelta": 0.10479399111122234,
+              "marketsImproved": 7,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": -0.1400560224089636
+            },
+            "noChange": {
+              "mapeDelta": 1.1226120604701377,
+              "intervalLossDelta": 0.13664809777577816,
+              "earlyMapeDelta": 0.7073564419573278,
+              "lateMapeDelta": 1.537867678982948,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 3,
+              "jointHitDeltaPct": -1.5406162464986
+            }
+          }
+        },
+        "add_policy-funding-cascade": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.23865683087436,
+          "width": 0.4862278832337288,
+          "intervalLoss": 0.8968038278763065,
+          "rangePct": 75.0700280112045,
+          "jointPct": 53.431372549019606,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.09575699382885278,
+              "intervalLossDelta": 0.002926742160625348,
+              "earlyMapeDelta": 0.05353457503473972,
+              "lateMapeDelta": 0.13797941262296395,
+              "marketsImproved": 3,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -0.21008403361344538
+            },
+            "standard": {
+              "mapeDelta": 0.1588093213444104,
+              "intervalLossDelta": 0.0030532620976578013,
+              "earlyMapeDelta": 0.10742843383747,
+              "lateMapeDelta": 0.21019020885134745,
+              "marketsImproved": 1,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -0.42016806722689076
+            },
+            "noChange": {
+              "mapeDelta": 1.2450719549003604,
+              "intervalLossDelta": 0.13490019586201601,
+              "earlyMapeDelta": 0.8468800130776469,
+              "lateMapeDelta": 1.6432638967230728,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -1.8207282913165261
+            },
+            "linear_policy-funding-cascade": {
+              "mapeDelta": 0.06234794173093176,
+              "intervalLossDelta": 0.00047672914642860054,
+              "earlyMapeDelta": 0.03762278186288208,
+              "lateMapeDelta": 0.08707310159898222,
+              "marketsImproved": 6,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": 0.42016806722689076
+            }
+          },
+          "control": false,
+          "thresholdFlips": 0,
+          "directionDisagreements": 1
+        },
+        "linear_policy-funding-cascade": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.17630888914343,
+          "width": 0.48473789872243755,
+          "intervalLoss": 0.8963270987298779,
+          "rangePct": 75.91036414565828,
+          "jointPct": 53.0112044817927,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.03340905209792102,
+              "intervalLossDelta": 0.0024500130141967475,
+              "earlyMapeDelta": 0.015911793171857643,
+              "lateMapeDelta": 0.05090631102398174,
+              "marketsImproved": 6,
+              "improvedBothHalves": 3,
+              "improvedEveryDeletion": 5,
+              "jointHitDeltaPct": -0.6302521008403361
+            },
+            "standard": {
+              "mapeDelta": 0.09646137961347864,
+              "intervalLossDelta": 0.0025765329512292007,
+              "earlyMapeDelta": 0.0698056519745879,
+              "lateMapeDelta": 0.12311710725236527,
+              "marketsImproved": 3,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -0.8403361344537815
+            },
+            "noChange": {
+              "mapeDelta": 1.1827240131694285,
+              "intervalLossDelta": 0.1344234667155874,
+              "earlyMapeDelta": 0.8092572312147652,
+              "lateMapeDelta": 1.5561907951240908,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -2.2408963585434165
+            }
+          }
+        },
+        "add_seismic-control": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.153671425299079,
+          "width": 0.48475161583648757,
+          "intervalLoss": 0.8934935070544534,
+          "rangePct": 76.5406162464986,
+          "jointPct": 54.271708683473385,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.010771588253571326,
+              "intervalLossDelta": -0.00038357866122785885,
+              "earlyMapeDelta": -0.017251178883699682,
+              "lateMapeDelta": 0.038794355390840106,
+              "marketsImproved": 11,
+              "improvedBothHalves": 6,
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": 0.6302521008403361
+            },
+            "standard": {
+              "mapeDelta": 0.07382391576912894,
+              "intervalLossDelta": -0.0002570587241954058,
+              "earlyMapeDelta": 0.03664267991903059,
+              "lateMapeDelta": 0.11100515161922361,
+              "marketsImproved": 7,
+              "improvedBothHalves": 2,
+              "improvedEveryDeletion": 4,
+              "jointHitDeltaPct": 0.42016806722689076
+            },
+            "noChange": {
+              "mapeDelta": 1.1600865493250787,
+              "intervalLossDelta": 0.13158987504016278,
+              "earlyMapeDelta": 0.7760942591592075,
+              "lateMapeDelta": 1.5440788394909493,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -0.9803921568627453
+            },
+            "linear_seismic-control": {
+              "mapeDelta": 0.03459070131601513,
+              "intervalLossDelta": -0.0014328478815955664,
+              "earlyMapeDelta": 0.048619361162883235,
+              "lateMapeDelta": 0.02056204146914659,
+              "marketsImproved": 5,
+              "improvedBothHalves": 3,
+              "improvedEveryDeletion": 5,
+              "jointHitDeltaPct": 1.1204481792717087
+            }
+          },
+          "control": true,
+          "thresholdFlips": 0,
+          "directionDisagreements": 2
+        },
+        "linear_seismic-control": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.119080723983064,
+          "width": 0.4836318872025795,
+          "intervalLoss": 0.8949263549360488,
+          "rangePct": 75.70028011204482,
+          "jointPct": 53.15126050420167,
+          "paired": {
+            "ent": {
+              "mapeDelta": -0.023819113062443806,
+              "intervalLossDelta": 0.0010492692203677074,
+              "earlyMapeDelta": -0.06587054004658291,
+              "lateMapeDelta": 0.018232313921693524,
+              "marketsImproved": 11,
+              "improvedBothHalves": 9,
+              "improvedEveryDeletion": 7,
+              "jointHitDeltaPct": -0.49019607843137253
+            },
+            "standard": {
+              "mapeDelta": 0.03923321445311381,
+              "intervalLossDelta": 0.0011757891574001606,
+              "earlyMapeDelta": -0.01197668124385263,
+              "lateMapeDelta": 0.090443110150077,
+              "marketsImproved": 9,
+              "improvedBothHalves": 3,
+              "improvedEveryDeletion": 6,
+              "jointHitDeltaPct": -0.7002801120448179
+            },
+            "noChange": {
+              "mapeDelta": 1.1254958480090638,
+              "intervalLossDelta": 0.13302272292175835,
+              "earlyMapeDelta": 0.7274748979963244,
+              "lateMapeDelta": 1.5235167980218025,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -2.1008403361344534
+            }
+          }
+        },
+        "add_all": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.729229380323702,
+          "width": 0.5046586871074777,
+          "intervalLoss": 0.9153443855603002,
+          "rangePct": 74.43977591036416,
+          "jointPct": 51.330532212885146,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.5863295432781978,
+              "intervalLossDelta": 0.021467299844619033,
+              "earlyMapeDelta": 0.40329098031138627,
+              "lateMapeDelta": 0.7693681062450086,
+              "marketsImproved": 2,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -2.3109243697478994
+            },
+            "standard": {
+              "mapeDelta": 0.6493818707937554,
+              "intervalLossDelta": 0.021593819781651487,
+              "earlyMapeDelta": 0.4571848391141166,
+              "lateMapeDelta": 0.8415789024733921,
+              "marketsImproved": 2,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -2.5210084033613445
+            },
+            "noChange": {
+              "mapeDelta": 1.7356445043497055,
+              "intervalLossDelta": 0.1534407535460097,
+              "earlyMapeDelta": 1.1966364183542935,
+              "lateMapeDelta": 2.274652590345118,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 1,
+              "jointHitDeltaPct": -3.9215686274509802
+            },
+            "linear_all": {
+              "mapeDelta": 0.10677029713704624,
+              "intervalLossDelta": 0.0013203887103778473,
+              "earlyMapeDelta": 0.00579701316478726,
+              "lateMapeDelta": 0.20774358110930574,
+              "marketsImproved": 5,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 2,
+              "jointHitDeltaPct": -0.9103641456582634
+            }
+          },
+          "control": false,
+          "thresholdFlips": 0,
+          "directionDisagreements": 5
+        },
+        "linear_all": {
+          "markets": 17,
+          "cases": 444,
+          "mape": 14.622459083186659,
+          "width": 0.5007036156901029,
+          "intervalLoss": 0.9140239968499223,
+          "rangePct": 75.07002801120449,
+          "jointPct": 52.240896358543424,
+          "paired": {
+            "ent": {
+              "mapeDelta": 0.47955924614115153,
+              "intervalLossDelta": 0.020146911134241188,
+              "earlyMapeDelta": 0.39749396714659907,
+              "lateMapeDelta": 0.561624525135703,
+              "marketsImproved": 2,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -1.4005602240896358
+            },
+            "standard": {
+              "mapeDelta": 0.5426115736567092,
+              "intervalLossDelta": 0.020273431071273638,
+              "earlyMapeDelta": 0.45138782594932936,
+              "lateMapeDelta": 0.6338353213640864,
+              "marketsImproved": 3,
+              "improvedBothHalves": 1,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -1.610644257703081
+            },
+            "noChange": {
+              "mapeDelta": 1.6288742072126592,
+              "intervalLossDelta": 0.15212036483563185,
+              "earlyMapeDelta": 1.1908394051895062,
+              "lateMapeDelta": 2.066909009235811,
+              "marketsImproved": 4,
+              "improvedBothHalves": 0,
+              "improvedEveryDeletion": 0,
+              "jointHitDeltaPct": -3.011204481792716
             }
           }
         }
@@ -3115,13 +3116,13 @@
   },
   "cohorts": {
     "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be": {
-      "asOf": 1798385242814,
+      "asOf": 1798428737857,
       "counts": {
         "observed": 0,
-        "pending": 101,
+        "pending": 118,
         "unavailable": 0,
         "withdrawn": 0,
-        "repeated": 156,
+        "repeated": 170,
         "revised": 0
       },
       "comparison": {},
@@ -3340,7 +3341,7 @@
       "review": {
         "byField": {
           "crypto": {
-            "pending": 73,
+            "pending": 90,
             "unresolved": 0,
             "observed": 0,
             "incomplete": 0,
@@ -3405,6 +3406,6 @@
     }
   },
   "releaseAllowed": false,
-  "ledgerSha256": "12a077ea6c66d8014182ebc4b42bd46af9d4baae46ce323ad015d35324220628",
-  "runs": 8
+  "ledgerSha256": "bd461c96bbe301ed9a2f341bf9e40c21802ba9cceeda32f10e860dd3819221e4",
+  "runs": 9
 }
