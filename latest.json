@@ -1,9 +1,9 @@
 {
-  "key": "1798515531318-679884eada8a",
+  "key": "1798558112747-e9b2205a52f8",
   "revision": "31cef7efe0ef80615ca58de268269beab13af9c7",
-  "asOf": 1798515531318,
+  "asOf": 1798558112747,
   "protocol": "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be",
-  "marketFeedSha256": "679884eada8ac568c5565187a33c4bfabc4da1c4de79ba100c3f1f7b65c17668",
+  "marketFeedSha256": "e9b2205a52f86093a35ec1f0fe9afce21ea8c5feb6f204a23de9e3e2875eb5d0",
   "vintage": {
     "files": {
       "research/continuity/raw/daily/2026-12-29.json.gz": "72d9a57ae644744186472e708e08a3dfa7f3e783ebf70f3c2056709ec7714316",
@@ -15,8 +15,8 @@
   "unavailable": {
     "CSPX.L": "Too little verified price history for separate training, range checks and testing.",
     "EIMI.L": "Too little verified price history for separate training, range checks and testing.",
-    "2800.HK": "Public sources or model eligibility checks did not yield a validated score.",
-    "2828.HK": "Public sources or model eligibility checks did not yield a validated score.",
+    "2800.HK": "Too little verified price history for separate training, range checks and testing.",
+    "2828.HK": "Too little verified price history for separate training, range checks and testing.",
     "1306.T": "Too little verified price history for separate training, range checks and testing.",
     "DOT": "Below the live liquidity threshold.",
     "ATOM": "Below the live liquidity threshold.",
@@ -3114,13 +3114,13 @@
   },
   "cohorts": {
     "4da8f0eb187e0a5eb6b6b16da5bc5ed12967482842d170c501f7ac5753c877be": {
-      "asOf": 1798515531318,
+      "asOf": 1798558112747,
       "counts": {
         "observed": 0,
         "pending": 151,
         "unavailable": 0,
         "withdrawn": 0,
-        "repeated": 202,
+        "repeated": 235,
         "revised": 0
       },
       "comparison": {},
@@ -3404,6 +3404,6 @@
     }
   },
   "releaseAllowed": false,
-  "ledgerSha256": "c0d5d7f80f1eff59a50d2b22d5605e68dcb333d1390d3df28b36de9f47350d70",
-  "runs": 11
+  "ledgerSha256": "e1cd92ffa6ec0e38ef66b25506328d8d443817145db87e77be9cf73ccd5faa68",
+  "runs": 12
 }
